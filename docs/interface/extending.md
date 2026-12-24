@@ -1,37 +1,38 @@
 # Extending StateUI
 
-StateUI has two public surfaces, and 1.0 freezes both. An application writes
-the first: views and their modifiers, states, sessions and values. An author
-adding to StateUI writes the second: an element of the application's own, a
-value a state carries, and the application's own acts and events. The library
-writes its own controls with the second surface, so an application's control
-stands beside them as an equal - which is why that surface's members also
-appear on every view: `setValue`, `onEvent`, `onHostEvent`, `modified` and
-`node`.
+An application can show a native view the library has no element for, ask its
+own platform code for something, and hear what only the platform knows. Each
+has two halves, typed by one declaration: the Swift half, the same wherever the
+application runs, and a half for each platform, in that platform's head.
 
-Each surface is recorded line by line: `lib/StateUI/exports/api/StateUI.txt`
-for the application and `StateUI.extending.txt` for an extension. The rest of
-this page teaches the second one with the Gallery's own elements, whose code
-runs on every host.
+| You want | Write |
+| --- | --- |
+| several views used as one | no extension: [a view of your own](composition-and-identity.md) |
+| views placed by a rule of your own | no extension: a [`Layout`](custom-layout.md) |
+| a drawing | no extension: a [`Canvas`](../controls/Canvas.md) |
+| a native view the library has no element for | [an element of your own](#an-element-of-your-own) |
+| something done by the platform's code: a line in its log, a payment | [an act](#host-extension-actions) |
+| something the platform reports: the battery, the network | [an event](#host-extension-events) |
+| a value of your own that a state animates | [a value](#a-value-of-your-own) |
+
+The library's own controls are written with what this page shows, so an
+element of yours stands beside them as an equal.
 
 ## An element of your own
 
-An element has two halves. The Swift half - its contract and its view - is
-the same wherever the application runs. Each host supplies the native half:
-what the element is on screen, registered from the application's head before
-the host runs. Each host's page shows its half under *Controls, acts, and
-events registered in Swift*: [AppKit](../hosts/appkit.md),
-[UIKit](../hosts/uikit.md), [Android Views](../hosts/android.md),
-[WinUI](../hosts/winui.md), [GTK](../hosts/gtk.md) and [Web](../hosts/web.md).
+1. In the application's `Sources/`, write the **contract** and the **view**.
+   Both are `public`, because each head is a module of its own.
+2. In `Platforms/AppKit/Host/`, write the `NSView` and register it for the
+   contract. It is handed a `ControlReports` of that contract, to report what
+   the user does. In `Platforms/GTK/Host/`, do the same with a `GTKControl`
+   holding the widget. The contract and the view do not change.
+3. In each head's `main.swift`, call the registration between the
+   application's `register()` and the host's `run()`.
 
-The native half receives the same `ControlReports<Contract>` on every
-host. A child drawn by its parent is a `ControlChild<Contract>`. Reading
-live control values or a child, and reporting a native event, runs on
-`MainActor`; a toolkit callback
-enters that actor at its adapter boundary. Reporting is synchronous and
-keeps the order of the native callback. Child identity can be compared and
-hashed without reading its native values. Application events raised through
-`StateUIEvents.raise` use the host's queue and can originate on any thread.
+This page is about the first step. The platform's half is spelled alike on all
+six hosts: [a control, an act and an event of your
+own](../hosts/README.md#a-control-an-act-and-an-event-of-your-own) has the
+calls, and the page of each host a whole native control.
 
 ### The contract and the view
 
@@ -99,35 +100,113 @@ public struct TrafficLight: ElementView {
 }
 ```
 
-- **`ElementContract`** declares the element once: its `NodeType`, the tiers
-  it wears - `ViewContract` brings margins, alignment, opacity and gestures -
-  and its members, each a typed `ElementProperty`, `ElementEvent` or
-  `ElementAct`. A member's `ElementLayer` says what kind of promise it is:
-  native, adaptive, composed by StateUI or the provider's own. The library
-  declares every control the same way; the [control dictionary](../controls/README.md)
-  renders those declarations.
-- **`Tier`** declares members many elements wear, such as a glow several of
-  an application's controls share; an element lists it among its `tiers`.
-  An element's own contract and its tiers are `WornContract`s: what a view
-  writes, hears and calls is a member of one, and the compiler
-  refuses a member of an `ApplicationTier` there.
-- **`HostRepresentable`** is a value that crosses to a host:
-  `memberValue` and `init?(memberValue:)` turn it into a `MemberValue` and back. A
-  closed vocabulary crosses as its case's number, an author-named one as a
-  `Name`, text as text, and numbers as numbers.
-- **`ElementView`** is the view: its `node` is made from the contract with
-  `Node(contract:)`, `setValue` writes a property, and `onEvent` hears an
-  event, both by contract member. `modified` makes a copy with the node
-  changed, which is what every modifier on a control is built from.
+- **`ElementContract`** declares the element once: its `NodeType`, a name no
+  other element has; its tiers, of which `ViewContract` brings margins,
+  alignment, opacity and gestures; and its members, each an `ElementProperty`,
+  an `ElementEvent` or an `ElementAct` with the type of its value. List every
+  member in `members`: one left out is refused, and the log says so.
+- **`ElementView`** is the view. Its `node` is made from the contract.
+  `setValue` writes a property and `onEvent` hears an event.
+- **`HostRepresentable`** is a value that crosses to the platform's half. An
+  enum with an `Int32` raw value needs nothing more, as `TrafficSignal` shows;
+  text, numbers, a Boolean and a color are ones already. Another type says
+  itself as a `MemberValue`, with `memberValue` and `init?(memberValue:)`.
 
-The application's contracts are `public`: a host registers by type and lives
-in a module of its own.
+An element you register is a leaf: a host shows no children of it. The one
+exception is a control drawing children of one contract itself, as a map draws
+its markers
+([children a control draws](../hosts/appkit.md#children-a-control-draws)). To
+arrange views, compose a `View` or write a [`Layout`](custom-layout.md).
+
+### See that it works
+
+On a host with no registration for it, the element's name stands in red where
+the view belongs, and the log says once *the host realizes no
+`Gallery.TrafficLight`*. In a [test window](testing.md), read what the view was
+given:
+
+```swift
+import StateUI
+import StateUITesting
+
+struct Crossing: View {
+    @State private var signal = TrafficSignal.stop
+
+    var body: some View {
+        VStack {
+            TrafficLight().signal($signal)
+                .accessibilityIdentifier("light")
+            Button("Go") { signal = .go }
+                .accessibilityIdentifier("go")
+        }
+    }
+}
+
+let window = try await TestWindow(motionLaw: .none) { Crossing() }
+try await window.element("go").perform(.activate)
+let shown = try window.element("light").value(TrafficLightContract.signal)
+assert(shown == .go)
+```
+
+No act of a test raises an event of your own contract, so check the tap on the
+platform.
+
+### A state the host animates
+
+A modifier of your element takes a state in one of two ways:
+
+| The value | Write | What happens |
+| --- | --- | --- |
+| a number, a color, a point, a flag, words, an enum that is a `StateChoice` | `setValue(_:on:as:)` | the state is handed to the platform: a write reaches the view, and no body is built |
+| any other, such as an enum that is `HostRepresentable` alone, or a choice by its place | `setValue(_:whenDescribed:)` | the element reads the state as it is described, and writes the user's change back itself, as `TrafficLight.signal(_:)` does |
+
+`as:` says how the state crosses, a `StatePassage`:
+
+| Passage | The platform | Takes |
+| --- | --- | --- |
+| `.animated` | moves the property on the state's channel, and reports what the user moves | a value with a half way: a `ChannelValue` |
+| `.twoWay` | shows the value as it stands, and reports what the user chose | any value a state carries |
+| `.oneWay` | shows the value as it stands | any value a state carries |
+| `.feed` | writes the state, which the application only reads: a measurement | numbers: a `LaneValue` |
+
+A passage the value cannot take does not compile, such as a flag `.animated`. The
+Gallery's `RatingBar`, whose contract has a `rating`, a `maximum` and an event
+`ratingChanged`, hands its stars over like this:
+
+```swift listing extending.md.state
+// Sources/Samples/Interop/RatingBar.swift
+/// How many stars are filled, animated by the host from a state.
+///
+///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
+///
+/// `.animated`: the host animates it on the state's channel, and a tap the
+/// native bar reports lands on the state before `.onRatingChanged(_:)`
+/// hears it.
+///
+/// On the control and not on `RatingBarProperties`: a style wears that
+/// protocol, and a style has no state to follow.
+public func rating(_ state: Binding<Double>) -> Modified {
+    setValue(RatingBarContract.rating, on: state, as: .animated)
+}
+```
+
+The user's change comes back through
+`reports.report(RatingBarContract.rating, value, as: RatingBarContract.ratingChanged)`:
+the state holds the value first, then `.onRatingChanged` runs, whether or not a
+state is handed over.
+
+**A fed state has no channel.** The platform writes it, so nothing can animate
+by it: `$measured.motionChannel` is nil, and neither an engine nor a reading can
+sample it. A property the host animates, handed that state, is left as it was,
+and the log says it *was handed a state the host feeds, which it cannot
+animate*. Declare a second state for what is animated, and write it in
+`.onChanged(measured)`.
 
 ### Properties a style wears too
 
-A control's setters go on a protocol of its own, which its style wears too.
-Then `Style<RatingBar>()` offers the same setters as `RatingBar()`, and each
-setter is written once:
+A style can dress your element once its setters stand on a protocol of their
+own, which the control and its style both wear. `Style<RatingBar>()` then
+offers the same setters as `RatingBar()`, each written once:
 
 ```swift listing extending.md.properties
 // Sources/Samples/Interop/RatingBar.swift
@@ -157,57 +236,14 @@ extension RatingBar: StyleTarget {
 extension Styling: RatingBarProperties where Target == RatingBar {}
 ```
 
-`PropertyContainer` is what holds properties: a control, or a style.
-`StyleTarget` is a control a style can be written for, named by the node
-type a style resolves by (`nodeType`, its contract's). `Styling` is the type
-behind `Style<Target>`. A library control with settings a style may give has
-a protocol of this kind:
-`ButtonProperties`, `ColorPickerProperties`, `DatePickerProperties`,
-`GridProperties`, `ImageProperties`, `MapProperties`,
-`RectangleProperties`, `ScrollViewProperties`, `SpacerProperties`, `StepperProperties`,
-`TextEditorProperties`, `TextFieldProperties`, `TextProperties`,
-`TimePickerProperties`, `ToolbarGroupProperties` and `WebViewProperties`. What a control is for -
-a switch's position, a slider's value, a field's words, the place of its
-cursor - whether a picker stands open, and what chooses a style's variant, a
-button's role and a picker's presentation, are the control's own, never a
-style's: a `Toggle` has no such protocol, its style taking only what its
-tiers offer.
-What several controls share has one too: `ViewProperties`,
-`VisualElementProperties`, `LayoutProperties`, `StackProperties`,
-`ShapeProperties`, `FilledShapeProperties`, `CorneredShapeProperties` and
-`TextInputProperties`. A tier has two sides. Protocols such as `View`,
-`LayoutElement`, `StackElement`, `Shape`, and `TextInput` describe the
-element. The corresponding `…Properties` protocol describes the properties
-that a style can also set. A mixin adds a capability to either side, such
-as `FontElement` or `PaddingElement` for properties, and `FocusElement`
-or `KeyboardElement` for the element itself.
-
-Use `LayoutElement` to share behavior across containers such as `Stack`,
-`Grid`, `ZStack`, `SplitView`, and a custom `Layout`. For example, a function
-can observe focus entering or leaving any of them. An element of your own that
-arranges children names `ElementView` beside `LayoutElement`, and
-`PaddingElement` where it takes a padding.
-
-```swift
-import StateUI
-
-@MainActor
-func trackPanel(_ panel: some LayoutElement, active: Binding<Bool>) -> some View {
-    panel.onFocusWithinChanged { inside in active.wrappedValue = inside }
-}
-```
-
-To supply your own placement algorithm, construct a
-[custom `Layout`](layout.md#custom-layout). It is a composed `View` and a
-`LayoutElement`, with no padding.
-The [control dictionary](../controls/README.md) lists the capabilities
-of each tier.
+What a style may not say stays on the control: the state it follows, the
+user's value, an event.
 
 ### A property read by its key
 
-A property that is read as the host shows it - on its way, where its
-description travels or a state's channel animates it - is named by a key of
-`SampleKeys` for the control's type. That is all `samples` asks for:
+A property that travels can be read as it stands on screen, by
+[`.samples`](../concepts/state-and-reactivity.md#the-channel-and-sampled-readings).
+Name its key in an extension of `SampleKeys` for your element:
 
 ```swift
 enum GaugeContract: ElementContract {
@@ -252,56 +288,13 @@ struct Dashboard: View {
 }
 ```
 
-A view has the keys its type's `SampleKeys` declare and no others:
-`Gauge().samples(\.maximum)` does not compile until the catalog names the
-scale's end, and a key answers its value's type, so `into:` takes a state of
-that type alone. Name a key where the property is a request of how the
-control looks or stands, or a value a state bound to it moves.
-
-A movement is sent to the state the property is handed, through the
-binding's channel - `Fill` above - and never to the control
-([a property a command moves](../concepts/motion-and-channels.md#a-property-a-command-moves)).
-The next section says how a control takes that state.
-
-### A state the host animates
-
-A property bound to a state is handed to the host with the state.
-`setValue(_:on:as:)` says how it crosses, a `StatePassage`: `.animated`,
-animated by the host on the state's channel and what the user moves reported
-back; `.oneWay`, written to the host as it stands; `.twoWay`, written so, and
-what the control reports landing back on the state; `.feed`, written by the
-host alone and read by the application. A state takes only the ways its value
-can - animated where the host can animate it, a feed where it is numbers - so a
-flag or words animated does not compile:
-
-```swift listing extending.md.state
-// Sources/Samples/Interop/RatingBar.swift
-/// How many stars are filled, animated by the host from a state.
-///
-///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
-///
-/// `.animated`: the host animates it on the state's channel, and a tap the
-/// native bar reports lands on the state before `.onRatingChanged(_:)`
-/// hears it.
-///
-/// On the control and not on `RatingBarProperties`: a style wears that
-/// protocol, and a style has no state to follow.
-public func rating(_ state: Binding<Double>) -> Modified {
-    setValue(RatingBarContract.rating, on: state, as: .animated)
-}
-```
-
-Handing the binding over reads nothing, so the view writing it is not the
-state's reader ([state and reactivity](../concepts/state-and-reactivity.md)).
-A change the user makes comes back through the host half's
-`reports.report(RatingBarContract.rating, value, as: RatingBarContract.ratingChanged)`:
-the value lands on the bound state first, and then the event is raised with
-it, so `.onRatingChanged` hears the change whether or not a state holds it.
+A key you do not declare does not compile. Declare one where the property is a
+request of how the element looks, or a value a state moves.
 
 ### An act called on it
 
-An act of the element's own is declared in its contract and called through
-the element's handle, which puts the element first:
+Something the element does on command, and that leaves nothing to keep, is an
+act of its contract, called through the [handle](handles.md) pinned on it:
 
 ```swift listing RatingBar.flash
 // Sources/Samples/Interop/RatingBar.swift
@@ -318,67 +311,26 @@ extension Control where Target == RatingBar {
 }
 ```
 
-### What a host is handed
+The platform's half registers what performs it, `StateUIActs.add(…, on:)`, and
+is handed the native control itself. What does leave something - a value, an
+open list, a place - is a property and a state.
 
-A registration's `applies` takes the properties a host's view takes
-together, such as the bar's stars with its rating, and hands them over as
-`ControlValues`, read by contract member. The identities an ItemsView keeps,
-in order, cross as `ItemsEntries`.
+## Host-extension actions
 
-## Acts and events of the application
-
-An act or an event with no control behind it - a log, the battery, the
-network - belongs to the application. Its contract is an `ApplicationTier`:
-
-```swift listing GalleryContract
-// Sources/Samples/Interop/GalleryContract.swift
-/// The gallery's own acts and events - the ones with no control behind them.
-///
-/// A host registers a function or a raise under each name, and this declares
-/// what each one takes, answers and carries, the way the library declares its
-/// own. The names are the APPLICATION's, so they are the same wherever it
-/// runs; what answers them is the host's.
-public enum GalleryContract: ApplicationTier {
-    public static let name = "Gallery"
-
-    /// Writes a line to the platform's own log, where its tools read it.
-    public static let log = ElementAct<Self, String, Void>("log")
-
-    /// The battery's level, 0 through 1, and whether it is charging.
-    public static let batteryLevel = ElementAct<Self, Void, (Double, Bool)>("batteryLevel")
-
-    /// Declared here and registered nowhere: calling it shows what an act no
-    /// performer answers does.
-    public static let nobody = ElementAct<Self, Void, Void>("nobody")
-
-    /// The battery reported: its level and whether it is charging.
-    public static let batteryChanged =
-        ElementEvent<Self, (Double, Bool)>("batteryChanged")
-
-    /// The network came or went: whether the internet is reachable.
-    public static let connectivityChanged =
-        ElementEvent<Self, Bool>("connectivityChanged")
-
-    public static let members: [any ContractMember] = [
-        log, batteryLevel, nobody, batteryChanged, connectivityChanged,
-    ]
-}
-```
-
-`application.call` performs an act and awaits what it answers, as the
-contract declares it; `application.tell` asks for it without waiting. A page
-hears an event with `.onHostEvent`, for as long as it stands; `HostEvents.on`
-hears one from anywhere and answers a `HostEventSubscription`, which
-`cancel()` ends:
+An act with no element behind it belongs to the application. Declare it in an
+`ApplicationTier`, with the types of its arguments and its answer:
 
 ```swift
 public enum NotesContract: ApplicationTier {
     public static let name = "Notes"
 
+    /// Exports the document of this name, and answers where it was laid.
     public static let exportDocument = ElementAct<Self, String, String>("exportDocument")
-    public static let synced = ElementEvent<Self, Int>("synced")
 
-    public static let members: [any ContractMember] = [exportDocument, synced]
+    /// Writes a line to the platform's log.
+    public static let log = ElementAct<Self, String, Void>("log")
+
+    public static let members: [any ContractMember] = [exportDocument, log]
 }
 
 struct ExportPage: View {
@@ -387,29 +339,86 @@ struct ExportPage: View {
 
     var body: some View {
         VStack {
-            Button("Export", policy: .ignoreWhileRunning) {
-                said = try await application.call(NotesContract.exportDocument, "draft-7")
-            }
+            Button("Export", policy: .ignoreWhileRunning, action: export)
             Text(said)
         }
-        .onHostEvent(NotesContract.synced) { count in said = "\(count) synced" }
+    }
+
+    private func export() async throws {
+        do {
+            said = try await application.call(NotesContract.exportDocument, "draft-7")
+            application.tell(NotesContract.log, "exported draft-7")
+        } catch StateUIError.notPerformed(_, let reason) {
+            said = reason
+        }
     }
 }
 ```
 
-[Interaction and actions](interaction-and-actions.md#host-extension-actions)
-says what a call throws, and each host's page shows how its head performs an
-act and raises an event.
+| Write | It |
+| --- | --- |
+| `try await application.call(act, …)` | waits for the answer the contract declares |
+| `application.tell(act, …)` | asks and goes on: no answer and no error, so only where nothing depends on it |
+
+Several arguments or answers are a tuple: `ElementAct<Self, Void, (Double,
+Bool)>`.
+
+Each head registers what performs the act, before the host runs, typed by the
+same contract: `StateUIActs.add(NotesContract.exportDocument) { … }`
+([the calls](../hosts/README.md#a-control-an-act-and-an-event-of-your-own)). An
+act nobody registered throws
+`StateUIError.notPerformed` with its name in the reason, and so does one whose
+performer threw. An answer of another shape throws `.unreadableAnswer`. A
+`switch` over the error keeps a `default`.
+
+## Host-extension events
+
+What the platform reports with no view behind it - the battery, the network, an
+import that ended - is an `ElementEvent` of the same kind of contract. A view
+hears it with `.onHostEvent` for as long as the view stands:
+
+```swift
+public enum ImportContract: ApplicationTier {
+    public static let name = "Import"
+
+    /// An import ended; where its file is.
+    public static let finished = ElementEvent<Self, String>("finished")
+
+    public static let members: [any ContractMember] = [finished]
+}
+
+struct ImportStatus: View {
+    @State private var imported = "Nothing yet"
+
+    var body: some View {
+        Text(imported)
+            .onHostEvent(ImportContract.finished) { location in imported = location }
+    }
+}
+```
+
+A handler that awaits names its policy, as any event's does:
+`.onHostEvent(ImportContract.finished, policy: .waitForPrevious) { … }`. A model,
+which no view stands for, subscribes with `HostEvents.on` and keeps the
+`HostEventSubscription` it answers until it calls `cancel()`; nothing else ends
+it.
+
+A head raises the event from any thread,
+`StateUIEvents.raise(ImportContract.finished, location)`, and handlers hear it
+on the UI thread in the order raised. The head also declares what it raises,
+`StateUIEvents.declares(ImportContract.finished)`. A handler for an event no
+head declared is said once: *the host raises no `Import.finished`: the handler
+will not hear it*. Each host's page shows a source of events.
 
 ## A value of your own
 
-A state the host carries holds a `CarriedValue`: a value that lies on the
-state's image and back. An application's own value conforms to `LaneValue`,
-which lies as numbers, one lane each; text is `String`'s alone. `ChannelValue` adds
-a half way, which a channel needs, so `$temperature.motionChannel` exists, and a
-speed: its `Velocity` is `[Double]`, one signed number a lane, a second,
-unless the type names another with the two ways across, `velocity(lanes:)`
-and `velocityLanes(_:)`:
+A state holds any type. Three protocols let a type of yours do more:
+
+| So that | Conform to |
+| --- | --- |
+| a state of it can be handed to a property, as numbers | `LaneValue` |
+| it can be animated: it has a half way, so `$x.motionChannel` exists | `ChannelValue` |
+| an enum with an `Int32` raw value can be handed over as its number | `StateChoice` |
 
 ```swift
 public struct Temperature: ChannelValue {
@@ -428,14 +437,69 @@ public struct Temperature: ChannelValue {
 }
 ```
 
-- **`CarriedForm`** is the image: lanes or text.
-- **`LaneKind`** is what a host reads the lanes as - numbers unless the type
-  says a Boolean, a choice, a color or a material.
-- **`StateChoice`** is an enum whose `Int32` raw value is its one lane, a
-  closed vocabulary carried as its case's number.
+`carried` lays the value out as a `CarriedForm`: `.lanes`, one number for each
+thing that moves, or `.string`, which is `String`'s alone. `init?(carried:)`
+reads it back, and `lanes` says how many numbers there are. All three come from
+`CarriedValue`, which the protocols above refine.
 
-Every conversion reads alike: `carried` and `init?(carried:)`, `memberValue`
-and `init?(memberValue:)`, `persistentValue` and `init?(persistentValue:)`.
-The design note [three protocols, three
-capabilities](../design/core/state.md#three-protocols-three-capabilities)
-says why a value has three protocols and not one.
+Its speed is a `[Double]`, a number a lane each second. A type that says its
+speed in units of its own names a `Velocity`, with `velocity(lanes:)` and
+`velocityLanes(_:)`. A platform reads the numbers as numbers; `laneKind`, a
+`LaneKind`, says a Boolean, a choice, a color or a material instead.
+
+A value that also crosses as a member of a contract is `HostRepresentable`, and
+one kept until the next launch a `PersistentValue`
+([persistent state](../concepts/state-and-reactivity.md#persistent-state)).
+
+## The names behind what you write
+
+The compiler names these in its messages. An application rarely writes them.
+
+| Name | What it is |
+| --- | --- |
+| `Tier` | a contract many elements wear, such as a glow several elements of yours share: list it in their `tiers` |
+| `WornContract` | an element's own contract, or a tier of it: what `setValue`, `onEvent` and `call` take members of. An `ApplicationTier` is none, so its members do not compile there |
+| `ElementLayer` | what kind of promise a member is; one of yours is `.provider` unless it says otherwise |
+| `PropertyContainer` | anything holding properties: a control or a style |
+| `StyleTarget` | a control a style can be written for, named by its contract's `nodeType` |
+| `Styling` | the type behind `Style<Target>`, in a `StyleScope`: `StyleScope.Whole` is a style, `StyleScope.InControlState` the setters of one [control state](styles-and-drawing.md#control-states), which hold no other |
+| `AnyStyle`, `StyleBuilder` | a style without its target, as a `StyleSheet` keeps it; the braces collecting them, where `if`, `else` and `for` work |
+| `ViewBuilder`, `Statements`, `Either` | the braces of a container, the several views written in them, and an `if` with its `else` |
+| `TextSpanBuilder`, `MapMarkerBuilder`, `MenuBarBuilder` | the braces of `Text { … }`, of `.markers { … }` and of `.menuBar { … }` |
+| `Arrangement` | what a `NavigationStack`, a `TabView` and a `SidebarView` are: views that arrange pages |
+
+**On a bar and in a menu** write a `Button`, a `Toggle`, a `Text`: they stand
+there as they are. Items used twice are a function under `@ToolbarBuilder`
+([toolbars](toolbars-and-menus.md)). A type of your own is a `ToolbarItem` only
+where its node is made from a bar's own contract: `ToolbarButtonContract`,
+`ToolbarToggleContract` or `ToolbarLabelContract`. Any other stands on no bar,
+and the log says so.
+
+| Protocol | What it gives an item |
+| --- | --- |
+| `ItemElement` | `.icon`, `.isEnabled`, `.keyboardShortcut` |
+| `ActionElement` | `.onClicked` and `.role` |
+| `BarItemElement` | `.background` and a look for `.hovered`, on a bar the host draws itself |
+| `BarButtonElement` | the same, and a look for `.pressed` |
+
+**What a control and its style share** stands on a `…Properties` protocol. Each
+one's members are on the page of its control or of its
+[tier](../controls/README.md):
+
+| Of one control | Of several |
+| --- | --- |
+| `ButtonProperties`, `ColorPickerProperties`, `DatePickerProperties`, `GridProperties`, `ImageProperties`, `MapProperties`, `RectangleProperties`, `ScrollViewProperties`, `SpacerProperties`, `StepperProperties`, `TextEditorProperties`, `TextFieldProperties`, `TextProperties`, `TimePickerProperties`, `ToolbarGroupProperties`, `WebViewProperties` | `VisualElementProperties`, `ViewProperties`, `LayoutProperties`, `StackProperties`, `ShapeProperties`, `FilledShapeProperties`, `CorneredShapeProperties`, `TextInputProperties` |
+
+A function of yours can take any view of one kind by its protocol, such as
+every container by `LayoutElement`:
+
+```swift
+@MainActor
+func trackPanel(_ panel: some LayoutElement, active: Binding<Bool>) -> some View {
+    panel.onFocusWithinChanged { inside in active.wrappedValue = inside }
+}
+```
+
+Every public name stands in one of two lists: what an application writes in
+`lib/StateUI/exports/api/StateUI.txt`, and what this page is about in
+`StateUI.extending.txt` beside it.

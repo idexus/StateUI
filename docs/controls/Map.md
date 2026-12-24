@@ -14,6 +14,89 @@ Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122)
 
 A host with no map of its own shows the one the application registers with it - its control, the provider and the key it needs - and draws the markers as the map's children, as the Gallery's [Android](../hosts/android.md#children-a-control-draws) and [Web](../hosts/web.md#children-a-control-draws) heads register Google's.
 
+## A place
+
+A map opens on a center and a radius in meters, the circle shown whole whatever the map's proportions:
+
+```swift
+Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+    .height(240)
+```
+
+`.imagery(.satellite)` or `.hybrid` shows it from above, `.showsTraffic(true)` the traffic. The user pans and zooms
+unless `.isScrollEnabled(false)` and `.isZoomEnabled(false)` say not.
+
+## Markers
+
+```swift
+struct Place: Identifiable {
+    let id: String
+    let location: MapLocation
+}
+
+@State var chosen = ""
+let places = [
+    Place(id: "Wawel Castle", location: MapLocation(latitude: 50.0540, longitude: 19.9354)),
+    Place(id: "Cloth Hall", location: MapLocation(latitude: 50.0617, longitude: 19.9373)),
+]
+
+VStack {
+    Map(region: MapRegion(center: MapLocation(latitude: 50.058, longitude: 19.936), radiusMeters: 1200))
+        .markers {
+            places.map { place in
+                MapMarker(place.id, at: place.location)
+                    .onSelected { chosen = place.id }
+                    .id(place.id)
+            }
+        }
+        .height(240)
+    Text(chosen)
+}
+```
+
+Give each marker an `.id`, so that one added before it leaves the others where they stand.
+`.onLocationClicked { place in … }` hears a tap on the map itself.
+
+## Moving it
+
+The region in the initializer is where the map opens. Afterwards its handle moves it:
+
+```swift
+struct Trip: View {
+    @State private var map = Control<Map>()
+
+    var body: some View {
+        VStack {
+            Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5000))
+                .control(map)
+                .height(240)
+            Button("Kraków", policy: .cancelPrevious) {
+                try await map.show(MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94), radiusMeters: 3000))
+            }
+        }
+    }
+}
+```
+
+## Where the user is
+
+`.showsUserLocation(true)` draws it. The platform asks the user once, in words of yours from the head's `Info.plist`:
+
+| Platform | Key |
+| --- | --- |
+| iPhone, iPad | `NSLocationWhenInUseUsageDescription` in `Platforms/UIKit/Info.plist` ([UIKit](../hosts/uikit.md)) |
+| Mac | `NSLocationUsageDescription` in `Platforms/AppKit/Info.plist` ([AppKit](../hosts/appkit.md)) |
+
+Without the words nobody is asked, and the position is never drawn.
+
+## Where platforms differ
+
+- macOS, iOS and iPadOS have a map of their own. Android, Windows, Linux and the Web have none: the application
+  registers the one it chooses with the host, with the provider and the key that map needs. Until it does the map's name
+  stands in red.
+
+## On each host
+
 Layer: `provider`. An optional provider supplies it: a package, or the application that registers it with its hosts.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -51,6 +134,21 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapContract.swift`.
 
 ## Map's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `isScrollEnabled` | `.isScrollEnabled(_:)` | `Bool` | Whether a drag pans it. |
+| `showsTraffic` | `.showsTraffic(_:)` | `Bool` | Whether the roads are colored by traffic. |
+| `isZoomEnabled` | `.isZoomEnabled(_:)` | `Bool` | Whether a pinch zooms it. |
+| `locationClicked` | `.onLocationClicked` | `MapLocation` | The user clicked or tapped the map background at this location. |
+| `moveToRegion` | `handle.show(_:)` | `(MapRegion) -> Void` | Slides the map until it shows a region. |
+| `region` | in the initializer | `MapRegion` | The region the map opens on. |
+| `showsUserLocation` | `.showsUserLocation(_:)` | `Bool` | Whether the user's own position is drawn on it. |
+| `imagery` | `.imagery(_:)` | `MapImagery`: `.hybrid`, `.satellite`, `.standard` | How the world is drawn - streets, photography from above, or both. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

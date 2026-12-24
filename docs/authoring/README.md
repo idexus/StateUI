@@ -1,209 +1,197 @@
-# From a request to tested Swift
+# From a request to a passing test
 
-Start with the change the user should see. Decide who owns the value,
-who can change it, and how the test will tell the difference.
+One way of working, for a person, for a coding agent, and for the two together:
+say what the user should see, choose, write, prove it with a test, look at it,
+go on. A test is what both can trust, whoever wrote the code.
 
-| Try a recipe | What the test proves |
+| Step | The person | The agent |
+| --- | --- | --- |
+| [1. The request](#1-the-request) | says what the user sees and does, and when it is done | asks about what is left open, before it writes |
+| [2. What to read](#2-what-to-read) | | finds the element, its page and the exact names |
+| [3. The code](#3-the-code) | | writes the view, and names what a test will touch |
+| [4. The proof](#4-the-proof) | | writes the test, sees it fail, sees it pass |
+| [5. What to show](#5-what-to-show) | runs the application and judges the look | says what is done, what to try, and what it has not checked |
+| [6. After a correction](#6-after-a-correction) | says what they saw and what they wanted | turns that into a test first |
+
+## 1. The request
+
+Say what the user meets, not which control to use. Six lines are enough:
+
+```text
+On the Notes page, above the list: a field to search the notes.
+Shows:   the notes whose words hold the query, in their order; all when it is empty.
+The user: types, and clears it with one press.
+Keeps:   nothing; it is empty at the next launch.
+When it goes wrong: no match says "No notes with those words".
+Done when: typing "mi" leaves Milk alone, and clearing brings all back.
+```
+
+What a request leaves out, an agent guesses, and the guess compiles. So an agent
+asks about these before it writes, and a person says them unasked:
+
+- **Who may change it:** the user alone, or the application too? A count of the
+  user's choices and a count of all changes are two different handlers.
+- **What stays:** as the page closes, at the next launch, in a second window.
+- **A second press** while the first still works, and an answer that comes late.
+- **Nothing to show, and a failure:** the words the user reads then.
+- **Which platforms** it must work on.
+
+`Done when` is the test, in words. A request with no such line is not ready.
+
+## 2. What to read
+
+In this order, and no further than the question needs:
+
+| The question | Look in |
 | --- | --- |
-| [Show a selection and count user changes](review-desk.md) | The editor and the application can both move the caret. Only a user action increments the counter. |
-| [Put a header on a navigation page](note-reader.md) | The inbox shows its header, opens a particular note and returns to the inbox. |
-| [Filter tasks without moving their state](filtered-tasks.md) | The toggle follows its row through reordering. |
-| [Focus the first invalid field](validated-form.md) | An empty submission focuses the field and saves nothing. |
-| [Keep the detail tied to its ID](record-detail.md) | Deleting the selected ID clears the detail. |
-| [Retry a failed request once](retry-page.md) | Two quick clicks issue one request. |
+| Which element is it? | the table of [the control dictionary](../controls/README.md#start-from-what-you-want) |
+| How is it written, and what does it do on each platform? | that element's page, whole |
+| How do several work together? | the chapter, from the [handbook's table](../README.md) |
+| What is the exact name, label and type? | [`stateui explain`](#look-up-a-symbol-offline) |
+| How does this application do it already? | its `Sources/`, its `Tests/`, its `AGENTS.md` |
+| How is a whole task like this one done? | [a recipe](#recipes) |
 
-`stateui new` gives the application a marked section in `AGENTS.md`. A
-workspace has one section for all its applications, in the `AGENTS.md`
-beside `stateui-workspace.json`. Changing the library through the tool
-refreshes only that section. Keep local vocabulary, rules and project
-decisions outside the markers. An existing project without the section
-remains under your control. To add it, put an empty pair of markers,
-`<!-- stateui:begin -->` and `<!-- stateui:end -->`, in the project's
-`AGENTS.md`, and run `stateui project library --checkout <path>`.
+Read the version the application builds with: `stateui project describe`, run in
+its folder, says where that is.
 
-## Working rule for coding agents
+### Look up a symbol offline
 
-Use the StateUI version resolved by the application. Check the receiver,
-argument labels and builder context before writing a call. Start with the
-smallest example that matches the request. Write shared UI with `import StateUI`
-and test it with `StateUITesting`. [Run the test with `stateui`](#verify-a-recipe)
-and verify that the intended test ran. Check the effect and a case that
-would expose a plausible mistake. If a capability is missing, identify the
-gap and the targets you could verify. Keep host objects, SPI and platform
-branches out of the shared view.
-
-## Look up a symbol offline
-
-Run these commands from the application folder. The first lists members
-by declaring type or protocol. The second includes a compiled example
-when the handbook has one. The third limits the platform evidence to UIKit.
+`stateui explain` answers from that version, with no network. Run it in the
+application's folder:
 
 ```sh
-stateui explain TextEditor
+stateui explain Toggle
+stateui explain Toggle.offIcon
 stateui explain TextEditor.selection --full
-stateui explain Toolbar.barButtonStyle --host uikit --format json
+stateui explain Picker.kind --host uikit
 ```
 
-Use `--project apps/Studio` from outside an application or `--checkout` with
-the path of a local StateUI checkout. The command reads the reference
-shipped with that version. It resolves a symbol by its spelling. Verify
-the role of a binding in the description and read the actual overloads.
-An absent example, a missing test and a platform limitation are separate
-results. A partial mark describes a member as a whole.
+| Written | It prints |
+| --- | --- |
+| a type | every member it has, by the protocol that gives it |
+| a type and a member | each way to write it, an example that compiles, and a test |
+| `--full` | also what it does, every platform, the example whole, and the sources |
+| `--host uikit` | what that platform does with it |
+| `--format json` | the same, for a program |
+| `--project`, `--checkout` | the same from another folder: an application's, or a StateUI checkout's |
 
-When the index is missing, use the exports below. A stale local index
-requires `stateui repo explain record` in the checkout. Run
-`stateui repo explain check` there to verify records against the public
-API, handbook examples and tests. An edited application does not require
-new records for the library.
+What it refuses is worth as much:
 
-## Find the answer in this checkout
-
-From the application folder, run `stateui project describe` to identify the
-library and target hosts. For a Swift package, check the dependency path in
-`Package.swift` or the revision in `Package.resolved`. A local checkout can
-include uncommitted changes. Follow the links below in that copy. All the
-materials are local, including the examples and tests.
-
-| Question | Where to look | What to check |
-| --- | --- | --- |
-| How do I write it? | [Application API](../../lib/StateUI/exports/api/StateUI.txt) and [extension API](../../lib/StateUI/exports/api/StateUI.extending.txt) | Look up the concrete receiver and the protocols it conforms to. Check overloads, labels, constraints, and whether the argument is a value or a `Binding`. |
-| What does it do here? | [Interface chapters](../README.md#build-an-interface), [declarations](../../lib/StateUI/Core/Sources/Views), [Gallery samples](../../apps/Gallery/Sources/Samples) and [Studio](../../apps/Studio/Sources) | Identify the owner of the state and the container that interprets the modifier. A Gallery listing may use a helper from the sample. |
-| Which targets support it? | [Control dictionary](../controls/README.md) and [matrix legend](../platform-contract.md#reading-the-matrix) | Read the exact property, event or action row on each target. Check partial support, missing evidence and provider requirements. |
-| How can I prove it? | [Testing an application](../interface/testing.md), [testing API](../../lib/StateUI/exports/api/StateUITesting.txt) and [runnable tests](../../lib/StateUI/StateUI.Testing/Tests/Recipes) | Act on a control and assert an observable result. Verify native geometry, keyboard behavior and physical gestures on the target device. |
-
-Look up a modifier on its declaring type or protocol. For example, the
-conformance of `TextEditor` to `TextInput` leads to `TextInput.selection`.
-The state passed to `.selection($selection)` follows both writers.
-The `.onSelectionChanged` handler receives the range selected by the user.
-[ReviewTests](../../lib/StateUI/StateUI.Testing/Tests/Recipes/ReviewTests.swift)
-uses `.selectText` to check the user event and a programmatic selection to
-check that it produces no echo. Read a button's enabled state with
-`try element.value(EnabledElementContract.isEnabled)`. A missing member
-in `stateui explain` calls for checking the receiver and its members.
-Use a migration only when the selected checkout documents it.
-
-Each declaration has one owner. Search both files for the type's
-`swift.conformance` lines. For `Text`, follow `TextColorElement` to
-`TextColorElement.textColor(_:)`. The value overload takes `Color`. The
-binding overload requires `Self : VisualElement`, which `Text` satisfies.
-Check the extension constraint before using that overload on another type.
-For `.barButtonStyle(.plain)`, look up `BarElement.barButtonStyle`.
-For `ScrollView.scrollOffset` the binding itself is required. Compile
-the exact call in the client before recommending a different argument.
-
-### When a value error mentions a binding
-
-For a call such as `.alignment(horizontal: .trailing)`, Swift may report a
-missing member on `Binding<HorizontalAlignment>`. Check the axis and its value
-type first. The horizontal end is `.end`. Pass a binding only when the view
-should follow a state.
-
-```swift
-@State var side = HorizontalAlignment.start
-VStack {
-    Text("Fixed").alignment(horizontal: .end)
-    Text("Follows the setting").alignment(horizontal: $side)
-    Button("Move to end") { side = .end }
-}
-```
-
-When a helper has several return types, spell out the intended type at the
-call site to inspect the choice. In a test, change the state and read the
-property again. The initial value alone cannot prove a binding is live.
-
-## Choose by intent
-
-| The request | First choice | Detail that changes the answer |
-| --- | --- | --- |
-| Show a list or browse cards | [`ItemsView`](../interface/layout.md#repeated-content-and-collections) for many records, with stable IDs. | [`CarouselView`](../interface/layout.md#stateui-authored-layouts) has one current index and stops at both ends. Use `ScrollView` for one continuous document. |
-| Scroll to a record | Store `Control<ItemsView<Int>>` in `@State` for integer IDs, attach it once with `.control(list)` and call `try await list.scroll(to: id)`. | [A handle](../interface/interaction-and-actions.md#a-handle-on-a-control) requests an operation. Selection is state. Scrolling alone does not select the record. |
-| Arrange a row, form or set of panels | [Choose a layout](../interface/layout.md). Use `HStack` with `.wraps(true)` for wrapping, `Grid` for shared tracks or `SplitView` for adjustable panes. | For your own placement rule, [construct `Layout`](../interface/layout.md#custom-layout) and return one `Placement` per child. `LayoutElement` is a protocol for common container behavior. |
-| Move a live editor | Put `.id(key)` on the editor and [`.identityScope(keeping:)`](../interface/layout.md#identity-across-layouts) once on the stable ancestor of both locations inside the page. | Keeping text in the parent can hide a recreated editor. Compare `presentation().generation` before and after the move. |
-| Add a bar or search field | Use [`.toolbar(.bottom)`](../interface/navigation-and-presentation.md#toolbars) for page actions or status. A search field stands [on the bar it is written on](../interface/navigation-and-presentation.md#a-search-on-a-bar); `.toolbar(.searchEdge)` picks the platform's. | [`.safeAreaInset(edge: .bottom)`](../interface/layout.md#insets-and-scroll-edges) stands any view at the foot. Put a local `SearchField` in an [inline `Toolbar`](../interface/navigation-and-presentation.md#a-toolbar-in-content). |
-| React to text changes | Use `.onTextChanged` on the input for typing. Observe [`.onChanged(query, policy: .cancelPrevious)`](../interface/composition-and-identity.md#reacting-to-a-changed-value) on the owner for programmatic changes too. | Decide what clearing the query does and whether initial loading is needed. A change handler runs when the value changes. |
-| Close something | A [sheet](../interface/navigation-and-presentation.md#sheets) follows its presentation state. A [stack](../interface/navigation-and-presentation.md#navigation-stack) follows its path. | To ask about closing a window, use [`.onWindowCloseRequested`](../interface/application-and-sessions.md#asking-before-a-window-closes). In a test, `requestClose()` asks and `close()` cleans up. |
-
-### Where to put extra commands
+| It says | So |
+| --- | --- |
+| *Toggle has no public member …*, and lists those it has | the name comes from somewhere else: choose from the list |
+| *No public receiver named …* | there is no such type here: go back to the table of elements |
+| *No verified handbook example* | the member is there; read its description with `--full` |
+| *The checkout has changed* | that StateUI is being worked on: read its lists in `lib/StateUI/exports/api/` instead |
 
 <!-- stateui-unavailable Menu.contextMenu -->
 A `Menu` already opens its entries. Put additional commands inside it, directly or in a submenu.
 
-Use a [button with additional commands](../interface/navigation-and-presentation.md#menu-bars-and-context-menus)
-when the first entry should run the main action. In a menu, StateUI groups
-that action with the button’s `.menu` and `.contextMenu` commands.
+## 3. The code
 
-### Route Save to the focused panel
+Write the smallest view that meets the request, in the application's shared
+`Sources/`, with nothing of one platform in it. What most often goes wrong, and
+how it shows:
 
-Give the window a single Save command. Each panel changes the active
-model when `.onFocusWithinChanged` reports entry. Disable the command when
-the active model cannot be saved. A keyboard shortcut on a neighboring
-panel must never receive the action by accident. See
-[WindowKeyPressTests](../../lib/StateUI/StateUI.Testing/Tests/WindowKeyPressTests.swift)
-for the two-panel check, typing and presentation of a sheet.
+| Slip | It shows as | Write |
+| --- | --- | --- |
+| a name that sounds right: `.bold()`, `.trailing` | it does not compile. *No member on `Binding<HorizontalAlignment>`* means a value misspelled, not a binding missing | `.font(.weight(.bold))`, `.alignment(horizontal: .end)` |
+| an action that awaits, with no policy | it does not compile: an `async` function where none is expected | `Button("Save", policy: .ignoreWhileRunning) { … }` |
+| `Slider(volume)` for `Slider($volume)` | it compiles, and nothing hears the user | `$` wherever the user changes the value |
+| `.onChanged` for the user's own choice | it counts the application's writes as well | the control's event: `.onSelectionChanged`, `.onTextChanged` |
+| a row's state lent by its place, `$rows[2]` | another row changes once the list is sorted | [the row's own state](filtered-tasks.md) |
+| a list in a stack, with no height | an empty page, and `[EMPTY_VIEWPORT]` in the log | `.height(…)`, or a `Grid` row of `.fill` |
+| the same `.id` on two views | `[REPEATED_IDENTITY]` in the log, and state in the wrong row | an identity of the item's own |
 
-## Verify a recipe
+Give each view a test will touch an `accessibilityIdentifier`, and nothing else
+for the test's sake.
 
-Choose the command for the copy you want to test. Use `stateui test` in
-your application and `stateui repo test` for the examples in the StateUI
-checkout. Each command runs the files in its own project.
+## 4. The proof
 
-### In your application
+Write `Done when` as a test, and one more for the slip most likely here: the
+second press, the late answer, the empty field. Then:
 
-Copy the view and test linked at the top of a recipe into the same
-XCTest target with access to `StateUI` and `StateUITesting`. In an app
-created with `stateui new`, put both files in `Tests/`.
-
-From the project folder, list the suites, then list the tests in your
-suite. Replace `Desk` with the suite ID from the first command. This
-example runs the [ReviewDesk](review-desk.md) selection test.
+1. **See it fail.** Break the view on purpose, run the test, and read that it is
+   this one that fails, for this reason.
+2. **See it pass**, with the view mended.
+3. **Run the whole suite**, so what worked before still does.
 
 ```sh
 stateui test list
-stateui test list --suite Desk
-stateui test run --suite Desk --filter ReviewTests/testSelection
+stateui test run --suite Notes --filter SearchTests
+stateui test run --suite Notes
 ```
 
-Use `--filter ReviewTests` to run the whole class, or omit the filter
-to run the entire suite. If a name is ambiguous, use `--test-id` with
-the full ID from the second command. For example, the suite `Desk`
-contains tests from the module `DeskTests`.
+Read the line of each test, `passed` or `FAILED`, and that the names are the ones
+you meant. The command's exit status is zero only when all passed. A program
+asks for `--format json` and compares `selected` with the entries of `phases`.
+Lines in brackets, such as `[SUPERSEDED_RUN]`, are
+[the library's complaints](../interface/composition-and-identity.md#complaints):
+each is a slip, even where every test passes.
 
-```sh
-stateui test run --suite Desk --test-id DeskTests.ReviewTests/testSelection
+[Testing an application](../interface/testing.md) has the acts, the answers to a
+question or a request, and what a test cannot show.
+
+## 5. What to show
+
+An agent ends with a few lines a person can check without reading the code:
+
+```text
+The Notes page has a search field above the list.
+Proved: SearchTests/testTypingNarrows and testClearingBringsAllBack.
+        Both failed with the filter taken out, and pass now. 14 tests pass.
+Try:    stateui run --host appkit, then type "mi" and press the field's cross.
+Not checked: how it looks, and the iPhone.
+I assumed: capitals do not matter.
 ```
 
-When you move a recipe view into your application, make the test target
-depend on the shared UI module. Its view is internal by default. Import
-the module with `@testable import MyAppUI`, using your module's actual
-name, as in [HelloWorld](../../apps/HelloWorld/Tests/MainPageTests.swift).
+- **Not checked** is never empty: a test window
+  [shows no pixels](../interface/testing.md#what-a-test-window-cannot-show).
+- **I assumed** holds every answer the request did not give.
+- A platform the element does only in part is named, from the marks on its page.
 
-### In the StateUI checkout
+## 6. After a correction
 
-The recipes belong to the `testing` suite. Run the command on either
-recipe page to check one example, or select both classes by separating
-their names with a comma.
+The person says what they did, what they saw, and what they expected, and on
+which platform: *"I typed `mi` and cleared it; Milk is still alone. On the Mac."*
 
-```sh
-stateui repo test --suite testing --list
-stateui repo test --suite testing --filter ReviewTests,NoteReaderTests --format json
-```
+1. The agent writes that as a test and sees it fail **in the same way**. A test
+   that passes says the cause is elsewhere: a platform, a size, another order of
+   steps.
+2. It mends the view, not the test. An older test that now fails is a question
+   to the person: is that still wanted?
+3. What only the eye can judge, such as a color or a gap, gets no test. The
+   agent says so and names the step that shows it.
 
-### Check the result
+A correction that holds for the whole application, *"we always ask before
+deleting"*, goes into its `AGENTS.md`, so that nobody has to say it twice.
 
-Check the exit status and the test names beside `passed` or `FAILED`.
-For automation, add `--format json` to a filtered run. Compare
-`result.selected` with the IDs you intended to run and check the matching
-entries in `result.phases`. Every name in a filter must match.
+## The application's `AGENTS.md`
 
-Try the failure described in the recipe in a temporary copy. Rerun the
-same command there, check which assertion fails, then restore the code
-and run it again. For a shorter example,
-[test an empty draft](../interface/testing.md#run-a-test-in-your-application).
+`stateui new` and `stateui workspace create` write a section between
+`<!-- stateui:begin -->` and `<!-- stateui:end -->`: which StateUI the
+application builds with, where this page stands, and how to run a test. The tool
+renews that section when the library changes and touches nothing else, so write
+the application's own words, rules and decisions outside it.
 
-If a test fails unexpectedly, first check the identifier, the state owner and the
-[diagnostic](../interface/composition-and-identity.md#complaints).
-A test window can check state, events and identity without rendering
-native controls. It cannot supply native text measurements or perform a
-local drop between views that need measured frames. Keep the application
-behavior intact and record what still needs a device test.
+A workspace has one section for all its applications. A file without the two
+markers is left alone: to get the section, write both on lines of their own and
+run `stateui project library --checkout <path>`.
+
+## Recipes
+
+Each is a whole task: the request, what to choose and why, the code, the slip to
+avoid and what it looks like, and the test. Copy the view and its test into the
+application's `Tests/` and run them there.
+
+| Task | It shows |
+| --- | --- |
+| [Count what the user chose](review-desk.md) | the user's event beside the state both write |
+| [Put a heading over one page](note-reader.md) | what belongs to a page and what to the stack around it |
+| [Filter a list, its rows keeping their state](filtered-tasks.md) | a row's own state, lent to its control |
+| [Focus the first invalid field](validated-form.md) | a handle, and a test that does not hide the slip |
+| [Keep the detail tied to its record](record-detail.md) | selecting and opening, kept apart |
+| [Retry a failed request once](retry-page.md) | a second click, and an answer that comes late |
+
+When a view moves from `Tests/` into the application's `Sources/`, import the
+application's module in its test, `@testable import NotesUI`.

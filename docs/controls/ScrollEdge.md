@@ -10,6 +10,36 @@ Grid { ScrollView { Text("Messages") } }
     .scrollEdge(.hard, at: .top)
 ```
 
+## Rows under a bar
+
+`.scrollEdge` says how rows show where they pass under a bar or an [inset](SafeAreaInset.md):
+
+| Word | The rows |
+| --- | --- |
+| `.automatic`, unless said | end as the platform's own do: softly, or at a line |
+| `.hard` | are cut at the edge, along a line |
+| `.none` | show through as they are |
+
+```swift
+ScrollView {
+    VStack { ForEach(1...60) { Text("Row \($0)") } }
+}
+.ignoresSafeArea(.all)
+.safeAreaInset(edge: .top) {
+    Text("Today").font(.headline).padding(12)
+}
+.scrollEdge(.hard, at: .top)
+```
+
+Written on a `NavigationStack` it is every page's, on a page's content that page's own. It may come from a state,
+`.scrollEdge($edge)`. Nothing is drawn while nothing passes under, so a header needs no ground of its own.
+
+## Where platforms differ
+
+- A Mac keeps its own edge under a sidebar's bar, and GNOME's flat bars show their shadow whatever is asked.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits nothing: every member below is its own.
@@ -44,6 +74,15 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Slots/ScrollEdgeContract.swift`.
 
 ## ScrollEdge's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `edges` | `.scrollEdge(_:at:)` | `SafeAreaEdges` | The edges it names, the start and the end as its view lays out. |
+| `treatment` | `.scrollEdge(_:at:)` | `ScrollEdgeTreatment`: `.automatic`, `.hard`, `.none` | How rows passing them show. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

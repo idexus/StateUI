@@ -1,73 +1,68 @@
 # GTK host
 
-The GTK host renders a StateUI application with GTK 4 and libadwaita on
-Linux. It is Swift, in the application's own process, beside the application
-module and the library: it applies the typed sparse patches of the
-[host contract](../internals/host-contract.md) directly and calls GTK and libadwaita
-through their C API, with nothing beneath it in another language.
+The GTK host shows your application on Linux with GTK 4 and libadwaita, as
+GNOME's own applications look. The head that starts it is `Platforms/GTK`,
+which `stateui new` makes.
 
-It presents StateUI's controls, arrangements and pages over the runtime every
-host shares - the [platform contract](../platform-contract.md#control-creation) says
-which, member by member. Each page stands under a header bar of its own that
-slides with it, a sidebar beside the detail or over it in a narrow window,
-tabs selected by a switcher in a bar of its own beneath the header bar, as
-GNOME's applications stand. Opacity, sizes and transforms animate, a turn in
-depth included, a stack's children travel to their new places, and a child the
-tree hides fades out first. A layout paints its own box and cuts what it holds
-to it. It shows any other control's name in red where the control belongs, so
-a gap is visible rather than silent. It looks as the desktop's own
-applications do: libadwaita's widgets, and the light or dark style the desktop
-is set to.
+| You want to | Write |
+| --- | --- |
+| see what this machine lacks | `stateui doctor --host gtk` |
+| run the application | `stateui run --project apps/Notes --host gtk` |
+| find out why it crashed | `stateui run --project apps/Notes --host gtk --gdb` |
+| debug it | choose **GTK** in VS Code's status bar and press **F5** |
+| build a folder for release | `stateui package --project apps/Notes --host gtk` |
+| do it from a Mac | add `--device Ubuntu`, a guest's name ([Every host from one Mac](every-host-from-a-mac.md)) |
 
-```text
-lib/StateUI/StateUI.GTK/
-  Sources/StateUIGTK/        the host: its runtime, elements, registrations, layout and window
-  Sources/CStateUIGTK/       GTK's and libadwaita's headers, found by pkg-config, and GLib's flags
-                             by names every GLib resolves: the C module a head imports too
-  Testing/                   a package of its own: the host's suite, run by stateui repo test, in
-                             Tests/, and the driver every conformance run on GTK goes through
-apps/<App>/Platforms/GTK/
-  main.swift                 the application's GTK head
-  Host/                      what this host answers for the application
-  link-schemes               the schemes of the application's links, one a line, which its desktop entry takes
-```
+The other commands are [the same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
-The host builds on Linux, on arm64 or x64:
+Linux on arm64 or x64, with a desktop session to show the windows in. Of the
+Ubuntu releases, 26.04 or newer has the libraries.
 
-- Swift 6.4 from swift.org - for Debug, its `lldb-dap` has to start: a
-  toolchain's LLDB takes the Python library of the distribution it was built
-  for, so on another one install that library (a toolchain built for UBI 9
-  takes `libpython3.9`, `python39` from the AUR on Arch);
-- GTK 4.20 and libadwaita 1.5 or newer, with their headers and pkg-config -
-  on Ubuntu 26.04 or newer, `libgtk-4-dev` and `libadwaita-1-dev`;
-- gdk-pixbuf's SVG loader, through which GTK reads a vector picture -
-  `librsvg2-common`, which a desktop has and a minimal system may not; from
-  gdk-pixbuf 2.44, which reads pictures through glycin, glycin's loaders
-  (the `glycin` package on Arch);
-- WebKitGTK 6.0 with its headers - `libwebkitgtk-6.0-dev` on Ubuntu,
-  `webkitgtk-6.0` on Arch - for the web view's backend,
-  `lib/Backends/WebView.GTK`: an application showing a web view depends on it
-  from its GTK head and calls `GTKWebViewBackend.register()` before the host
-  runs, and the host's own tests register it to prove the web view;
-- a desktop session to show the windows in, the test suite's included.
+| What | On Ubuntu | On Arch |
+| --- | --- | --- |
+| Swift 6.4, from swift.org | [its installer](https://www.swift.org/install/linux/) | its build for UBI 9 |
+| GTK 4.20 or newer | `libgtk-4-dev` | `gtk4` |
+| libadwaita 1.7 or newer | `libadwaita-1-dev` | `libadwaita` |
+| libsoup 3, for an application's requests | `libsoup-3.0-dev` | `libsoup3` |
+| pkg-config | `pkg-config` | `pkgconf` |
+| what draws an SVG picture | `librsvg2-common` | `glycin` |
+| WebKitGTK 6.0, for a [WebView](../controls/WebView.md) alone | `libwebkitgtk-6.0-dev` | `webkitgtk-6.0` |
 
-On Ubuntu one command installs the packages of that list, with Git, which
-fetches Swift packages, and the libraries Swift links - the package lists
-updated first, as a new system's may name packages gone from the archive:
+On Ubuntu two commands install all of it but Swift, with Git and the libraries
+Swift links. The lists are updated first, since a new system's may name
+packages that are gone:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git gnupg2 libcurl4-openssl-dev libpython3-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev
+sudo apt-get install -y git gnupg2 libcurl4-openssl-dev libpython3-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev librsvg2-common libwebkitgtk-6.0-dev
 ```
+
+The debugger, the toolchain's `lldb-dap`, needs the Python of the distribution
+the toolchain was built for. On another one install that Python too: a
+toolchain for UBI 9 takes `libpython3.9`, `python39` from the AUR on Arch.
+`stateui doctor --host gtk` says what of this the machine has.
 
 ## The head
 
-An application's GTK head is an executable. Its `main` names the application
-and hands the thread to the host, under the application's reverse-DNS name;
-the host ends the process with the code GTK ended with - a start GTK refused
-fails it. The Gallery's head:
+A head is two statements. HelloWorld's, whole:
+
+```swift quote
+import HelloWorldUI
+import StateUI
+import StateUIGTK
+
+HelloWorldApp.register()
+GTKHost.run()
+```
+
+`register` names the application to the host; `run` hands GTK the thread and
+never returns: the process ends when the last window closes.
+
+What the application adds to the host stands between the two. The Gallery's
+head registers its own [controls, acts and
+events](#controls-acts-and-events-registered-in-swift) and the web view:
 
 ```swift listing gtk.md.head
 // Platforms/GTK/main.swift
@@ -89,93 +84,228 @@ GTKWebViewBackend.register()
 GTKHost.run()
 ```
 
-The identifier in the application's `stateui.json` - which the tool lays
-beside the program, and the host reads as it starts - is the one the desktop
-knows the application by, its entry and icon named by it; its name and
-version are what `app.info` tells. GTK keeps one instance of it: launched
-again, the running application brings its window forward.
+### A web view
 
-The trait `GTK` is what makes a build a GTK one: the head's own package,
-`Platforms/GTK`, makes the executable and enables the trait on the
-application, which defines the `GTK` compilation condition for every module of
-the application, and on `lib/StateUI.Head`, which brings the `StateUIGTK`
-host to the head. Swift written for this host alone stands under `#if GTK`.
+GTK ships no web engine, so the web view is a package apart, a backend. An
+application that shows one adds it to the head's `Platforms/GTK/Package.swift`
+and calls `GTKWebViewBackend.register()` before `run`; the paths are the
+Gallery's:
 
-A new application - **StateUI: New Application** in the editor, or
-`stateui new Notes` - has a GTK head,
-as HelloWorld does.
+```swift quote
+.package(name: "StateUIWebViewGTK", path: "../../../../lib/Backends/WebView.GTK"),
+```
+
+```swift quote
+.product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK"), "CGalleryOpenGL",
+```
+
+Without it the web view's name stands in red.
+
+## Running
+
+```bash
+stateui run --project apps/HelloWorld --host gtk
+```
+
+A run builds the head and installs it for you: GNOME knows an application by
+the entry and the icon of its identifier, so the tool writes both, in
+`~/.local/share/applications` and `~/.local/share/icons`. It then stops a copy
+still running and starts the new one. `stateui install --artifact <folder>`
+writes the entry for a build alone, from the folder `stateui build` names.
+
+With `--gdb` the application runs under gdb, and the stack of each GTK
+critical and of a crash is printed as it comes. The application goes on past a
+critical.
+
+## Debugging
+
+In VS Code, choose **GTK** and press **F5**. A breakpoint in your code, in
+StateUI or in the host holds from the first line.
+
+From a terminal, `--debugger` holds the head for the toolchain's `lldb-dap`
+and says where it listens. `--gdb` and `--debugger` do not go together:
+
+```bash
+stateui run --project apps/Notes --host gtk --debugger
+```
+
+## Packaging
+
+```bash
+stateui package --project apps/Notes --host gtk
+```
+
+lays the program, the StateUI libraries it links and its pictures in
+`artifacts/Notes/GTK`, built for this machine's architecture. It is **not
+ready** for:
+
+| For | What is left to do |
+| --- | --- |
+| a machine without the libraries | GTK, libadwaita, libsoup and WebKitGTK are the system's, and the Swift runtime is the toolchain's: the machine needs all of them |
+| a user expecting an installer | the tool makes a folder: no `.deb`, no Flatpak |
+| GNOME's overview | the folder holds no desktop entry and no icon; your package installs them |
+
+## What is GNOME's own
+
+**Windows.** `openWindow` opens a window beside the others. The application is
+one instance: started again, it brings its window forward. It ends with its
+last window.
+
+**The bar and the menus.** Each page has a header bar of its own, which slides
+with it. Tabs stand in a bar beneath it, and a sidebar beside the detail or,
+in a narrow window, over it. A page's `.menuBar` is the header bar's main menu
+([Toolbars and menus](../interface/toolbars-and-menus.md)).
+
+**A link of your own scheme**, `notes://note/7`, is a line in the head's
+`Platforms/GTK/link-schemes`, one scheme a line:
+
+```text
+notes
+```
+
+Add the file to the head's `exclude` ([Where each thing
+goes](README.md#where-each-thing-goes)). The entry a run installs takes the
+scheme, and the page hears the link with
+[`.onLinkOpened`](../interface/application-and-sessions.md#links-into-the-application).
+
+**Permissions**: an application outside a sandbox declares none.
+
+**The icon** is `Resources/AppIcon/appicon_gnome.svg`, named after the
+identifier in `stateui.json`. Give the application an identifier of its own
+before you share it: two with one identifier are one application to GNOME.
+Pictures are used as they are, SVG included.
+
+**Swift for this host alone** stands under `#if GTK`.
 
 ## Controls, acts, and events registered in Swift
 
-An application extends the host from its GTK head. Registrations run before
-`GTKHost.run`, on the main thread. Registering a contract or an act again
-replaces the earlier registration. Every registration is written against the
-application's own contracts, so they are `public`: the host lives in a module
-of its own and must see them. The Gallery's GTK halves are in
-`apps/Gallery/Platforms/GTK/Host/`.
+Write the element's contract and view first, with [Extending
+StateUI](../interface/extending.md#an-element-of-your-own); the words used
+below are explained [once for all hosts](README.md#a-control-an-act-and-an-event-of-your-own).
+The Gallery's native halves are in `apps/Gallery/Platforms/GTK/Host/`.
 
 ### A control
 
-A control of the application's own is an object that makes and holds the GTK
-widget it shows, a `GTKControl`; `StateUIControls.add` says which contract it
-realizes:
+On this host a control is a Swift object that makes and holds a GTK widget, a
+`GTKControl`:
 
 ```swift quote
-public static func add<Realized: ElementContract, Made: GTKControl>(
-    _ contract: Realized.Type,
-    create: @escaping @MainActor (ControlReports<Realized>) -> Made,
-    members: @MainActor (GTKRegistration<Realized, Made>) -> Void = { _ in })
-```
-
-- **`create`** makes the control once per element, and wires what it reports:
-  `reports.raise(Contract.member, values)` for an event of the element's own
-  or of a tier it wears, and `reports.report(property, value, as: event)` for
-  a value the USER changed.
-- **`members`** registers what the control takes: `property(_:_:)` hands a
-  value over as the type its contract declares, `nil` where it is no longer
-  described, and `declares(_:)` records an event the control raises.
-
-```swift listing gtk.md.control
-// Platforms/GTK/Host/TrafficLightWidget.swift
-extension TrafficLightWidget {
-    /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
-    /// reports, and `property` puts the described signal on it. Said once, before the application runs.
-    @MainActor
-    static func register() {
-        StateUIControls.add(TrafficLightContract.self, create: { reports -> TrafficLightWidget in
-            let light = TrafficLightWidget()
-            light.onLampTapped = { index in reports.raise(TrafficLightContract.lampTapped, index) }
-            return light
-        }) { light in
-            // Handed back typed - a TrafficSignal, not its number.
-            light.property(TrafficLightContract.signal) { control, signal in
-                control.signal = signal ?? .stop
-            }
-            light.declares(TrafficLightContract.lampTapped)
-        }
-    }
+@MainActor
+public protocol GTKControl: AnyObject {
+    /// The widget the control shows.
+    var widget: UnsafeMutablePointer<GtkWidget> { get }
 }
 ```
 
-The host places, sizes and shows the control's widget as it does its own -
-margins, alignment, opacity, gestures, frame reports - and measures it by the
-widget's own measure. A registered control is a leaf: it draws the children
-of a contract it names itself, as the next section says. A control that runs a
-loop of its own - the Gallery's `Cube3D`, a `GtkGLArea` drawing with OpenGL 3.3
-core through libepoxy - turns on its widget's tick callback, which GTK calls
-only while the widget is on screen, so nothing turns behind a page the user has
-left; a value changed while it is stopped still asks for the one frame it
-needs. The same `Cube3D` is drawn with Metal on AppKit: one declaration, each
-host drawing it in its own way.
+- Take the widget's floating reference as you make it, `g_object_ref_sink`,
+  and let go of it in `deinit`.
+- A C callback carries no context. Hand it the control as its data, and enter
+  the main actor in it with `MainActor.assumeIsolated`.
+- The host sizes the widget by GTK's own measure.
+
+The Gallery's traffic light - the object, then its registration:
+
+```swift listing InteropControlSample.GTK.swift
+// Platforms/GTK/Host/TrafficLightWidget.swift
+/// Three lamps in a housing, one lit at a time - a `GtkDrawingArea` that knows nothing of StateUI.
+///
+/// `register()`, at the end of this file, adds it for `TrafficLightContract`, and that registration is the whole
+/// bridge. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
+///
+/// A `GTKControl` is an object holding the widget it shows.
+@MainActor
+final class TrafficLightWidget: GTKControl {
+    let widget: UnsafeMutablePointer<GtkWidget>
+
+    /// A lamp was tapped; the argument is its index, top to bottom. The control does not switch itself: it reports,
+    /// and whoever owns the state decides.
+    var onLampTapped: ((Int) -> Void)?
+
+    /// Which lamp is lit.
+    var signal = TrafficSignal.stop {
+        didSet { if signal != oldValue { gtk_widget_queue_draw(widget) } }
+    }
+
+    private static let lampColors: [(red: Double, green: Double, blue: Double)] = [
+        (0.898, 0.282, 0.302), (0.961, 0.710, 0.275), (0.275, 0.706, 0.373),
+    ]
+    private static let lampSide = 44.0
+    private static let spacing = 10.0
+    private static let padding = 12.0
+
+    private let click: OpaquePointer
+
+    /// The housing and its three lamps, drawn by cairo, and one click gesture read by where it lands.
+    init() {
+        widget = gtk_drawing_area_new()
+        g_object_ref_sink(widget)
+        click = gtk_gesture_click_new()
+        let area = UnsafeMutablePointer<GtkDrawingArea>(OpaquePointer(widget))
+        gtk_drawing_area_set_content_width(area, Int32(Self.padding * 2 + Self.lampSide))
+        gtk_drawing_area_set_content_height(area, Int32(Self.padding * 2 + Self.lampSide * 3 + Self.spacing * 2))
+
+        // A C callback carries no context: the control rides along as its data, and lives as long as the widget.
+        let me = Unmanaged.passUnretained(self).toOpaque()
+        gtk_drawing_area_set_draw_func(area, { _, cairo, width, height, data in
+            nonisolated(unsafe) let cairo = cairo
+            MainActor.assumeIsolated {
+                Unmanaged<TrafficLightWidget>.fromOpaque(data!).takeUnretainedValue()
+                    .draw(cairo, width: Double(width), height: Double(height))
+            }
+        }, me, nil)
+
+        let released: @convention(c) (OpaquePointer?, Int32, Double, Double, gpointer?) -> Void = { _, _, x, y, data in
+            MainActor.assumeIsolated {
+                Unmanaged<TrafficLightWidget>.fromOpaque(data!).takeUnretainedValue().clicked(x: x, y: y)
+            }
+        }
+        g_signal_connect_data(
+            UnsafeMutableRawPointer(click), "released", unsafeBitCast(released, to: GCallback.self), me, nil,
+            GConnectFlags(rawValue: 0))
+        gtk_widget_add_controller(widget, click)
+    }
+
+    extension TrafficLightWidget {
+        /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
+        /// reports, and `property` puts the described signal on it. Said once, before the application runs.
+        @MainActor
+        static func register() {
+            StateUIControls.add(TrafficLightContract.self, create: { reports -> TrafficLightWidget in
+                let light = TrafficLightWidget()
+                light.onLampTapped = { index in reports.raise(TrafficLightContract.lampTapped, index) }
+                return light
+            }) { light in
+                // Handed back typed - a TrafficSignal, not its number.
+                light.property(TrafficLightContract.signal) { control, signal in
+                    control.signal = signal ?? .stop
+                }
+                light.declares(TrafficLightContract.lampTapped)
+            }
+        }
+    }
+```
+
+The listing leaves out the drawing, the click and the `deinit`; the whole file
+is `apps/Gallery/Platforms/GTK/Host/TrafficLightWidget.swift`. Its `deinit`
+reads:
+
+```swift quote
+isolated deinit {
+    gtk_drawing_area_set_draw_func(UnsafeMutablePointer<GtkDrawingArea>(OpaquePointer(widget)), nil, nil, nil)
+    gtk_widget_remove_controller(widget, click)
+    g_object_unref(widget)
+}
+```
+
+A widget that draws with the GPU is registered the same way: the Gallery's
+`Cube3D` is a `GtkGLArea` turned by its tick callback, which GTK calls only
+while the widget is on screen.
 
 ### Properties taken together
 
-A control that must take properties together - a rating bar its stars and
-its rating, a web view its agent before its page - names them with `applies`,
-and is handed them whole whenever any of them changes: each as the type its
-contract declares, and whether it changed (`ControlValues`). Each `property`
-alone comes in no promised order. The Gallery's rating bar also reports the
-rating the user taps, with `reports.report`:
+A rating stands within the bar's stars, whichever of the two changed, so the
+Gallery's rating bar takes both at once. It also reports the rating the user
+taps:
 
 ```swift listing gtk.md.applies
 // Platforms/GTK/Host/RatingBarWidget.swift
@@ -199,46 +329,26 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarWidget
 
 ### Children a control draws
 
-A control may draw the children of one contract itself - a map draws its markers.
-`children` names their contract and what of each the control realizes, and hands
-it every such child, in the tree's order, whenever the element's children
-change: one added, moved, taken away, or given another value. A child is a
-`ControlChild` - its values read as the types its contract declares, and its own
-`reports` to raise its events on it - and stays the same child for as long as
-it lives, so the control keeps what it drew for one by it. Such a child has no
-widget of its own. The Gallery's [Web](web.md#children-a-control-draws) and
-[Android](android.md#children-a-control-draws) heads register a map this way.
-
-A library element a host does not realize - a `Map` where the platform has no
-map of its own - is registered the same way, with the provider and the key it
-needs.
-
-This host leaves `Map` and its `MapMarker` to the application: the platform has
-no map of its own, and a map needs a provider and its key, so the host makes
-neither (`byApplication` in `GTKRealization.swift`), and the
-[platform contract](../platform-contract.md#reading-the-matrix) marks them 🧩.
-What the user sees there is the application's own registration. The
-`WebView` is a backend, as [Requirements](#requirements) says: the GTK head's
-manifest, `Platforms/GTK/Package.swift`, depends on the package
-`lib/Backends/WebView.GTK` by its path from the head and its executable on that
-package's `StateUIWebViewGTK`, and the head calls
-`GTKWebViewBackend.register()` before `GTKHost.run`, as the Gallery's does. Until then the host realizes no web view.
+`children` hands a control the children it draws itself, as a map draws its
+markers. GTK has no map of its own, so a [Map](../controls/Map.md) is the
+application's here: until the head registers one, the map's name stands in
+red. The Gallery registers a map on
+[Android](android.md#children-a-control-draws) and on
+[the Web](web.md#children-a-control-draws); on Linux it is registered the same
+way.
 
 ### GTK from a head
 
-A head calls GTK through `CStateUIGTK`, the host's C module, imported beside
-`StateUIGTK`: GTK 4's and libadwaita's headers as Swift imports them, and
-GLib's flags under `STATEUI_` names every GLib resolves. From 2.86 GLib marks
-its flags as flag enumerations, which Swift imports as option sets naming their
-members itself, so `G_SIGNAL_MATCH_DATA` is no name a head can count on and
-`STATEUI_SIGNAL_MATCH_DATA` is. The module is part of what the host offers a
-head, and its header says what it holds.
+A head calls GTK through `CStateUIGTK`, imported beside `StateUIGTK`: GTK's and
+libadwaita's own C functions. GLib's flags have names of their own there,
+`STATEUI_SIGNAL_MATCH_DATA` for `G_SIGNAL_MATCH_DATA`, which build with every
+GLib; GLib's own are imported in two ways, by its release.
 
 ### An act
 
-`StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one on the application's own element, handed
-that element's control:
+A performer is handed what the act's contract declares and answers what it
+declares. It runs on the main thread and may await. One on a control is handed
+that control:
 
 ```swift listing gtk.md.acts
 // Platforms/GTK/Host/GalleryActs.swift
@@ -256,17 +366,15 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
 }
 ```
 
-A performer runs on the main thread, and may await, the call answered once it
-returns. Its arguments and answer
-are the act's own types; a call carrying anything else fails with the reason. A thrown error
-fails the act, and so does an act naming no element; an act nobody registered is
-refused by name.
+The application calls both as [Extending
+StateUI](../interface/extending.md#host-extension-actions) shows. What a
+performer throws, the call throws, as `StateUIError.notPerformed` with the
+reason.
 
 ### An event without a control
 
-`StateUIEvents.raise` pushes an event of the application's that belongs to no
-element, from any thread; `StateUIEvents.declares` declares it before the host
-runs, so a handler listening for one no source raises is told so.
+Declare the event where its source is wired, and raise it as the platform
+reports - here the battery, as UPower tells it:
 
 ```swift listing gtk.md.event
 // Platforms/GTK/Host/GalleryEventSources.swift
@@ -299,84 +407,6 @@ private static func report() {
 }
 ```
 
-## Running
-
-```bash
-stateui run --project apps/HelloWorld --host gtk
-stateui run --project apps/HelloWorld --host gtk --gdb
-```
-
-`stateui run` builds the head, installs it for the user, stops a running
-copy and starts it, its output in the terminal; Ctrl+C ends it. A build
-publishes the head beside its libraries and its pictures; installing writes
-what the desktop shows the application by: its icon,
-`Resources/AppIcon/appicon_gnome.svg`, and an entry starting that build,
-both named by the application's ID, in `~/.local/share/icons` and
-`~/.local/share/applications` - `stateui install --artifact <folder>` writes
-them for a build alone. GNOME finds a window's icon through that entry.
-`--configuration release` builds the optimized head; `--gdb` runs it
-under gdb, the stack of every GTK critical and of a crash said as it comes,
-the application going on past a critical, the run ending with its status;
-`--debugger` holds it for LLDB, saying the commands that reach it. Every `STATEUI_` variable of the
-shell that runs it - `STATEUI_TALLY=1`, `STATEUI_INSPECT=1` - reaches the
-application.
-
-In VS Code, with **GTK** chosen in the status bar, **StateUI: Debug** has the
-tool build and install the head and starts it under `lldb-dap`, so a
-breakpoint in the application's Swift holds from the first line.
-
-## Packaging
-
-```bash
-stateui package --project apps/Gallery --host gtk
-```
-
-`stateui package` builds an application's head for release and lays it in
-`--output`, else `artifacts/<application>/GTK`, made anew: the head, the
-StateUI libraries it links, and its pictures in `Images/`. It lays nothing the
-system provides - GTK, libadwaita, WebKitGTK: the machine that runs the folder
-has them installed. **StateUI: Package** in the editor does so for the
-application chosen, and lays the head in `artifacts/<application>/GTK` of the
-application's workspace - the folder of the stateui-workspace.json listing it,
-a checkout's or a project group's.
-
-## Testing
-
-```bash
-stateui repo test --suite host:gtk
-stateui repo test --suite host:gtk --filter GTKConformanceTests/testButton
-```
-
-The suite is XCTest. GTK's widgets stand on the test thread with no main loop
-running: the suite starts libadwaita once, registers an application for its
-windows, and turns GLib's loop itself where GTK lays out and draws. The
-windows open on the desktop's display, so the suite runs in a desktop
-session. Unfiltered, the foundation's own Linux tests run first, and the
-host's facade and its web view's backend are held to their API records last.
-
-The suite runs the conformance families too, one test a family -
-`GTKConformanceTests/testButton` - with the web view's backend registered.
-On Wayland an application owns the selection and the clipboard only while a
-window of its is active: a selection made, or words put on the clipboard,
-before its window first comes active are lost as it does, in a GTK
-application of any kind. So a case of the families writing either - TextInput
-and Application - waits until its window is active, at most three seconds.
-A run holds what it says to `lib/StateUI/exports/`: what the host declares to
-`gtk.txt`, and each family's verdicts to `marks/gtk/<Family>.txt`; a run that
-says otherwise fails. `stateui repo conformance run --host gtk --record` writes them instead
-- `--all` every family and what the host declares, `--changed` the families
-whose verdicts stand at another revision or at none, `--family <name>` the
-ones named - each verdict file under the revision its family stands at in
-`lib/StateUI/StateUI.Conformance/revisions.txt`, then renders the
-[platform contract](../platform-contract.md#reading-the-matrix) and
-[the control dictionary](../controls/README.md) from them;
-`stateui repo conformance status --host gtk` says where they stand, and
-`stateui repo api record --host gtk` writes the API records:
-
-```bash
-stateui repo conformance run --host gtk --all --record
-stateui repo conformance run --host gtk --changed --record
-```
-
-In the editor, with GTK chosen, **StateUI: Conformance - Rebuild all**
-and **Rebuild changed** run the same.
+A raise nobody listens to is nothing wrong, so wire the source always. The
+application hears it with `.onHostEvent`
+([Host-extension events](../interface/extending.md#host-extension-events)).

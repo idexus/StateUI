@@ -21,6 +21,95 @@ Grid {
 .columnSpacing(12)
 ```
 
+## Rows and columns
+
+A grid names its rows and columns, and each child the cell it stands in. A row or a column left out is the first:
+
+```swift
+@State var name = ""
+@State var city = ""
+
+Grid {
+    Text("Name")
+    TextField($name).gridColumn(1)
+    Text("City").gridRow(1)
+    TextField($city).gridRow(1).gridColumn(1)
+    Button("Save") { name = "" }
+        .gridRow(2)
+        .gridColumnSpan(2)
+}
+.rows(.automatic(count: 3))
+.columns(.automatic, .fill)
+.rowSpacing(8)
+.columnSpacing(12)
+```
+
+| Length | Takes |
+| --- | --- |
+| `.automatic` | what its content needs |
+| `.fixed(80)` | 80 units |
+| `.fill` | a share of what is left |
+| `.proportional(2)` | two shares of it |
+
+Each takes `count:` for several alike: `.columns(.fill(count: 3))`. A row nobody defines is a `.fill`: two rows of
+children and no `.rows` halve the grid's height, so write `.rows(.automatic(count: 2))` for rows as tall as their content. A list
+worked out as the program runs is taken too, `.columns(widths.map { .fixed($0) })`; each entry is a `GridTracks`.
+
+## A page: a bar, content, a footer
+
+The most used grid is one column where the middle fills:
+
+```swift
+@State var chosen: String? = nil
+
+Grid {
+    Text("Inbox").font(.title).padding(12)
+    ItemsView(["Anna", "Jan", "Ola"]) { Text($0).padding(12) }
+        .selection($chosen)
+        .gridRow(1)
+    Text(chosen ?? "Nothing chosen").padding(12).gridRow(2)
+}
+.rows(.automatic, .fill, .automatic)
+```
+
+A list and a web view have no height of their own, so the `.fill` row is what gives them one.
+
+## From data, and as the width changes
+
+Tracks and cells are values, so they may be worked out; the same children travel to their new cells:
+
+```swift
+struct Tiles: View {
+    @State private var columns = 2
+    private let colors: [Color] = [.tomato, .gold, .teal, .steelBlue, .indigo, .orange]
+
+    var body: some View {
+        Grid {
+            ForEach(0..<colors.count) { index in
+                Rectangle()
+                    .fill(colors[index])
+                    .cornerRadius(8)
+                    .gridRow(index / columns)
+                    .gridColumn(index % columns)
+            }
+        }
+        .columns(.fill(count: columns))
+        .rows(.fixed(60, count: (colors.count + columns - 1) / columns))
+        .rowSpacing(8)
+        .columnSpacing(8)
+        .samples(\.layoutFrame.width) { width in
+            let fits = max(1, Int(width / 140))
+            if fits != columns { columns = fits }
+        }
+    }
+}
+```
+
+Many items in columns are an [ItemsView](ItemsView.md) of `.grid(minimumItemWidth:spacing:)`, which builds only those in
+sight. Two children in one cell lie one over another, the later on top unless `.zIndex` says otherwise.
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -54,6 +143,17 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/GridContract.swift`.
 
 ## Grid's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `columnSpacing` | `.columnSpacing(_:)` | `Double` | The gap between one column and the next, in device units. |
+| `columns` | `.columns(_:)` | `[GridLength]`: `.automatic`, `.fixed(_:)`, `.proportional(_:)` | How wide each column is, one length per column. |
+| `rowSpacing` | `.rowSpacing(_:)` | `Double` | The gap between one row and the next, in device units. |
+| `rows` | `.rows(_:)` | `[GridLength]`: `.automatic`, `.fixed(_:)`, `.proportional(_:)` | How tall each row is, one length per row. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

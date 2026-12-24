@@ -16,6 +16,27 @@ Text("Report.pdf")
     }
 ```
 
+## A line in a menu
+
+A `Separator` parts the entries before it from those after. One at the start, at the end or right after another is not
+drawn, so an entry that is hidden leaves no stray line:
+
+```swift
+@State var chosen = ""
+@State var canDelete = false
+
+Text(chosen)
+    .contextMenu {
+        Button("Open") { chosen = "open" }
+        Separator()
+        if canDelete {
+            Button("Delete") { chosen = "delete" }
+        }
+    }
+```
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits nothing: every member below is its own.

@@ -88,6 +88,34 @@ final class ControlDictionaryTests: XCTestCase {
         }
     }
 
+    /// What is said by hand of how a member is written names a member there is.
+    func testAMemberWrittenByAnotherRoadIsAMember() {
+        let kinds = ControlDictionary.memberKinds()
+        for key in ControlDictionary.writtenByAnotherRoad.keys {
+            let named = key.split(separator: ".").map(String.init)
+            XCTAssertNotNil(kinds[named[0]]?[named[1]], "\(key) is no member")
+        }
+    }
+
+    /// Every element's page and every tier's says how it is used, with an example of its own, but for the parts no application
+    /// writes.
+    func testEveryElementHasAGuide() {
+        let guides = Dictionary(uniqueKeysWithValues: ControlDictionary.guides.map { (ObjectIdentifier($0.contract), $0.text) })
+        let unguided = Set(ControlDictionary.unguided.map(ObjectIdentifier.init))
+
+        for element in LibraryContracts.all where !unguided.contains(ObjectIdentifier(element)) {
+            guard let guide = guides[ObjectIdentifier(element)] else {
+                XCTFail("\(element.name) has no guide under Support/Guides: say what it is for and what can be done with it")
+                continue
+            }
+            XCTAssertTrue(guide.hasPrefix("## "), "\(element.name)'s guide begins with a heading")
+            XCTAssertTrue(guide.contains("```swift\n"), "\(element.name)'s guide shows no example")
+        }
+        for element in ControlDictionary.unguided {
+            XCTAssertNil(guides[ObjectIdentifier(element)], "\(element.name) has a guide and is said to need none")
+        }
+    }
+
     /// The index and the platform contract carry the rendered tables, each
     /// between its markers.
     func testTheIndexAndThePlatformContractCarryTheRenderedTables() throws {

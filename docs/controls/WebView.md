@@ -19,6 +19,110 @@ Grid {
 .rows(.automatic, .fill)
 ```
 
+## A page, or a document of your own
+
+```swift
+VStack {
+    WebView("https://example.com")
+        .height(300)
+    WebView(html: "<h1>Offline</h1><p>Written in place.</p>")
+        .height(120)
+}
+```
+
+A document's relative links resolve against the address beside it, `WebView(html: page, baseAddress:
+"https://example.com/")`; without one, Android shows a document of at most 2 MB. The page scrolls itself, so give it a room of its own - a
+grid's `.fill` row - and never a place inside a `ScrollView`.
+
+## Back, forward, reload
+
+What the view is told is a call through its handle; whether there is a page behind arrives in a state:
+
+```swift
+struct Browser: View {
+    @State private var browser = Control<WebView>()
+    @State private var back = false
+    @State private var forward = false
+
+    var body: some View {
+        Grid {
+            HStack {
+                Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
+                    .isEnabled(back)
+                Button("Forward", policy: .ignoreWhileRunning) { try await browser.goForward() }
+                    .isEnabled(forward)
+                Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
+            }
+            .spacing(8)
+            WebView("https://example.com")
+                .canGoBack(into: $back)
+                .canGoForward(into: $forward)
+                .control(browser)
+                .gridRow(1)
+        }
+        .rows(.automatic, .fill)
+    }
+}
+```
+
+## Following it, and asking it
+
+`.onNavigating` is given a `WebNavigation`: the `address` it goes to and why, its `kind` - a new page, back, forward, the
+page again. `.onNavigated` is given a `WebNavigationEnd` with the `result` as well: `.success` is a page on screen,
+anything else is not. `.onProcessTerminated` says that the page's process died, which `reload()` brings back. A script answers as text - words as they are, a number as it is written, anything else
+as JSON, and an empty string for no value:
+
+```swift
+struct Reader: View {
+    @State private var page = Control<WebView>()
+    @State private var loading = false
+    @State private var title = ""
+
+    var body: some View {
+        Grid {
+            HStack {
+                Text(title)
+                Spinner($loading)
+                Button("Title", policy: .ignoreWhileRunning) {
+                    title = try await page.evaluateJavaScript("document.title")
+                }
+            }
+            WebView("https://example.com")
+                .onNavigating { _ in loading = true }
+                .onNavigated { _ in loading = false }
+                .control(page)
+                .gridRow(1)
+        }
+        .rows(.automatic, .fill)
+    }
+}
+```
+
+To open an address in the user's own browser write a [Link](Link.md), or `application.launch`. `.userAgent(_:)` is the
+name the view gives a server that answers by client.
+
+## What the head needs
+
+The engine is the platform's own where it ships one. Windows and Linux do not, so there it is a package apart: an
+application that shows no web page carries no engine, and one that does adds it.
+
+| Platform | Add |
+| --- | --- |
+| Mac, iPhone, iPad, Web | nothing |
+| Android | the permission `INTERNET` in the manifest ([Android](../hosts/android.md)) |
+| Windows | the package `StateUIWebViewWinUI`, and `WinUIWebViewBackend.register()` before the host runs ([WinUI](../hosts/winui.md#a-web-view)) |
+| GNOME | the package `StateUIWebViewGTK`, and `GTKWebViewBackend.register()` before the host runs ([GTK](../hosts/gtk.md#a-web-view)) |
+
+Without the package the view's name stands in red in its place, and the log says the host realizes no `WebView`. Without
+the permission the view stays empty.
+
+## Where platforms differ
+
+- On the Web it is a frame: the browser tells nothing of a page from another site, and takes no `.userAgent`.
+- Windows gives the user's hand to the page alone: no tap or swipe is heard on the view.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -52,6 +156,24 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/WebViewContract.swift`.
 
 ## WebView's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `canGoBackChanged` | `.canGoBack(into:)` | `Bool` | Whether there is a page behind this one changed, to the value it carries. |
+| `canGoForwardChanged` | `.canGoForward(into:)` | `Bool` | Whether there is a page ahead of this one changed, to the value it carries. |
+| `evaluateJavaScript` | `handle.evaluateJavaScript(_:)` | `(String) -> String?` | Runs JavaScript in the page, answering what it evaluated to, as text. |
+| `goBack` | `handle.goBack()` | `() -> Void` | Steps back through the page's history. |
+| `goForward` | `handle.goForward()` | `() -> Void` | Steps forward through the page's history. |
+| `navigated` | `.onNavigated` | `(WebNavigationResult, WebNavigationKind, String)` | A navigation finished: how it ended, why it happened, and where it went. |
+| `navigating` | `.onNavigating` | `(WebNavigationKind, String)` | A navigation started: why, and where it is going. |
+| `processTerminated` | `.onProcessTerminated` |  | The platform's web process died under the view. |
+| `reload` | `handle.reload()` | `() -> Void` | Loads the page again. |
+| `source` | in the initializer | `WebViewSource` | The page it shows: fetched from an address, or written here. |
+| `userAgent` | `.userAgent(_:)` | `String` | What the view calls itself to the server it asks. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

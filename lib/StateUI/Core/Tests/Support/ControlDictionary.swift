@@ -219,6 +219,7 @@ struct ControlDictionary {
             pages["tiers/\(tier.name).md"] = page(ofTier: tier)
         }
 
+        pages.merge((try? Self.compositionPages()) ?? [:]) { element, _ in element }
         return pages
     }
 
@@ -269,7 +270,10 @@ struct ControlDictionary {
         }
 
         var tables = ["## \(name)'s own members", ""]
-        tables += element.members.isEmpty ? ["\(name) declares no members of its own."] : table(of: element, tier: nil)
+        tables += element.members.isEmpty
+            ? ["\(name) declares no members of its own."]
+            : (Self.madeByTheLibrary.contains(name) ? [] : ((try? writtenTable(of: element)) ?? []) + ["", "How far each platform takes them:", ""])
+                + table(of: element, tier: nil)
         tables.append("")
         for tier in worn {
             tables += ["## From [\(tier.name)](tiers/\(tier.name).md)", "", Self.firstSentence(doc(of: tier)), ""]
@@ -327,7 +331,7 @@ struct ControlDictionary {
         let wearers = elements.filter { element in
             element.worn.contains { ObjectIdentifier($0) == ObjectIdentifier(tier) }
         }
-        var body = [Self.rendered, "", "# \(tier.name)", "", doc(of: tier), ""] + Self.exampleBlock(of: tier)
+        var body = [Self.rendered, "", "# \(tier.name)", "", doc(of: tier), ""] + Self.exampleBlock(of: tier) + Self.guideBlock(of: tier)
 
         if !tier.tiers.isEmpty {
             body += ["Wears: " + tier.tiers.map { "[\($0.name)](\($0.name).md)" }.joined(separator: " · "), ""]
@@ -337,10 +341,8 @@ struct ControlDictionary {
             "Worn by: " + wearers.map { "[\($0.name)](../\($0.name).md)" }.joined(separator: " · "), "",
             "Declared in `lib/StateUI/Core/Sources/\(declared[ObjectIdentifier(tier)] ?? "")`.", "",
             "How each of them realizes these members is on its own page.", "",
-            "| Member | Kind | Value | Layer |",
-            "| --- | --- | --- | --- |",
         ]
-        body += tier.members.map { "| " + describe($0).joined(separator: " | ") + " |" }
+        body += (try? writtenTable(of: tier)) ?? []
 
         return Self.ending(body)
     }

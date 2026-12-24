@@ -1,91 +1,58 @@
 # WinUI host
 
-The WinUI host renders a StateUI application with WinUI 3 on Windows. It is
-Swift, in the application's own process, beside the application module and the
-library: it applies the typed sparse patches of the
-[host contract](../internals/host-contract.md) directly and calls WinUI through a C++/WinRT
-relay behind plain C functions.
+The WinUI host shows your application on Windows with WinUI 3's own controls.
+The head that starts it is `Platforms/WinUI`, which `stateui new` makes.
 
-A window stands as a Windows application's does: its content under WinUI's
-`TitleBar` over a Mica backdrop, the title bar carrying the visible page's
-title, the way back, the sidebar's toggle and the page's actions. A
-`NavigationStack` shows its top page; a `SidebarView`'s sidebar stands in
-WinUI's navigation pane, beside the detail in a wide window and over it in a
-narrow one; a `TabView`'s tabs stand beneath the title bar.
+| You want to | Write |
+| --- | --- |
+| see what this machine lacks | `stateui doctor --host winui` |
+| run the application | `stateui run --project apps\Notes --host winui` |
+| debug it | choose **WinUI** in VS Code's status bar and press **F5** |
+| build a folder to give to others | `stateui package --project apps\Notes --host winui` |
+| do it from a Mac | add `--device "Windows 11"`, a guest's name ([Every host from one Mac](every-host-from-a-mac.md)) |
 
-It presents StateUI's controls, arrangements and pages over the runtime every
-host shares - the [platform contract](../platform-contract.md#control-creation) says
-which, member by member. A layout paints its box - its background,
-outline and shape - and cuts what it holds to it; a scroller reports where the
-user moved it on the display's frames and moves where its state says; a state's channel moves every control
-tied to it on the display's frames, a property's transition and a layout's
-children animate, a custom layout's placement run stands and draws a ZStack's
-children, and a user who turns Windows' animation effects off sees
-everything arrive at once. Any other control shows
-its name in red where it belongs, so a gap is visible rather than silent.
-
-```text
-lib/StateUI/StateUI.WinUI/
-  Sources/StateUIWinUI/      the host: its runtime, elements, registrations, layout and window
-  Sources/CStateUIWinUI/     the relay: C++/WinRT behind the C functions its header declares
-  Testing/                   a package of its own: the host's suite, run by stateui repo test, in
-                             Tests/, and the driver every conformance run on WinUI goes through
-lib/Backends/WebView.WinUI/
-  Packaging/runtime.txt      what the web view's backend lays beside an application depending on it
-apps/<App>/Platforms/WinUI/
-  main.swift                 the application's WinUI head
-  Host/                      what this host answers for the application
-  Relay/                     its C++/WinRT relay, a target of its manifest, where it has one
-```
+The other commands are [the same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
-The host builds on Windows 10 1809 or newer, on arm64 or x64:
+Windows 10 1809 or newer, on arm64 or x64:
 
-- Swift 6.4 from swift.org, `swift-6.4.2-RELEASE` - for Debug, its `lldb-dap`
-  loads the Python the installer lays beside the toolchain, which
-  `lldb-dap --check-python` names;
-- Visual Studio 2026 with the C++ tools for the machine's architecture, and
-  the Windows SDK 10.0.26100;
-- nothing else to install: the stateui tool fetches C++/WinRT, the Windows
-  App SDK and the WebView2 SDK from nuget.org the first time, each checked
-  against nuget.org's own hash, and generates the C++/WinRT projection the
-  relay includes.
+- swift.org's Swift 6.4.2 toolchain, `swift-6.4.2-RELEASE`, with the Python its
+  installer lays beside it, which the debugger loads;
+- Visual Studio 2026 with *Desktop development with C++* for the machine's
+  architecture, and the Windows SDK 10.0.26100;
+- for a [WebView](../controls/WebView.md) alone, the WebView2 runtime, which
+  Windows 11 has.
 
-The web view is a backend, `lib/Backends/WebView.WinUI` - WinUI's `WebView2`
-over the system's WebView2 runtime, which WinUI does not ship: an application
-showing a web view depends on it from its WinUI head and calls
-`WinUIWebViewBackend.register()` before the host runs.
+The tool fetches the Windows App SDK, C++/WinRT and the WebView2 SDK itself,
+the first time it builds. `stateui doctor --host winui` says what of this the
+machine has.
 
-## Architectures and a deployed head
-
-A head is built for the machine's own architecture. An ARM64 machine builds
-an x64 head too, which Windows runs emulated: `--architecture x86_64` builds
-it in a scratch folder of its own and lays the x64 Swift runtime beside it,
-from the merge module the Swift installer keeps in its `Redistributables`.
-`stateui package` - **StateUI: Package** in the editor - builds a head for
-release and lays it in a folder of its own with StateUI, the Windows App SDK
-and the Swift and C++ runtimes of its architecture: a folder that runs on a
-Windows machine with nothing of them installed. The editor lays it in
-`artifacts\<application>\WinUI\<architecture>` of the application's
-workspace, asking on an ARM64 machine whether for ARM64 or x64. A debugger
-here follows the machine's own architecture alone.
-
-```powershell
-stateui package --project apps\Gallery --host winui --architecture x86_64 --output artifacts\Gallery\WinUI\x64
-```
-
-A backend whose engine needs files beside an application - the web view's,
-WebView2's component and loader - declares them in its
-`Packaging/runtime.txt`, a line a file: the NuGet package, its path there
-(`{architecture}` for `arm64` or `x64`), and its path beside the
-application. Only an application depending on the backend gets them.
+**Keep the application near the root of a drive**, such as `C:\src\Notes`.
+Under a deep path the Swift compiler stops with *the filename or extension is
+too long*.
 
 ## The head
 
-An application's WinUI head is an executable. Its `main` names the
-application and hands the thread to the host; the host ends the process with
-the code WinUI ended with - a start that failed fails it. The Gallery's head:
+A head is two statements. HelloWorld's, whole:
+
+```swift quote
+import HelloWorldUI
+import StateUI
+import StateUIWinUI
+
+HelloWorldApp.register()
+WinUIHost.run()
+```
+
+`register` names the application to the host; `run` hands WinUI the thread and
+never returns: the process ends when the last window closes. The program opens
+no console of its own, and started from a terminal it writes there.
+
+What the application adds to the host stands between the two. The Gallery's
+head registers its own [controls, acts and
+events](#controls-acts-and-events-registered-in-swift), the web view, and the
+scheme of its links:
 
 ```swift listing winui.md.head
 // Platforms/WinUI/main.swift
@@ -108,63 +75,167 @@ WinUIWebViewBackend.register()
 WinUIHost.run(linkSchemes: ["stateui-gallery"])
 ```
 
-The application's `stateui.json` - which the tool lays beside the program,
-and the host reads as it starts - gives its identifier, name, version and
-build, which `app.info` tells.
+### A web view
 
-The trait `WinUI` is what makes a build a WinUI one: the head's own package,
-`Platforms/WinUI`, makes the executable and enables the trait on the
-application, which defines the `WINUI` compilation condition for every module
-of the application, and on `lib/StateUI.Head`, which brings the `StateUIWinUI`
-host to the head.
-The executable links as a windowed application - `/SUBSYSTEM:WINDOWS` with `/ENTRY:mainCRTStartup` -
-so started by itself it opens no console; started from a terminal it writes
-there. Swift written for this host
-alone stands under `#if WINUI`.
+WinUI ships no web engine of its own, so the web view is a package apart, a
+backend. An application that shows one adds it to the head's
+`Platforms/WinUI/Package.swift` and calls `WinUIWebViewBackend.register()`
+before `run`; the paths are the Gallery's:
 
-A new application made in `apps/` - `stateui new Notes` - has a WinUI
-head, as HelloWorld does.
+```swift quote
+.package(name: "StateUIWebViewWinUI", path: "../../../../lib/Backends/WebView.WinUI"),
+```
+
+```swift quote
+.product(name: "StateUIWebViewWinUI", package: "StateUIWebViewWinUI"), "CGalleryWinUI",
+```
+
+Without it the web view's name stands in red.
+
+## Running
+
+```powershell
+stateui run --project apps\HelloWorld --host winui
+stateui run --project apps\HelloWorld --host winui --architecture x86_64
+```
+
+A copy of the application still running is stopped first, as it holds its own
+program. An ARM64 machine builds and runs an x64 head too, emulated.
+
+## Debugging
+
+In VS Code, choose **WinUI** and press **F5**. A breakpoint in your code, in
+StateUI or in the host holds from the first line.
+
+From a terminal, `--debugger` holds the head for the toolchain's `lldb-dap`
+and says where it listens:
+
+```powershell
+stateui run --project apps\Notes --host winui --debugger
+```
+
+A debugger follows the machine's own architecture alone, so an x64 head on an
+ARM64 machine runs without one.
+
+## Packaging
+
+```powershell
+stateui package --project apps\Notes --host winui
+stateui package --project apps\Notes --host winui --architecture x86_64 --output artifacts\Notes\WinUI\x64
+```
+
+lays a folder that runs on a Windows machine with nothing installed: the
+program, StateUI, the Windows App SDK, the Swift and C++ runtimes of its
+architecture, and the pictures. It stands in `artifacts\Notes\WinUI`, whatever
+the architecture, so name an `--output` for each when you make two; **StateUI:
+Package** in VS Code gives each its own folder. The folder is **not ready**
+for:
+
+| For | What is left to do |
+| --- | --- |
+| a user expecting an installer | the tool makes a folder: no installer, no MSIX, no entry in the Start menu |
+| a machine that trusts signed programs alone | nothing in the folder is signed by you: sign it with your certificate |
+| a web view on Windows 10 | the WebView2 runtime has to stand on that machine |
+
+## What is Windows' own
+
+**Windows.** `openWindow` opens a window beside the others. The application
+ends with its last window.
+
+**The bar and the menus.** A window stands under WinUI's `TitleBar`, over
+Mica: the page's title, the way back, the sidebar's toggle and the page's
+actions are in it, and tabs stand beneath it. A sidebar stands beside the
+detail in a window at least 1008 points wide, and slides over it in a
+narrower one. A page's `.menuBar` is a menu bar in the window
+([Toolbars and menus](../interface/toolbars-and-menus.md)).
+
+**A link of your own scheme**, `notes://note/7`, is named as the host starts,
+and registered for the user then:
+
+```swift quote
+WinUIHost.run(linkSchemes: ["stateui-gallery"])
+```
+
+Naming any makes the application one instance: a second start hands its link
+to the first. The page hears it with
+[`.onLinkOpened`](../interface/application-and-sessions.md#links-into-the-application).
+
+**Permissions**: a program outside a package declares none.
+
+**Pictures** are used as they are, SVG included. **The icon**: the tool gives
+the program none, so it stands with Windows' own.
+
+**Swift for this host alone** stands under `#if WINUI`.
 
 ## Controls, acts, and events registered in Swift
 
-An application extends the host from its WinUI head. Registrations run before
-`WinUIHost.run`, on the main thread. Registering a contract or an act again
-replaces the earlier registration. Every registration is written against the
-application's own contracts, so they are `public`: the host lives in a module
-of its own and must see them. The Gallery's WinUI halves are in
-`apps/Gallery/Platforms/WinUI/`: Swift in `Host/`, its C++/WinRT relay in
-`Relay/`.
+Write the element's contract and view first, with [Extending
+StateUI](../interface/extending.md#an-element-of-your-own); the words used
+below are explained [once for all hosts](README.md#a-control-an-act-and-an-event-of-your-own).
+The Gallery's native halves are in `apps/Gallery/Platforms/WinUI/`: Swift in
+`Host/`, C++ in `Relay/`.
 
 ### A control
 
-A control of the application's own is an object holding the WinUI element it
-shows, a `WinUIControl`. Swift never calls WinRT itself: the element is made
-by a relay of the application's own - C++/WinRT beside its head, behind C
-functions, a C++ target of the head's package that includes the projection
-the host generated and defines `_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH`, as
-the host's relay does, since Visual Studio's C++ library refuses the Swift
-toolchain's older Clang without it - and handed over as the host's own
-handles are, a
-`UIElement`'s default interface, `AddRef`'d. `StateUIControls.add` says which
-contract it realizes:
+Swift does not call WinRT. So a control has two parts here: a relay of your
+own, C++/WinRT behind plain C functions, which makes the element, and a Swift
+object holding it, a `WinUIControl`:
 
 ```swift quote
-public static func add<Realized: ElementContract, Made: WinUIControl>(
-    _ contract: Realized.Type,
-    create: @escaping @MainActor (ControlReports<Realized>) -> Made,
-    members: @MainActor (WinUIRegistration<Realized, Made>) -> Void = { _ in })
+@MainActor
+public protocol WinUIControl: AnyObject {
+    /// The WinUI element the control shows: a `UIElement`'s default interface, `AddRef`'d, as the host's own handles
+    /// are.
+    var element: OpaquePointer { get }
+}
 ```
 
-- **`create`** makes the control once per element, and wires what it reports:
-  `reports.raise(Contract.member, values)` for an event of the element's own
-  or of a tier it wears, and `reports.report(property, value, as: event)` for
-  a value the USER changed.
-- **`members`** registers what the control takes: `property(_:_:)` hands a
-  value over as the type its contract declares, `nil` where it is no longer
-  described, and `declares(_:)` records an event the control raises.
+The Swift part of the Gallery's traffic light, whole:
 
-```swift listing winui.md.control
+```swift listing InteropControlSample.WinUI.swift
 // Platforms/WinUI/Host/TrafficLightControl.swift
+/// Three lamps in a housing, one lit at a time - a XAML Border of three Ellipses the gallery's relay makes, which
+/// knows nothing of StateUI.
+///
+/// `register()`, at the end of this file, adds it for `TrafficLightContract`, and that registration is the whole
+/// bridge. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
+@MainActor
+final class TrafficLightControl: WinUIControl {
+    // The relay's Border, made by C++/WinRT behind C functions: a WinUIControl is the object holding the element it
+    // shows.
+    let element: OpaquePointer
+
+    /// A lamp was tapped; the argument is its index, top to bottom. The control does not switch itself: it reports,
+    /// and whoever owns the state decides.
+    var onLampTapped: ((Int) -> Void)?
+
+    /// Which lamp is lit.
+    var signal = TrafficSignal.stop {
+        didSet { if signal != oldValue { gallery_traffic_light_set_signal(element, signal.rawValue) } }
+    }
+
+    private let number: Int64
+
+    init() {
+        // The relay tells a tap by the number the control makes its element with.
+        number = GalleryControls.reserve()
+        element = gallery_traffic_light_make(number)!
+        GalleryControls.hold(self, as: number)
+    }
+
+    isolated deinit {
+        GalleryControls.forget(number)
+        gallery_winui_release(element)
+    }
+
+    /// The relay says lamp `index` was tapped.
+    func tapped(_ index: Int) {
+        onLampTapped?(index)
+    }
+}
+
+// MARK: - Registration
+
 extension TrafficLightControl {
     /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
     /// reports, and `property` puts the described signal on it. Said once, before the application runs.
@@ -185,26 +256,52 @@ extension TrafficLightControl {
 }
 ```
 
-The host takes a reference of its own to the element and places, sizes and
-shows it as it does its own - margins, alignment, opacity, gestures, frame
-reports - measuring it by the element's own measure. A registered control is
-a leaf: it draws the children of a contract it names itself, as the next
-section says. The application's relay tells its Swift half what the user did by a
-number the control gave its element, through a table of C callbacks the head
-hands it before it runs. A control that draws with the GPU is an element
-like any other: the Gallery's `Cube3D` is a `SwapChainPanel` its relay draws
-into with Direct3D 11.1, following WinUI's frames only while it spins and
-stands on screen - the same declaration Metal draws on AppKit and OpenGL on
-GTK.
+The relay's functions are declared in a C header, and each names the control
+by the number Swift made it with:
+
+```c
+GalleryObjectRef gallery_traffic_light_make(int64_t control);
+void gallery_traffic_light_set_signal(GalleryObjectRef light, int32_t signal);
+void gallery_winui_release(GalleryObjectRef object);
+```
+
+`GalleryControls.register()` hands the relay the functions it calls back, once,
+before any control is made:
+
+```swift quote
+var told = GalleryWinUICallbacks(
+    lampTapped: { control, lamp in
+        MainActor.assumeIsolated { (GalleryControls.control(control) as? TrafficLightControl)?.tapped(Int(lamp)) }
+    },
+```
+
+The relay is a C++ target of the head's own manifest. It includes the
+projection the host generated, and defines what lets Visual Studio's library
+take the Swift toolchain's Clang:
+
+```swift quote
+.target(
+    name: "CGalleryWinUI",
+    path: "Relay",
+    // Design: docs/design/platforms/winui/relay.md#the-compiler-the-library-expects
+    cxxSettings: [
+        .unsafeFlags(["-I", Context.packageDirectory + "/../../../../lib/StateUI/StateUI.WinUI/.projection"]),
+        .define("_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"),
+    ],
+```
+
+The whole of it: `Relay/Controls.cpp`, `Relay/include/CGalleryWinUI.h`,
+`Host/GalleryControls.swift` and `Package.swift`. The host sizes the element by
+its own measure.
+
+An element that draws with the GPU is registered the same way: the Gallery's
+`Cube3D` is a `SwapChainPanel` drawn with Direct3D 11.1.
 
 ### Properties taken together
 
-A control that must take properties together - a rating bar its stars and
-its rating, a web view its agent before its page - names them with `applies`,
-and is handed them whole whenever any of them changes: each as the type its
-contract declares, and whether it changed (`ControlValues`). Each `property`
-alone comes in no promised order. The Gallery's rating bar also reports the
-rating the user taps, with `reports.report`:
+A rating stands within the bar's stars, whichever of the two changed, so the
+Gallery's rating bar takes both at once. It also reports the rating the user
+taps:
 
 ```swift listing winui.md.applies
 // Platforms/WinUI/Host/RatingBarControl.swift
@@ -226,37 +323,19 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarContro
 
 ### Children a control draws
 
-A control may draw the children of one contract itself - a map draws its markers.
-`children` names their contract and what of each the control realizes, and hands
-it every such child, in the tree's order, whenever the element's children
-change: one added, moved, taken away, or given another value. A child is a
-`ControlChild` - its values read as the types its contract declares, and its own
-`reports` to raise its events on it - and stays the same child for as long as
-it lives, so the control keeps what it drew for one by it. Such a child has no
-element of its own. The Gallery's [Web](web.md#children-a-control-draws) and
-[Android](android.md#children-a-control-draws) heads register a map this way.
-
-A library element a host does not realize - a `Map` where the platform has no
-map of its own - is registered the same way, with the provider and the key it
-needs.
-
-This host leaves `Map` and its `MapMarker` to the application: the platform has
-no map of its own, and a map needs a provider and its key, so the host makes
-neither (`byApplication` in `WinUIRealization.swift`), and the
-[platform contract](../platform-contract.md#reading-the-matrix) marks them 🧩.
-What the user sees there is the application's own registration. The
-`WebView` is a backend, as [Requirements](#requirements) says: the WinUI head's
-manifest, `Platforms/WinUI/Package.swift`, depends on the package
-`lib/Backends/WebView.WinUI` by its path from the head and its executable on
-that package's `StateUIWebViewWinUI`, and the head calls
-`WinUIWebViewBackend.register()` before `WinUIHost.run()`, as the Gallery's
-does. Until then the host realizes no web view.
+`children` hands a control the children it draws itself, as a map draws its
+markers. Windows has no map of its own that needs no key, so a
+[Map](../controls/Map.md) is the application's here: until the head registers
+one, the map's name stands in red. The Gallery registers a map on
+[Android](android.md#children-a-control-draws) and on
+[the Web](web.md#children-a-control-draws); on Windows it is registered the
+same way.
 
 ### An act
 
-`StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one on the application's own element, handed
-that element's control:
+A performer is handed what the act's contract declares and answers what it
+declares. It runs on the main thread, may await, and may call Win32 itself
+through `WinSDK`. One on a control is handed that control:
 
 ```swift listing winui.md.acts
 // Platforms/WinUI/Host/GalleryActs.swift
@@ -273,17 +352,15 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
 }
 ```
 
-A performer runs on the main thread, and may await, the call answered once it
-returns. Its arguments and answer are the act's own types; a call carrying
-anything else fails with the reason. A thrown error fails the act, and so does
-an act naming no element; an act nobody registered is refused by name. A performer
-may call Win32 itself through `WinSDK` - the Gallery's log does.
+The application calls both as [Extending
+StateUI](../interface/extending.md#host-extension-actions) shows. What a
+performer throws, the call throws, as `StateUIError.notPerformed` with the
+reason.
 
 ### An event without a control
 
-`StateUIEvents.raise` pushes an event of the application's that belongs to no
-element, from any thread; `StateUIEvents.declares` declares it before the host
-runs, so a handler listening for one no source raises is told so.
+Declare the event where its source is wired, and raise it as the platform
+reports - here the battery, which Windows tells on a thread of its own:
 
 ```swift listing winui.md.event
 // Platforms/WinUI/Host/GalleryEventSources.swift
@@ -317,65 +394,6 @@ private let batteryChanged: @convention(c) () -> Void = {
 }
 ```
 
-## Running
-
-```powershell
-stateui run --project apps\HelloWorld --host winui
-stateui run --project apps\Gallery --host winui --architecture x86_64
-```
-
-`stateui run` stops a copy of the head still running - it holds its
-executable - builds the head, lays the Windows App SDK beside it and starts
-it, passing on what it writes; Ctrl+C ends it. A build publishes the head in
-the application's `.build\stateui\artifacts`, and SwiftPM's work stays in
-its `.build\winui`. The application carries the Windows App SDK itself - no
-package, no installer: its runtime, a manifest registering its classes and
-`resources.pri` stand beside the executable. `stateui build` builds without
-starting. Every `STATEUI_` variable of the shell that runs it -
-`STATEUI_TALLY=1`, `STATEUI_INSPECT=1` - reaches the application.
-
-Keep an application's folder near the root of a drive: the Swift compiler on
-Windows fails with "the filename or extension is too long" under a deep path.
-
-## Testing
-
-```powershell
-stateui repo test --suite host:winui
-stateui repo test --suite host:winui --filter WinUIConformanceTests/testButton
-stateui repo test --suite host:winui --filter WinUIConformanceTests
-```
-
-The suite is XCTest, in `lib\StateUI\StateUI.WinUI\Testing`. WinUI's
-controls stand on the test thread with no loop of WinUI's running, and a test
-lets the thread's messages run where WinUI lays out. The test runner is given
-the Windows App SDK as an application is, before the run. Unfiltered, the
-foundation's own Windows tests run first, and the facade and the web view's
-backend are held to their API records last.
-
-Every test runs in a process of its own, one after another, as WinUI keeps
-GDI objects of every window a test closes and a process holds only so many.
-The conformance families - one test a family,
-`WinUIConformanceTests.testButton`, the longest in parts - run only where
-`--filter` names them: all of them take some fifteen minutes.
-
-A run holds what it says to `lib\StateUI\exports\`: the host's own tests what
-it declares to `winui.txt`, and each family its verdicts to
-`marks\winui\<Family>.txt` - a family run in parts to
-`marks\winui\<Family>-<part>.txt`, one file a part; a run that says
-otherwise fails. `stateui repo conformance run --host winui --record` writes them instead
-- `--all` every family and what the host declares, `--changed` the families
-whose verdicts stand at another revision or at none, `--family <name>` the
-ones named - each verdict file under the revision its family stands at in
-`lib/StateUI/StateUI.Conformance/revisions.txt`, then renders the
-[platform contract](../platform-contract.md#reading-the-matrix) and
-[the control dictionary](../controls/README.md) from them;
-`stateui repo conformance status --host winui` says where they stand, and
-`stateui repo api record --host winui` writes the API records:
-
-```powershell
-stateui repo conformance run --host winui --all --record
-stateui repo conformance run --host winui --changed --record
-```
-
-In the editor, with WinUI chosen, **StateUI: Conformance - Rebuild all**
-and **Rebuild changed** run the same.
+A raise nobody listens to is nothing wrong, so wire the source always. The
+application hears it with `.onHostEvent`
+([Host-extension events](../interface/extending.md#host-extension-events)).

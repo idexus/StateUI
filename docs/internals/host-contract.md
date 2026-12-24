@@ -33,6 +33,9 @@ struct HostPatch {
     let type: NodeType
 
     var menuKey: HostMenuKey?
+    var frames: HostFrameUpdate?
+    var scopedIdentity = false
+    var wrapsContent: Bool?
 
     var replace = false
     var properties: [PropertyKey: MemberValue] = [:]
@@ -67,6 +70,15 @@ enum HostLayoutUpdate {
     case clear
 }
 
+enum HostInteractionUpdate {
+    case replace(HostInteraction)
+    case clear
+}
+
+enum HostFrameUpdate {
+    case replace(HostFrameRequest?)
+}
+
 enum HostEventUpdate {
     case replace([EventKey: Int32])
 }
@@ -94,7 +106,12 @@ Absence is meaningful:
 - `nil` and `.unchanged` mean no update;
 - `.replace([:])` clears a complete binding or event map, and `.replace([])`
   lets every followed state go;
-- `.clear` ends the element's layout program;
+- `.clear` ends the element's layout program, or what the user's hand moves on
+  it;
+- `HostFrameUpdate.replace(nil)` lets the element's frame key and its collector
+  go;
+- `wrapsContent` says the first child as written stands for the element, and
+  the others are its own: an inset's layer, for one;
 - `.arranged([])` removes every child;
 - `HostDrivenUpdate.cover` keeps every attachment and says which properties a
   state the control is in covers now, and none of the others: while covered,
@@ -229,31 +246,31 @@ causes, never two phases into one render.
 Every element's contract declares the layer that realizes it, and so does each
 of its members - an `ElementLayer`:
 
-- `native` — every base host is required to map the semantic capability to its
+- `native`: every base host is required to map the semantic capability to its
   toolkit;
-- `adaptive` — each host follows its platform convention while preserving the
+- `adaptive`: each host follows its platform convention while preserving the
   StateUI state contract;
-- `stateUI` — StateUI decides it, in the core or the shared host layer, and the
+- `stateUI`: StateUI decides it, in the core or the shared host layer, and the
   host draws what was decided;
-- `structure` — it carries tree or protocol structure;
-- `provider` — an optional package owns the capability.
+- `structure`: it carries tree or protocol structure;
+- `provider`: an optional package owns the capability.
 
-`NodeType`, `PropertyKey`, `EventKey`, and `ActKey` remain open at the value level. An
-extension or provider that introduces one must also supply the host adapter,
-tests, Gallery coverage, and documentation that give it meaning. A host shows
-an unknown node as unsupported, and an unknown property has no effect. A token
-alone is not an implementation.
+`NodeType`, `PropertyKey`, `EventKey`, and `ActKey` remain open at the value
+level. An extension or provider that introduces one must also supply the host
+adapter, tests, Gallery coverage, and documentation that give it meaning. A
+host shows an unknown node as unsupported, and an unknown property has no
+effect. A token alone is not an implementation.
 
-The human-readable inventory and implementation matrix for AppKit, UIKit,
-Android Views, WinUI 3, GTK 4 and Web are maintained in
-[Platform contract](../platform-contract.md), and member by member in the
-[control dictionary](../controls/README.md). A check mark is evidence about a
-host implementation, not merely the existence of a Swift declaration.
+What each host realizes is in the [control
+dictionary](../controls/README.md) and the [platform
+contract](../platform-contract.md), by the verdict of a test.
 
-A public control belongs in the base library only when the target host families
-support one honest semantic contract. A control decision is vertical: its Swift
-API, vocabulary, every applicable host, tests, Gallery example, and
-documentation change together.
+A public control belongs in the base library only where the host families
+support one honest meaning, or where StateUI derives it once from smaller
+pieces they do support. An optional capability belongs to a provider package,
+and what meets neither does not stay as an inert name. How such a change goes
+through every layer: [Changing the public
+contract](development.md#changing-the-public-contract).
 
 ## Thin native hosts
 

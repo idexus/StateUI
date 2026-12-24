@@ -378,7 +378,7 @@ says so, and the budget comes down with it, so a gain stays won.
 application: `FoundationEssentials` is linked for the type alone, and nothing
 of the library calls its calendar, its formats or its coders, which would be
 megabytes. What an application's own `import Foundation` brings is its own
-([what it weighs on the Web](../../../concepts/environment.md#what-it-weighs-on-the-web)).
+([what it weighs on the Web](../../../concepts/dates-and-time.md#what-it-weighs-on-the-web)).
 
 A generic function is compiled once for each type it is called with. One
 the library calls with every member's or every contract's type - a hundred

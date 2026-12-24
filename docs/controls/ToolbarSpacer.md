@@ -13,6 +13,34 @@ Text("Draft")
     }
 ```
 
+## Room on the bar
+
+A `Spacer` between items shares the bar's free room, and with a width is a gap of that length:
+
+```swift
+struct Player: View {
+    @State private var playing = false
+
+    var body: some View {
+        Text(playing ? "Playing" : "Paused")
+            .toolbar(.bottom) {
+                Button("Back") { playing = false }
+                Spacer()
+                Button(playing ? "Pause" : "Play") { playing.toggle() }
+                Spacer().width(12)
+                Button("Stop") { playing = false }
+            }
+    }
+}
+```
+
+## Where platforms differ
+
+- A Mac's bars and the bar at the foot on an iPhone, an iPad and the Web keep room. The others stand their items at the
+  edges, so say where an item belongs with `.placement(at: .start)`.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits nothing: every member below is its own.
@@ -49,6 +77,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSpacerContract.swift`.
 
 ## ToolbarSpacer's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `width` | read as `\.width` | `Double` | The width of a fixed space; unsaid, the space is flexible. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

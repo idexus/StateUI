@@ -15,6 +15,32 @@ Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155)
     }
 ```
 
+## A marker
+
+A marker stands at a place, with a name and a line under it. It is written in a [Map](Map.md)'s `.markers`:
+
+```swift
+@State var opened = ""
+
+Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 900))
+    .markers {
+        MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
+            .subtitle("Plac Zamkowy 4")
+            .meaning(.place)
+            .onSelected { opened = "castle" }
+            .onDetailsClicked { opened = "castle's details" }
+    }
+    .height(240)
+```
+
+`.onSelected` hears a tap on the marker, `.onDetailsClicked` one on the callout it opens. `.meaning(_:)` says what it
+marks - `.place`, `.saved`, `.searchResult` or `.generic` - and the platform draws it so.
+
+Markers made from data each take an `.id`: without one a marker is known by its place in the list, and one put before
+the others moves them all.
+
+## On each host
+
 Layer: `provider`. An optional provider supplies it: a package, or the application that registers it with its hosts.
 
 Inherits: [TextElement](tiers/TextElement.md)
@@ -52,6 +78,18 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapMarkerContract.swift`.
 
 ## MapMarker's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `detailsClicked` | `.onDetailsClicked` |  | The callout above the marker - its details - was tapped. |
+| `location` | in the initializer | `MapLocation` | Where it stands. |
+| `meaning` | `.meaning(_:)` | `MapMarkerMeaning`: `.generic`, `.place`, `.saved`, `.searchResult` | What the marker stands for, which decides the icon the platform draws for it. |
+| `selected` | `.onSelected` |  | The marker was tapped. |
+| `subtitle` | `.subtitle(_:)` | `String` | The line under the title in the callout. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

@@ -14,6 +14,37 @@ Text("Draft")
     }
 ```
 
+## A setting on the bar
+
+A `Toggle` in `.toolbar { }` is the platform's two-state button. Give it a picture, and another for off where the look of
+the button alone would not say it:
+
+```swift
+struct Editor: View {
+    @State private var preview = false
+    @State private var text = "# Title"
+
+    var body: some View {
+        HStack {
+            TextEditor($text)
+            if preview { Text(text) }
+        }
+        .toolbar {
+            Toggle(isOn: $preview) { Label("Preview", icon: .preview) }
+        }
+    }
+}
+```
+
+`.offIcon(.play)` says the picture for off, `.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it
+stands checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
+
+## Where platforms differ
+
+- Android's bar shows the state by the picture alone: write `.offIcon` there.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PressElement](tiers/PressElement.md) · [ToggleElement](tiers/ToggleElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [TextAndIconElement](tiers/TextAndIconElement.md)

@@ -12,6 +12,105 @@ DatePicker($birthday)
     .maximum(LocalDate(year: 2026, month: 12, day: 31))
 ```
 
+## Which type to keep
+
+| Your value | Write |
+| --- | --- |
+| a calendar day - a birthday, a due day | `LocalDate`, `DatePicker($day)` |
+| a day and a time of day with no zone | `LocalDateTime`, `DatePicker($visit.startsAt.date)` beside a [TimePicker](TimePicker.md) |
+| one moment for everybody - a meeting | Foundation's `Date`, given to both pickers |
+
+```swift
+@State var due = LocalDate(year: 2026, month: 9, day: 30)
+
+VStack {
+    DatePicker($due).accessibilityLabel("Due")
+    Text("Due \(due.text)")
+}
+```
+
+With a `Date` each picker writes its own half and leaves the other, down to the fraction of a second. What happens as the
+clocks change, or the device's zone does, is [one moment in two
+pickers](../concepts/dates-and-time.md#one-moment-in-two-pickers):
+
+```swift
+import Foundation
+import StateUI
+
+struct Meeting: View {
+    @State private var startsAt = Date()
+
+    var body: some View {
+        HStack {
+            DatePicker($startsAt)
+            TimePicker($startsAt)
+        }
+        .spacing(12)
+    }
+}
+```
+
+## The days offered
+
+`.minimum` and `.maximum` take a `LocalDate`. A day outside them shows at the nearer end, and the state keeps what was
+written until the user chooses:
+
+```swift
+@State var arrival = LocalDate(year: 2026, month: 7, day: 1)
+@State var departure = LocalDate(year: 2026, month: 7, day: 8)
+
+HStack {
+    DatePicker($arrival)
+        .maximum(departure)
+    DatePicker($departure)
+        .minimum(arrival)
+}
+.spacing(12)
+```
+
+`.format(.short)`, `.medium` and `.long` say how much of the day is written, in the user's own order and language.
+
+## Hearing the user
+
+`.onDateChanged` hands on the day the user chose, after the state is written:
+
+```swift
+@State var day = LocalDate(year: 2026, month: 7, day: 1)
+@State var changes = 0
+
+DatePicker($day)
+    .onDateChanged { _ in changes += 1 }
+```
+
+`.isOpen($choosing)`, `.onOpened` and `.onClosed` follow the calendar, where the platform tells of it. Ask first when a
+button opens it:
+
+```swift
+struct DueDay: View {
+    @Environment(\.device) private var device
+    @State private var day = LocalDate(year: 2026, month: 7, day: 1)
+    @State private var choosing = false
+
+    var body: some View {
+        HStack {
+            DatePicker($day).isOpen($choosing)
+            if device.honors(PopupElementContract.isOpen, on: DatePickerContract.self) {
+                Button("Choose") { choosing = true }
+            }
+        }
+    }
+}
+```
+
+## Where platforms differ
+
+- A Mac and a browser open the calendar at the user's press alone and say nothing of it.
+- A Mac writes the day in the user's own way, whatever form is asked. GTK and Windows write `.medium` as `.short`.
+- An iPhone and an iPad draw the words in their own font and color.
+- GTK's calendar offers every day; one chosen past the range stands at its end.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PopupElement](tiers/PopupElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -36,7 +135,7 @@ See [the dictionary](README.md) for how a mark is given.
 <thead><tr><th>Host</th><th>Created</th><th>Members (101)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>50 ✅ · 3 ☑️ · 40 ✓ · 8 –</td><td><code>NSDatePicker</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>43 ✅ · 2 ☑️ · 38 ✓ · 14 –</td><td><code>UIDatePicker</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>74 ✅ · 6 ☑️ · 14 ✓ · 5 –</td><td><code>TextView</code> opening a <code>DatePickerDialog</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>75 ✅ · 6 ☑️ · 13 ✓ · 5 –</td><td><code>TextView</code> opening a <code>DatePickerDialog</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>60 ✅ · 5 ☑️ · 30 ✓ · 6 –</td><td><code>CalendarDatePicker</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>65 ✅ · 6 ☑️ · 23 ✓ · 7 –</td><td><code>GtkCalendar</code> in a <code>GtkMenuButton</code>'s <code>GtkPopover</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>69 ✅ · 2 ☑️ · 22 ✓ · 7 –</td><td><code>&lt;input type=date&gt;</code></td></tr></tbody>
@@ -46,6 +145,18 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/DatePickerCont
 
 ## DatePicker's own members
 
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `date` | in the initializer | `LocalDate` | The day the field shows. |
+| `dateChanged` | `.onDateChanged` | `LocalDate` | A day was chosen. |
+| `format` | `.format(_:)` | `DateFormat`: `.long`, `.medium`, `.short` | How much of the day is written out in the field, in the user's language. |
+| `maximum` | `.maximum(_:)` | `LocalDate` | The latest day the calendar offers. |
+| `minimum` | `.minimum(_:)` | `LocalDate` | The earliest day the calendar offers. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
+
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>date</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
@@ -53,8 +164,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/DatePickerCont
 <tr><td colspan="9">AppKit: only through the host's own: pickDate on DatePicker: the host's change handler called, not the picker's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>format</code></td><td>property</td><td><code>DateFormat</code></td><td>native</td><td align="center">–</td><td align="center"></td><td align="center">✓</td><td align="center">☑️</td><td align="center">☑️</td><td align="center"></td></tr>
 <tr><td colspan="9">AppKit: AppKit's date picker writes its day and time in the user's own way, whatever form is asked.<br>UIKit, Web: not realized<br>Android Views: only through the host's own: read format of DatePicker: the form the relay writes the field in<br>WinUI 3: WinUI writes the long and the short day in the user's own way, and the medium as the short.<br>GTK 4: GTK writes the long and the short day in the user's own way, and the medium as the short.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>maximum</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
-<tr><td colspan="9">Android Views: only through the host's own: read maximum of DatePicker: the bounds the relay hands its calendar as it opens<br>GTK 4: GtkCalendar offers every day: one the user picks past the range stands at its end.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>maximum</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
+<tr><td colspan="9">GTK 4: GtkCalendar offers every day: one the user picks past the range stands at its end.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>minimum</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: only through the host's own: read minimum of DatePicker: the bounds the relay hands its calendar as it opens<br>GTK 4: GtkCalendar offers every day: one the user picks past the range stands at its end.</td></tr></tbody>
 </table>

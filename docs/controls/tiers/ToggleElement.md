@@ -11,14 +11,54 @@ Toggle("Wi-Fi", isOn: $wifi)
     .onToggled { on in print("Wi-Fi \(on)") }
 ```
 
+## On and off
+
+What a [Toggle](../Toggle.md) shares wherever it stands: on a page, in a [menu](../MenuToggle.md), on a
+[bar](../ToolbarToggle.md). Its position is the state it is given, and `.onToggled` hears the user turn it:
+
+```swift
+struct Player: View {
+    @State private var playing = false
+    @State private var turns = 0
+
+    private var play: Toggle {
+        Toggle(isOn: $playing) { Label("Play", icon: .pause) }
+            .offIcon(.play)
+            .onToggled { _ in turns += 1 }
+    }
+
+    var body: some View {
+        VStack {
+            play.kind(.button)
+            Text("Turned \(turns) times")
+        }
+        .toolbar { play }
+        .contextMenu { play }
+    }
+}
+```
+
+The state holds the new position before the handler runs, so do not write it again there. `.offIcon` is the picture
+while off, in place of the label's own; a toggle whose label has no picture is told so in the log.
+
+## Where platforms differ
+
+- A switch and a check box on a page show their words and no picture, on every platform.
+- Android's and GNOME's menus show no pictures. Android's bar shows the state by its picture alone, so write
+  `.offIcon`.
+
+## Its members
+
 Worn by: [MenuToggle](../MenuToggle.md) · [Toggle](../Toggle.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ToggleElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `isOn` | property | `Bool` | native |
-| `onToggled` (`toggled`) | event | `Bool` | native |
-| `offIcon` | property | `ImageSource` | adaptive |
+| `isOn` | in the initializer | `Bool` | Whether it is on. |
+| `toggled` | `.onToggled` | `Bool` | The user turned it, to the position it carries. |
+| `offIcon` | `.offIcon(_:)` | `ImageSource` | The picture it shows while off, in place of its icon - the picture it shows while on; unwritten, its icon both ways. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

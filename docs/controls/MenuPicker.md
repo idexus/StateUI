@@ -13,6 +13,37 @@ Text("Draft")
     }
 ```
 
+## A choice in a menu
+
+A `Picker` in a menu is a group of entries with the selected one checked. A `Text` before it heads the group, and a `Menu`
+around it makes it a submenu:
+
+```swift
+enum Sort: String, CaseIterable { case name = "Name", date = "Date", size = "Size" }
+
+struct Files: View {
+    @State private var sort = Sort.name
+    @State private var zoom = 100
+
+    var body: some View {
+        Text("By \(sort.rawValue), \(zoom) %")
+            .contextMenu {
+                Text("Sort by")
+                Picker(Sort.allCases, selection: $sort) { $0.rawValue }
+                Separator()
+                Menu("Zoom") {
+                    Picker([50, 100, 200], selection: $zoom) { "\($0) %" }
+                }
+            }
+    }
+}
+```
+
+It is the page's own [Picker](Picker.md), without its form and its placeholder. Two one after the other want a `Separator`
+between them.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [EnabledElement](tiers/EnabledElement.md) · [ChoiceElement](tiers/ChoiceElement.md)
@@ -47,10 +78,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/MenuPickerContrac
 
 ## MenuPicker's own members
 
-<table>
-<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td><code>optionsVersion</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-</table>
+MenuPicker declares no members of its own.
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
@@ -80,6 +108,7 @@ What one value chosen out of a list holds and reports: a picker's, and a picker'
 <tbody><tr></tr><tr><td rowspan="2"><code>icons</code></td><td>property</td><td><code>[ImageSource?]</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.<br>GTK 4: GNOME's menus show words alone, no picture beside them.</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>options</code></td><td>property</td><td><code>[String]</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>optionsVersion</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>selectedIndex</code></td><td>property</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>onSelectionChanged</code> (<code>selectedIndexChanged</code>)</td><td>event</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>

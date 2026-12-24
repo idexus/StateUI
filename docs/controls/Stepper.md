@@ -13,6 +13,58 @@ Stepper($servings)
     .step(1)
 ```
 
+## The number and its steps
+
+Two buttons move a number by `.step`, between `.minimum` and `.maximum`. Some platforms' steppers show the number and
+others the buttons alone, so write it beside:
+
+```swift
+@State var guests = 2.0
+
+HStack {
+    Text("\(Int(guests)) guests")
+    Spacer()
+    Stepper($guests)
+        .minimum(1)
+        .maximum(12)
+        .step(1)
+        .accessibilityLabel("Guests")
+}
+```
+
+The value is a `Double`; a step can be a half:
+
+```swift
+@State var hours = 1.5
+
+VStack {
+    Text("\(hours) h")
+    Stepper($hours).minimum(0.5).maximum(8).step(0.5)
+}
+```
+
+## Hearing the user
+
+`.onValueChanged` hears a press, after the state is written; the application's write is heard by nobody:
+
+```swift
+@State var copies = 1.0
+@State var note = ""
+
+Stepper($copies)
+    .minimum(1)
+    .maximum(20)
+    .onValueChanged { value in note = value > 10 ? "That is a lot of paper" : "" }
+```
+
+A state moved over a distance travels underneath, and the stepper shows its steps on the way, never a number between
+two.
+
+A wide range is quicker with a [Slider](Slider.md), an exact number typed with a [TextField](TextField.md) of
+`.inputPurpose(.numeric)`.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [RangeElement](tiers/RangeElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -46,6 +98,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/StepperContract.swift`.
 
 ## Stepper's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `step` | `.step(_:)` | `Double` | How far one tap moves the value. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

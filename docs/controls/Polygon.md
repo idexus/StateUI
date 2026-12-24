@@ -9,6 +9,40 @@ Polygon([Point(x: 20, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 40)])
     .fill(.steelBlue)
 ```
 
+## A closed figure
+
+The last point joins the first. It takes a fill and an outline:
+
+```swift
+Polygon([Point(x: 30, y: 0), Point(x: 60, y: 52), Point(x: 0, y: 52)])
+    .fill(.gold)
+    .stroke(.black)
+    .lineWidth(2)
+    .lineJoin(.round)
+    .width(60)
+    .height(52)
+```
+
+Where the outline crosses itself, `.fillRule` says what is inside: `.nonzero` fills a star whole, `.evenOdd` leaves its
+middle open.
+
+```swift
+let star = [
+    Point(x: 30, y: 0), Point(x: 48, y: 56), Point(x: 0, y: 21), Point(x: 60, y: 21), Point(x: 12, y: 56),
+]
+
+HStack {
+    Polygon(star).fill(.steelBlue).fillRule(.nonzero)
+    Polygon(star).fill(.steelBlue).fillRule(.evenOdd)
+}
+.spacing(24)
+.height(60)
+```
+
+An outline with curves is a [Path](Path.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [FilledShape](tiers/FilledShape.md) · [CorneredShape](tiers/CorneredShape.md) · [PointsShape](tiers/PointsShape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)

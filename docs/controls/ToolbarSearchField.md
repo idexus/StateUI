@@ -13,6 +13,40 @@ Text("Results for \(query)")
     }
 ```
 
+## A search on the bar
+
+A `SearchField` in a page's toolbar stands where the platform searches: under the title, in the title bar, or as a
+magnifier that opens. `.toolbar(.searchEdge)` chooses the bar for it, an iPhone's foot and the top elsewhere:
+
+```swift
+struct Notes: View {
+    @State private var query = ""
+    private let titles = ["Groceries", "Trip", "Ideas"]
+
+    private var found: [String] {
+        query.isEmpty ? titles : titles.filter { $0.lowercased().contains(query.lowercased()) }
+    }
+
+    var body: some View {
+        ItemsView(found) { Text($0).padding(12) }
+            .emptyView { Text("Nothing about \(query)") }
+            .pageTitle("Notes")
+            .toolbar(.searchEdge) {
+                SearchField($query).placeholder("Search notes")
+            }
+    }
+}
+```
+
+The typing lands on the state, and the page reading it follows. `.onSubmitted` hears Return, and `.collapses(.always)`
+keeps the magnifier until it is pressed.
+
+A page has one search on its bars; a second is left out. The field's look and its button that empties it are the bar's.
+Typing heard by `.onTextChanged` keeps the field off the bar: follow the state instead
+([SearchField](SearchField.md)).
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [PlaceholderElement](tiers/PlaceholderElement.md) · [TextElement](tiers/TextElement.md) · [EnabledElement](tiers/EnabledElement.md) · [SubmitElement](tiers/SubmitElement.md)
@@ -46,6 +80,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSearchFieldContract.swift`.
 
 ## ToolbarSearchField's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `collapses` | `.collapses(_:)` | `SearchCollapse`: `.always`, `.automatic` | When it stands as its magnifier alone. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

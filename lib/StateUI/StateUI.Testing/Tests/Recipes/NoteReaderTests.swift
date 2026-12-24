@@ -15,6 +15,7 @@ final class NoteReaderTests: XCTestCase {
         let note = try window.element("note")
         let noteID = try note.presentation().id
         XCTAssertEqual(try note.value(TextElementContract.text), "Note 7")
+        XCTAssertEqual(try window.count("inbox", activeOnly: true), 0, "the heading is the root's, not the stack's")
 
         try await window.element("back").perform(.activate)
         XCTAssertNil(window.presentation(noteID))

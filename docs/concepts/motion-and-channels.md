@@ -1,29 +1,55 @@
 # Motion and channels
 
-StateUI describes a destination once. A native host that implements the
-corresponding motion surface advances the visible value on its display clock,
-while the Swift tree continues to say where the value is going. Motion
-therefore does not create another state system or a frame-by-frame description
-tree.
+Write a state, and what shows it travels to the new value: 200 milliseconds,
+slowing as it arrives. There is nothing to turn on.
 
-This chapter defines the semantic motion contract, not blanket platform
-availability. An unverified host or unsupported `(NodeType, PropertyKey)` pair must
-still apply the final destination, normally by snapping. Only checked rows in
-[Platform contract](../platform-contract.md) authorize reliance on the channel.
+```swift
+struct MovingPanel: View {
+    @State private var expanded = false
+
+    var body: some View {
+        VStack {
+            Rectangle()
+                .fill(.cornflowerBlue)
+                .width(expanded ? 280 : 120)
+                .cornerRadius(expanded ? 28 : 8)
+                .motionLaw(.spring(response: .milliseconds(280)))
+
+            Button("Resize") { expanded.toggle() }
+        }
+    }
+}
+```
+
+`.motionLaw(_:)` on a view says another way to travel, `.motionLaw(.none)`
+none at all, and `application.motionLaw` says it for the whole application.
+The state itself holds the new value at once; only what is drawn is on its
+way, so nothing is described again for each frame.
+
+That is enough for most interfaces. The rest of this page is for a movement
+you start, stop, await, follow or work out yourself.
 
 ## Which road answers which question
 
-| The author's question | The one road | What answers it |
+| You want | Write | More |
 | --- | --- | --- |
-| What is the application's data? | `width`, `width = 200` | `@State` holds the destination; a `Binding` lends the whole value, or one field of it |
-| How does a value travel to its next destination? | `MotionLaw`; `.motionLaw(law)`, `.motionLaw(law, .size)`, `.motionLaw(law, for: $width)` | the value is the law; the modifier gives it to an element, a group of its properties, or one binding - declaring it starts nothing ([motion laws](#motion-laws), [one binding, one movement](#one-binding-one-movement)) |
-| How do I start or stop a value's movement? | `$width.motionChannel` | an optional, typed handle to the channel standing now: `move(to:_:) throws -> MotionRun` and `stop() throws` ([a state and its channel](#a-state-and-its-channel)) |
-| When is describing the look enough? | `.scale(expanded ? 1.08 : 1)`, `.controlState(.pressed) { $0.scale(0.94) }` | where the destination follows from data or a control's state, the description says the value and the host carries the change under the view's law ([described property motion](#described-property-motion)) |
-| How did one command end? | `try await run.result()` | a `MotionRun` is the receipt of one movement; `MotionResult` tells arrival, takeover, stop, detachment and refusal apart ([a movement and its result](#a-movement-and-its-result)) |
-| Where does the shared value stand on this frame? | `.engine(sampling: $width) { cycle, sample in … }` | a `MotionSample` reads one frame - place, the destination taken, speed, time - and the engine works its result out for that same frame ([an engine that samples](#an-engine-that-samples)) |
-| What does this view actually show? | `.samples(\.width) { … }`, `.samples(\.width, into: $shown, .every(…))` | a reading taken once the frame is shown, the control's own style or limit in it; a view's geometry is `\.layoutFrame` and `\.presentationFrame` ([state and reactivity](state-and-reactivity.md#the-channel-and-sampled-readings)) |
-| Who works the next place out themselves? | `.engine(animating: $offset) { cycle, motion in … }` | `EngineMotion` lets one animator `update(value:velocity:)` and `finish()` for the length of one call ([an engine that animates](#an-engine-that-animates)) |
-| What does the user's hand move? | `.interaction(.value($x, gesture: …))`, `.release(…)` | the interaction names the number the hand takes; its release, where it comes to rest and how ([the hand moving a state](../interface/interaction-and-actions.md#the-hand-moving-a-state)) |
+| something larger, faded, elsewhere, for a state or while pressed | the look for the state: `.scale(open ? 1.08 : 1)`, `.controlState(.pressed) { $0.scale(0.94) }` | [described property motion](#described-property-motion) |
+| another way to travel: a spring, a longer time, none | `.motionLaw(.spring())`; for some of its properties, `.motionLaw(.none, .size)`; for one state wherever it shows, `.motionLaw(.spring(), for: $width)` | [motion laws](#motion-laws), [one binding, one movement](#one-binding-one-movement) |
+| a value sent somewhere by a button, stopped, sent at once | `try $width.motionChannel?.move(to: 200)`, `.stop()`, `.move(to: 0, .none)` | [a state and its channel](#a-state-and-its-channel) |
+| something done when it has arrived | `try await run.result()` | [a movement and its result](#a-movement-and-its-result) |
+| a view that comes and goes with a movement | `.transition(…)` | [a view that comes and goes](#a-view-that-comes-and-goes) |
+| one thing going from here to there: a thumbnail and its picture | `.transitionID(…)` | [a shared presentation](#a-shared-presentation) |
+| the hand to move it, throw it, catch it | `.interaction(.value($x, gesture: …))` | [the hand moving a state](../interface/gestures.md#the-hand-moving-a-state) |
+| a caption saying where it stands now | `.samples(\.width) { … }` on the view that shows it | [sampled readings](state-and-reactivity.md#the-channel-and-sampled-readings) |
+| another value worked out of it on the same frame | `.engine(sampling: $width) { cycle, width in … }` | [an engine that samples](#an-engine-that-samples) |
+| a movement of your own arithmetic | `.engine(animating: $offset) { cycle, motion in … }` | [an engine that animates](#an-engine-that-animates) |
+
+| A mistake | What you see | Write instead |
+| --- | --- | --- |
+| reading the state to know where the view stands | it says the destination, at once | a reading, `.samples(\.width)` |
+| `motionChannel?.move(to:)` on a state nothing shows | nothing happens: the channel is nil | write the state, `width = 200` |
+| a size worked out of a measurement, left to travel | the layout crawls after every change | `.motionLaw(.none)` on the view it sizes |
+| a loop of small writes to animate | jerks, and a build for each | one write under a law, or an engine |
 
 A channel has no setter of a law, a place or a speed: a setting the user
 should keep is ordinary state, and a law that follows it is declared from it
@@ -66,37 +92,14 @@ may shorten or remove an animation, but never changes its destination.
 
 ## Described property motion
 
-A property that depends on ordinary state rebuilds its reader once and places
-the final value in `HostPatch`. A matching `HostDescribedMotion` tells the host how
-to reach it:
-
-```swift
-struct MovingPanel: View {
-    @State private var expanded = false
-
-    var body: some View {
-        VStack {
-            Rectangle()
-                .fill(.cornflowerBlue)
-                .width(expanded ? 280 : 120)
-                .cornerRadius(expanded ? 28 : 8)
-                .motionLaw(.spring(response: .milliseconds(280)))
-
-            Button("Resize") { expanded.toggle() }
-        }
-    }
-}
-```
-
-The host interpolates only a semantic `(NodeType, PropertyKey)` pair it implements and
-only between compatible value shapes. Unknown pairs, discrete properties, a
-first value with no representable native starting point, and incompatible
-compound values snap to their destination. The platform matrix records which
-motion surfaces have native tests.
+A property that depends on ordinary state is described once, with its final
+value, and the host carries what is drawn there. What has nothing between its
+values - words, a picture, a choice, a gradient of another kind - shows the
+new one at once, and so does a value with no place to set out from.
 
 ### Selection precedence
 
-For an ordinary described property, StateUI chooses its law in this order:
+Several laws may be said for one property. StateUI takes, in this order:
 
 1. the last `.motionLaw(motion, values)` on that element whose group matches;
 2. the element's base law, `.motionLaw(motion)`;
@@ -119,9 +122,9 @@ merged over that plan.
 | `.size` | width and height |
 | `.shape` | corner radius and outline width |
 | `.place` | host-arranged position and translation |
-| `.transform` | scale, rotation, and anchors |
+| `.transform` | scale, rotation, and the pivot |
 | `.spacing` | padding, margin, stack spacing, and grid spacing |
-| `.text` | font size, line height, and character spacing |
+| `.text` | font size, line height, and letter spacing |
 | `.all` | every property, including one with no narrower group |
 
 This lets size snap while placement travels:
@@ -227,9 +230,9 @@ whole state, a stop of an axis the engine moves ends the engine's one
 movement.
 
 A state is shown once a control, a driven modifier or a scroller is handed
-it; an engine sampling it counts too, while a reading of what a view shows
-opens no channel of its own. Only then does the host carry the state, and
-only then is there a sample:
+it, or an engine samples it. Only then does the host carry the state. A
+reading of what a view shows opens no channel of its own; it is how a caption
+follows a movement:
 
 ```swift
 struct Fader: View {
@@ -239,20 +242,15 @@ struct Fader: View {
     var body: some View {
         VStack {
             Rectangle().fill(.cornflowerBlue).height(40).opacity($fade)
-            Text($words)
-                .engine(sampling: $fade) { _, fade in
-                    words = "\(Int(fade.value * 100))%"
-                    return .wait
+                .samples(\.opacity) { shown in
+                    words = "\(Int((shown * 100).rounded()))%"
                 }
+            Text($words)
             Button("Fade") { fade = 0.2 }
         }
     }
 }
 ```
-
-Every field of a sample is of one frame, and `sample.destination` is the
-destination the host had taken by that frame: a state written since already
-holds a newer one.
 
 ## A movement and its result
 
@@ -416,7 +414,7 @@ struct CommandedTogether: View {
 ```
 
 `motionChannel` is nil while nothing consumes the state - no view showing it,
-no engine or reading sampling it, no hand moving it - so
+no engine sampling it, no hand moving it - so
 `try $width.motionChannel?.move(to: 200)` moves the width if it is consumed and
 otherwise does nothing: the state is not written. `width = 260` says the width
 is 260 from here on, shown or not, and the first view to show it starts there.
@@ -495,16 +493,13 @@ it. A stop throws where the state will not stand there:
 
 ## A throw
 
-A gesture's report says how fast the hand goes, and its end how fast it
-lifted. A cubic-out movement sets out three times as fast as it averages, so a
-movement a third of that speed's way long leaves at the hand's speed and slows
-to rest:
+A value the hand throws is an interaction: the state follows the hand, and let
+go it goes on at the hand's speed to the stop nearest to where the throw would
+end:
 
 ```swift
 struct Strip: View {
     @State private var offset = 0.0
-    @State private var stands = 0.0
-    @State private var start = 0.0
 
     var body: some View {
         Rectangle()
@@ -512,30 +507,17 @@ struct Strip: View {
             .width(60)
             .height(60)
             .translationX($offset)
-            .samples(\.translationX, into: $stands)
-            .onPanUpdated { pan in
-                switch pan.phase {
-                case .began:
-                    // Where the strip stands as the hand takes it - a throw still under way included.
-                    start = stands
-                case .changed:
-                    try $offset.motionChannel?.move(to: start + pan.total.x, .none)
-                case .ended:
-                    let seconds = 0.8
-                    let thrown = start + pan.total.x + pan.velocity.x * seconds / 3
-                    // The nearest stop of every hundred points to where the throw would land.
-                    let stop = (thrown / 100).rounded() * 100
-                    try $offset.motionChannel?.move(to: stop, .eased(.seconds(seconds)))
-                default:
-                    break
-                }
-            }
+            .interaction(
+                .value($offset, gesture: .translation(.horizontal))
+                    .range(0...300)
+                    .snaps([100, 200])
+                    .release(.projected(.spring())))
     }
 }
 ```
 
-`reach(_:)` answers the same question for a value already moving: where a
-motion alone would carry it on from where it stands, at the speed it has.
+[The hand moving a state](../interface/gestures.md#the-hand-moving-a-state)
+says the rest.
 
 ## Visibility and layout motion
 
@@ -546,11 +528,9 @@ the motion lands. Showing starts from the hidden presentation and enters. The
 first description has no before-state to cross, and `.motionLaw(.none)` makes
 visibility an immediate flag.
 
-Child placement is not an ordinary authored property. A layout emits one
-`HostLayoutMotion` containing a law and `MotionLanes`; the host moves the
-existing native child rectangle from its standing placement to the newly
-arranged rectangle. Laws naming `.place`, `.width`, and `.height` decide which
-lanes travel. The Swift tree still sends only the final arrangement.
+Where a layout puts its children travels too: they move from where they stand
+to where the new arrangement puts them, and laws naming `.place`, `.width` and
+`.height` decide which of these travel.
 
 Why a layout arranges decides whether its children travel. An arrangement a
 patch caused means the layout holds something different - a row inserted, a
@@ -570,10 +550,6 @@ size or on the layout for where it puts its children. A child that
 joins a layout already standing fades in under the same law, unless a state
 owns its opacity or the child says how it enters
 ([a view that comes and goes](#a-view-that-comes-and-goes)).
-
-Visibility motion and layout motion are part of the cross-platform contract,
-but an application relies on them only where [Platform contract](../platform-contract.md)
-shows verified host support.
 
 ## A view that comes and goes
 
@@ -637,9 +613,8 @@ and put back, neither stands twice nor jumps.
 A view that has left hears nothing and tells nothing while its exit is
 drawn: its handlers, its bindings and its place in the layout ended as the
 tree dropped it, and the views around it take its place at once. An exit is
-drawn where the host keeps a view as it leaves -
-[Platform contract](../platform-contract.md) says which - and for two
-seconds at most; elsewhere a dropped view goes at once. So does a view
+drawn in a stack, a grid or a `ZStack`, and for two seconds at most; in any
+other holder a dropped view goes at once. So does a view
 holding a web view or a map on any host: its engine would run on for as
 long as it was drawn.
 
@@ -892,6 +867,10 @@ struct Caption: View {
 The shade is the number the engine worked out, as it is, so its own law is
 `.none`: nothing animates it a second time.
 
+Every field of a sample is of one frame, and `sample.destination` is the
+destination the host had taken by that frame: a state written since already
+holds a newer one.
+
 Name several states and each sample is an argument, in the order named and
 all of one frame - `.engine(sampling: $x, $y) { _, x, y in … }` - so a
 distance or a direction is never worked out of this frame's x and the last
@@ -984,5 +963,4 @@ no `engine(animating:)` mounted for it, the state is the host's to move, as
 any is.
 
 See [State and reactivity](state-and-reactivity.md) for conversions, sampling,
-and engine composition, and [Host contract](../internals/host-contract.md) for the native
-display-cycle obligations.
+and engine composition.

@@ -12,6 +12,99 @@ Text("A description long enough to wrap onto a second line, and stop there.")
     .height(80)
 ```
 
+## Words
+
+A text shows a `String`, or a state holding one. Handed the state, the words change and no view is built again:
+
+```swift
+@State var status = "Synced"
+let unread = 3
+
+VStack {
+    Text("\(unread) unread")
+    Text($status)
+}
+```
+
+## Their look
+
+`.font` says what the words are by a role, and any part of it more exactly ([FontElement](tiers/FontElement.md)). A role
+follows the user's text size:
+
+```swift
+VStack {
+    Text("Inbox").font(.title)
+    Text("Today").font(.headline)
+    Text("Sent from the Mac").font(.caption).textColor(.gray)
+    Text("let total = 3").font(.monospaced.size(13))
+    Text("59 s left").font(.attributes(.monospacedDigits))
+}
+.spacing(4)
+```
+
+`.textDecorations(.underline)`, `.letterSpacing(2)`, `.lineHeight(1.4)` and `.textCase(.uppercase)` say the rest; the text
+stays as you wrote it, whatever case it is drawn in.
+
+## Long words
+
+A text wraps in the width it is given. `.maximumLines(2)` stops it after two lines and ends it with an ellipsis. A
+truncating `.lineBreak` keeps one line, whatever `.maximumLines` says, and cuts it at the head, the middle or the tail:
+
+```swift
+VStack {
+    Text("A long description that takes two lines and no more, however much there is to say about it.")
+        .maximumLines(2)
+    Text("/Users/me/Documents/Projects/Report.pdf")
+        .lineBreak(.middleTruncation)
+}
+.width(220)
+.spacing(8)
+```
+
+`.textAlignment(horizontal: .center)` places the lines in the text's own room, and `.alignment(horizontal: .center)` the
+text in its layout's. In a row, `.alignment(vertical: .firstBaseline)` rests words of different sizes on one line.
+
+## Runs of their own look
+
+A text made of `TextSpan`s gives each run a color, a font or a ground:
+
+```swift
+@State var name = "Report"
+
+Text {
+    TextSpan("Saved ")
+    TextSpan($name).font(.weight(.semibold))
+    TextSpan(" just now").textColor(.gray)
+}
+```
+
+Runs from data go in as an array, `words.map { TextSpan($0) }`.
+
+## Words to copy or to press
+
+`.isSelectable(true)` lets the user select and copy: an address, an order's number. Words that open an address are a
+[Link](Link.md), words that act a [Button](Button.md):
+
+```swift
+VStack {
+    Text("Order 7F3K-92QX").isSelectable(true)
+    Link("Track the parcel", address: "https://example.com/track")
+}
+```
+
+Words with a picture beside them are a [Label](Label.md); words the user edits a [TextField](TextField.md).
+
+## In a menu and on a bar
+
+A `Text` in a menu heads the entries after it, and on a bar it is words nobody presses ([MenuHeading](MenuHeading.md),
+[ToolbarLabel](ToolbarLabel.md)).
+
+## Where platforms differ
+
+- A Mac has no text size of the user's to follow, so a role keeps its size there.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextualElement](tiers/TextualElement.md) · [LineBreakElement](tiers/LineBreakElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [TextAlignmentElement](tiers/TextAlignmentElement.md) · [LineHeightElement](tiers/LineHeightElement.md) · [LetterSpacingElement](tiers/LetterSpacingElement.md) · [TextDecorationsElement](tiers/TextDecorationsElement.md) · [PaddingElement](tiers/PaddingElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -45,6 +138,16 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/TextContract.swift`.
 
 ## Text's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `maximumLines` | `.maximumLines(_:)` | `Int` | How many lines show before the text is cut; -1 for no limit. |
+| `verticalTextAlignment` | `.textAlignment(vertical:)` `.textAlignment(horizontal:vertical:)` | `VerticalTextAlignment`: `.bottom`, `.center`, `.top` | Where the text sits down its element - a field's or a picker's text sits where its control puts it. |
+| `isSelectable` | `.isSelectable(_:)` | `Bool` | Whether the user can select the words and copy them. Another value makes the text anew: a toolkit may show selectable words in another control. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

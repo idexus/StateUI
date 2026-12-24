@@ -1,54 +1,62 @@
 # Android Views host
 
-The Android Views host renders a StateUI application with Android views. It is
-Swift, in the application's own process, beside the application module and the
-library: it applies the typed sparse patches of the
-[host contract](../internals/host-contract.md) directly and calls the views through JNI.
+The Android host shows your application on phones and tablets with Android's
+own views. The head that starts it is `Platforms/Android`, which `stateui new`
+makes: a Swift library, and the small Gradle project that packs it into an
+APK. An ordinary application writes no Java.
 
-It presents StateUI's controls, arrangements and pages over the runtime every
-host shares - the [platform contract](../platform-contract.md#control-creation) says
-which, member by member - and shows any other control's name in red where the control
-belongs, so a gap is visible rather than silent.
+| You want to | Write |
+| --- | --- |
+| see what this Mac lacks | `stateui doctor --host android` |
+| list the devices and emulators | `stateui devices --host android` |
+| run the application | `stateui run --project apps/Notes --host android --device emulator-5554` |
+| debug it | choose **Android** and a device in VS Code's status bar and press **F5** |
+| build an APK for release | `stateui package --project apps/Notes --host android` |
 
-```text
-lib/StateUI/StateUI.Android/
-  Sources/StateUIAndroid/    the host: its runtime, elements, registrations, layout and JNI
-  Sources/CStateUIAndroid/   the NDK's C surface: JNI, the looper, the log
-  Java/stateui/android/      the Java layer: the activity, the views and view groups the host makes, the frame callback and the listeners
-  Tests/                     the host's suite, run in a test APK on a device
-apps/<App>/Platforms/Android/
-  Swift/<App>Android.swift   the application's Android head
-  Java/                      the application's own views, where it has any
-  build.gradle.kts           its APK: the host's Java layer, the application's, and the Swift libraries
-  AndroidManifest.xml        the activity, and the library it loads
-```
+The other commands are [the same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
-The host builds on macOS, for Android 9 (API 28) or newer:
+The host builds on macOS. The application runs on Android 9 (API 28) or newer.
 
-- Swift 6.4 from swift.org, `swift-6.4.2-RELEASE`, and the Swift SDK for
-  Android of the same release, installed with `swift sdk install`. Xcode's own
-  Swift 6.4 is a different build and cannot read the SDK's modules; the
-  `stateui` tool finds the matching toolchain by itself;
-- the Android NDK r30 or newer: the one `ANDROID_NDK_ROOT` or
-  `ANDROID_NDK_HOME` names, else the
-  one the Swift SDK's setup linked into its bundle, else the Android SDK's
-  newest;
-- the Android SDK with platform 36 and its build tools, and JDK 21 for
-  Gradle. The tool fetches Gradle itself the first time;
-- `resvg` 0.50.0, which draws the application's pictures and launcher icon
-  (`brew install resvg`, or `cargo install resvg --version 0.50.0`).
+- swift.org's Swift 6.4.2 toolchain, `swift-6.4.2-RELEASE`, beside Xcode: its
+  own Swift is another build, which cannot read the SDK's modules. The tool
+  finds the right one by itself;
+- the Swift SDK for Android of the same release, installed with
+  [`swift sdk install`](https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html);
+- the Android SDK with platform 36 and its build tools, in `ANDROID_HOME` or
+  `~/Library/Android/sdk`;
+- the Android NDK r30 or newer; one that stands elsewhere is named by
+  `ANDROID_NDK_ROOT` or `ANDROID_NDK_HOME`;
+- JDK 21, for Gradle, which the tool fetches itself;
+- `resvg` 0.50.0, which draws the pictures and the icon: `brew install resvg`.
 
-`stateui doctor --host android` says what of them this machine has.
+`stateui doctor --host android` says what of this the machine has.
 
 ## The head
 
-An application's Android head is a library Android loads. Its `JNI_OnLoad`
-names the application and hands the virtual machine to the host. Android calls
-it on the UI thread from C, which no actor's type can say, so the head enters
-`MainActor` there once, with `MainActor.assumeIsolated` - here the Gallery's,
-which also says what it answers for the application:
+Android loads the head as a library and calls its `JNI_OnLoad`. HelloWorld's
+head, whole:
+
+```swift quote
+import HelloWorldUI
+import StateUI
+import StateUIAndroid
+
+@_cdecl("JNI_OnLoad")
+public func JNI_OnLoad(_ machine: UnsafeMutableRawPointer?, _ reserved: UnsafeMutableRawPointer?) -> Int32 {
+    MainActor.assumeIsolated { HelloWorldApp.register() }
+    return AndroidHost.load(machine)
+}
+```
+
+Android calls it on the UI thread but cannot say so to the compiler, which is
+what `MainActor.assumeIsolated` does. `load` hands the host the virtual
+machine.
+
+What the application adds to the host is registered in the same block, before
+`load`. The Gallery's head registers its own [controls, acts and
+events](#controls-acts-and-events-registered-in-swift):
 
 ```swift listing android.md.head
 // Platforms/Android/Swift/GalleryAndroid.swift
@@ -71,63 +79,202 @@ public func JNI_OnLoad(_ machine: UnsafeMutableRawPointer?, _ reserved: UnsafeMu
 }
 ```
 
-The head's `AndroidManifest.xml` declares the host's activity,
-`stateui.android.StateUIActivity`, with the library to load as its
-`stateui.library`. The activity loads it and starts the host; an application
-needs no Java of its own. Its `build.gradle.kts` depends on AndroidX's
-`recyclerview`, the collection an ItemsView stands on, and its
-`swiperefreshlayout`, the pull a scroller or a list stands in. One that extends the host with views of its own
-keeps their Java beside the head, in `Java/`, and may extend the activity,
-declaring its own class in the manifest instead.
+Three files stand beside it:
 
-The trait `Android` is what makes a build an Android Views one: the head's
-own package, `Platforms/Android`, makes the library of `Platforms/Android/Swift`
-and enables the trait on the application, which defines the `ANDROID`
-compilation condition for every module of the application, and on
-`lib/StateUI.Head`, which brings the `StateUIAndroid` host to the head. Swift
-written for this host alone stands under `#if ANDROID`. The `stateui` tool
-builds that package for the Android build; the library itself is built as
-every host builds it.
+| File | What it says |
+| --- | --- |
+| `AndroidManifest.xml` | the activity, `stateui.android.StateUIActivity`; the library it loads, `stateui.library`; the permissions |
+| `build.gradle.kts` | the APK: its Android versions, its libraries, how a release is signed |
+| `settings.gradle.kts` | where Gradle finds its plugins |
 
-A new application - **StateUI: New Application** in the editor, or
-`stateui new Notes` - has an Android head, as HelloWorld does, and runs and
-is debugged as soon as it is made.
+An SDK that asks for an activity of its own gets one: subclass
+`StateUIActivity` in the head's `Java/`, call `super` where you override, and
+name it in the manifest. The head's `build.gradle.kts` then takes the folder in
+its `sourceSets`, beside the line that takes the host's:
+
+```kotlin
+java.srcDir(stated("stateui.java"))
+java.srcDir("Java")
+```
+
+## Running
+
+```bash
+stateui run --project apps/HelloWorld --host android --device emulator-5554
+stateui run --project apps/HelloWorld --host android --device Pixel_3a_API_34
+```
+
+`--device` takes the serial or the name `stateui devices --host android`
+lists; an emulator that is not running is started first. With none named, it is
+the only one running. The run builds for that device's processor alone,
+installs the APK, starts it and shows its log until it ends. What the
+application prints is in logcat too, under the tag `StateUI`.
+
+## Debugging
+
+In VS Code, choose **Android** and a device, and press **F5**. The debugger
+attaches once the application has started, so a breakpoint holds from then on;
+what runs before it is not stopped. Only a debug build can be debugged.
+
+From a terminal, `--debugger` readies the application and says where to reach
+it and which process to attach to. Use the swift.org toolchain's `lldb`:
+
+```bash
+stateui run --project apps/Notes --host android --device emulator-5554 --debugger
+lldb -o "settings set plugin.jit-loader.gdb.enable off" \
+     -o "platform select remote-android" \
+     -o "platform connect unix-abstract-connect://emulator-5554/com.example.notes/stateui-debugger.sock" \
+     -o "settings append target.exec-search-paths <the build's symbols/arm64-v8a>" \
+     -o "process attach --pid <the process the run said>" \
+     -o "process handle SIGSEGV SIGBUS --pass true --stop false --notify false"
+```
+
+- The run prints these lines with their values filled in.
+- Attach to what that run installed: the symbols are its build's.
+- Android's runtime raises SIGSEGV and SIGBUS on purpose; the last line lets
+  it.
+- End the session by detaching. A debugger that is only stopped leaves its
+  breakpoints in the application, which ends at the next one.
+
+## Packaging
+
+```bash
+stateui package --project apps/Notes --host android --device emulator-5554
+```
+
+lays `Notes.apk`, built for release for that device's processor, in
+`artifacts/Notes/Android`; with no device named or running it is for
+`arm64-v8a`. It is **not ready** for:
+
+| For | What is left to do |
+| --- | --- |
+| anyone but you | the head's `build.gradle.kts` signs a release with the debug key: put your own in `signingConfigs` and name it in `release` |
+| Google Play | the tool makes an APK, not the app bundle the store takes |
+| devices of another processor | one APK holds one: package again with `--architecture x86_64` or `arm64` |
+
+## What is Android's own
+
+**Windows.** The application has one window, on a tablet too: `openWindow`
+throws `WindowError.unsupported`.
+
+**The bar and the menus.** A page's bar is Android's `Toolbar`. What does not
+fit it, and a page's `.menuBar`, stand behind its overflow. The system's Back
+goes back in a stack and closes a sheet
+([Navigation](../interface/navigation-and-presentation.md)).
+
+**A permission** is asked for in the head's `AndroidManifest.xml`. A new
+application's has two: `ACCESS_NETWORK_STATE`, by which the host says whether
+there is a network, and `INTERNET`, for a `WebView` and [requests to a
+server](../interface/asking-the-platform.md#requests-to-a-server). Neither asks
+the user anything. Add the others:
+
+| For | Add to the manifest |
+| --- | --- |
+| a plain `http:` address | `android:usesCleartextTraffic="true"` on `<application>` |
+| your own map showing where the user is | `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` |
+
+Without `INTERNET` a web view stays empty and a request fails: an older
+application's manifest wants the line
+`<uses-permission android:name="android.permission.INTERNET" />`.
+
+**A link of your own scheme**, `notes://note/7`, is an intent filter on the
+activity, which has to be `singleTask` so that the link reaches the running
+application:
+
+```xml
+<activity
+    android:name="stateui.android.StateUIActivity"
+    android:exported="true"
+    android:launchMode="singleTask"
+    android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density">
+    <meta-data android:name="stateui.library" android:value="NotesAndroid" />
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+    <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="notes" />
+    </intent-filter>
+</activity>
+```
+
+The page hears it with
+[`.onLinkOpened`](../interface/application-and-sessions.md#links-into-the-application).
+
+**The icon** is drawn from `Resources/AppIcon`: `appicon_bkg.svg` behind,
+`appicon_mark.svg` in front, for each launcher's own shape. **An SVG picture**
+is drawn as a PNG, three sizes over, so ask for `logo.svg` as
+`Image("logo.png")`.
+
+**Swift for this host alone** stands under `#if ANDROID`.
 
 ## Controls, acts, and events registered in Swift
 
-An application extends the host from its Android head. Registrations run in
-`JNI_OnLoad`, on the UI thread - the main actor's - before
-`AndroidHost.load`. Registering a contract or an act again replaces the
-earlier registration. Every registration is written against the
-application's own contracts, so they are `public`: the host lives in a module
-of its own and must see them. The Gallery's Android halves are in
-`apps/Gallery/Platforms/Android/`: Swift in `Swift/Host/`, Java in `Java/`.
+Write the element's contract and view first, with [Extending
+StateUI](../interface/extending.md#an-element-of-your-own); the words used
+below are explained [once for all hosts](README.md#a-control-an-act-and-an-event-of-your-own).
+The Gallery's native halves are in `apps/Gallery/Platforms/Android/`: Swift in
+`Swift/Host/`, Java in `Java/`.
 
 ### A control
 
-A control of the application's own is an object holding the Android view it
-shows, an `AndroidControl`. The view is a class of the application's own
-Java, made from Swift through `Java` - the host's JNI, the same calls it
-makes itself - with the activity, `AndroidHost.context`, and held as a
-`JavaObject`. `StateUIControls.add` says which contract it realizes:
+On this host a control has two parts: a Java view of your own, in the head's
+`Java/`, and a Swift object holding it, an `AndroidControl`:
 
 ```swift quote
-public static func add<Realized: ElementContract, Made: AndroidControl>(
-    _ contract: Realized.Type,
-    create: @escaping @MainActor (ControlReports<Realized>) -> Made,
-    members: @MainActor (AndroidRegistration<Realized, Made>) -> Void = { _ in })
+@MainActor
+public protocol AndroidControl: AnyObject {
+    /// The Android view the control shows, which the control holds.
+    var view: JavaObject { get }
+}
 ```
 
-- **`create`** makes the control once per element, and wires what it reports:
-  `reports.raise(Contract.member, values)` for an event of the element's own
-  or of a tier it wears, and `reports.report(property, value, as: event)` for
-  a value the USER changed.
-- **`members`** registers what the control takes: `property(_:_:)` hands a
-  value over as the type its contract declares, `nil` where it is no longer
-  described, and `declares(_:)` records an event the control raises.
+The Swift part of the Gallery's traffic light, whole:
 
-```swift listing android.md.control
+```swift listing InteropControlSample.Android.swift
 // Platforms/Android/Swift/Host/TrafficLightView.swift
+/// Three lamps in a dark housing, one lit: the gallery's own Java view, dev.stateui.gallery.TrafficLightView, which
+/// knows nothing of StateUI. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
+@MainActor
+final class TrafficLightView: AndroidControl {
+    let view: JavaObject
+
+    /// A lamp was tapped; the argument is its index, top to bottom. The light does not switch itself: it reports,
+    /// and whoever owns the state decides.
+    var onLampTapped: ((Int) -> Void)?
+
+    /// Which lamp is lit.
+    var signal = TrafficSignal.stop {
+        didSet { if signal != oldValue { Java.call(view.reference, Self.setSignal, .int(signal.rawValue)) } }
+    }
+
+    private let number: Int64
+
+    private static let viewClass = Java.findClass("dev/stateui/gallery/TrafficLightView")
+    private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
+    private static let setSignal = Java.method(viewClass, "setSignal", "(I)V")
+
+    init() {
+        number = GalleryControls.reserve()
+        view = Java.new(Self.viewClass, Self.make, .object(AndroidHost.context), .long(number))
+        Java.call(view.reference, Self.setSignal, .int(signal.rawValue))
+        GalleryControls.hold(self, as: number)
+    }
+
+    isolated deinit {
+        GalleryControls.forget(number)
+    }
+
+    /// The view says lamp `index` was tapped.
+    /// It reaches here through a native method of the gallery's, GalleryNatives.lampTapped, by this control's number.
+    func tapped(_ index: Int) {
+        onLampTapped?(index)
+    }
+}
+
 extension TrafficLightView {
     /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
     /// reports, and `property` puts the described signal on it. Said once, as the library loads.
@@ -147,25 +294,66 @@ extension TrafficLightView {
 }
 ```
 
-The host places, sizes and shows the view as it does its own - margins,
-alignment, opacity, gestures, frame reports - measuring it by the view's own
-`onMeasure`. A registered control is a leaf: it draws the children of a
-contract it names itself, as the next section says. The view tells its Swift half
-what the user did through a native method of the application's own, found by
-its JNI name (`@_cdecl("Java_..._lampTapped")`), handed the number the
-control made it with. A control that draws with the GPU is a view like any
-other: the Gallery's `Cube3D` is a `TextureView` whose surface Swift draws
-into with OpenGL ES 3.0 over EGL, following the display's frames only while
-it spins and stands in a window - the same declaration Metal draws on AppKit.
+Its Java view takes the activity and the control's number, sizes itself in
+`onMeasure`, which is what the host asks, and tells a tap by the number:
+
+```java
+final class TrafficLightView extends View {
+    private final long control;
+
+    TrafficLightView(Context context, long control) {
+        super(context);
+        this.control = control;
+        setClickable(true);
+    }
+
+    void setSignal(int lamp) { … }
+
+    @Override
+    protected void onMeasure(int width, int height) { … }
+
+    // In onTouchEvent, once a tap has landed on a lamp:
+    //     GalleryNatives.lampTapped(control, lamp);
+}
+```
+
+`GalleryNatives.lampTapped` is a `static native` method. Swift answers it under
+its JNI name, which holds the Java package, the class and the method:
+
+```swift quote
+@_cdecl("Java_dev_stateui_gallery_GalleryNatives_lampTapped")
+public func galleryLampTapped(_ env: UnsafeMutablePointer<JNIEnv?>?, _ owner: jclass?, _ control: jlong, _ lamp: jint) {
+    MainActor.assumeIsolated { (GalleryControls.control(control) as? TrafficLightView)?.tapped(Int(lamp)) }
+}
+```
+
+`GalleryControls` keeps each control by its number, weakly: `reserve`, `hold`,
+`control` and `forget` are a dictionary of the head's own. The whole files are
+`Java/dev/stateui/gallery/TrafficLightView.java` and
+`Swift/Host/GalleryControls.swift`.
+
+Swift reaches Java through `Java`, the host's own calls:
+
+| You want | Write |
+| --- | --- |
+| a class, a method, a static method | `Java.findClass`, `Java.method`, `Java.staticMethod` |
+| a new object, held as a `JavaObject` | `Java.new(viewClass, make, …)` |
+| to call a method | `Java.call(view.reference, method, …)`, or `Java.callStatic` |
+| its answer | give the result a type: `let width: Int32 = Java.call(…)`; an `Int32`, `Int64`, `Bool`, `Float`, `Double` or an object, each a `JavaResult` |
+| text across | `Java.string` to Java, `Java.text` back |
+| to let go of what a few calls made | write them inside `Java.frame { … }` |
+| the activity | `AndroidHost.context` |
+| a JNI call these do not cover | `Java.env` and `Java.jni`, on the main thread; its exceptions are yours to clear |
+
+A view that draws with the GPU is registered the same way: the Gallery's
+`Cube3D` is a `TextureView` drawn with OpenGL ES, which follows the display
+only while it spins and stands in a window.
 
 ### Properties taken together
 
-A control that must take properties together - a rating bar its stars and
-its rating, a web view its agent before its page - names them with `applies`,
-and is handed them whole whenever any of them changes: each as the type its
-contract declares, and whether it changed (`ControlValues`). Each `property`
-alone comes in no promised order. The Gallery's rating bar also reports the
-rating the user taps, with `reports.report`:
+A rating stands within the bar's stars, whichever of the two changed, so the
+Gallery's rating bar takes both at once. It also reports the rating the user
+taps:
 
 ```swift listing android.md.applies
 // Platforms/Android/Swift/Host/RatingBarView.swift
@@ -187,14 +375,10 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView i
 
 ### Children a control draws
 
-A control may draw the children of one contract itself - a map draws its markers.
-`children` names their contract and what of each the control realizes, and hands
-it every such child, in the tree's order, whenever the element's children
-change: one added, moved, taken away, or given another value. A child is an
-`ControlChild` - its values read as the types its contract declares, and its own
-`reports` to raise its events on it - and stays the same child for as long as
-it lives, so the control keeps what it drew for one by it. Such a child has no
-view of its own. The Gallery's Google map draws its markers so:
+Android has no map of its own that needs no key, so a
+[Map](../controls/Map.md) is the application's: until the head registers one,
+the map's name stands in red. The Gallery registers Google's, and draws the
+markers, the map's children, itself:
 
 ```swift listing android.md.children
 // Platforms/Android/Swift/Host/GoogleMapView.swift
@@ -217,36 +401,21 @@ StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports
 }
 ```
 
-A library element a host does not realize - a `Map` where the platform has no
-map of its own - is registered the same way, with the provider and the key it
-needs.
+Each child is a `ControlChild`: its values, and `reports` of its own to raise
+its events. It is the same object for as long as the child lives, so keep what
+you drew for it by it. The list comes again, in order, whenever a child comes,
+goes, moves or changes.
 
-This host leaves `Map` and its `MapMarker` to the application: the platform has
-no map of its own, and a map needs a provider and its key, so the host makes
-neither (`byApplication` in `AndroidRealization.swift`), and the
-[platform contract](../platform-contract.md#reading-the-matrix) marks them 🧩.
-What the user sees there is the application's own registration. The
-Gallery's is Google's: its `GoogleMapView` over the Maps SDK for Android, its
-markers the map's children. Its key is the application's own, never the
-repository's - `Platforms/Android/google-maps-key.properties` beside
-`build.gradle.kts`, which git keeps out:
-
-```properties
-key=your key
-```
-
-The build hands it to the manifest's `com.google.android.geo.API_KEY`, which
-stands even empty, as a map that finds none stops its page. Without a key the
-map draws no tiles, and the Gallery says so under it. Every other
-element of the library is the host's own, its `WebView` included: Android's
-web view, in the Java layer's `StateUIWebView`, which makes it again, blank,
-should its web process die. The head registers nothing for it.
+The key is yours and stays out of git: `google-maps-key.properties` beside
+`build.gradle.kts` says `key=your key`, and the build hands it to the manifest.
+Without it the map draws no tiles. The Swift, the Java and the build script are
+in `apps/Gallery/Platforms/Android/`.
 
 ### An act
 
-`StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one on the application's own element, handed
-that element's control:
+A performer is handed what the act's contract declares and answers what it
+declares. It runs on the UI thread and may await. One on a control is handed
+that control:
 
 ```swift listing android.md.acts
 // Platforms/Android/Swift/Host/GalleryActs.swift
@@ -263,28 +432,15 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
 }
 ```
 
-A head calls its Java half through `Java`: `Java.call` and `Java.callStatic`
-read the answer as the type the call stands for - `let width: Int32 =
-Java.call(view, method)` - an `int`, a `long`, a `boolean`, a `float`, a
-`double` or an object, each a `JavaResult` - and one standing as a statement
-answers nothing.
-`Java.frame` lets go of the local references the calls inside it make.
-`Java.env` and `Java.jni` are the main thread's environment and its function
-table, for what the calls do not cover; a call through them is the head's
-own, on the main thread, its exceptions its own to clear.
-
-A performer runs on the UI thread, and may await, the call answered once it
-returns. Its arguments and answer are the act's own types; a call carrying
-anything else fails with the reason. A thrown error fails the act, and so does
-an act naming no element; an act nobody registered is refused by name.
+The application calls both as [Extending
+StateUI](../interface/extending.md#host-extension-actions) shows. What a
+performer throws, the call throws, as `StateUIError.notPerformed` with the
+reason.
 
 ### An event without a control
 
-`StateUIEvents.raise` pushes an event of the application's that belongs to no
-element, from any thread; `StateUIEvents.declares` declares it before the host
-starts, so a handler listening for one no source raises is told so. Its
-source is often Android's own - the Gallery's activity registers a receiver
-for the battery while it lives:
+Declare the event as the library loads, and raise it as the platform reports.
+Here the Gallery's activity hears the battery and calls `report`:
 
 ```swift listing android.md.event
 // Platforms/Android/Swift/Host/GalleryEventSources.swift
@@ -308,133 +464,6 @@ static func report(level: Double, charging: Bool) {
 }
 ```
 
-## Running
-
-```bash
-stateui devices --host android
-stateui run --project apps/HelloWorld --host android --device emulator-5554
-stateui run --project apps/Gallery --host android --device Pixel_3a_API_34
-```
-
-`stateui run` builds the application's Swift for the device's ABI alone,
-then the APK, installs it, starts it and follows its log until it ends;
-Ctrl+C ends the application. A device is named by its serial or its name; a
-virtual device not running is booted first; with none named, the only one
-running. The APK carries the libraries the head needs and nothing else - the
-Swift runtime's own among them - stripped, with the unstripped copies kept
-beside the APK in the build's artifact, `symbols/<abi>`, for `ndk-stack` and
-a debugger. Android draws no SVG, so the application's `Resources/Images`
-are drawn for it as the APK is built: an SVG three times over, as a PNG,
-which `Image("mark.png")` finds as it does on UIKit, and as it finds the SVG
-on the hosts that draw one. An application's `print` reaches logcat under
-the tag `StateUI`, and so does what `STATEUI_TALLY=1` and `STATEUI_INSPECT=1`
-write: the run hands the application every `STATEUI_` variable of its
-environment. A head's manifest asks for `ACCESS_NETWORK_STATE`, which the
-host needs to report the network to the application's views.
-
-In VS Code, choose **Android** as the host and a device, and press **F5**.
-
-## Debugging
-
-**StateUI: Debug** builds, installs and starts the application, readies the
-debugger's server and attaches `lldb-dap` to it: a breakpoint in the
-application, in StateUI or in the host stops it, with its source, its stack
-and its variables. It is the application running that is attached to, so
-what runs before it attaches runs without the debugger. Only a debug build
-can be debugged.
-
-`stateui run --debugger` readies it: the NDK's `lldb-server` runs as the
-application, in its own sandbox, and the run says where it listens and which
-process to attach to. From a terminal, with the toolchain's `lldb`:
-
-```bash
-stateui run --project apps/Gallery --host android --device emulator-5554 --debugger
-lldb -o "settings set plugin.jit-loader.gdb.enable off" \
-     -o "platform select remote-android" \
-     -o "platform connect unix-abstract-connect://emulator-5554/dev.stateui.gallery/stateui-debugger.sock" \
-     -o "settings append target.exec-search-paths <the build's symbols/arm64-v8a>" \
-     -o "process attach --pid <the process the run said>" \
-     -o "process handle SIGSEGV SIGBUS --pass true --stop false --notify false"
-```
-
-The libraries are read from the build, which kept them unstripped; they must
-be the ones installed, so the debugger attaches to what that run installed.
-Android's runtime raises SIGSEGV and SIGBUS on purpose, and the debugger
-passes them to it rather than stopping. Nor does the debugger follow the
-code the runtime's JIT compiles: the runtime announces each method it
-compiles, and a debugger that reads each announcement stops the whole
-application every time, which over USB holds the UI thread for seconds. End
-a session by detaching - stopping the debugger itself leaves its breakpoints
-in the application, which the next of them then ends.
-
-## Packaging
-
-```bash
-stateui package --project apps/Gallery --host android --device emulator-5554
-```
-
-`stateui package` builds an application's head for release, for the ABI of
-the device named - else the only one running, else `arm64-v8a` - and lays
-its APK, `<application>.apk`, in `--output`, else
-`artifacts/<application>/Android` of the application's workspace, made anew.
-The APK is signed as the head's `build.gradle.kts` says: HelloWorld's and
-the Gallery's sign a release with the debug key. **StateUI: Package** in the
-editor does so for the application and the device chosen.
-
-## Testing
-
-A view exists only in an application's process, so the host's suite is a
-library a test APK loads, run on the device's UI thread by its
-instrumentation:
-
-```bash
-stateui repo test --suite host:android --device emulator-5554
-```
-
-The suite is XCTest. With no discovery on Android, each test case lists its
-tests in `allTests` and the runner lists the cases; the run is refused while
-a test or a case is listed nowhere. Each test and each
-conformance case says as it ends where the run stands, followed from the
-device's log, and the run ends with *Executed N tests, with M failures*.
-
-The suite runs the conformance families too, one test a family -
-`AndroidConformanceTests.testButton`. A whole run holds what it says to
-`lib/StateUI/exports/`: what the host declares to `android.txt`, and the
-verdicts it takes off the device to `marks/android/<Family>.txt`, each under
-the revision its family stands at in
-`lib/StateUI/StateUI.Conformance/revisions.txt`, as the device reads no
-repository; a verdict is compared, not its revision. A run that says
-otherwise fails, and so does the facade's API record that differs. `--filter`
-runs the tests whose `Case.test` name holds one of its comma-separated names,
-and then holds nothing to `lib/StateUI/exports/`: a part of the suite proves
-only part of what the host declares; a filter matching no test fails.
-A filtered conformance run holds the families it ran.
-
-```bash
-stateui repo test --suite host:android --device emulator-5554 --filter testPicker,AndroidShapeViewTests
-```
-
-`stateui repo conformance run --host android --record` writes them instead
-- `--all` every family and what the host declares, `--changed` the families
-whose verdicts stand at another revision or at none, `--family <name>` the
-ones named - each verdict file under the revision its family stands at in
-`lib/StateUI/StateUI.Conformance/revisions.txt` - the tool writes it over each file it takes off the device, the stale families named by the conformance package's reader, then renders the
-[platform contract](../platform-contract.md#reading-the-matrix) and
-[the control dictionary](../controls/README.md) from them;
-`stateui repo conformance status --host android` says where they stand, and
-`stateui repo api record --host android` writes the API records:
-
-```bash
-stateui repo conformance run --host android --all --record --device emulator-5554
-stateui repo conformance run --host android --changed --record --device emulator-5554
-```
-
-In the editor, with Android and a device chosen, **StateUI: Conformance - Rebuild all**
-and **Rebuild changed** run the same.
-
-The test APK can be built on one machine and run on another:
-`stateui repo test --suite host:android --build-only --architecture x86_64`
-builds it for that ABI with no device, with its identity, and says its
-folder; `--artifact <folder>` runs that APK instead of building one, and
-refuses it where it was built for another ABI or commit. CI builds on macOS,
-where the build draws the pictures, and runs the suite on a Linux emulator.
+A raise nobody listens to is nothing wrong, so wire the source always. The
+application hears it with `.onHostEvent`
+([Host-extension events](../interface/extending.md#host-extension-events)).

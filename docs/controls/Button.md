@@ -10,6 +10,197 @@ A button with a caption, and a handler for the press.
 Button("Pressed \(count) times") { count += 1 }
 ```
 
+## What it does
+
+A button is made of its words and its action. An action that awaits says with `policy:` what another press does while it
+still runs:
+
+```swift
+struct Draft: View {
+    @State private var name = "Report"
+    @State private var saves = 0
+
+    var body: some View {
+        VStack {
+            Button("Clear") { name = "" }
+            Button("Save", policy: .ignoreWhileRunning, action: save)
+                .isEnabled(!name.isEmpty)
+            Text("Saved \(saves) times")
+        }
+    }
+
+    private func save() async throws {
+        try await Task.sleep(for: .seconds(1))
+        saves += 1
+    }
+}
+```
+
+| `policy:` | A press while the last one still runs |
+| --- | --- |
+| `.ignoreWhileRunning` | does nothing: a save, a payment |
+| `.cancelPrevious` | ends the earlier run and starts again: a search |
+| `.waitForPrevious` | runs after it |
+| `.runConcurrently` | runs beside it |
+
+## What it shows
+
+Its words, given in its initializer as text or as a state, `Button($title) { … }`. For a picture beside them write a
+[Label](Label.md); `.shows(.iconOnly)` leaves the picture alone, and the words still name the button to a screen reader:
+
+```swift
+@State var starred = false
+
+HStack {
+    Button {
+        starred.toggle()
+    } label: {
+        Label(starred ? "Starred" : "Star", icon: .star)
+    }
+
+    Button {
+        starred = false
+    } label: {
+        Label("Remove the star", icon: .delete).iconSize(16)
+    }
+    .shows(.iconOnly)
+}
+.spacing(12)
+```
+
+A row or a card that is pressed whole takes `content:`, views of your own that only show. The words stay the button's
+name, and a control in the content is left out:
+
+```swift
+@State var opened = 0
+
+Button("My account") {
+    opened += 1
+} content: {
+    HStack {
+        VStack {
+            Text("My account")
+            Text("Opened \(opened) times").font(.caption)
+        }
+        Spacer()
+        Image(.forward)
+    }
+}
+```
+
+## What it stands for
+
+`.role(_:)` says what a button is in its window, and the platform gives it the look and the key:
+
+```swift
+@State var said = ""
+
+HStack {
+    Button("Cancel") { said = "canceled" }
+        .role(.cancel)
+    Button("Delete") { said = "deleted" }
+        .role(.destructive)
+    Button("Save") { said = "saved" }
+        .role(.primary)
+}
+.spacing(8)
+```
+
+`.primary` is the window's main action, filled in the accent and pressed by Return; `.cancel` is pressed by Escape;
+`.destructive` wears the platform's color for losing something. Any button takes a key of its own,
+`.keyboardShortcut("s")`: Command on Apple's platforms, Control elsewhere.
+
+## Its look
+
+Unsaid, a button is the platform's own. `.background`, `.textColor`, `.padding`, `.shape`, `.stroke` and `.lineWidth`
+draw its box, and `.controlState` says what changes while it is pressed, hovered or disabled. A style says it once for
+every button, or for those wearing a key:
+
+```swift
+extension StyleKey where Target == Button {
+    static let pill = StyleKey("Pill")
+}
+
+@MainActor
+enum ButtonStyles {
+    static var sheet: StyleSheet {
+        StyleSheet {
+            Style<Button>(.pill)
+                .background(.steelBlue)
+                .textColor(.white)
+                .shape(.capsule)
+                .padding(horizontal: 18, vertical: 8)
+                .controlState(.pressed) { $0.opacity(0.75) }
+                .controlState(.disabled) { $0.opacity(0.4) }
+        }
+    }
+}
+
+struct Join: View {
+    @State private var joined = false
+
+    var body: some View {
+        Button("Join") { joined = true }
+            .style(.pill)
+    }
+}
+```
+
+## With a menu, in a menu, on a bar
+
+`.menu` adds an arrow with more commands beside the button's own action. A button that only opens a menu is a
+[Menu](ButtonMenu.md):
+
+```swift
+@State var last = ""
+
+Button("Save") { last = "saved" }
+    .menu {
+        Button("Save as…") { last = "saved as" }
+        Button("Export") { last = "exported" }
+    }
+```
+
+The same button written in `.contextMenu { }` or `.menuBar { }` is a menu's command, and in `.toolbar { }` a bar's action.
+Its action, words, picture and shortcut go with it; its box and its content stay behind:
+
+```swift
+struct Note: View {
+    @State private var pinned = false
+
+    private var pin: Button {
+        Button {
+            pinned.toggle()
+        } label: {
+            Label(pinned ? "Unpin" : "Pin", icon: .star)
+        }
+    }
+
+    var body: some View {
+        Text(pinned ? "Pinned" : "A note")
+            .contextMenu { pin }
+            .toolbar { pin }
+    }
+}
+```
+
+## Choose something else for
+
+| You want | Write |
+| --- | --- |
+| to open an address | a [Link](Link.md) |
+| a setting that stays on or off | a [Toggle](Toggle.md) |
+| one of several values | a [Picker](Picker.md) |
+| a whole row of a list that opens | the list's `.onItemActivated` ([ItemsView](ItemsView.md)) |
+
+## Where platforms differ
+
+- A phone's button takes no keyboard focus.
+- A Mac places the picture at its own distance from the words, whatever `iconSpacing` says.
+- Android's way out, `.cancel`, looks as an ordinary button.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextualElement](tiers/TextualElement.md) · [LineBreakElement](tiers/LineBreakElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [ClickElement](tiers/ClickElement.md) · [HoverElement](tiers/HoverElement.md) · [PressElement](tiers/PressElement.md) · [ControlContentElement](tiers/ControlContentElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [LetterSpacingElement](tiers/LetterSpacingElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md) · [ButtonMenuElement](tiers/ButtonMenuElement.md) · [TextAndIconElement](tiers/TextAndIconElement.md) · [IconPlacementElement](tiers/IconPlacementElement.md)
@@ -43,6 +234,16 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ButtonContract.swift`.
 
 ## Button's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `role` | `.role(_:)` | `ButtonRole`: `.cancel`, `.destructive`, `.normal`, `.primary` | What the button stands for in its window - its main action, the way out, or one destroying something - drawn as each platform draws it; Return presses the main action and Escape the way out. |
+| `kind` |  | `ButtonKind` | The form it takes - the platform's button or its link - which makes another native control: a button saying none is the platform's button, and one opening a menu the platform's menu button in either form. |
+| `address` | in the initializer | `String` | The address it opens as it is chosen, handed to the system as `application.launch` hands one, before its click is heard: what a `Link` holds. A host knows it, so a page's link is one the browser opens in a new tab. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

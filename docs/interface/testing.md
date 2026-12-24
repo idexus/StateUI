@@ -1,104 +1,262 @@
 # Testing an application
 
-An application's tests show its pages in a test window and use them as its
-user does: they find a view by the identifier automation knows it by, act on
-it, and read what it holds. A test window runs on the StateUI core without a platform
-toolkit. Use [`stateui test`](#run-a-test-in-your-application) to run
-the test from your project folder.
+A test shows a page in a test window and uses it as its user does: it presses a
+button, types into a field, and reads what the page then says. It needs no
+simulator and no screen, and takes milliseconds.
+
+| You want to check | Write |
+| --- | --- |
+| what a button, a field or a picker does | [`try await element.perform(.activate)`](#acting) |
+| what a view says or holds | [`try element.expect(TextElementContract.text, "Saved")`](#reading) |
+| that something is there, or gone | [`try window.count("row.7")`](#finding-a-view) |
+| that a mistake in a form puts the keyboard on its field | [`try element.hasFocus()`](#reading) |
+| an answer to a question, a file, a request | [`TestResponses`](#answering-a-question-a-file-a-request) |
+| what a second click does while the first still works | [`send(.activate)` twice](#acting) |
+| where a movement stands halfway, a drag, a throw | [a `TestClock`](#time-wound-by-hand) |
+| sizes and places | [a `TestLayout`](#test-a-measured-page) |
+| two windows of one scene | [`TestApplication`](#test-a-scene-with-two-windows) |
+| that the page itself complained of nothing | [`window.complaints`](#what-the-page-says-by-itself) |
+
+## Run a test in your application
+
+An application made with `stateui new` has a test already, in
+`Tests/MainPageTests.swift`. This is HelloWorld's; in an application named Notes
+the module is `NotesUI`:
+
+```swift quote
+import StateUI
+import StateUITesting
+import XCTest
+@testable import HelloWorldUI
+
+/// The opening page used as its user uses it, in a test's window: the button counts its clicks.
+@MainActor
+final class MainPageTests: XCTestCase {
+    func testTheButtonCountsItsClicks() async throws {
+        let window = try await TestWindow(motionLaw: .none) { MainPage() }
+        let button = try window.element("main.click")
+        XCTAssertEqual(try button.value(TextElementContract.text), "Click me")
+
+        try await button.perform(.activate)
+        try await button.perform(.activate)
+
+        XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 2 times")
+    }
+}
+```
+
+Run it from the application's folder:
+
+```bash
+stateui test list
+stateui test run --suite Notes
+stateui test run --suite Notes --filter MainPageTests/testTheButtonCountsItsClicks
+```
+
+`stateui test list` names the suites; an application standing alone is one, by
+its folder's name. `--filter` takes a class or `Class/test`, several with commas
+between them, and every name has to match a test. In VS Code, **StateUI: Run
+Tests** runs them, and the Testing view one at a time.
+
+A new test is a new method, or a new file in `Tests/`: nothing lists them. See
+each fail once before you trust it. Break the page, run the test, and check that
+it is this test that fails.
+
+The examples below leave the class out: each is the body of a test method.
+
+## Finding a view
+
+Give what a test touches an `accessibilityIdentifier`. The same name serves the
+platform's own automation, and no user meets it.
+
+| Write | Finds |
+| --- | --- |
+| `try window.element("note.add")` | the one view of that name; none or two fail |
+| `try window.element("left").element("note")` | the one inside another |
+| `try window.count("note")` | how many there are; zero is an answer |
+| `try window.count("note", activeOnly: true)` | how many the user could touch now |
+| `try window.element(page.name)` | the view a [handle](handles.md) of the page's is pinned on |
+
+An element is looked for again at each use, so keep it and go on using it while
+the page changes. A page covered by another is still found: count with
+`activeOnly: true` to ask what is in sight.
+
+## Acting
+
+`perform(_:)` takes a `UserAction`, does what a user does, and waits until
+everything it started is done: the handler, the work it awaits, the changes on
+the page.
+
+| Act | What the user does |
+| --- | --- |
+| `.activate` | clicks a button, a link, a row of a list, an entry of a menu |
+| `.tap(count: 2)` | taps so many times |
+| `.toggle` | turns a switch or a box |
+| `.type("Ada")` | leaves the field holding `Ada`, whatever it held before |
+| `.selectText(TextSelection(start: 0, count: 2))` | selects text; `count: 0` puts the caret |
+| `.submit`, `.focus` | presses Return in a field; puts the keyboard on a view |
+| `.slide(to: 0.5)`, `.step(up: true)` | moves a slider; presses a stepper |
+| `.choose("Week")` | picks from a picker, by the words it shows |
+| `.pickDate(…)`, `.pickTime(…)`, `.pickColor(…)` | picks a day, a time, a color |
+| `.performAccessibilityAction("Clear")`, `.adjust(.increment)` | acts through a screen reader |
+| `.pressDown(at:)`, `.drag(to:)`, `.lift`, `.cancelPress` | [a press, phase by phase](#time-wound-by-hand) |
 
 ```swift
 import StateUI
 import StateUITesting
 
-struct CounterPage: View {
-    @State private var clicks = 0
+struct AddNote: View {
+    @State private var words = ""
+    @State private var notes: [String] = []
 
     var body: some View {
-        Button("Clicked \(clicks) times") { clicks += 1 }
-            .accessibilityIdentifier("counter.add")
+        VStack {
+            TextField($words)
+                .accessibilityIdentifier("words")
+            Button("Add", action: add)
+                .isEnabled(!words.isEmpty)
+                .keyboardShortcut("n")
+                .accessibilityIdentifier("add")
+            Text(notes.joined(separator: ", "))
+                .accessibilityIdentifier("notes")
+        }
+    }
+
+    private func add() {
+        notes.append(words)
+        words = ""
     }
 }
 
-let window = try await TestWindow(motionLaw: .none) { CounterPage() }
-let button = try window.element("counter.add")
+let window = try await TestWindow(motionLaw: .none) { AddNote() }
+let add = try window.element("add")
+try add.expect(EnabledElementContract.isEnabled, false)
 
-try await button.perform(.activate)
+try await window.element("words").perform(.type("Milk"))
+try await add.perform(.activate)
+try await window.element("words").perform(.type("Bread"))
+try await window.perform(KeyPress("n", modifiers: .primary))
 
-let words = try button.value(TextElementContract.text)
-assert(words == "Clicked 1 times")
+try window.element("notes").expect(TextElementContract.text, "Milk, Bread")
 try await window.close()
 ```
 
-A test target depends on the `StateUITesting` product of
-`lib/StateUI/StateUI.Testing` and imports both `StateUI` and
-`StateUITesting`; its test functions run on `@MainActor`.
+- **The window acts as the user can.** A click on a disabled button, words typed
+  into a read-only field, a day the calendar leaves out: each fails the test and
+  says why.
+- **A key goes to the window:** `window.perform(KeyPress(.return))`. An arrow
+  moves a list's selection, a shortcut presses its button, and a key nothing
+  takes fails the test. Letters are typed with `.type`.
+- **`motionLaw: .none`** shows each change at once. Write it unless the test is
+  about movement.
+- **Work the page began before the act is not waited for,** such as a service
+  begun as it appeared. Work of the act's still going on after ten seconds
+  fails it.
+- **To act without waiting,** write `try add.send(.activate)`, and then
+  `try await window.flush()` to run what is ready. Two `send`s are two quick
+  clicks.
 
-## Run a test in your application
+## Reading
 
-Start in the project folder. Use the suite ID from `stateui test list`.
-For an application whose package is listed as `Desk`, try the
-[empty draft test](../../lib/StateUI/StateUI.Testing/Tests/Recipes/DraftTests.swift)
-in your test target.
+| Write | Answers |
+| --- | --- |
+| `try element.expect(TextElementContract.text, "Saved")` | nothing, or fails with both values |
+| `try element.value(ToggleElementContract.isOn)` | the value, `nil` where the view holds none |
+| `try element.hasFocus()` | whether the keyboard is on this very view |
+| `try element.presentation()` | how it stands on the page: its opacity, where it moved, whether it takes input |
 
-```bash
-stateui test list
-stateui test list --suite Desk
-stateui test run --suite Desk --filter DraftTests
-stateui test run --suite Desk --filter DraftTests/testEmpty --format json
+A member is named by the contract that declares it: `TextElementContract.text`,
+`EnabledElementContract.isEnabled`, `TextInputContract.selection`,
+`VisualElementContract.accessibilityValue`. Each control's page lists its
+members by those names, and `stateui explain Toggle` prints them.
+
+A failed expectation says the step, the view, the member and both values:
+
+```text
+Step 4, the view "notes", TextElement.text expected Optional("Milk"), got Optional("")
 ```
 
-The test starts with a disabled Save button, types a draft, then saves
-and reads it back. In a temporary copy, replace the button's
-`.isEnabled(!draft.wrappedValue.isEmpty)` with `.isEnabled(true)`.
-The first assertion should fail. Restore the expression and run it again.
+To check that a form asks for the field in error, press its Save button and read
+`hasFocus()` on the field. `perform(.focus)` would put the keyboard there
+yourself and hide that the form does not
+([focus the first invalid field](../authoring/validated-form.md)).
 
-The package discovers new tests. Use the same installed tool to list
-and run them. In VS Code, refresh Testing and expand the package to
-choose a single test. Check that the selected ID appears in the results.
-For an unusual name or an ambiguous method, pass the exact ID returned
-by the list with `--test-id`. The package owns any
-[custom test runner](../design/tooling/tests.md#project-runners).
+### What a failure means
 
-## Finding a view
+Each failure is a `TestFailure`. Its `code` says which kind, and its words name
+the view:
 
-`window.element("counter.add")` finds the view whose `accessibilityIdentifier`
-is that name, a `TestElement`; `window.element(page.name)` finds the view a
-handle the page keeps - a `Control` - is pinned on. A view is found again each time it is used, so it
-stays the same view while the page builds again. Finding no view, or two,
-fails and names the view. One window stands at a time: a new one closes the
-last, whose views are found no more.
+| Code | Look for |
+| --- | --- |
+| `.notFound` | the identifier, or a branch that is not shown |
+| `.ambiguous` | the same identifier on two views, often on two rows |
+| `.inactive` | a disabled view, one that ignores input, or one behind a sheet or another page |
+| `.unsupportedAction` | an act this view does not take, such as a toggle of a text |
+| `.mismatch` | the value: an expectation did not hold |
+| `.handlerFailed` | an error a handler threw and nobody caught |
+| `.windowClosed` | a window closed, or replaced by a newer one |
 
-Use `try window.element("left").element("note")` to search within a
-panel. Each step must have one match. `try panel.count("note")` counts
-its descendants, excluding the panel. Zero means no match under a parent
-that still exists. A missing parent or closed window throws. Use
-`try window.count("note", activeOnly: true)` to count only views
-accepting contact. Omitting `activeOnly` counts all matches.
+## Answering a question, a file, a request
+
+A test window has no user to ask and no server. `TestResponses` answers in their
+place, in order, each once. It reaches the window in a `TestConfiguration`:
+
+```swift
+import StateUI
+import StateUITesting
+
+struct QuestionPage: View {
+    @Environment(\.window) private var window
+    @State private var status = "Draft"
+
+    var body: some View {
+        VStack {
+            Button("Remove", policy: .ignoreWhileRunning, action: remove)
+                .accessibilityIdentifier("remove")
+            Text(status).accessibilityIdentifier("status")
+        }
+    }
+
+    private func remove() async throws {
+        if try await window.confirm("Remove?") { status = "Removed" }
+    }
+}
+
+var replies = TestResponses()
+replies.confirm { question in
+    assert(question.title == "Remove?")
+    return false
+}
+let window = try await TestWindow(configuration: .init(responses: replies), motionLaw: .none) { QuestionPage() }
+try await window.element("remove").perform(.activate)
+try window.element("status").expect(TextElementContract.text, "Draft")
+try await window.close()
+```
+
+| The page calls | The test answers with |
+| --- | --- |
+| `window.confirm` | `replies.confirm { _ in true }` |
+| `window.chooseAction` | `replies.chooseAction { _ in 0 }`, a place among its choices, or `nil` |
+| `window.openFile`, `openFiles` | `replies.openFiles { _ in [TestResponses.file(named: "a.txt")] }` |
+| `window.saveFile` | `replies.saveFile { _ in nil }` |
+| `application.send` | `replies.send { _ in HTTPResponse(status: 500) }` |
+
+Throw in an answer to play a failure. A question out of order fails the act, and
+an answer nobody asked for fails `close()`. An `alert`, a `prompt`, a `share`
+and [the application's own acts](extending.md#host-extension-actions) have no
+answer here: they throw `StateUIError.notPerformed`, so check what follows them
+on a platform. A reply that comes late is in
+[Retry a failed request once](../authoring/retry-page.md).
 
 ## Closing a window
 
-`try await window.close()` removes the page, cancels the work it owns and
-waits for its disappearing and destroying handlers. Calling it again waits
-for the same cleanup; an old window never closes a newer one. The wait
-throws `TestFailure` if cleanup still runs after ten seconds, or
-`CancellationError` if the waiting task is cancelled. The window stays
-closed in either case.
+`try await window.close()` takes the page away and waits for its
+`.onDisappearing` and `.onDestroying`. End each test with it: it is also where
+an unused answer is told. A new test window closes the last one by itself.
 
-Replacing the window or releasing its last reference begins the same
-cleanup. Call `close()` explicitly when a test needs to read the effects
-of asynchronous cleanup before it finishes. The closed window has no
-controls to act on. A host act begun by its farewell throws
-`StateUIError.notPerformed`; host work needed by cleanup belongs before
-closure. This restriction concerns closing the whole test window, not a
-page leaving an application that keeps running.
-
-`close()` ends the test's window and asks nobody. `try await
-window.requestClose()` asks as the window's user does - the close button, the
-system's Back - and answers whether the window closed: `false` where a page
-keeps it open ([asking before a window
-closes](application-and-sessions.md#asking-before-a-window-closes)), the page
-standing with everything it held; `true` where it closed, as `close()` leaves
-it. The request fails where the page's answer threw.
+`try await window.requestClose()` asks as the user does, with the close button
+or the system's Back, and answers whether the window closed. It is how to test
+[a page that asks before it closes](application-and-sessions.md#asking-before-a-window-closes):
 
 ```swift
 import StateUI
@@ -115,7 +273,6 @@ struct DraftPage: View {
 }
 
 let window = try await TestWindow(motionLaw: .none) { DraftPage() }
-
 let refused = try await window.requestClose()
 assert(!refused)
 
@@ -126,11 +283,9 @@ assert(closed)
 
 ### Test a scene with two windows
 
-A `TestApplication` opens an application's default window group. A
-`TestApplicationWindow` limits lookups to that window. Use the same ID
-on both pages to verify the distinction between scene state and window
-state. `requestClose()` asks one window for consent. `app.close()` ends
-the session and releases both windows.
+`TestApplication` runs a whole application and opens windows of its
+`WindowGroup` with no kind. Each is a `TestApplicationWindow`, which finds views
+in itself alone:
 
 ```swift
 import StateUI
@@ -160,117 +315,36 @@ assert(accepted)
 try await app.close()
 ```
 
-## Acting and reading
+## What the page says by itself
 
-`perform(_:)` takes a `UserAction`, what a user does - `.activate`,
-`.tap(count: 2)`, `.toggle`, `.type("Ada")`, `.submit`, `.focus`,
-`.slide(to: 0.5)`, `.step(up: true)`, `.choose("Week")` by the words the
-picker shows, `.pickDate`, `.pickTime`, `.pickColor`, a screen reader's
-`.performAccessibilityAction("Clear")` and `.adjust(.increment)` - and returns
-once the work it began is done: its handlers, what they started, and the
-frames they asked for, whatever task the test calls it from. Work the page
-began before the act, a service begun as it appeared, is not waited on, nor
-is what that work begins. Work the act began that is still under way after
-ten seconds fails the act, saying how many runs stand. `motionLaw: .none`
-shows every change at once. The window
-acts as the user can: an act on a disabled view, words typed into a
-read-only field, a step past a stepper's range, a slide to no number, a day
-its calendar leaves out or a choice the picker does not offer fails and says
-why, as does an act the view does not take - a toggle of a text; words typed
-are held as the field holds them - in its case, within its bound - a slider
-let go past an end stands at that end, and a color picked keeps its opacity
-only where the picker chooses it.
+An error thrown in the act's own handler fails the act. One thrown by the page -
+as it appears, in a service, as it leaves - fails nothing by itself, and neither
+does a [complaint](composition-and-identity.md#complaints). Ask for both:
 
-An act is made by its name and handed over; a test never takes one apart,
-so an act the window comes to offer changes no test. Two acts are equal
-where they do the same.
+```swift
+import StateUI
+import StateUITesting
 
-Use `.activate` on a row's text to click the item and give its list the
-keyboard. A button inside the row keeps its own action. A double-click
-(`.tap(count: 2)`) opens the item once - in a list selecting one or none; in
-a list selecting several it opens nothing. In single selection,
-`try await window.perform(KeyPress(.downArrow))` moves the selection
-and `try await window.perform(KeyPress(.return))` opens the selected item.
-The [record detail test](../authoring/record-detail.md) exercises both paths.
+let window = try await TestWindow(motionLaw: .none) {
+    Menu("Share") {
+        Button("Mail") {}
+    }
+    .contextMenu { Button("Pin") {} }
+}
+assert(window.complaints.contains { $0.code == .unsupportedContext })
+try window.checkForUnhandledErrors()
+try await window.close()
+```
 
-A tap on a view that hears none - the picture inside a layout's item, a
-carousel's card - reaches the nearest view around it that hears taps, as a
-click does; a control on the way keeps its own. A double-click there opens
-the item once.
-
-An error an action throws and nobody catches fails the act: `perform(_:)`
-throws a `TestFailure` saying it, and after a `send(_:)` the `flush()` or
-the clock's advance that ran the action does. A handler the action's write
-raised counts as the action's. A dialog asked of the window - `confirm`, an
-alert - that its configuration does not answer (`TestResponses`, in
-[Script services](#script-services)) throws in the action asking it, and the
-act fails the same way; a script's mismatch and the action's own error fail
-the act together. Each error is said once. A `CancellationError` fails
-nothing: it ends its action quietly, as a run something later took over ends. What the
-page does by itself - as it appears, in a service it began, as it leaves -
-is no act's: its error fails no act.
-
-A view that carries a value (`dragValue(_:in:)`) takes a press, and let go
-where it went down it is the view's click. For a drag, supply the window
-size and the measurements the source and destination need. Without frames
-the move fails and ends the press without a click.
-
-`value(_:)` reads a contract member - `TextElementContract.text`,
-`ToggleElementContract.isOn`, `VisualElementContract.accessibilityValue` - as the
-member's own type, nil where the view holds none. Like `perform(_:)`, it
-fails where no view, or two, is the one it names - a view gone with its
-window included - and where the view wears no contract of the member's.
-
-A mounted button behind a sheet is still readable. Clicking it fails with
-`TestFailure.Code.inactive`. A hidden branch or one ignoring input also
-blocks contact. A press loses its click when the target becomes inactive,
-even if it returns before release. `presentation().takesInput` checks the
-branch, without measuring any hit point.
-
-Check `TestFailure.code` to distinguish `.notFound`, `.ambiguous`, `.windowClosed`,
-`.inactive`, `.unsupportedAction` and `.handlerFailed`. Other failures can
-have no code. The description includes details for the reader.
-
-To test validation, activate the form's Save button, then check
-`try email.hasFocus()`. It reports the exact control. The application's
-`focus()` and `unfocus()` use the same keyboard as `perform(.focus)`.
-A disabled field declines a focus request. Calling `perform(.focus)`
-yourself would hide a missing focus request in the form.
-
-A search field on the page's top bar accepts `.type("Ada")` through
-its text binding. Use `.submit` to submit the current query. Clearing
-the binding in application code changes the field without submitting it.
-
-Send a shortcut to the window with `try await window.perform(KeyPress("s", modifiers: .primary))`.
-The active layer receives it. An ordinary character shortcut gives way to typing.
-Use `.type` to enter text. An unhandled key fails the step. With a manual clock,
-use `try window.send(KeyPress(.escape))` followed by `try await window.flush()`.
-
-Use `window.complaints` to check diagnostics from the window and work
-it started, including initial rendering. They are collected before the
-process log suppresses repeats. The first 1,000 are kept, followed by a
-notice if more arrived. For example, check for `.unsupportedContext` when a
-search field is left out of a standalone toolbar.
-
-An uncaught handler error other than a `CancellationError` also produces a
-`.handlerFailed` complaint. For example, a page may ask to scroll when it
-opens. If the driver cannot scroll and the handler throws, the test can still
-inspect the page and use its controls. Read `window.complaints` to check for that diagnostic. The process
-route installed with `Complaints.route` receives only the first occurrence
-of the same message.
-
-Use `try window.checkForUnhandledErrors()` after an action or after
-`try await window.close()` to fail on uncaught errors from the page itself.
-It reports outstanding errors once and does not wait for an ongoing service.
-An error already reported by a step is not reported again.
+`complaints` holds this window's own, from its first build on, whatever the log
+has said before. `checkForUnhandledErrors()` fails on an error the page left,
+each told once; call it after `close()` to hear what leaving threw.
 
 ## Test a measured page
 
-Use `TestConfiguration` for measurements and service replies. The default
-window still accepts a motion law and a clock. A model window uses the
-shared stack and layer arithmetic. Supply intrinsic sizes explicitly when
-the result depends on a font. Read `frame()` in window coordinates.
-`resize(to:)` changes the proposal on the same window.
+No platform measures in a test window, so a test that needs sizes says them.
+`TestLayout` gives the window's room and the size of each view that has one of
+its own; stacks, grids and layers place them as every platform does:
 
 ```swift
 import StateUI
@@ -280,153 +354,37 @@ var layout = TestLayout(size: Size(width: 320, height: 640))
 layout.measure("name") { _ in
     TestMeasure(size: Size(width: 112, height: 32), firstBaseline: 22)
 }
-let window = try await TestWindow(configuration: .init(layout: layout)) {
+let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
     VStack { Text("Ada").accessibilityIdentifier("name") }
         .accessibilityIdentifier("card")
 }
 let name = try window.element("card").element("name")
-try name.expect(TextElementContract.text, "Ada")
 let before = try name.presentation().generation
 try await window.resize(to: Size(width: 640, height: 320))
-let after = try name.presentation().generation
+
 let frame = try name.frame()
-assert(before == after && frame.height == 32)
+let after = try name.presentation().generation
+assert(frame.height == 32)
+assert(before == after)
 try await window.close()
 ```
 
-An expectation uses the same member as `value` and reports its step,
-target path, member and both values. For `ItemsView`, give the list a
-height or a bounded parent. Each row stands at what it measures - its own
-height, or a `TestLayout` measure for its identifier - and its cells are
-reused after a scroll, as a platform's are. A row nothing measures stands
-at the host layer's estimate, and a frame read in it says what is missing
-instead of an invented size. The model builds nearby rows, so a lookup can
-include buffered rows. Use a real host for clipping and the platform's own
-text metrics.
-A list with items that its parent gave no room, once the page settles,
-reports `.emptyViewport` - by the rule every host keeps. A list its own
-`.height(0)` folded reports nothing. See
-[row tests](../../lib/StateUI/StateUI.Testing/Tests/RowTests.swift).
+`frame()` is in the window's coordinates. A view with no size given has no frame,
+and asking says so. `generation` is the same number while a view goes on, so two
+equal readings prove it was not made anew.
 
-For a local drag use `try await source.drag(to: target, at: .end)`.
-`TestDropPoint` names the center, an edge inset ten percent, or an exact
-point. Start and end follow reading order. `TestDropResult` distinguishes
-refusal - a target under no surface of the source's - cancellation - a view
-gone or moved during the drag, or a point beyond the surface, where a host
-cancels the drag - and delivery. `.delivered` describes input to the surface. Check the application state
-separately to verify the decision. To change it during the gesture, send
-a press and a move, flush, change the state, then send a lift or cancel.
+A list needs room of its own, a height or a bounded parent, and its rows a
+height or a `TestLayout` measure. It builds the rows in sight and a few beyond.
 
-## Script services
-
-A strict script checks requests in order, even when the application catches
-the failure. An unused reply fails close. A reply can suspend until a
-test releases a continuation. A thrown error simulates service failure.
-
-```swift
-import StateUI
-import StateUITesting
-
-struct QuestionPage: View {
-    @Environment(\.window) private var window
-    @State private var status = "Draft"
-
-    var body: some View {
-        VStack {
-            Button("Remove", policy: .ignoreWhileRunning, action: remove)
-                .accessibilityIdentifier("remove")
-            Text(status).accessibilityIdentifier("status")
-        }
-    }
-
-    private func remove() async throws {
-        if try await window.confirm("Remove?") { status = "Removed" }
-    }
-}
-
-var replies = TestResponses()
-replies.confirm { _ in false }
-let window = try await TestWindow(configuration: .init(responses: replies)) { QuestionPage() }
-try await window.element("remove").perform(.activate)
-try window.element("status").expect(TextElementContract.text, "Draft")
-try await window.close()
-```
-
-The [service tests](../../lib/StateUI/StateUI.Testing/Tests/ResponseTests.swift)
-also check the choice index, open and save dialogs and HTTP requests.
-`TestResponses.file(named:)` creates a test token with no filesystem access.
-
-## Repeat a scenario
-
-```swift
-import StateUI
-import StateUITesting
-
-struct SwitchPage: View {
-    @State private var enabled = false
-
-    var body: some View {
-        Toggle("Preview", isOn: $enabled).accessibilityIdentifier("preview")
-    }
-}
-
-let scenario = TestScenario(id: "preview.enable", intent: "Turn on the preview",
-    page: { SwitchPage() }, steps: [
-        .perform(.toggle, on: "preview"),
-        .expect("preview", ToggleElementContract.isOn, true)
-    ])
-let results = try await scenario.run()
-assert(results.count == 2)
-```
-
-Each `TestStep` describes one required action or expectation. Each run starts with a new page. An empty scenario or a failed step throws.
-The results identify the input source. A model or driver action alone
-cannot prove physical keyboard, pointer or touch behavior.
-
-### Select a registered scenario
-
-From this checkout, list the scenarios declared in `stateui-tests.json`.
-The same inventory supplies the description and exact suite and test
-selector for a run. A host-specific run needs its own registration.
-
-```sh
-stateui preview --list
-stateui explain --scenario studio.editor --project apps/Studio
-stateui preview --scenario studio.editor --project apps/Studio --mode start
-stateui preview --scenario studio.editor --project apps/Studio --mode replay --format json
-stateui preview --scenario studio.editor --project apps/Studio --host appkit
-```
-
-`start` runs the initial-state test where one is registered. `replay`
-runs the full test from new state. Neither keeps a running window.
-Rerun after changing code. The JSON result includes the registered initial
-conditions, pass status, the first available failure diagnostic and an
-argument array for repeating the run. A failed test exits unsuccessfully.
-
-To compare tested outcomes, save a baseline and repeat the same input after
-editing. The tool rejects incompatible result versions, initial conditions,
-hosts and selectors. Each run restarts the test. The result names the
-checkout revision where the project resolves to one library. For a typed
-expectation, `difference` gives the step, target, expected and actual
-values when the runner preserves that diagnostic. Use synthetic data in
-test results intended for sharing.
-
-```sh
-stateui preview --scenario form.greeting --format json > before.json
-stateui preview --scenario form.greeting --compare before.json --format json
-```
-
-For a new entry, give `id`, `intent`, `initial`, the `suite` printed by
-`stateui test list`, and a single `test` in `Class/method` form. Add `start`
-for the initial-state test and `host` for a native suite. The model
-and host entries may share an ID. The format is demonstrated in the
-[repository manifest](../../stateui-tests.json).
+**A drag within the application:** `try await source.drag(to: target, at: .end)`
+presses, moves and lets go. `TestDropPoint` is `.center`, an edge, or an exact
+`.point(…)`; the `TestDropResult` is `.delivered`, `.refused` or `.cancelled`.
+What the drop did, read from the page.
 
 ## Time wound by hand
 
-A window given a `TestClock` stands at the clock's time. A movement begun
-in it travels only as far as the test advances the clock, so a test stops
-half-way, reads, interrupts and goes on, and never waits:
+A window given a `TestClock` stands still until the test moves the time, so a
+test can stop halfway through a movement, look, and interrupt it:
 
 ```swift
 import StateUI
@@ -463,46 +421,30 @@ let panel = try window.element("panel")
 
 try window.element("panel.open").send(.activate)
 try await clock.advance(by: .milliseconds(150))
-let halfWay = try panel.presentation()
-assert(abs(halfWay.translation.y + 120) < 0.5)
+let halfway = try panel.presentation().translation.y
+assert(abs(halfway + 120) < 0.5)
 
 try window.element("panel.stop").send(.activate)
 try await window.flush()
-let words = try window.element("panel.said").value(TextElementContract.text)
-assert(words == "stopped on the way")
-
-try await clock.advance(by: .seconds(1))
-let later = try panel.presentation()
-assert(abs(later.translation.y + 120) < 0.5)
+try window.element("panel.said").expect(TextElementContract.text, "stopped on the way")
 try await window.close()
 ```
 
-`TestWindow(clock:)` mounts the page moving no time. `send(_:)` does an act
-and waits for nothing. `flush()` runs the work that is ready - the handlers
-the act raised, the build they asked for - and shows it at the present
-time: a movement begun stands where it began. `clock.advance(by:)` moves
-the time on a display frame at a time, every ten milliseconds unless `step:`
-says otherwise, with a last shorter step for what is left; `clock.now` is
-how far it has come. A clock is never wound back, winds one window at a
-time, and winds nothing once its window closed - each a `TestFailure`.
-Closing moves no time. `perform(_:)` waits by running frames, so in a
-window wound by hand it fails and names `send(_:)`.
+| Write | It |
+| --- | --- |
+| `try element.send(…)` | acts and waits for nothing |
+| `try await window.flush()` | runs what is ready and shows it, no time passing |
+| `try await clock.advance(by:)` | moves the time on, a frame every ten milliseconds unless `step:` says otherwise |
 
-Every movement of the page travels on that clock: a state's, a property
-described anew under a `.motionLaw`, one the page sends through a binding's
-channel, and a child a change moved within its stack, which a frame read
-straight after the flush finds where it stood. `try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(200),
-curve: .linear))`, from 1, shows 0.6 once the clock stands at 100
-milliseconds, and its result - reached, superseded by a later movement,
-stopped, detached with the state's last consumer - is the page's to
-hear as the clock comes to it.
+`perform(_:)` waits by letting time pass, so in such a window it fails and names
+`send(_:)`. The state holds where it is going all the while; `presentation()`
+answers where the view stands now, a `TestPresentation`: `opacity`,
+`translation`, `scaleX`, `scaleY`, `rotation`, `takesInput`. Keep its `id`, a
+`TestViewID`, to ask later with `window.presentation(id)`, which is `nil` once
+the view is gone.
 
-A press is told in phases: `.pressDown(at:)`, `.drag(to:)`, then `.lift`
-or `.cancelPress`, the press taken away as a call arriving takes it.
-A point is the view's own, in the rectangle its layout put it in. Past
-where it went down the press is a pan, at the speed the clock gives its
-moves - twenty points in ten milliseconds is two thousand a second; let go
-where it went down it is the view's tap, or a button's click.
+A press is told in phases. Its points are the view's own, and its speed is what
+the clock says of its moves:
 
 ```swift
 import StateUI
@@ -533,25 +475,89 @@ try box.send(.pressDown(at: Point(x: 10, y: 10)))
 try await clock.advance(by: .milliseconds(10))
 try box.send(.drag(to: Point(x: 40, y: 10)))
 try await window.flush()
-let dragged = try box.presentation()
-assert(dragged.translation.x == 30)
+let dragged = try box.presentation().translation.x
+assert(dragged == 30)
 
 try box.send(.cancelPress)
 try await window.flush()
-let back = try box.presentation()
-assert(back.translation.x == 0)
+let back = try box.presentation().translation.x
+assert(back == 0)
 try await window.close()
 ```
 
-`presentation()` answers a `TestPresentation`, how a view stands now - its
-`opacity`, its `translation`, `scaleX`, `scaleY` and `rotation`, whether it
-`takesInput` and its `accessibilityPresence` - where a movement has got it
-to, while its states hold where they are going. Its `id`, a `TestViewID`, may be
-kept: `window.presentation(id)` answers how that view stands later, nil
-once it is off the page, and `generation` tells one mounting of a view from
-the next. It reads what StateUI decided, the same on every platform, and
-proves nothing of a platform's pixels. Nor does a window with no toolkit
-size anything of its own: a view a layout measures
-(`sizeThatFits(width:height:)`) answers nought in it but for the sizes a
-`TestLayout` gives, so arithmetic of other measured sizes is proved on a
-platform.
+`.lift` lets go: a throw, at that speed, or a tap where nothing moved.
+`.cancelPress` takes the press away, as a call arriving does.
+
+## Repeat a scenario
+
+A `TestScenario` is a page and its steps as one value, to be run again and again
+from a fresh page, or by several tests:
+
+```swift
+import StateUI
+import StateUITesting
+
+struct SwitchPage: View {
+    @State private var enabled = false
+
+    var body: some View {
+        Toggle("Preview", isOn: $enabled).accessibilityIdentifier("preview")
+    }
+}
+
+let scenario = TestScenario(id: "preview.enable", intent: "Turn on the preview",
+    page: { SwitchPage() }, steps: [
+        .perform(.toggle, on: "preview"),
+        .expect("preview", ToggleElementContract.isOn, true)
+    ])
+let results = try await scenario.run()
+assert(results.count == 2)
+```
+
+Each `TestStep` is an act or an expectation. The first that fails ends the run
+and is named by its number.
+
+### Select a registered scenario
+
+A scenario registered in the project's `stateui-tests.json` can be run by name,
+and its outcome compared before and after a change:
+
+```bash
+stateui preview --list
+stateui preview --scenario main.click
+stateui preview --scenario main.click --format json > before.json
+stateui preview --scenario main.click --compare before.json
+```
+
+An application has no such file until it registers one. Once it stands beside
+`Package.swift`, `stateui test list` finds the suites it names and no others, so
+name the application's own as well:
+
+```json
+{
+  "schemaVersion": 1,
+  "suites": [{ "id": "Notes", "runner": "swiftpm", "package": "." }],
+  "scenarios": [{
+    "id": "main.click",
+    "intent": "Count the clicks of the button.",
+    "initial": "The first page, never clicked.",
+    "suite": "Notes",
+    "test": "MainPageTests/testTheButtonCountsItsClicks"
+  }]
+}
+```
+
+`test` is the one test that plays it. `start`, optional, names a test of the
+first state alone, run with `--mode start`. `host` says a scenario runs on that
+platform. Each run begins anew, so run it again after each change.
+
+## What a test window cannot show
+
+It shows what your page decides, the same on every platform. It draws nothing,
+measures no words, and has no input method, no screen reader and no window
+manager. So run the application for what the eye judges, for a hardware
+keyboard and a finger, and for what the platform itself does. What each platform
+does with a member is proved by the library's own tests, on its
+[control's page](../controls/README.md).
+
+A test window's device stands in UTC, wherever the test runs.

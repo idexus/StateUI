@@ -64,7 +64,7 @@ Swift Build shares modules on Windows too, the conditions go.
 
 The native build system, which SwiftPM is taking away, puts one copy in the
 library and one in the application. The handbook says so
-([the product and the import](../../concepts/environment.md#the-product-and-the-import)).
+([the product and the import](../../concepts/dates-and-time.md#the-product-and-the-import)).
 
 `Date` is the one name the library takes from Apple's Foundation, in three
 sources and by the narrowest module that holds it: `FoundationEssentials` where

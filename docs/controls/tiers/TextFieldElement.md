@@ -13,12 +13,49 @@ TextField($password)
     .showsClearButton(false)
 ```
 
+## The button that empties it
+
+A search field shows one by itself on most platforms, a plain field on few. `.showsClearButton(_:)` says it where
+the platform's field can follow. Where it cannot, put a button beside the field:
+
+```swift
+@State var city = "Gdynia"
+
+HStack {
+    TextField($city)
+        .placeholder("City")
+        .width(200)
+    Button("Clear") { city = "" }
+        .isEnabled(!city.isEmpty)
+}
+.spacing(8)
+```
+
+## Its width
+
+A field in a row is at least as wide as twenty digits, and as its placeholder, in its own font. A `.width`, a
+`.fill` column of a [Grid](../Grid.md) or a room given by the layout stands instead.
+
+## Where platforms differ
+
+| Platform | Follows `.showsClearButton` |
+| --- | --- |
+| iPhone, iPad | in both fields |
+| Mac, Web | in a search field; a text field has no such button |
+| Android | in neither: it has no such button |
+| GNOME | in neither: a search field always shows its own, a text field has none |
+| Windows | in neither: a search field always shows its own |
+
+## Its members
+
 Worn by: [SearchField](../SearchField.md) · [TextField](../TextField.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextFieldElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `showsClearButton` | property | `Bool` | adaptive |
+| `showsClearButton` | `.showsClearButton(_:)` | `Bool` | Whether the field shows the native button that empties it. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

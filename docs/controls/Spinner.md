@@ -11,6 +11,50 @@ Spinner(loading)
     .tint(.firebrick)
 ```
 
+## Work with no known length
+
+A spinner turns while a `Bool` says so. Still, it shows nothing and keeps its room, so nothing around it moves:
+
+```swift
+@State var loading = false
+@State var rows = 0
+
+HStack {
+    Button("Load", policy: .ignoreWhileRunning) {
+        loading = true
+        defer { loading = false }
+        try await Task.sleep(for: .seconds(1))
+        rows += 20
+    }
+    Spinner($loading)
+    Text("\(rows) rows")
+}
+.spacing(12)
+```
+
+To give the room back, show it only while the work runs:
+
+```swift
+@State var loading = true
+
+VStack {
+    if loading {
+        Spinner(true)
+    } else {
+        Text("Ready")
+    }
+}
+```
+
+`.width` and `.height` size it, `.tint` colors it, and `.accessibilityLabel("Loading the inbox")` says what it waits
+for. Work whose length is known is a [ProgressBar](ProgressBar.md).
+
+## Where platforms differ
+
+- A Mac draws it in its own color: `.tint` changes nothing there.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -44,6 +88,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/SpinnerContract.swift`.
 
 ## Spinner's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `isAnimating` | in the initializer | `Bool` | Whether it is spinning. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

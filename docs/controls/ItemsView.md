@@ -14,6 +14,227 @@ ItemsView(["Apple", "Banana", "Cherry"]) { fruit in
 .onItemActivated { fruit in selected = fruit }
 ```
 
+## Rows of data
+
+A list shows any number of items and builds only those near the screen. Its items are your own values; each is known by
+itself, or by the key you name:
+
+```swift
+struct Contact: Hashable {
+    let id: Int
+    var name: String
+}
+
+let contacts = (1...500).map { Contact(id: $0, name: "Person \($0)") }
+
+ItemsView(contacts, id: \.id) { contact in
+    HStack {
+        Image(.person)
+        Text(contact.name)
+    }
+    .spacing(12)
+    .padding(horizontal: 14, vertical: 10)
+}
+```
+
+A list has no height of its own: give it a page, a `.fill` row of a [Grid](Grid.md) or a `.height`. One across a row needs a
+width. A list with items and no room for them is not seen, and the log says `EMPTY_VIEWPORT` with its size and why.
+
+## What an item is
+
+An item is known by its value, or by the key you named, and not by the words it shows. The key stays the same while it is
+the same item, and stands once in the whole list, whatever section it is in. An item moved to another section is still
+that item. Where one thing shows twice - a favorite, and again among all the contacts - give each row a key of its own,
+made of the section's and the thing's.
+
+Each item is a view of its own. A state read in the row is the row's to follow, so a write builds the rows that read it
+and never the list:
+
+```swift
+struct Chore: Hashable {
+    let id: Int
+    let name: String
+}
+
+struct ChoreRow: View {
+    let chore: Chore
+    @Binding var done: Set<Int>
+
+    var body: some View {
+        HStack {
+            Text(chore.name)
+            Spacer()
+            Button(done.contains(chore.id) ? "Done" : "Finish", action: finish)
+        }
+        .padding(horizontal: 14, vertical: 8)
+    }
+
+    private func finish() {
+        done.insert(chore.id)
+    }
+}
+
+struct Chores: View {
+    private let chores = (1...200).map { Chore(id: $0, name: "Chore \($0)") }
+    @State private var done: Set<Int> = []
+
+    var body: some View {
+        ItemsView(chores, id: \.id) { chore in
+            ChoreRow(chore: chore, done: $done)
+        }
+    }
+}
+```
+
+What a row must remember belongs in the list's own state, as `done` does. A `@State` in the row lives only while the row
+is near the screen, and starts anew when the user scrolls back to it.
+
+## Down, across, in columns
+
+```swift
+enum Shape: CaseIterable { case list, row, grid }
+
+@State var shape = Shape.list
+
+Grid {
+    Picker(Shape.allCases, selection: $shape).kind(.segmented)
+    ItemsView(1...200) { Text("Item \($0)").padding(10) }
+        .layout(shape == .list ? .list(spacing: 4)
+            : shape == .row ? .row(spacing: 8)
+            : .grid(minimumItemWidth: 120, spacing: 8))
+        .gridRow(1)
+}
+.rows(.automatic, .fill)
+```
+
+## Selecting, and opening
+
+The state says how many the user may select: an optional for one, a `Set` for many. Selecting and opening are two things;
+a tap on a phone and a click on a desktop open an item, heard by `.onItemActivated`:
+
+```swift
+struct Mail: View {
+    @State private var selected: Int? = nil
+    @State private var opened = "Nothing open"
+
+    var body: some View {
+        Grid {
+            ItemsView(1...100) { Text("Message \($0)").padding(12) }
+                .selection($selected)
+                .onItemActivated { id in opened = "Message \(id)" }
+            Text(opened).gridRow(1)
+        }
+        .rows(.fill, .automatic)
+    }
+}
+```
+
+With `@State var chosen: Set<Int> = []` the same `.selection($chosen)` selects many, and a click opens nothing. The
+selection is a value of yours: writing it selects, and `.onSelectionChanged` hears the user alone.
+
+An item's `.contextMenu { }` is its actions, offered as swipe actions too on an iPhone and an iPad.
+
+## Sections, a header, nothing to show
+
+```swift
+struct Phonebook: View {
+    let groups = ["A": ["Adam", "Anna"], "B": ["Beata"]]
+
+    var body: some View {
+        ItemsView(sections: groups.keys.sorted().map { letter in
+            ItemsSection(groups[letter] ?? []) { Text($0).padding(10) }
+                .id(letter)
+                .header { Text(letter).font(.headline).padding(10) }
+        })
+        .emptyView { Text("No contacts yet") }
+    }
+}
+```
+
+`.header` and `.footer` on the list stand before and after everything.
+
+## More as the user nears the end
+
+```swift
+struct Feed: View {
+    @State private var count = 40
+
+    var body: some View {
+        ItemsView(0..<count) { Text("Post \($0)").padding(12) }
+            .onEndReached(within: 5, policy: .ignoreWhileRunning) {
+                try await Task.sleep(for: .milliseconds(400))
+                count += 40
+            }
+    }
+}
+```
+
+It is told once each time the user comes within so many items of the end, and again once they have scrolled away or items
+have come or gone. Two such handlers on one list are both heard at the farthest distance either names.
+
+## Which items are in sight
+
+`.onVisibleItemsChanged` hands you the keys of the items on the screen, in their order. Headers, footers and rows made
+ready past the edge are not among them. When items are added before those being read, as older messages are,
+`.preservesScrollPosition(true)` keeps the first one in sight where it stood:
+
+```swift
+struct History: View {
+    @State private var first = 100
+    @State private var visible: [Int] = []
+
+    var body: some View {
+        Grid {
+            Button("Earlier messages") { first -= 50 }
+            ItemsView(first..<200) { Text("Message \($0)").padding(12) }
+                .onVisibleItemsChanged { visible = $0 }
+                .preservesScrollPosition(true)
+                .gridRow(1)
+            Text("Messages \(visible.first ?? 0) to \(visible.last ?? 0)")
+                .gridRow(2)
+        }
+        .rows(.automatic, .fill, .automatic)
+    }
+}
+```
+
+It is off unless said. If that item is the one that went, the next one that stayed takes its place. A scroll you ask for,
+below, goes before it. Try it on each platform you ship where rows change their height.
+
+## Going to an item
+
+The list's handle goes to an item by its own key, in sight or not:
+
+```swift
+struct Log: View {
+    @State private var list = Control<ItemsView<Int>>()
+
+    var body: some View {
+        Grid {
+            ItemsView(1...1_000) { Text("Line \($0)") }
+                .control(list)
+            Button("Line 500", policy: .cancelPrevious, action: goToLine500)
+                .gridRow(1)
+        }
+        .rows(.fill, .automatic)
+    }
+
+    private func goToLine500() async throws {
+        try await list.scroll(to: 500, alignment: .start)
+    }
+}
+```
+
+`.isRefreshing` and `.onRefreshRequested` offer the pull that refreshes ([RefreshElement](tiers/RefreshElement.md)).
+
+## Where platforms differ
+
+- The pull to refresh is a phone's and a tablet's. A Mac, Windows, GNOME and a browser have none on a list: offer a button.
+- On an iPad's and a desktop's keyboard the arrows move the selection and Return opens the item.
+- Beside a window's main button, `.role(.primary)`, a Mac gives Return to the button, the others to the list.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md) · [RefreshElement](tiers/RefreshElement.md)
@@ -47,6 +268,23 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Collections/ItemsViewContract.swift`.
 
 ## ItemsView's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `items` | in the initializer | `ItemsEntries` | Every item, header and footer it shows, by identity, in order. |
+| `itemsLayout` | `.layout(_:)` | `ItemsLayout`: `.grid(minimumItemWidth:spacing:)`, `.list(spacing:)`, `.row(spacing:)` | Down, across, or in columns. |
+| `selectionMode` | `.selection(_:)` | `SelectionMode` | How many items the user can select. |
+| `selectedItems` | `.selection(_:)` | `[String]` | The selected items' identities, in the order they show. |
+| `selectedItemsChanged` | `.selection(_:)` `.onSelectionChanged` | `[String]` | The user selected items or let them go: every selected identity, in the order they show. |
+| `itemActivated` | `.onItemActivated` | `String` | The user opened an item - a tap or a click, once a quick run, where it changes no selection of many; Return on the selected item of a list selecting one - naming its identity. |
+| `endReachedWithin` | `.onEndReached(within:_:)` | `Int` | How many items may still follow the last one in view when `endReached` is raised. |
+| `endReached` | `.onEndReached` |  | The user scrolled within `endReachedWithin` items of the end. |
+| `itemsReachChanged` |  | `[String]` | The identities the host now holds in its cells, whose subtrees it needs built. |
+| `scrollTo` | `handle.scroll(to:alignment:)` | `(String, ScrollAlignment) -> Void` | Scrolls until the item of an identity stands where the alignment says, as the platform scrolls; answered once it stands there, its row built. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

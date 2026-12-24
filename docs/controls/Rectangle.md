@@ -11,6 +11,74 @@ Rectangle()
     .height(60)
 ```
 
+## A figure
+
+A shape fills the room it is given and draws a figure there: a fill, an outline, or both.
+
+```swift
+Rectangle()
+    .fill(.linearGradient(
+        [GradientStop(.cornflowerBlue, 0), GradientStop(.indigo, 1)],
+        from: Point(x: 0, y: 0),
+        to: Point(x: 1, y: 0)))
+    .cornerRadius(14)
+    .stroke(.white)
+    .lineWidth(2)
+    .width(200)
+    .height(80)
+```
+
+Corners round alike, or each by its own edge, mirrored right to left:
+
+```swift
+Rectangle()
+    .fill(.teal)
+    .cornerRadius(topStart: 24, topEnd: 0, bottomStart: 0, bottomEnd: 24)
+    .height(60)
+```
+
+## Moving with a state
+
+A fill, a size and an outline take a state, and travel to each new value without the view being built again:
+
+```swift
+@State var level = 0.4
+@State var tint = Color.teal
+
+VStack {
+    Rectangle()
+        .fill($tint)
+        .height(12)
+        .scaleX($level)
+        .pivotX(0)
+    Button("Fill up") {
+        level = 1
+        tint = .orange
+    }
+}
+.spacing(12)
+```
+
+A dashed frame is an outline with a pattern, lengths drawn and left out in turn:
+
+```swift
+Rectangle()
+    .fill(.transparent)
+    .stroke(.gray)
+    .lineWidth(1)
+    .dash([6, 4])
+    .cornerRadius(8)
+    .height(60)
+```
+
+## Choose something else for
+
+A card around content is the layout's own box - `.background`, `.shape`, `.stroke` on a [Stack](Stack.md) - and a room
+made of a color or a blur a [Surface](Surface.md). A pill is a [Capsule](Capsule.md), and any other outline a
+[Path](Path.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [FilledShape](tiers/FilledShape.md) · [CorneredShape](tiers/CorneredShape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -44,6 +112,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/RectangleContract.swift`.
 
 ## Rectangle's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `cornerRadius` | `.cornerRadius(_:)` `.cornerRadius(topStart:topEnd:bottomStart:bottomEnd:)` | `CornerRadius`: `.corners(topStart:topEnd:bottomStart:bottomEnd:)`, `.uniform(_:)` | How rounded the corners are: one radius for all four, or one each. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

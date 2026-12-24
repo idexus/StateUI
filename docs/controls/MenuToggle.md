@@ -14,6 +14,32 @@ Text("Draft")
     }
 ```
 
+## A setting in a menu
+
+A `Toggle` in a menu is an entry with the platform's check. Choosing it turns the state over, before `.onToggled` hears it:
+
+```swift
+struct Drawing: View {
+    @State private var grid = true
+    @State private var snap = false
+
+    var body: some View {
+        Text(grid ? "Grid shown" : "No grid")
+            .contextMenu {
+                Toggle("Show grid", isOn: $grid)
+                    .keyboardShortcut("g")
+                Toggle("Snap to grid", isOn: $snap)
+                    .isEnabled(grid)
+            }
+    }
+}
+```
+
+It is the page's own [Toggle](Toggle.md): its form and its tint stay behind, its words, picture and shortcut come. One
+value of several is a [Picker](MenuPicker.md).
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [EnabledElement](tiers/EnabledElement.md) · [ToggleElement](tiers/ToggleElement.md)

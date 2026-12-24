@@ -21,6 +21,67 @@ Text("\(count) items")
     }
 ```
 
+## An action on the bar
+
+A `Button` in `.toolbar { }` is the page's action, the same button a page or a menu shows. With a picture it shows the
+picture alone, and its words name it to a screen reader:
+
+```swift
+struct List: View {
+    @State private var items = 3
+    @State private var edited = false
+
+    var body: some View {
+        Text("\(items) items")
+            .toolbar {
+                Button {
+                    items += 1
+                    edited = true
+                } label: {
+                    Label("Add", icon: .add)
+                }
+                Button("Save") { edited = false }
+                    .isEnabled(edited)
+                    .keyboardShortcut("s")
+            }
+    }
+}
+```
+
+`.shows(.textAndIcon)` asks for the words beside the picture, `.shows(.textOnly)` for the words alone.
+
+A `Link` is an action opening its address. A `Menu` opens entries at a press, and `.menu` on a button adds them beside its
+own action:
+
+```swift
+struct Report: View {
+    @State private var said = "Report"
+
+    var body: some View {
+        Text(said)
+            .toolbar {
+                Menu("Share") {
+                    Button("Mail") { said = "Mailed" }
+                    Button("Print") { said = "Printed" }
+                }
+                Button("Export") { said = "Exported" }
+                    .menu { Button("As PDF") { said = "Exported as PDF" } }
+            }
+    }
+}
+```
+
+Give items an `.id` where they come and go. Where each stands, and what sits behind More, is on [Toolbar](Toolbar.md).
+
+## Where platforms differ
+
+- An iPhone and an iPad show a picture or words on a bar, never both; a Mac leaves that to the user.
+- iOS and Windows open a split button's menu at a held press; Android puts it behind the overflow.
+- Android has no start beside the way back: an item at the start is the first of the actions.
+- The button's own colors and shape are drawn on the Web alone; elsewhere it looks as the platform's.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [ClickElement](tiers/ClickElement.md) · [HoverElement](tiers/HoverElement.md) · [PressElement](tiers/PressElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [ActionElement](tiers/ActionElement.md) · [ButtonMenuElement](tiers/ButtonMenuElement.md) · [TextAndIconElement](tiers/TextAndIconElement.md)

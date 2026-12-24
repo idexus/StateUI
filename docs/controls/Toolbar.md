@@ -16,6 +16,93 @@ VStack {
 }
 ```
 
+## Two things of one name
+
+| You write | You get |
+| --- | --- |
+| `.toolbar { … }` on a page's view | the page's actions, on the platform's own bar at its top |
+| `.toolbar(.bottom) { … }` | the same at its foot |
+| `Toolbar { … }` among views | a bar standing where it is written: a panel's tools, an editor's |
+
+All three hold the same items:
+
+```swift
+struct Note: View {
+    @State private var text = "Milk"
+    @State private var locked = false
+    @State private var saved = false
+
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Bold") { text = text.uppercased() }
+                    .placement(at: .start)
+                Toggle("Lock", isOn: $locked)
+            }
+            TextEditor($text).isReadOnly(locked)
+        }
+        .toolbar {
+            Button("Save") { saved = true }
+        }
+        .toolbar(.bottom) {
+            Text(saved ? "Saved" : "Not saved")
+        }
+    }
+}
+```
+
+## What stands on a bar
+
+| Item | Is |
+| --- | --- |
+| `Button`, `Link` | an action ([ToolbarButton](ToolbarButton.md)) |
+| `Toggle` | a setting ([ToolbarToggle](ToolbarToggle.md)) |
+| `Menu` | a button opening a menu |
+| `Picker` | a button saying the value chosen, opening the others |
+| `Text`, `Label` | words ([ToolbarLabel](ToolbarLabel.md)) |
+| `SearchField` | a search ([ToolbarSearchField](ToolbarSearchField.md)) |
+| `Spacer` | room ([ToolbarSpacer](ToolbarSpacer.md)) |
+| `ToolbarGroup` | several together, on one ground ([ToolbarGroup](ToolbarGroup.md)) |
+
+## Where an item stands
+
+`.placement(at:)` puts it at the bar's `.start`, its `.end` - unsaid - or behind `.overflow`, the bar's More menu. An item
+in the overflow is an entry of that menu:
+
+```swift
+struct Message: View {
+    @State private var said = "A message"
+
+    var body: some View {
+        Text(said)
+            .toolbar {
+                Button("Close") { said = "Closed" }
+                    .placement(at: .start)
+                Button("Reply") { said = "Replying" }
+                Button("Delete") { said = "Deleted" }
+                    .placement(at: .overflow)
+                    .role(.destructive)
+            }
+    }
+}
+```
+
+In a sidebar view `.placement(.sidebar)` puts it over the sidebar.
+
+## The look
+
+`.barBackground`, `.barForegroundColor`, `.barButtonStyle` and `.barGroupSpacing` on a `Toolbar`, or in a
+`Style<Toolbar>`, dress the bar in content. A page's bar takes the same words from the stack or the tabs around it.
+
+## Where platforms differ
+
+- A page's bar is the platform's own and keeps its buttons' look. The Web, where StateUI draws the bar, takes styles for
+  every item: `Style<Button>(.toolbarButton)`.
+- On an iPhone and an iPad a `Toolbar` takes `.barButtonStyle(.plain)` or `.glass`.
+- A sheet has a bar at its top only with a `NavigationStack` in it.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md) · [BarElement](tiers/BarElement.md)

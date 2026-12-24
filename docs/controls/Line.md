@@ -10,6 +10,29 @@ Line(from: Point(x: 0, y: 0), to: Point(x: 240, y: 0))
     .lineWidth(1)
 ```
 
+## From one point to another
+
+The points are in units from the top left of the line's own room:
+
+```swift
+VStack {
+    Line(from: Point(x: 0, y: 0), to: Point(x: 240, y: 0))
+        .stroke(.gray)
+        .lineWidth(1)
+    Line(from: Point(x: 0, y: 0), to: Point(x: 240, y: 40))
+        .stroke(.steelBlue)
+        .lineWidth(3)
+        .lineCap(.round)
+        .dash([8, 6])
+}
+.spacing(16)
+```
+
+A line has no area, so it takes no fill. A line parting two groups of views is a [Separator](Separator.md), which is as
+long as its stack and looks as the platform's own; several joined points are a [Polyline](Polyline.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -43,6 +66,15 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/LineContract.swift`.
 
 ## Line's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `from` | in the initializer | `Point` | Where it starts. |
+| `to` | in the initializer | `Point` | Where it ends. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

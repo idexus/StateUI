@@ -9,6 +9,9 @@ import XCTest
     func testBehavior() async throws {
         let window = try await TestWindow { FilteredTasks() }
         try await window.element("task.1").perform(.toggle)
+        try await window.element("pending").perform(.toggle)
+        try window.element("task.2").expect(ToggleElementContract.isOn, false)
+        try await window.element("pending").perform(.toggle)
         try await window.element("reverse").perform(.activate)
         try window.element("task.1").expect(ToggleElementContract.isOn, true)
         try window.element("task.2").expect(ToggleElementContract.isOn, false)

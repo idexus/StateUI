@@ -16,6 +16,52 @@ Text(saved ? "Saved" : "Not saved")
     }
 ```
 
+## A page's menus
+
+`.menuBar` on a page's view declares the menus standing while that page is shown. On the window's page, or on an
+arrangement, they stand over every page in it:
+
+```swift
+struct Editor: View {
+    @State private var text = ""
+    @State private var saved = ""
+
+    var body: some View {
+        TextEditor($text)
+            .menuBar {
+                Menu("File") {
+                    Button("Save") { saved = text }
+                        .keyboardShortcut("s")
+                        .isEnabled(text != saved)
+                }
+                .joins(.file)
+                Menu("Text") {
+                    Button("Clear") { text = "" }
+                }
+            }
+    }
+}
+```
+
+On a Mac and an iPad `.joins(.file)` puts the entries into the platform's own File menu, whatever yours is called; so do
+`.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it stands as a menu of yours. An Edit menu keeps Undo, Cut, Copy and
+Paste everywhere, working in the field being typed into.
+
+A menu with the `.id` of one declared further out joins it, and an entry with the `.id` of one there takes its place while
+its page is shown: the window's disabled Save becomes the document's own.
+
+Declare a menu where its commands act. Nothing should be reachable by a menu alone: show the same action on the page or on
+its bar.
+
+## Where platforms differ
+
+- A phone has no menu bar. Android shows a page's menus behind its bar's overflow, and nowhere where the
+  page has no bar: in no stack, with no action or search. An iPhone shows none.
+- On Windows the bar stands in the window, on GNOME the menus are in the header bar's main menu, both only while a page
+  declares one.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits nothing: every member below is its own.
@@ -49,6 +95,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/MenuBarContract.swift`.
 
 ## MenuBar's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `order` |  | `Int` | Where the declaration's menus and sections stand among the others: lower earlier. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

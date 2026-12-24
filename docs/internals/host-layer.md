@@ -1,15 +1,14 @@
 # Host layer
 
-A host - the platform package that shows StateUI with one toolkit - is Swift in
-the application's process, and most of what it does is the same on every
+A host - the platform package that shows StateUI with one toolkit - is Swift
+in the application's process, and most of what it does is the same on every
 platform. That part is the host layer: the toolkit-neutral half of every
-runtime, in `lib/StateUI/StateUI.Host` - the module `StateUIHost`, a library of its own
-beside the [`StateUI` core](core.md), which it reaches through `@_spi(Host)`.
-It holds the mounted tree, the turn and the display frame, the animations, the
-layout arithmetic, and the rules that turn what the user does into state.
-Every host runs on it and adds only its toolkit's calls.
-The [host contract](host-contract.md) specifies the typed patch the layer
-takes.
+runtime, in `lib/StateUI/StateUI.Host` - the module `StateUIHost`, a library
+of its own beside the [`StateUI` core](core.md), which it reaches through
+`@_spi(Host)`. It holds the mounted tree, the turn and the display frame, the
+animations, the layout arithmetic, and the rules that turn what the user does
+into state. Every host runs on it and adds only its toolkit's calls. The [host
+contract](host-contract.md) specifies the typed patch the layer takes.
 
 ## The rule
 
@@ -44,8 +43,11 @@ lib/StateUI/StateUI.Host/Sources/
 The design notes give each part's reasons: [the runtime](../design/host/runtime.md),
 [the mounted tree](../design/host/tree.md), [pages](../design/host/pages.md),
 [layout](../design/host/layout.md), [motion](../design/host/motion.md),
-[patches](../design/host/patches.md), [maps](../design/host/maps.md) and
-[conformance](../design/host/conformance.md).
+[patches](../design/host/patches.md), [the hand over a
+value](../design/host/interaction.md), [items](../design/host/items.md),
+[maps](../design/host/maps.md), [the web view](../design/host/web.md),
+[conformance](../design/host/conformance.md) and
+[benchmarks](../design/host/benchmarks.md).
 The [glossary](../design/glossary.md) maps StateUI's words to the common ones.
 
 ## What a host provides
@@ -58,7 +60,8 @@ what only its toolkit has:
 | --- | --- |
 | `FrameClock` | the toolkit's display link: `now` in milliseconds on one monotonic clock, frames only while `held`, each calling `onFrame` with its time |
 | `makeNative` | a `NativeElement` for each `MountedElement`: its view and everything hung on it, and the tab the user selected or the sidebar shown on screen, where its toolkit knows them |
-| `RuntimeToolkit` | set as `runtime.toolkit`: shows what a render changed around the tree - the windows, their pages, their chrome - follows a frame that moved the chrome, and performs an act; the runtime keeps the rest of a turn and a frame |
+| `RuntimeToolkit` | set as `runtime.toolkit`: shows what a render changed around the tree - the windows, their pages, their chrome - follows a frame that moved the chrome, sizes a sheet to its page, performs an act, focuses an element, opens a link and gives the device's clock; the runtime keeps the rest of a turn and a frame |
+| `ActToolkit`, `FileToolkit`, `NetworkToolkit` | what `HostActPerformer` asks of the toolkit for the acts every host performs: a question shown, the clipboard, a file dialog, a request sent |
 | the doorbell | Android, WinUI, GTK: the way a `pump.turn()` is posted to the UI thread from any thread, given to the core at the start (`CoreLink.postTurns`) - for work the UI thread makes, and for a job queued from any thread; AppKit and UIKit hold a `RunLoopTurns`, a turn after every pass of the main run loop; the Web turns as each call from the page ends |
 | `reducesMotion` | whether the user asked the platform for less motion |
 | `log` | where a message the intake refused is said, through `HostLog` |
@@ -89,15 +92,23 @@ and a view by its number (`LiveViews`).
 
 ### Starting
 
-Before the first render, a host hands the core its realization
-(`CoreLink.setRealization`), what it reads of the machine
-([environment and kept values](#environment-and-kept-values)) and the reader
-of its store (`CoreLink.readsKept`). It follows the
-language's direction (`MountedTree.followTheLanguagesDirection`), connects its
-first window - one the platform kept, or a new one - through
-`HostRuntime.connectWindow`, and turns the pump once; the doorbell - on Apple
-the turn after each pass of the run loop, on the Web the end of each call from
-the page - carries every turn after.
+A host starts the runtime with one call, `HostRuntime.start`, which keeps the
+order for every host and asks the host for each step in its toolkit's terms:
+
+1. what the host realizes and its register, handed to the core;
+2. `environment` - what it reads of the machine ([environment and kept
+   values](#environment-and-kept-values));
+3. `kept` - the reader of its store (`CoreLink.readsKept`);
+4. the language's direction, which the runtime follows itself;
+5. `windows` - the scenes kept, or the first window, through
+   `HostRuntime.connectWindow`;
+6. `turns` - the doorbell, which carries every turn after: on Apple the turn
+   after each pass of the run loop, on the Web the end of each call from the
+   page.
+
+Where the UI thread is not Apple's main thread - Android, WinUI, GTK, the Web -
+the host first claims the thread it stands on, `CoreLink.claimUIThread`.
+([Starting](../design/host/runtime.md#starting))
 
 ### The roads in
 
@@ -120,6 +131,9 @@ every host:
 | a window was activated, deactivated, or went into the background - minimized, hidden, out of sight | `HostRuntime.windowStateChanged` |
 | the whole application was hidden or shown | `HostRuntime.applicationHidden` |
 | the user closed a window | `HostRuntime.userClosed` |
+| the user's text size changed | `HostRuntime.textSizeChanged` |
+| the application was asked to open a link | `HostRuntime.openLink` |
+| a key went down | `KeyPresses.press`, then the window's `KeyboardShortcuts` |
 | the application ends | `HostRuntime.ending` |
 
 The element's roads call `HostRuntime.report` and `take` - a value through a
@@ -191,10 +205,10 @@ named for an engine or a channel
   ([Program write](../design/host/patches.md#program-write))
 - **`DisplayCycle`** is one display frame, in one order: the user's reports,
   the animations, the core's cycle, the elements the frame touched presented
-  deepest first, the clock's hold, which lets go only when nothing moves,
-  and a render. The host's
-  `FrameClock` ticks it; the runtime keeps each step, and the host's
-  `RuntimeToolkit` follows a frame that moved the chrome. ([One frame](../design/host/runtime.md#one-frame))
+  deepest first, the clock's hold, which lets go only when nothing moves, and
+  a render. The host's `FrameClock` ticks it; the runtime keeps each step, and
+  the host's `RuntimeToolkit` follows a frame that moved the chrome. ([One
+  frame](../design/host/runtime.md#one-frame))
 - **`FrameFollowers`** keeps the frames coming while a scroller moves or a
   frame the tree reads may have moved, and on each frame lets the scrollers,
   then the elements, say where they stand, as one user's transaction. The
@@ -236,16 +250,16 @@ per described node, each with a native half its toolkit writes.
   (`presentFrame`) - what the frame asks around it (`FrameImpact`) the mounted
   element decides - arranges its children, takes a turned direction
   (`directionChanged`), follows its view as a reading of its frame by key
-  begins or ends (`viewFrameReadersChanged`), says whether it shows a view of its own
-  (`presentsView`), says where a property stands natively (`standingValue`) and
-  whether the toolkit animates it, says the tab the user selected (`selectedTabIndex`)
-  and whether a sidebar shows on screen (`showsSidebar`) where its toolkit
-  knows them, and lets go of what it attached outside the tree as the element
-  leaves. The element owns its half; the half refers back without owning, and
-  whatever keeps an element beyond the tree - a window's page, a sheet - holds
-  the element, never the half.
-  ([The native half](../design/host/tree.md#the-native-half),
-  [standing values](../design/host/tree.md#standing-values))
+  begins or ends (`viewFrameReadersChanged`), says whether it shows a view of
+  its own (`presentsView`), says where a property stands natively
+  (`standingValue`) and whether the toolkit animates it, says the tab the user
+  selected (`selectedTabIndex`) and whether a sidebar shows on screen
+  (`showsSidebar`) where its toolkit knows them, and lets go of what it
+  attached outside the tree as the element leaves. The element owns its half;
+  the half refers back without owning, and whatever keeps an element beyond
+  the tree - a window's page, a sheet - holds the element, never the half.
+  ([The native half](../design/host/tree.md#the-native-half), [standing
+  values](../design/host/tree.md#standing-values))
 
 What a mounted element decides for every host, which the host turns into its
 toolkit's calls:
@@ -262,12 +276,13 @@ toolkit's calls:
   elements are the arrangements of pages a window shows, which have no view of
   their own, and which furnish a page's chrome rather than stand in its room.
 - **`LiveViews`** (`Numbers/`, with the two below) holds a host's views weakly
-  by the number each was made under, and **`NumberedTable`** anything else a host hands across by number - a
-  signal's callback, a dialog's or a script's answer awaited - until it is
-  taken out or let go: a callback crossing C, Java or JavaScript names it by
-  its number and finds nothing once it has gone. Both draw from the process's
-  one count, **`HostNumbers`**, so no number is given twice.
-  ([Held by number](../design/host/tree.md#held-by-number))
+  by the number each was made under, and **`NumberedTable`** anything else a
+  host hands across by number - a signal's callback, a dialog's or a script's
+  answer awaited - until it is taken out or let go: a callback crossing C,
+  Java or JavaScript names it by its number and finds nothing once it has
+  gone. Both draw from the process's one count, **`HostNumbers`**, so no
+  number is given twice. ([Held by
+  number](../design/host/tree.md#held-by-number))
 - **`ElementID.memberValue`** is a key as an event carries it: an author's name
   as its text, a counted key as its number.
 
@@ -277,24 +292,25 @@ toolkit's calls:
 
 - **`WindowRoster`** keeps the window elements under the root in the tree's
   order, each with the host's controller of it: a window the tree keeps keeps
-  its controller, a window it drops has its controller closed - the last
-  first - a new one has one made, and the first window's coming is said. The host hands it `make`
-  and `close`.
-  ([The windows a tree holds](../design/host/tree.md#the-windows-a-tree-holds))
+  its controller, a window it drops has its controller closed, the last first,
+  a new one has one made, and the first window's coming is said. The host
+  hands it `make` and `close`. ([The windows a tree
+  holds](../design/host/tree.md#the-windows-a-tree-holds))
 - **`ShownWindow`** says what a window shows, where it changed: its
-  arrangement of pages, the pages its views present as sheets, what it
-  lays over them, its frame, bounds and traits, and whether its scene hides
-  it. The page the user sees hears
-  that it is shown, and a new window that it was made, each in its turn,
-  before the host first shows the window; `backNavigation` is the way back the window
-  offers. The host shows each in its toolkit's window.
-  ([A window shown](../design/host/tree.md#a-window-shown))
-- **`WindowFrameRequest`**, **`WindowSizeLimits`** and **`WindowTraits`** read a window's
-  place and size as four requests in DIPs, each alone; its least and greatest
-  size; and whether the user may maximize and minimize it, whether the desktop
-  shows through it, and whether it floats now. The host turns each into its
-  toolkit's units and calls. ([A window's frame](../design/host/tree.md#a-windows-frame),
-  [a window's traits](../design/host/tree.md#a-windows-traits))
+  arrangement of pages, the pages its views present as sheets, what it lays
+  over them, its frame, bounds and traits, and whether its scene hides it. The
+  page the user sees hears that it is shown, and a new window that it was
+  made, each in its turn, before the host first shows the window;
+  `backNavigation` is the way back the window offers. The host shows each in
+  its toolkit's window. ([A window
+  shown](../design/host/tree.md#a-window-shown))
+- **`WindowFrameRequest`**, **`WindowSizeLimits`** and **`WindowTraits`** read
+  a window's place and size as four requests in DIPs, each alone; its least
+  and greatest size; and whether the user may maximize and minimize it,
+  whether the desktop shows through it, and whether it floats now. The host
+  turns each into its toolkit's units and calls. ([A window's
+  frame](../design/host/tree.md#a-windows-frame), [a window's
+  traits](../design/host/tree.md#a-windows-traits))
 - **`HostRuntime.userClosed`** tells what the user closing a window means: the
   window hears that it is going, then its scene hears what that means for it
   (`toldOnClosing`). A window the tree closes tells nothing.
@@ -318,13 +334,13 @@ toolkit's calls:
 - **`TabSelection`** is which tab a tabbed view shows: a tab the tree asks for
   anew is selected, and the user's selection stands.
   ([Tabs](../design/host/pages.md#tabs))
-- **`SidebarAdaptation`** decides once, on a sidebar view's first room, whether
-  its sidebar shows; the breakpoint is the platform's, which the host hands
-  it.
-  ([A sidebar on the first room](../design/host/pages.md#a-sidebar-on-the-first-room))
-- **`BackNavigation`** is the way back a window offers - a stack's top page going, or
-  the top sheet - which `HostRuntime.goBack` takes.
-  ([The way back](../design/host/pages.md#the-way-back))
+- **`SidebarAdaptation`** decides once, on a sidebar view's first room,
+  whether its sidebar shows; the breakpoint is the platform's, which the host
+  hands it. ([A sidebar on the first
+  room](../design/host/pages.md#a-sidebar-on-the-first-room))
+- **`BackNavigation`** is the way back a window offers - a stack's top page
+  going, or the top sheet - which `HostRuntime.goBack` takes. ([The way
+  back](../design/host/pages.md#the-way-back))
 - **`presentingElement`** finds the view representing an element.
   **`arrangedChildren`** lists only children a layout places. Slots remain
   available to the page's bars and overlays.
@@ -333,6 +349,13 @@ toolkit's calls:
   each with its caption, whether it can be chosen and its identifier - and a
   menu bar's menus. The host builds its toolkit's menu from the walk.
   ([Menus](../design/host/pages.md#menus))
+- **`BarFit`** decides which of a bar's groups stand on it where not all fit,
+  the rest behind *More*. ([A bar with no
+  room](../design/host/pages.md#a-bar-with-no-room))
+- **`SheetSizeArithmetic`** sizes a sheet to its page within its platform's room,
+  and **`SheetPull`** closes one pulled down, where the host draws its own.
+  ([A sheet's size](../design/host/pages.md#a-sheets-size),
+  [a sheet pulled down](../design/host/pages.md#a-sheet-pulled-down))
 - **`WindowChrome`**, **`chromeActions`** and **`barColors`** compose a
   window's one chrome from what it shows: its title, the way back, the visible
   page's actions and search, the bars'
@@ -353,10 +376,10 @@ measures only its native views.
   offered, its margin already taken out.
   ([The layout arithmetic](../design/host/layout.md#the-layout-arithmetic),
   [a child measured](../design/host/layout.md#a-child-measured))
-- **`ExtentArithmetic`** is one axis of a child's slot: a stated size wins, a filling
-  child takes the slot and any other its natural size, and the least size wins
-  a contradiction.
-  ([One axis of a slot](../design/host/layout.md#one-axis-of-a-slot))
+- **`ExtentArithmetic`** is one axis of a child's slot: a stated size wins, a
+  filling child takes the slot and any other its natural size, and the least
+  size wins a contradiction. ([One axis of a
+  slot](../design/host/layout.md#one-axis-of-a-slot))
 - **`MeasurementCache`** keeps the sizes one view measured, by the width
   offered, four at most. The host forgets them upward from a change, every
   layout to the root - on AppKit to the nearest room - as
@@ -365,9 +388,11 @@ measures only its native views.
 - **`StackArithmetic`**, **`GridArithmetic`**, **`ZStackArithmetic`** and
   **`SingleChildArithmetic`** give each layout's `size` for an offered width
   and the `places` of its children, nil for a hidden one.
-  ([Stacks](../design/host/layout.md#stacks), [grids](../design/host/layout.md#grids),
-  [tracks](../design/host/layout.md#tracks), [layers](../design/host/layout.md#layers),
-  [one child](../design/host/layout.md#one-child))
+  ([Stacks](../design/host/layout.md#stacks),
+  [grids](../design/host/layout.md#grids),
+  [tracks](../design/host/layout.md#tracks),
+  [layers](../design/host/layout.md#layers), [one
+  child](../design/host/layout.md#one-child))
 - **`DrawingOrderArithmetic`** says in what order any layout draws its children - a
   run's ranks, else the tree's, a child a shared entry carries last - and
   **`HostPlacement`**'s `place`, `drawnOpacity` and `drawnShade` where a
@@ -375,11 +400,26 @@ measures only its native views.
   ([A placing run](../design/host/layout.md#a-placing-run))
 - **`SafeAreaArithmetic`** gives the room a page's content stands in
   (`room`): the safe area, reaching the window's edge on each edge its own
-  layout lets under the bars; `underTheBars` says which a value lets under.
+  layout lets under the bars.
   ([The safe area](../design/host/layout.md#the-safe-area))
 - **`RowEdge`** stands an arrangement's own row - a tabbed view's tabs -
   across the top or the bottom of its room, the page taking the rest.
   ([A row beside a page](../design/host/layout.md#a-row-beside-a-page))
+- **`SafeAreaInsetArithmetic`** stands a view's insets along its edges and says
+  what they leave its content, and **`ScrollBoundary`** what a scroller's edge
+  shows as its rows pass under them.
+  ([Insets](../design/host/layout.md#insets-along-a-views-edges),
+  [a scrolling boundary](../design/host/layout.md#a-scrolling-boundary))
+- **`SplitArithmetic`** measures and places a split's panes, and
+  **`SplitPresentation`** is its live arrangement, a divider in the user's hand
+  among it. ([Resizable splits](../design/host/layout.md#resizable-splits))
+- **`LayoutProgramPresentation`** shows what a custom layout's program
+  answers: each child where the layout puts it, brought there by its body. ([A
+  layout program](../design/host/layout.md#a-layout-program),
+  [bodies](../design/host/layout.md#bodies))
+- **`ButtonArithmetic`** stands a button's picture beside its words. ([A
+  button's picture and
+  words](../design/host/layout.md#a-buttons-picture-and-words))
 - **`ScrollArithmetic`** gives a scroller's content size and the document the
   content stands in; `offsetWritten`, `kept` and `differs` say where an offset
   the tree writes moves it.
@@ -393,11 +433,11 @@ measures only its native views.
   geometry in its room (`placement`), and gives its points as flat commands,
   its stroke's width and its dashes.
   ([A shape's own geometry](../design/host/layout.md#a-shapes-own-geometry))
-- **`FieldWidthArithmetic`** gives a one-line field nothing sizes its least width: the
-  words it measures (`leastWords`) - twenty digits and its placeholder - and
-  the widest of them with what the field draws around its words, or the
-  platform's own where it asks for more (`width`).
-  ([A field's own width](../design/host/layout.md#a-fields-own-width))
+- **`FieldWidthArithmetic`** gives a one-line field nothing sizes its least
+  width: the words it measures (`leastWords`) - twenty digits and its
+  placeholder - and the widest of them with what the field draws around its
+  words, or the platform's own where it asks for more (`width`). ([A field's
+  own width](../design/host/layout.md#a-fields-own-width))
 - **`LayoutMembers`** is what a layout takes of its own box (`boxMembers`) and
   what a stack takes for its spacing (`stackMembers`), each a `PropertyList`
   every host's registration names whole.
@@ -431,6 +471,11 @@ host that draws them.
 - **`PressedFillArithmetic`** keeps nine tenths of a control's own fill under the
   pointer and eight tenths pressed, where the host draws that fill itself.
   ([A box](../design/host/layout.md#a-box))
+- **`ButtonFace`** says whose face a button stands in, the platform's or the box
+  the tree paints, and **`HostMaterial`** what paints a surface: its color, the
+  blur or the glass, each host drawing the first its toolkit has.
+  ([A box](../design/host/layout.md#a-box),
+  [a material](../design/types/color-and-theme.md#a-material))
 - **`PictureArithmetic`** gives the files a picture's name stands for, in the
   order a host looks for them, and where the picture stands in its room by its
   aspect. ([A picture](../design/host/layout.md#a-picture))
@@ -469,12 +514,13 @@ host.
 - **`MountedElement.send`**, **`reportUserChange`** and **`reportScrolled`**
   carry what the user does to a control: a value onto the state carrying it,
   then its event, in one user's transaction; what the program writes reports
-  nothing. The host's native callback hands the value on. ([A user's change](../design/host/runtime.md#a-users-change))
+  nothing. The host's native callback hands the value on. ([A user's
+  change](../design/host/runtime.md#a-users-change))
 - **`HeardInput`**, **`Hearing`** and **`PinchSteps`** are the input a view
   heard, in the contract's terms: a tap in its run, the pointer, a press
-  dragged, a pinch's step. The host listens for what
-  `MountedElement.hearing` asks and hands each input to `hear`. ([What the
-  user does with a finger](../design/host/runtime.md#what-the-user-does-with-a-finger))
+  dragged, a pinch's step. The host listens for what `MountedElement.hearing`
+  asks and hands each input to `hear`. ([What the user does with a
+  finger](../design/host/runtime.md#what-the-user-does-with-a-finger))
 - **`DragRecognition`** makes a press a drag, for a toolkit that tells a press
   and its moves and no drag of its own: past the platform's distance - along
   either axis, or by a radius - it starts, each move after is measured from
@@ -496,23 +542,51 @@ host.
   frame, and when it rests, timed on the frame clock. The host tells it the
   user's moves and holds; the scrolling itself is the toolkit's.
   ([A scroller's movement](../design/host/runtime.md#a-scrollers-movement))
-- **`InputWordsArithmetic`** cuts words to a field's bound in characters (`cut`), holds
-  what the user typed in the field's case within its bound (`held`) and gives
-  a caret or a selection in the UTF-16 units a toolkit counts
-  (`utf16Selection`). ([Typed words](../design/host/runtime.md#typed-words))
+- **`HandReading`** and **`HandRecognition`** read the hand over a custom layout:
+  a press dragged, a trackpad's fingers, a wheel. **`HandHolds`** keeps the
+  numbers of states a hand holds, one hand a number.
+  ([The hand over a layout](../design/host/runtime.md#the-hand-over-a-layout),
+  [the hold](../design/host/interaction.md#the-hold))
+- **`KeyPresses`** and **`KeyboardShortcuts`** find the field a key reaches, and
+  the element a shortcut acts on, the one nearest the keyboard.
+  ([In a window](../design/types/keyboard.md#in-a-window))
+- **`InputTraits`** says what the platform's keyboard does for a field, and
+  **`PickerOpening`** who opened a list, a calendar or a clock: only the
+  user's opening is heard. ([What typing is
+  given](../design/host/runtime.md#what-typing-is-given))
+- **`InputWordsArithmetic`** cuts words to a field's bound in characters
+  (`cut`), holds what the user typed in the field's case within its bound
+  (`held`) and gives a caret or a selection in the UTF-16 units a toolkit
+  counts (`utf16Selection`). ([Typed
+  words](../design/host/runtime.md#typed-words))
 - **`PickerOptions`** writes a picker's choices where they changed, and its
   selection only where the tree changed it or the choices.
   ([Typed words](../design/host/runtime.md#typed-words))
-- **`ColorChoiceArithmetic`** is the color a picker shows - black where the tree gives
-  none - and reports: the toolkit's fractions at their nearest channels, opaque
-  where the picker does not choose opacity.
-  ([A color chosen](../design/host/runtime.md#a-color-chosen))
+- **`ColorChoiceArithmetic`** is the color a picker shows - black where the
+  tree gives none - and reports: the toolkit's fractions at their nearest
+  channels, opaque where the picker does not choose opacity. ([A color
+  chosen](../design/host/runtime.md#a-color-chosen))
 - **`RangeArithmetic`** is a value inside a range: its ends in order, a step
   that moves, a share of work within 0 and 1, a slider's key and page steps,
   and a stepped number's decimals. **`ElementValues.written`** is the number
   a slider or a stepper is written as its value and ends apply: the tree's
   where it changed either, else the one the control shows.
   ([A value in a range](../design/host/runtime.md#a-value-in-a-range))
+
+## Collections, maps and the web view
+
+- **`ItemHolders`** (`Items/`) holds what each cell of a platform's collection
+  shows, and asks for the entries within reach before a cell needs one.
+  **`ItemsChanges`** turns one list of identities into another, one change at a
+  time; **`ItemsScrollTarget`** goes to an item; **`EndReachedWatch`** says once
+  that the end is near. ([Items](../design/host/items.md))
+- **`MapFramingArithmetic`** (`Maps/`) frames a region the same on every map, and
+  **`MapMarkerLook`** gives a marker its hue and its symbol.
+  ([Maps](../design/host/maps.md))
+- **`WebHistoryWays`**, **`WebNavigationCause`**, **`ScriptAnswer`** and
+  **`WebDocumentAddress`** (`WebView/`) are a web view's ways back and forward,
+  why it navigates, what a script answers, and where a document written in
+  place stands. ([The web view](../design/host/web.md))
 
 ## Motion
 
@@ -531,10 +605,11 @@ host.
 - **`DescribedMotions`** is a property's transition a patch describes, keyed by
   element and property; a new one starts where the running one stands, at its
   speed. ([Described motion](../design/host/motion.md#described-motion))
-- **`MountedElement.enter(_:as:presentsOpacity:)`** and **`LayoutEntry`** are an element's
-  coming: a child given its first place enters from its transition's effect
-  under its own motion, or - declaring none - fades in under the law of the
-  layout it joins. ([A view that enters](../design/host/motion.md#a-view-that-enters))
+- **`MountedElement.enter(_:as:presentsOpacity:)`** and **`LayoutEntry`** are
+  an element's coming: a child given its first place enters from its
+  transition's effect under its own motion, or - declaring none - fades in
+  under the law of the layout it joins. ([A view that
+  enters](../design/host/motion.md#a-view-that-enters))
 - **`RetainedExits`**, **`MountedElement.presentedChildren`** and
   **`NativeElement.keepsExits`** are a view kept as it leaves: no more the
   application's at once, drawn on by its transition's exit where what holds it
@@ -546,6 +621,14 @@ host.
   closes over it, one shown again mid-fade comes back from where it stands.
   The host hands the view (`FadingView`) and what closes its layout.
   ([Showing and hiding](../design/host/motion.md#showing-and-hiding))
+- **`SharedPresentations`** makes a view dropped and a view made in one patch,
+  wearing one transition id, one view on its way.
+  ([A shared presentation](../design/host/motion.md#a-shared-presentation))
+- **`PresentationChanges`** watches the movements a change of the
+  application's started, and answers it when they have ended. ([A change and
+  what it started](../design/host/motion.md#a-change-and-what-it-started))
+- **`SidebarSlides`** slides a sidebar in and out where the host slides one
+  itself. ([A sidebar sliding](../design/host/motion.md#a-sidebar-sliding))
 - **`TravelingLayouts`**, **`TravelingPlaces`** and **`PlacedView`** move a
   layout's children to their places: what a patch changed travels, a room that
   moves is followed exactly, and the first arrangement arrives. A host's layout
@@ -568,9 +651,9 @@ on every host.
   names it by its first argument. ([Acts](../design/host/runtime.md#acts))
 - **`HostActs`** lists the acts every host performs itself (`performed`): the
   focus, the questions for the user, a word to a screen reader, the day, the
-  time and the zones' offsets, the on-screen keyboard, a kept value, a handler's failure and the
-  theme the application holds; and it reads and answers `currentTime` and
-  `utcOffset`.
+  time and the zones' offsets, the on-screen keyboard, a kept value, a
+  handler's failure and the theme the application holds; and it reads and
+  answers `currentTime` and `utcOffset`.
 - **`HostQuestion`** and **`QuestionQueue`** read a question for the user
   from its act - an alert, a confirmation, a choice, a prompt - and its answer;
   questions show one at a time, each under a ticket of its own.
@@ -588,22 +671,29 @@ on every host.
   control of the element it names.
   ([An application's own acts](../design/host/runtime.md#an-applications-own-acts))
 
-The host performs an act in its toolkit's terms in `RuntimeToolkit.perform`,
-and nothing more.
+- **`HostActPerformer`** performs each act and answers it, so no caller waits on
+  an act nobody performs. The host hands it every call from
+  `RuntimeToolkit.perform`, and gives it the toolkit's part alone.
 
 ## Environment and kept values
 
 - **`HostUserLocale(words:)`**, **`HostDeviceInfo`**,
-  **`HostConnectivityInfo`**, **`HostBatteryInfo`** and **`HostDisplayInfo`**
-  (`Environment/`) turn what a host reads of its machine into what the core is
-  told: the locale as a typed language tag, zone, calendar habits and preferred
-  languages (the native relay decoder takes six words and then the preferences),
-  the device as five words, the network by its
-  access and a set of bits, a desktop's power, and a screen that is landscape
-  where it is at least as wide as it is tall. The host reports them through
-  `CoreLink`'s setters. A change goes through `HostRuntime.environmentChanged`,
-  which tells the core, follows the language's direction and renders in one
-  turn. ([The environment](../design/host/runtime.md#the-environment))
+  **`HostConnectivityInfo`**, **`HostBatteryInfo`**, **`HostDisplayInfo`** and
+  **`HostAccessibilityInfo`** are what a host reads of its machine, in the
+  core's terms. `Environment/` makes them from what a relay hands over: the
+  locale from six words and then the user's languages, the device from five
+  words, the network from its access and a set of bits, a desktop's power, and
+  a screen that is landscape where it is at least as wide as it is tall. The
+  host reports them through `CoreLink`'s setters. A change goes through
+  `HostRuntime.environmentChanged`, which tells the core, follows the
+  language's direction and renders in one turn. ([The
+  environment](../design/host/runtime.md#the-environment))
+- **`HostTheme`** and **`HostAccent`** are the theme and the accent in force: the
+  application's where it holds one, else the system's.
+  ([The theme in force](../design/host/runtime.md#the-theme-in-force))
+- **`LinkInbox`** gives a link the application was asked to open to one window,
+  and holds it until such a window stands.
+  ([A link opened](../design/host/runtime.md#a-link-opened))
 - **`KeptValuesText`** is the codec of the host's own file of kept values, for
   a platform with no store an application can use: a line a key, the keys in
   order, so the same values write the same file. Where the file stands and how
@@ -624,7 +714,8 @@ and nothing more.
   own is handed the lines. ([The log](../design/host/runtime.md#the-log))
 - **`Diagnostics`** and **`ApplyTally`** write the running tally
   (`STATEUI_TALLY=1`) and every inspected pass (`STATEUI_INSPECT=1`) as text,
-  and count what applying one message costs. The mounted tree keeps them; the
+  and count what applying one message costs; **`HostProbe`** says where the
+  runtime's time goes (`STATEUI_PROBE=1`). The mounted tree keeps them; the
   host adds nothing.
   ([What a message costs](../design/host/patches.md#what-a-message-costs),
   [what a runtime writes out](../design/host/patches.md#what-a-runtime-writes-out))

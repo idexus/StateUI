@@ -14,6 +14,74 @@ struct NotePage: View {
 }
 ```
 
+## What a page is
+
+Nobody writes a page: a window, a stack, a tab, a sidebar view's halves and a sheet each put the view they show on one.
+The view says what its page is by modifiers:
+
+```swift
+struct NotePage: View {
+    @State private var text = ""
+    @State private var edited = false
+
+    var body: some View {
+        TextEditor($text)
+            .onTextChanged { _ in edited = true }
+            .pageTitle(edited ? "Note, edited" : "Note")
+            .toolbar {
+                Button("Save") { edited = false }
+                    .isEnabled(edited)
+            }
+    }
+}
+```
+
+| Modifier | Says |
+| --- | --- |
+| `.pageTitle` | the title on the bar, the tab's caption, the window's name |
+| `.pageIcon` | the picture of a tab |
+| `.pageBackground` | what the whole page is made of: a color, a gradient, a blur |
+| `.toolbar`, `.toolbar(.bottom)` | its actions, on the bar at its top or its foot |
+| `.menuBar` | its menus |
+| `.showsNavigationBar(false)`, `.showsTitle(false)` | hides the bar, or the title alone |
+| `.showsBackButton(false)`, `.backButtonTitle` | the way back to it, or from it |
+| `.showsCloseButton(false)` | takes the close button off the bar of a sheet's stack; Escape and a swipe still close the sheet |
+| `.pageTitlePosition(.start)` | the title right after the way back |
+
+`.toolbar`, `.menuBar`, `.overlays` and `.sheet` may stand on any view of the page, beside the state they follow. The
+others are heard from the view the page shows or from its `body`; written further in they say nothing, and the log says so.
+
+## Coming and going
+
+```swift
+struct Feed: View {
+    @State private var posts: [String] = []
+    @State private var visits = 0
+
+    var body: some View {
+        VStack { ForEach(posts) { Text($0) } }
+            .onAppearing { visits += 1 }
+            .onCreated {
+                try await Task.sleep(for: .milliseconds(200))
+                posts = ["First", "Second"]
+            }
+    }
+}
+```
+
+| Handler | Runs |
+| --- | --- |
+| `.onCreated` | once, as the view is made: load what it shows |
+| `.onAppearing`, `.onDisappearing` | each time the page comes into sight or is covered, a tab's too |
+| `.onNavigatedTo`, `.onNavigatedFrom` | once a push or a pop has arrived; once a page pushed over this one covers it |
+
+## Where platforms differ
+
+- Android, GNOME and Windows show the way back as an arrow with no words, so `.backButtonTitle` is not seen there.
+- A page on no stack has a bar only while it has an action or a search to show on it.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [PageElement](tiers/PageElement.md) · [OpenedLinkElement](tiers/OpenedLinkElement.md) · [WindowCloseElement](tiers/WindowCloseElement.md)
@@ -47,6 +115,23 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/PageContract.swift`.
 
 ## Page's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `appearing` | `.onAppearing` |  | The page is coming on screen. |
+| `backButtonTitle` | `.backButtonTitle(_:)` | `String` | What the back affordance says on the page pushed above this one. |
+| `disappearing` | `.onDisappearing` |  | The page is leaving the screen. |
+| `showsBackButton` | `.showsBackButton(_:)` | `Bool` | Whether the page offers a way back. |
+| `showsCloseButton` | `.showsCloseButton(_:)` | `Bool` | Whether the bar over the page, standing in a sheet, offers a button closing the sheet. |
+| `showsNavigationBar` | `.showsNavigationBar(_:)` | `Bool` | Whether the bar shows above the page. |
+| `showsTitle` | `.showsTitle(_:)` | `Bool` | Whether the page shows its title - on its bar, or over its content where the bar names the application; it names the window and the way back all the same. |
+| `titlePosition` | `.pageTitlePosition(_:)` | `TitlePosition`: `.automatic`, `.start` | Where the page's title stands on its bar: where the platform stands it, or at the bar's start. |
+| `navigatedFrom` | `.onNavigatedFrom` |  | The user has left the page for another. |
+| `navigatedTo` | `.onNavigatedTo` |  | The user has arrived at the page. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

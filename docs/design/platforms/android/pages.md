@@ -162,8 +162,9 @@ sidebar, and the actions of the sidebar's part after it - Android's toolbar
 stands its menu of actions last. A detail
 that is a page shows its own as a stack's top page does - its title, the line
 under it, the actions of the detail's part and its menus, the sidebar's toggle
-first where the sidebar does not stand beside it; a stack or a tabbed view in
-the detail brings its own bars. The bar reaches under what stands over the
+first where the sidebar does not stand beside it - and so does a detail of
+tabs, for the tab shown; a stack, in the detail or in the tab shown, brings its
+own bar, and the column has none. The bar reaches under what stands over the
 top, the column's page below it. Beside the detail the column stands apart
 from it by the theme's line between panes (`dividerVertical`) down its edge
 toward the detail; a drawer over the detail stands on its own edge.

@@ -10,6 +10,77 @@ A well showing a color, which the user opens to choose another in the platform's
 ColorPicker($tint)
 ```
 
+## The color
+
+The well shows a color and opens the platform's own picker. One state takes what the user chooses and paints whatever
+wears it, with nothing built again:
+
+```swift
+@State var accent = Color.steelBlue
+
+VStack {
+    ColorPicker($accent)
+        .accessibilityLabel("Accent")
+    Rectangle()
+        .fill($accent)
+        .cornerRadius(8)
+        .height(60)
+}
+.spacing(12)
+```
+
+`.choosesOpacity(true)` lets the user choose how clear it is; without it every color is opaque.
+
+## Hearing the user
+
+`.onColorChanged` hears each change made in the picker, as a slider's drag is heard, and nothing the application writes:
+
+```swift
+@State var ink = Color.black
+@State var recent: [Color] = []
+
+VStack {
+    ColorPicker($ink)
+        .onColorChanged { color in recent = Array(([color] + recent).prefix(5)) }
+    HStack {
+        ForEach(0..<recent.count) { index in
+            Rectangle().fill(recent[index]).width(24).height(24)
+        }
+    }
+    .spacing(4)
+}
+```
+
+## Where platforms differ
+
+- Android has no color picker, so nothing shows there. Offer named colors instead, on Android or everywhere:
+
+```swift
+enum Ink: String, CaseIterable {
+    case black = "Black", blue = "Blue", red = "Red"
+
+    var color: Color {
+        switch self {
+        case .black: .black
+        case .blue: .steelBlue
+        case .red: .firebrick
+        }
+    }
+}
+
+@State var ink = Ink.black
+
+HStack {
+    Picker(Ink.allCases, selection: $ink) { $0.rawValue }
+    Rectangle().fill(ink.color).width(24).height(24)
+}
+.spacing(8)
+```
+
+- A browser's picker chooses no opacity: every color is opaque there.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -44,6 +115,16 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ColorPickerContract.swift`.
 
 ## ColorPicker's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `choosesOpacity` | `.choosesOpacity(_:)` | `Bool` | Whether the user chooses the color's opacity too; an opaque color only where false, the default. |
+| `color` | in the initializer | `Color` | The color the well shows. |
+| `colorChanged` | `.onColorChanged` | `Color` | The user chose another color, which it carries. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

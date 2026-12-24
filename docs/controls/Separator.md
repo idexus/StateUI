@@ -12,6 +12,31 @@ VStack {
 }
 ```
 
+## A line between groups
+
+A separator is the platform's own line, drawn across its stack: level in a `VStack`, upright in an `HStack`.
+
+```swift
+VStack {
+    Text("Inbox")
+    Separator()
+    HStack {
+        Text("Today")
+        Separator()
+        Text("3 unread")
+    }
+    .spacing(8)
+    .height(24)
+}
+.spacing(8)
+```
+
+`.margin(horizontal: 16, vertical: 0)` holds it in from the sides. For a line of another color or thickness write
+`Surface(.gray).height(1)`. Among a menu's entries the same `Separator` is the menu's line
+([MenuSeparator](MenuSeparator.md)).
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md)

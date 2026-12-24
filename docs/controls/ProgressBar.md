@@ -11,6 +11,48 @@ ProgressBar(done)
     .tint(.firebrick)
 ```
 
+## Work with a known length
+
+`progress` is a fraction from 0 to 1. Work counted in steps divides by their number:
+
+```swift
+@State var copied = 3
+let files = 8
+
+VStack {
+    ProgressBar(Double(copied) / Double(files))
+    Text("\(copied) of \(files)")
+    Button("Next") { copied = min(copied + 1, files) }
+}
+.spacing(8)
+```
+
+Given a state, the bar travels to each new value by itself:
+
+```swift
+@State var done = 0.0
+
+VStack {
+    ProgressBar($done)
+    Button("Download", policy: .ignoreWhileRunning) {
+        for step in 1...4 {
+            try await Task.sleep(for: .milliseconds(400))
+            done = Double(step) / 4
+        }
+    }
+}
+```
+
+A value past either end stands at that end. The user changes nothing here, so nothing is reported.
+
+Work whose length nobody knows is a [Spinner](Spinner.md); a place in a short sequence is `PositionDots(count:position:)`.
+
+## Where platforms differ
+
+- A Mac draws the bar in the accent color the user chose: `.tint` changes nothing there.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -44,6 +86,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ProgressBarContract.swift`.
 
 ## ProgressBar's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `progress` | in the initializer | `Double` | How far along, as a fraction from 0 to 1. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

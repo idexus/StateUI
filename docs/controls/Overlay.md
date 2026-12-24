@@ -16,6 +16,47 @@ Toggle($offline)
     }
 ```
 
+## Over every page
+
+`.overlays` lays views over the window, above whichever page shows: a notice, a player. A click beside them goes through
+to the page:
+
+```swift
+struct Library: View {
+    @State private var offline = false
+    @State private var path: [Int] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            Toggle("Offline", isOn: $offline)
+        } destination: { number in
+            Text("Page \(number)")
+        }
+        .overlays {
+            if offline {
+                HStack { Text("Working offline") }
+                    .padding(horizontal: 14, vertical: 8)
+                    .background(.gold)
+                    .shape(.capsule)
+                    .alignment(horizontal: .center, vertical: .top)
+                    .margin(12)
+            }
+        }
+    }
+}
+```
+
+| Declared on | It stands over |
+| --- | --- |
+| the window's page, or an arrangement there | every page, under the window's sheets |
+| a page of a stack | that page, while it is shown |
+| a sheet's page | that sheet |
+
+Something over one part of a page is a [ZStack](ZStack.md); a question that waits for an answer `window.alert` or
+`window.confirm`; a page over the window a [Sheet](Sheet.md).
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits nothing: every member below is its own.

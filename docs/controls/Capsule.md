@@ -11,6 +11,39 @@ Capsule()
     .height(32)
 ```
 
+## A pill
+
+A capsule's ends are half its shorter side, whatever its size, so it stays a pill as it grows; in a square room it is a
+circle:
+
+```swift
+@State var wide = false
+
+VStack {
+    Capsule()
+        .fill(.teal)
+        .width(wide ? 220 : 80)
+        .height(32)
+    Button("Grow") { wide.toggle() }
+}
+.spacing(12)
+```
+
+Behind words, give the shape to the layout holding them instead: it is as large as the words.
+
+```swift
+HStack {
+    Text("New")
+}
+.padding(horizontal: 12, vertical: 4)
+.background(.gold)
+.shape(.capsule)
+```
+
+It takes a fill, an outline and a dash as a [Rectangle](Rectangle.md) does.
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [FilledShape](tiers/FilledShape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)

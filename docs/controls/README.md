@@ -1,8 +1,66 @@
 # Control dictionary
 
-Every element StateUI declares - each control, and each part an application, its windows and its pages are made of - member by member, with what each target host's tests proved of it.
+A page for every element you can write - each control, each layout, each part of an application, its windows, its pages and its menus - and for every capability many of them share. A page says first how the element is used, with examples, what goes wrong and where platforms differ. Then it lists every member the element has, how it is written, the values it takes, and what each platform does with it.
 
-A page is its element's contract rendered: the members it declares itself, then one section per tier it wears, each linking that tier's page. Every member shows its kind - a property, an event or an act - its value, the layer that realizes it, and a mark for each platform, because a host realizes the same inherited member differently on different elements: a background is a layer color on a label and a drawn fill on an outlined layout.
+## Start from what you want
+
+| You want | Write |
+| --- | --- |
+| words; words with a picture | [Text](Text.md); [Label](Label.md) |
+| a word in a text of its own color or font | [TextSpan](TextSpan.md) |
+| a picture, an icon | [Image](Image.md) |
+| something to press; to open an address | [Button](Button.md); [Link](Link.md) |
+| a card that is pressed whole | [ControlContent](ControlContent.md) |
+| on or off | [Toggle](Toggle.md) |
+| one of several | [Picker](Picker.md) |
+| a number | [Slider](Slider.md) by hand, [Stepper](Stepper.md) by steps |
+| words from the user | [TextField](TextField.md), [TextEditor](TextEditor.md) for several lines, [SearchField](SearchField.md) |
+| a day, a time, a color | [DatePicker](DatePicker.md), [TimePicker](TimePicker.md), [ColorPicker](ColorPicker.md) |
+| work under way | [Spinner](Spinner.md), or [ProgressBar](ProgressBar.md) where its length is known |
+| the place in a short sequence | [PositionDots](PositionDots.md) |
+| views in a row or a column; in columns that line up; over one another | [Stack](Stack.md); [Grid](Grid.md); [ZStack](ZStack.md) |
+| room between them, a line | [Spacer](Spacer.md), [Separator](Separator.md) |
+| more than fits | [ScrollView](ScrollView.md); [ItemsView](ItemsView.md) for rows of data |
+| cards swiped one by one | [CarouselView](CarouselView.md) |
+| panels the user resizes | [SplitView](SplitView.md), and its [divider](SplitDivider.md) |
+| an arrangement of your own | [Layout](Layout.md) |
+| a header, a field at the foot over the keyboard | [SafeAreaInset](SafeAreaInset.md), and [how rows pass under it](ScrollEdge.md) |
+| a figure | [Rectangle](Rectangle.md), [Capsule](Capsule.md), [Ellipse](Ellipse.md), [Line](Line.md), [Polygon](Polygon.md), [Polyline](Polyline.md), [Path](Path.md) |
+| a drawing | [Canvas](Canvas.md) |
+| a ground of blur or glass | [Surface](Surface.md) |
+| to go to another page | [NavigationStack](NavigationStack.md) |
+| the parts of an application | [TabView](TabView.md), [SidebarView](SidebarView.md) |
+| a page over the window, something small by a button | [Sheet](Sheet.md), [Popover](Popover.md) |
+| a message over every page | [Overlay](Overlay.md) |
+| a page's title and actions | [Page](Page.md), [Toolbar](Toolbar.md) |
+| commands | [Menu](ButtonMenu.md) on a button, [ContextMenu](ContextMenu.md), [MenuBar](MenuBar.md) |
+| a web page, a map | [WebView](WebView.md), [Map](Map.md) and its [markers](MapMarker.md) |
+| an application, and more windows | [Application](Application.md), [Scene](Scene.md), [Window](Window.md) |
+
+## Or from what it should do
+
+What many elements can do stands once, on a page of its own:
+
+| You want | On the page |
+| --- | --- |
+| a size, a place, a margin; to hide, move, turn | [VisualElement](tiers/VisualElement.md), [View](tiers/View.md) |
+| to hear a tap, a press, a drag; to drag and drop | [View](tiers/View.md) |
+| words for a screen reader; a name for a test | [VisualElement](tiers/VisualElement.md), [AutomationElement](tiers/AutomationElement.md) |
+| a font; a color of words; words that are too long | [FontElement](tiers/FontElement.md); [TextColorElement](tiers/TextColorElement.md); [LineBreakElement](tiers/LineBreakElement.md) |
+| a background; a shape and an outline; room inside | [BackgroundElement](tiers/BackgroundElement.md); [BorderElement](tiers/BorderElement.md); [PaddingElement](tiers/PaddingElement.md) |
+| one look for many controls | [StyledElement](tiers/StyledElement.md) |
+| what a field takes, its caret and selection | [TextInput](tiers/TextInput.md) |
+| Return, and the next field | [SubmitElement](tiers/SubmitElement.md) |
+| the keyboard on a control; keys while typing; keys for a command | [FocusElement](tiers/FocusElement.md); [KeyboardElement](tiers/KeyboardElement.md); [ShortcutElement](tiers/ShortcutElement.md) |
+| a control turned off | [EnabledElement](tiers/EnabledElement.md) |
+| the words, the picture, or both | [TextAndIconElement](tiers/TextAndIconElement.md) |
+| a pull that refreshes | [RefreshElement](tiers/RefreshElement.md) |
+| content under the bars | [SafeAreaElement](tiers/SafeAreaElement.md) |
+| the look of a bar | [BarElement](tiers/BarElement.md) |
+
+All of them are under [Tiers](#tiers).
+
+## Reading the tables
 
 <!-- legend:begin -->
 | Mark | Meaning |
@@ -20,11 +78,15 @@ A page is its element's contract rendered: the members it declares itself, then 
 | empty | Not realized, or no run - the note says which. |
 <!-- legend:end -->
 
-A host's column is its tests' verdicts: each host's suite runs the conformance families - one for each contract, a case for every cell of every page - and writes what each said under `exports/marks/<host>/`, one line a member of an element, read here. A host's register - its records, what its runtime registers, what it never has - decides whether a case runs and what its verdict says, and nothing it declares marks a cell by itself. A tier's member is marked on every element wearing the tier, each by its own case. What the hosts note of a member stands in a row beneath it, across every cell but its name, a line for each thing noted, the hosts noting it named before it: `AppKit, UIKit: …`. Nothing on a page is written by hand: `ControlDictionaryTests` fails when a page or a table below differs from the contracts and the verdicts, or when a verdict names what no contract declares, and `stateui repo docs update` writes them again.
+A platform's column says what the tests found when they ran on it, so a mark is a fact and not a promise. ✅, ☑️, ✓ and – all mean you can rely on the page: – says the platform's own way is to have none. What a platform does otherwise stands in the row under the member, with the platform's name before it. To leave out what a platform does not have, ask it as the application runs: `device.honors(…)` ([what the platform honors](../concepts/environment.md#what-the-platform-honors)).
+
+The same member can do more on one element than on another, a blur behind a layout and a plain color behind a button. So look at the element's own page and not at the capability's.
 
 ## Controls
 
 The elements a layout positions - every one wears [View](tiers/View.md).
+
+[Label](Label.md), [PositionDots](PositionDots.md) and [CarouselView](CarouselView.md) are not in the table: StateUI makes them of the others, so they are alike on every platform. A [Link](Link.md) is the platform's own, and what [Button](Button.md) says of a platform holds for it.
 
 <!-- controls:begin -->
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
@@ -33,7 +95,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Canvas](Canvas.md) | 84 | 41 ✅ · 3 ☑️ · 39 ✓ · 1 – | 41 ✅ · 3 ☑️ · 38 ✓ · 2 – | 63 ✅ · 5 ☑️ · 11 ✓ · 4 – | 43 ✅ · 3 ☑️ · 31 ✓ · 6 – | 51 ✅ · 3 ☑️ · 23 ✓ · 7 – | 57 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Capsule](Capsule.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 3 ☑️ · 32 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ColorPicker](ColorPicker.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 2 – | 42 ✅ · 3 ☑️ · 38 ✓ · 6 – | 89 – | 50 ✅ · 3 ☑️ · 30 ✓ · 6 – | 56 ✅ · 3 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 4 – |
-| [DatePicker](DatePicker.md) | 101 | 50 ✅ · 3 ☑️ · 40 ✓ · 8 – | 43 ✅ · 2 ☑️ · 38 ✓ · 14 – | 74 ✅ · 6 ☑️ · 14 ✓ · 5 – | 60 ✅ · 5 ☑️ · 30 ✓ · 6 – | 65 ✅ · 6 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 7 – |
+| [DatePicker](DatePicker.md) | 101 | 50 ✅ · 3 ☑️ · 40 ✓ · 8 – | 43 ✅ · 2 ☑️ · 38 ✓ · 14 – | 75 ✅ · 6 ☑️ · 13 ✓ · 5 – | 60 ✅ · 5 ☑️ · 30 ✓ · 6 – | 65 ✅ · 6 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Ellipse](Ellipse.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 3 ☑️ · 32 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Grid](Grid.md) | 96 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 59 ✅ · 3 ☑️ · 30 ✓ · 4 – | 64 ✅ · 2 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Image](Image.md) | 87 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 44 ✅ · 3 ☑️ · 38 ✓ · 2 – | 66 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 32 ✓ · 7 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -42,7 +104,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Line](Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 2 ☑️ · 32 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [Path](Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Picker](Picker.md) | 106 | 55 ✅ · 4 ☑️ · 41 ✓ · 3 – | 48 ✅ · 6 ☑️ · 43 ✓ · 6 – | 78 ✅ · 6 ☑️ · 11 ✓ · 6 – | 66 ✅ · 4 ☑️ · 30 ✓ · 6 – | 67 ✅ · 3 ☑️ · 23 ✓ · 13 – | 55 ✅ · 4 ☑️ · 21 ✓ · 16 – |
+| [Picker](Picker.md) | 107 | 54 ✅ · 4 ☑️ · 41 ✓ · 3 – · 2 ❌ | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 4 ☑️ · 30 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
 | [Polygon](Polygon.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Polyline](Polyline.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -66,12 +128,12 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Toolbar](Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1838 | 1824 | 2567 | 1968 | 2186 | 2405 |
-| ✓ |  | 1457 | 1430 | 402 | 1095 | 857 | 794 |
+| ✅ |  | 1837 | 1824 | 2569 | 1969 | 2187 | 2406 |
+| ✓ |  | 1457 | 1431 | 401 | 1095 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3540 | **3391** | **3391** | **3199** | **3309** | **3313** | **3344** |
+| **Met** | 3541 | **3390** | **3392** | **3200** | **3310** | **3314** | **3345** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
-| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
+| ❌ |  | 2 | 0 | 0 | 0 | 0 | 0 |
 <!-- controls:end -->
 
 ## Application structure

@@ -15,6 +15,28 @@ Text("Draft")
     }
 ```
 
+## Words over a group
+
+A `Text` in a menu heads the entries after it, up to the next `Separator`. Nobody can choose it:
+
+```swift
+@State var size = "M"
+
+Text("Shirt, size \(size)")
+    .contextMenu {
+        Text("Size")
+        Picker(["S", "M", "L"], selection: $size)
+    }
+```
+
+Its words may come from a state; its look is the menu's.
+
+## Where platforms differ
+
+- Android and Windows draw a line there and leave the words out, as the iPad's menu bar does.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [TextElement](tiers/TextElement.md)

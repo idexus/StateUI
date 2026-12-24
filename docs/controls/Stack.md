@@ -29,6 +29,127 @@ VStack {
 .spacing(12)
 ```
 
+## In a row, in a column
+
+`HStack` places its children in the order they are read, `VStack` from top to bottom. Both make a `Stack`, whose axis can
+change with a state while its children stay the same views:
+
+```swift
+@State var narrow = false
+@State var name = ""
+
+VStack {
+    Stack(narrow ? .vertical : .horizontal) {
+        Text("Name")
+        TextField($name)
+    }
+    .spacing(8)
+    Toggle("Narrow", isOn: $narrow)
+}
+.spacing(16)
+.padding(24)
+```
+
+`.spacing` is the gap between children, `.padding` the room inside the stack's edge, `.margin` the room outside it.
+
+## Where a child stands
+
+Along the axis children stand one after another; a [Spacer](Spacer.md) takes what is left. Across it each fills the
+stack, unless it says where to stand:
+
+```swift
+VStack {
+    Text("At the start").alignment(horizontal: .start)
+    Text("In the middle").alignment(horizontal: .center)
+    Text("At the end").alignment(horizontal: .end)
+}
+.width(240)
+```
+
+In a row `.alignment(vertical: .firstBaseline)` rests words of different sizes on one line:
+
+```swift
+HStack {
+    Text("Total").alignment(vertical: .firstBaseline)
+    Text("€120").font(.size(34)).alignment(vertical: .firstBaseline)
+}
+.spacing(8)
+```
+
+A row short of room takes it from its texts, which wrap; buttons and pictures keep their width.
+
+## Onto the next line
+
+`.wraps(true)` starts a new line when the next child does not fit: tags, a row of commands.
+
+```swift
+let tags = ["Swift", "Layout", "State", "Motion", "Native", "Channel"]
+
+HStack {
+    ForEach(tags) { tag in
+        HStack { Text(tag) }
+            .padding(horizontal: 10, vertical: 4)
+            .background(.lightGray)
+            .shape(.capsule)
+    }
+}
+.wraps(true)
+.spacing(8)
+.lineSpacing(12)
+```
+
+## A card
+
+A stack paints its own box, so content needs no view around it:
+
+```swift
+VStack {
+    Text("Cheese").font(.headline)
+    Text("Aged twelve months")
+}
+.spacing(4)
+.padding(14)
+.background(.white)
+.shape(.roundedRectangle(10))
+.stroke(.lightGray)
+.lineWidth(1)
+```
+
+`.clipsContent(true)` cuts a picture inside to the card's corners.
+
+## Children that come and go
+
+`ForEach` makes a child of each value, and an `if` shows one. A child that comes, goes or moves can travel there:
+
+```swift
+struct Tasks: View {
+    @State private var tasks = ["Milk", "Bread"]
+
+    var body: some View {
+        VStack {
+            ForEach(tasks) { task in
+                Text(task).transition(.symmetric(.opacity))
+            }
+            Button("Add") { tasks.insert("Item \(tasks.count + 1)", at: 0) }
+        }
+        .spacing(6)
+        .motionLaw(.spring(response: .milliseconds(300)))
+    }
+}
+```
+
+## Choose something else for
+
+| You want | Write |
+| --- | --- |
+| columns shared by several rows | a [Grid](Grid.md) |
+| views over one another | a [ZStack](ZStack.md) |
+| more than a screen of rows | an [ItemsView](ItemsView.md) |
+| content longer than the screen | a stack in a [ScrollView](ScrollView.md) |
+| a rule of your own | a [Layout](Layout.md) |
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StackElement](tiers/StackElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -62,6 +183,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/StackContract.swift`.
 
 ## Stack's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `orientation` | in the initializer | `Orientation`: `.horizontal`, `.vertical` | The axis along which consecutive children are placed. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

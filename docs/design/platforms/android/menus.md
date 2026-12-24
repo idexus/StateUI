@@ -3,7 +3,7 @@
 How the Android Views host shows StateUI's menus: a stack's bar's actions,
 the menus a page's path declares and a view's context menu, all Android's own
 menus, written from the host layer's walk of the same entries (`MenuEntry`). What a menu promises is
-[navigation](../../../interface/navigation-and-presentation.md#menu-bars-and-context-menus)'s.
+[navigation](../../../interface/toolbars-and-menus.md#menu-bars-and-context-menus)'s.
 
 ## A menu's entries
 

@@ -28,6 +28,18 @@ Three types carry localization:
 - a **localization** (`Localization`) holds which language, formats and zone
   are in effect, as state the application owns and gives to a branch.
 
+## What StateUI writes itself
+
+StateUI writes the plural rules, month names and list words of English and
+Polish, and the formats of the United States, the United Kingdom and Poland,
+on every platform alike. An application may speak any language - its words are
+its own - but in another one `plural` follows the English rule and months are
+English, and in another region days and numbers follow the United States,
+`9/30/26`. StateUI says so once. Until yours is written, give a `formatLocale`
+StateUI writes (`"en-GB"`, `"pl-PL"`), write days with `.short`, which names
+no month, and choose the plural form in the message with a `switch` of your
+own.
+
 ## A complete example
 
 "Files" shows a folder: its title, a search field, how many files it holds, a
@@ -78,6 +90,14 @@ struct FilesApp: Application {
 enum AppLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
+
+    /// The language's own name, the same in every language.
+    var ownName: String {
+        switch self {
+        case .english: "English"
+        case .polish: "Polski"
+        }
+    }
 }
 
 /// Files' languages, and the one it falls back to.
@@ -253,8 +273,8 @@ struct LanguageSettings: View {
     var body: some View {
         VStack {
             Text(res.interfaceLanguage)
-            Picker([nil, AppLanguage.english, .polish], selection: localization.$language) { language in
-                language.map { $0 == .english ? "English" : "Polski" } ?? res.sameAsSystem
+            Picker([nil] + AppLanguage.allCases.map(Optional.some), selection: localization.$language) { language in
+                language?.ownName ?? res.sameAsSystem
             }
         }
     }
@@ -420,6 +440,25 @@ The compiler cannot tell whether a translation is right, whether a picture
 exists or whether a typeface has a script's glyphs: those are the
 application's tests.
 
+## Adding a language
+
+1. Add its case to `AppLanguage`, with its tag: `case german = "de"`.
+2. Build. Every `switch` over the languages fails to compile, one in each
+   part's folder: add `case .german: .german`.
+3. In each folder add the language's file, `FilesGerman.swift`, with
+   `static let german = FilesResources(…)`. It compiles once every field is
+   given.
+4. Check that StateUI writes the language's formats
+   ([above](#what-stateui-writes-itself)); where it does not, give a
+   `formatLocale`.
+5. For a language written right to left that the user chooses in the
+   application, turn the layout too: `.layoutDirection(.rightToLeft)` beside
+   `.environment(localization)`. Without it the layout follows the system's
+   language.
+6. Prove a sentence in a test, with no window:
+   `Localization(AppCatalog.self, language: .polish).text(FilesResources.polish.fileCount, 3)`
+   is `"3 pliki"`.
+
 ## Giving and reading a localization
 
 `FilesRoot` owns a `Localization` in its `@State` and gives it to the page with
@@ -494,12 +533,13 @@ It knows nothing of where it is said: `localization.text(res.fileCount, count)`
 hands it the context, a `MessageContext` - the grammar of `resolvedLanguage`
 and the formats in effect.
 
-`context.plural` picks the form by the language's rule. English takes one and
-other; Polish takes one (1), few (2-4, 22-24, ... but not 12-14) and many (0,
-5-21, 25-31, ... and 112). `other` is always given; a form the language needs
-that the message lacks is said once in debug, and `other` stands in.
-`context.isolated(name)` sets a file name or an address between Unicode's
-isolation marks, so it keeps its place inside a right-to-left sentence.
+`context.plural` picks the form by the language's rule, in the two languages
+StateUI writes. English takes one and other; Polish takes one (1), few (2-4,
+22-24, ... but not 12-14) and many (0, 5-21, 25-31, ... and 112). `other` is
+always given; a form the language needs that the message lacks is said once,
+and `other` stands in. `context.isolated(name)` sets a file name or an address
+between Unicode's isolation marks, so it keeps its place inside a
+right-to-left sentence.
 Several arguments are a tuple or a struct: `Message<(name: String, count:
 Int)>`.
 
@@ -547,11 +587,7 @@ and writes `12 345,5`; Polish groups digits only from five up (`1234`,
 `12 345`). A number with a fraction is written with up to three digits after
 the point, or exactly the `fractionDigits` asked for, nine at most, rounded
 half away from zero - and in full whatever its size, from the digits Swift
-writes for it: `1e20` is `100,000,000,000,000,000,000`. StateUI writes
-English and Polish today, with the formats of the
-United States, the United Kingdom and Poland. A language or region it does not
-write yet is said once in debug and written in English with the United
-States' formats.
+writes for it: `1e20` is `100,000,000,000,000,000,000`.
 
 ## Which language is in effect
 
@@ -567,8 +603,11 @@ settings page above does:
   `defaultLanguage` where none matches;
 - `formatLocale` - with nil, the language in effect with the system's
   region and clock;
-- `timeZone` - the zone the host's zone acts are asked about,
-  `resolvedTimeZone`.
+- `timeZone` - a zone the application keeps beside its language. Nothing
+  follows it by itself: hand `resolvedTimeZone` to the clock,
+  `application.clock.utcOffset(of: localization.resolvedTimeZone)`.
+  `clock.now()`, `clock.today()` and the pickers of a `Date` stay in the
+  device's zone.
 
 A user who prefers `de-CH`, then `pl-PL`, then `en-US` sees Files in Polish.
 Every part on the screen comes whole from that one language, so a word and its
@@ -593,11 +632,10 @@ Every word and number above is worked out in Swift before anything reaches a
 host. The user's ordered languages, which `\.locale.languages` holds, every
 native host reads from its platform - the preferred languages on Apple's,
 GLib's locale names, Android's locale list, the profile's languages on
-Windows - so a localization following the system reaches the first language
+Windows, the browser's languages on the Web - so a localization following the system reaches the first language
 its catalog speaks, and each host gives its toolkit the language a branch's
 words are written in ([The language the words are written in](#the-language-the-words-are-written-in)).
-One thing belongs to the hosts and is still to come: the formats and zone of
-native date and time pickers, which write their own months.
+Native date and time pickers write their months in the system's language.
 
 ## Related contracts
 

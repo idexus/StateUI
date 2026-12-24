@@ -14,6 +14,91 @@ SearchField($query)
     }
 ```
 
+## The words looked for
+
+A search field is the platform's own, with its magnifier. Filter with the state as the user types:
+
+```swift
+struct Fruits: View {
+    @State private var query = ""
+    private let all = ["Apple", "Banana", "Cherry", "Pear"]
+
+    private var found: [String] {
+        query.isEmpty ? all : all.filter { $0.lowercased().contains(query.lowercased()) }
+    }
+
+    var body: some View {
+        VStack {
+            SearchField($query).placeholder("Search fruit")
+            ForEach(found) { Text($0) }
+        }
+        .spacing(8)
+    }
+}
+```
+
+Where looking takes a request, let `.onSubmitted` start it, or wait for a pause in the typing:
+
+```swift
+@State var query = ""
+@State var said = ""
+
+SearchField($query)
+    .placeholder("Search the catalog")
+    .submitLabel(.search)
+    .onSubmitted(policy: .cancelPrevious) {
+        try await Task.sleep(for: .milliseconds(500))
+        said = "Nothing about \(query)"
+    }
+```
+
+## On a bar
+
+Written in `.toolbar(.searchEdge)` it stands where the platform searches a page from: at an iPhone's foot, at the top
+elsewhere. `.collapses(.always)` keeps it a magnifier until it is pressed:
+
+```swift
+@State var query = ""
+
+Text(query.isEmpty ? "All notes" : "Results for \(query)")
+    .pageTitle("Notes")
+    .toolbar(.searchEdge) {
+        SearchField($query).placeholder("Search notes")
+    }
+```
+
+A bar takes the text, the placeholder, `.isEnabled`, `.onSubmitted` and the name for automation. Its look is the bar's,
+and typing is followed through the state: `.onTextChanged` keeps the field off a bar.
+
+## Moving through results
+
+Keys typed in the field can move a selection below it:
+
+```swift
+struct Lookup: View {
+    @State private var query = ""
+    @State private var row = 0
+
+    var body: some View {
+        VStack {
+            SearchField($query)
+                .onKeyPressed([.upArrow, .downArrow]) { press in
+                    row = max(0, row + (press.key == .upArrow ? -1 : 1))
+                }
+            Text("Result \(row + 1)")
+        }
+    }
+}
+```
+
+## Where platforms differ
+
+- GTK and Windows always show their button that empties the field, Android has none, whatever `.showsClearButton` says.
+- A Mac's field keeps its own rounded frame: `.stroke`, `.lineWidth` and `.shape` change nothing there.
+- Windows' field offers no caret and no selection.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextInput](tiers/TextInput.md) · [TextualElement](tiers/TextualElement.md) · [PlaceholderElement](tiers/PlaceholderElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [SubmitElement](tiers/SubmitElement.md) · [TextFieldElement](tiers/TextFieldElement.md) · [HoverElement](tiers/HoverElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [TextAlignmentElement](tiers/TextAlignmentElement.md) · [BorderElement](tiers/BorderElement.md) · [LanguageElement](tiers/LanguageElement.md) · [KeyboardElement](tiers/KeyboardElement.md) · [FocusElement](tiers/FocusElement.md)

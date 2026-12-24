@@ -10,6 +10,37 @@ Path("M 0,40 L 20,0 L 40,40 Z")
     .contentMode(.fit)
 ```
 
+## Any outline
+
+A path is written in SVG's path syntax, so a figure drawn elsewhere comes over as its `d` attribute. `.contentMode(.fit)`
+fits it in the room given:
+
+```swift
+Path("M12 21 L3 12 C0 8 3 3 8 3 C10 3 12 5 12 6 C12 5 14 3 16 3 C21 3 24 8 21 12 Z")
+    .fill(.firebrick)
+    .contentMode(.fit)
+    .width(48)
+    .height(48)
+```
+
+An outline without a fill is a drawing in lines:
+
+```swift
+Path("M0 30 Q 30 0 60 30 T 120 30")
+    .stroke(.steelBlue)
+    .lineWidth(3)
+    .lineCap(.round)
+    .width(120)
+    .height(60)
+```
+
+`.geometryTransform` turns, sizes or slants the figure in its own room, where `.transform` moves the view that shows it.
+
+For one of the platform's own signs use `Image(.star)`; for a drawing of many parts, or one following data point by
+point, a [Canvas](Canvas.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [FilledShape](tiers/FilledShape.md) · [CorneredShape](tiers/CorneredShape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -43,6 +74,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/PathContract.swift`.
 
 ## Path's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `data` | in the initializer | `String` | The outline, in SVG path syntax. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

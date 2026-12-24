@@ -14,13 +14,69 @@ TextField($query)
     }
 ```
 
+## Keys while the user types
+
+A field hears the keys it names while it holds the keyboard. It is for what the arrows do to a list of suggestions,
+and what Escape does to the words:
+
+```swift
+struct Lookup: View {
+    private let cities = ["Gdańsk", "Gdynia", "Sopot"]
+    @State private var query = ""
+    @State private var row = 0
+
+    var body: some View {
+        VStack {
+            TextField($query)
+                .placeholder("City")
+                .isTextPredictionEnabled(false)
+                .onKeyPressed([.upArrow, .downArrow, .escape]) { press in
+                    switch press.key {
+                    case .escape: query = ""
+                    case .upArrow: row = max(0, row - 1)
+                    default: row = min(cities.count - 1, row + 1)
+                    }
+                }
+                .onSubmitted { query = cities[row] }
+            ForEach(0..<cities.count) { index in
+                Text(cities[index]).font(.weight(index == row ? .bold : .regular))
+            }
+        }
+        .spacing(4)
+    }
+}
+```
+
+The field takes a key it names before it types it or moves the caret, and before a shortcut stating the same key.
+Every other key goes on as before. `press.modifiers.contains(.shift)` tells Shift-Tab from Tab. The keys are letters
+and digits, written as `"a"`, and `.return`, `.escape`, `.delete`, `.tab`, `.space`, the arrows, `.home`, `.end`,
+`.pageUp`, `.pageDown` and `.f1` to `.f12`.
+
+## What it does not hear
+
+| You want | Write |
+| --- | --- |
+| a key with Command, Control or Alt | a [shortcut](ShortcutElement.md) |
+| a key while no field has the keyboard | a shortcut of a bare key, `.keyboardShortcut(.escape, modifiers: [])` |
+| Return, to send | `.onSubmitted` ([SubmitElement](SubmitElement.md)) |
+| each change of the words | `.onTextChanged`: a phone's keyboard on the screen has few such keys |
+
+Say `.isTextPredictionEnabled(false)` beside the arrows and Escape, as above: a word the platform suggests in the
+field takes them first. A `SearchField` written with `.onKeyPressed` stands in the page alone and on no bar. [A
+field's keys](../../interface/keyboard.md#a-fields-keys) has the rest: what a Japanese or a Chinese input method
+takes, and what an on-screen keyboard sends.
+
+## Its members
+
 Worn by: [SearchField](../SearchField.md) · [SplitDivider](../SplitDivider.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/KeyboardElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `onKeyPressed` (`keyPressed`) | event | `(Key, KeyModifiers)` | native |
-| `keysTaken` | property | `[Key]` | structure |
+| `keyPressed` | `.onKeyPressed` | `(Key, KeyModifiers)` | A key the field takes (`keysTaken`) was pressed while it held the keyboard - with the keys held with it. |
+| `keysTaken` | `.onKeyPressed(_:_:)` | `[Key]` | The keys the element takes as they are pressed, in StateUI's order. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

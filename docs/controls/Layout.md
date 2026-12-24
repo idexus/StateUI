@@ -21,6 +21,98 @@ Layout(["Mural", "Nebula", "Ridge"], parameters: $turn) { name in
 .height(160)
 ```
 
+## When to write one
+
+For an arrangement no stack or grid makes: a circle, a wheel of cards, a timeline. A `Layout` takes your items, a view for
+each, and a closure answering where each stands:
+
+```swift
+import StateUI
+import StateUIFoundation
+
+struct Dial: View {
+    private let hours = Array(1...12)
+
+    var body: some View {
+        Layout(hours) { hour in
+            Text("\(hour)").textAlignment(horizontal: .center)
+        } placements: { context in
+            let radius = min(context.bounds.width, context.bounds.height) / 2 - 16
+            return hours.map { hour in
+                let angle = Double(hour) / 12 * 2 * Double.pi
+                return Placement(Rect(
+                    x: context.bounds.width / 2 + radius * sin(angle) - 16,
+                    y: context.bounds.height / 2 - radius * cos(angle) - 12,
+                    width: 32, height: 24))
+            }
+        }
+        .width(200)
+        .height(200)
+    }
+}
+```
+
+The first placement is the first item's. A `Placement` carries a rectangle, and where wanted a transform, an opacity and
+a `zIndex`.
+
+## A size of its own
+
+Where the parent gives no height, `.measure` says one, with the same arithmetic. `context.subviews[i].sizeThatFits()`
+measures a child:
+
+```swift
+struct Staircase: View {
+    var body: some View {
+        Layout(["One", "Two", "Three"]) { step in
+            Text(step)
+        } placements: { context in
+            context.subviews.indices.map { index in
+                Placement(Rect(x: Double(index) * 40, y: Double(index) * 28, width: 80, height: 24))
+            }
+        }
+        .measure { context in
+            Size(width: 80 + Double(context.subviews.count - 1) * 40, height: Double(context.subviews.count) * 28)
+        }
+    }
+}
+```
+
+## Moved by a state or a hand
+
+`parameters:` hands the placements a number from a state. The host places the children anew on every frame of its way,
+and nothing is built again. `.interaction` lets the user's hand move the same number:
+
+```swift
+struct Cards: View {
+    @State private var front = 0.0
+    private let names = ["Mural", "Nebula", "Ridge"]
+
+    var body: some View {
+        VStack {
+            Layout(names, parameters: $front) { name in
+                Text(name).textAlignment(horizontal: .center)
+            } placements: { context, front in
+                (0..<3).map { index in
+                    Placement(Rect(
+                        x: (Double(index) - front) * 120 + context.bounds.width / 2 - 50, y: 0,
+                        width: 100, height: context.bounds.height))
+                }
+            }
+            .interaction(
+                .value($front, gesture: .translation(.horizontal, unit: .frontItem))
+                    .reversed(true).range(0...2).snaps(.every(1)))
+            .height(80)
+            Button("First") { front = 0 }
+        }
+    }
+}
+```
+
+A swipeable row of cards is ready made: `CarouselView(items) { … }.layout(.fan)`. The whole of custom layouts - gestures on
+one child, keyframes, following places - is in [Custom layout](../interface/custom-layout.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -54,6 +146,19 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/LayoutContract.swift`.
 
 ## Layout's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `itemDismissed` | `.onItemDismissed` | `(Int, ScreenDirection, Point)` | One of the layout's views was thrown away and has left the layout's room: which view - its place among the layout's views - the way it went, and how fast the hand let it go, in points a second. |
+| `itemDragUpdated` | `.onItemDragUpdated` | `(GesturePhase, Point, Point, Double, Int)` | The hand holding one view by itself: its phase, where it is in the element, how fast it was going as it lets go, per second, how long it has stood still, in milliseconds, and which view - its place among the layout's views. |
+| `layout` | in the initializer |  | The layout's arithmetic: the host says the room the element stands in, and reads where each child stands whenever the arithmetic was worked out again. |
+| `mirrorsRightToLeft` | `.mirrorsRightToLeft(_:)` | `Bool` | Whether the layout turns about its middle where it lays out right to left: its views' places, their move along and their turn, and the hand over it. |
+| `parameters` | read as `\.parameters` | `[Double]` | Where the parameters rest or are going, one number an axis: the element wears the state of the layout's parameters, so the host moves them on that state's channel, under the law declared for its binding, and says where they stand every frame. |
+| `settled` | `.onSettled` | `[Double]` | The layout came to rest - no hand on its parameters, the parameters where they are going, every view at its place: the parameters' numbers, in their axes' order. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

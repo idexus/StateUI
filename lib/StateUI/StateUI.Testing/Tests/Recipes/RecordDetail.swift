@@ -16,12 +16,14 @@ struct RecordDetail: View {
             .selection($selected)
             .onItemActivated { opened = $0 }
             .height(120)
-            Button("Remove") {
-                ids.removeAll { $0 == opened }
-                selected = nil
-                opened = nil
-            }.accessibilityIdentifier("remove")
+            Button("Remove", action: remove).accessibilityIdentifier("remove")
             Text(opened.map { "Record \($0)" } ?? "No selection").accessibilityIdentifier("detail")
         }
+    }
+
+    private func remove() {
+        ids.removeAll { $0 == opened }
+        selected = nil
+        opened = nil
     }
 }

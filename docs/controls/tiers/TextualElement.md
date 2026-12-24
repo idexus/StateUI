@@ -11,6 +11,27 @@ Button("Continue") { step += 1 }
     .textCase(.uppercase)
 ```
 
+## In one case
+
+`.textCase(.uppercase)` or `.lowercase` draws the words in one case, and your words stay as you wrote them. A field
+turns what is typed into the case and the state holds it so:
+
+```swift
+@State var code = ""
+
+VStack {
+    Text("Serial number").textCase(.uppercase).font(.caption)
+    TextField($code).placeholder("ab-1234").textCase(.uppercase)
+    Text("The state holds \(code)")
+}
+.spacing(8)
+```
+
+`.none`, unless said, draws them as written. Write headings as they read in a sentence and let `textCase` draw them:
+a word typed in capitals stays so everywhere it is used.
+
+## Its members
+
 Wears: [TextColorElement](TextColorElement.md) · [TextElement](TextElement.md)
 
 Worn by: [Button](../Button.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [Toggle](../Toggle.md)
@@ -19,6 +40,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextualElementContract.sw
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `textCase` | property | `TextCase` | native |
+| `textCase` | `.textCase(_:)` | `TextCase`: `.lowercase`, `.none`, `.uppercase` | Whether the words are drawn as written or in one case throughout. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

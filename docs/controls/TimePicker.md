@@ -11,6 +11,67 @@ TimePicker($alarm)
     .format(.short)
 ```
 
+## A time of day
+
+`LocalTime` is an hour and a minute on the wall, in no time zone - an alarm, an opening hour:
+
+```swift
+@State var alarm = LocalTime(hour: 7, minute: 30)
+
+HStack {
+    TimePicker($alarm).accessibilityLabel("Alarm")
+    Text("Rings at \(alarm.text)")
+}
+.spacing(12)
+```
+
+The clock is the user's own, of 12 hours or 24. `.format(.medium)` writes the seconds too, where the platform's field
+has them.
+
+A time beside a day in one value is a `LocalDateTime`: each picker writes its half.
+
+```swift
+@State var visit = LocalDateTime(
+    date: LocalDate(year: 2026, month: 5, day: 4),
+    time: LocalTime(hour: 9, minute: 0))
+
+HStack {
+    DatePicker($visit.date)
+    TimePicker($visit.time)
+}
+.spacing(12)
+```
+
+One moment for everybody, whatever their zone, is Foundation's `Date` ([DatePicker](DatePicker.md)). A time the clock
+skips that day is refused: the picker goes back and no event is called.
+
+## Hearing the user
+
+```swift
+@State var opens = LocalTime(hour: 9, minute: 0)
+@State var closes = LocalTime(hour: 17, minute: 0)
+
+HStack {
+    TimePicker($opens)
+        .onTimeChanged { time in
+            if closes.hour <= time.hour { closes = LocalTime(hour: min(time.hour + 1, 23), minute: 0) }
+        }
+    TimePicker($closes)
+}
+.spacing(12)
+```
+
+The state is written before `.onTimeChanged` runs, and the application's write is heard by nobody.
+
+## Where platforms differ
+
+- A Mac, Windows and a browser give an application no way to open the clock, nor say that the user did: `.isOpen`,
+  `.onOpened` and `.onClosed` do nothing there.
+- A Mac writes the time in the user's own way, whatever form is asked, and Windows shows no seconds.
+- An iPhone and an iPad draw the words in their own font and color.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PopupElement](tiers/PopupElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -44,6 +105,16 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/TimePickerContract.swift`.
 
 ## TimePicker's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `format` | `.format(_:)` | `TimeFormat`: `.medium`, `.short` | How much of the time is written out. |
+| `time` | in the initializer | `LocalTime` | The time the field shows, on a 24-hour clock. |
+| `timeChanged` | `.onTimeChanged` | `LocalTime` | A time was chosen. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

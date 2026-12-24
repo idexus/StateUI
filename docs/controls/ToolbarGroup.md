@@ -22,6 +22,66 @@ TextEditor($notes)
     }
 ```
 
+## Several on one ground
+
+A group holds items that belong together: the platform draws them on one piece of glass or one capsule. An item written
+alone is a group of one.
+
+```swift
+struct Editor: View {
+    @State private var text = "Words"
+    @State private var copied = ""
+
+    var body: some View {
+        TextEditor($text)
+            .toolbar {
+                ToolbarGroup {
+                    Button("Cut") {
+                        copied = text
+                        text = ""
+                    }
+                    Button("Copy") { copied = text }
+                    Button("Paste") { text += copied }
+                        .isEnabled(!copied.isEmpty)
+                }
+                .placement(at: .start)
+                Button("Clear") { text = "" }
+            }
+    }
+}
+```
+
+`.placement` places the whole group; `order:` arranges groups at the same edge, lower first. Behind `.overflow` a group is
+a section of the menu. A group holds items alone: no group, no search and no `Spacer`.
+
+## With a sidebar
+
+```swift
+struct Mail: View {
+    @State private var shown = true
+    @State private var folders = 2
+
+    var body: some View {
+        SidebarView {
+            Text("\(folders) folders").pageTitle("Mail")
+        } detail: {
+            Text("Inbox").pageTitle("Inbox")
+        }
+        .showsSidebar($shown)
+        .toolbar {
+            Button("New folder") { folders += 1 }
+                .placement(.sidebar)
+                .hidesWithSidebar(true)
+        }
+    }
+}
+```
+
+`.placement(.sidebar)` stands it over the sidebar, and `.hidesWithSidebar(true)` takes it away with it; without that it
+moves over the detail.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md)
@@ -55,6 +115,20 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarGroupContract.swift`.
 
 ## ToolbarGroup's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `barEdge` | `.toolbar(_:_:)` | `ToolbarEdge`: `.bottom`, `.top` | The edge of the page whose bar it stands on: the top's, unsaid, or a bar at the page's foot. On the other bar it is another group, its items made anew in what that bar holds them in. |
+| `hidesWithSidebar` | `.hidesWithSidebar(_:)` | `Bool` | Whether it hides with its sidebar view's sidebar rather than move over the detail while the sidebar is not shown. |
+| `order` |  | `Int` | Where the group stands among the others at its edge: lower earlier in reading order. |
+| `pane` | `.placement(_:)` | `SidebarViewPane`: `.detail`, `.sidebar` | The pane of its sidebar view whose part of the bar it stands in; unsaid, the pane of the page or sidebar view declaring it. |
+| `position` | `.placement(_:)` | `ToolbarPosition`: `.end`, `.overflow`, `.start` | Where on the bar it stands: at an edge, or behind the overflow menu. |
+| `spacing` | `.spacing(_:)` | `Double` | The room between its items, where its host draws the bar itself. |
+| `standsAlone` |  | `Bool` | Whether it is the group of its own a lone item stands in, not one its author declared: written by StateUI alone, read by a host drawing a group a background, which draws none behind a lone item. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

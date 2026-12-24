@@ -1,91 +1,46 @@
 # Platform contract
 
-This document is the shared delivery contract for StateUI's hosts: AppKit,
-UIKit, Android Views, WinUI 3, GTK 4, and Web DOM/CSS. It records the StateUI
-surface and the implementation evidence for each host.
+What each platform does with everything StateUI offers, proved by tests: AppKit
+on macOS, UIKit on iOS and iPadOS, Android Views, WinUI 3 on Windows, GTK 4 on
+Linux, and the Web. Look here before you rely on something on a platform you
+have not tried.
+
+| You want to know | Look at |
+| --- | --- |
+| whether a platform has a control | [Control creation](#control-creation) |
+| what one control does on each platform, property by property | its page in the [control dictionary](controls/README.md) |
+| how much of a control a platform has | [Contract members](#contract-members) |
+| which native control stands for it | [Native control mapping](#native-control-mapping) |
+| whether the platform tells a fact: the battery, the text size | [Not every platform tells every fact](concepts/environment.md#what-the-library-offers) |
+| what differs in windows, links, permissions and packaging | [the platform's own page](hosts/README.md) |
+| whether the platform honors a member, while the application runs | [`device.honors`](concepts/environment.md#what-the-platform-honors) |
 
 ## Reading the matrix
 
-Every mark is the verdict of a test: each host's suite runs the conformance
-families - one a contract, a case for every cell - and writes what each said
-under `lib/StateUI/exports/marks/<host>/`, which the tables are rendered from. A case says
-what it proves apart from what it only needs - a button whose click makes the
-change - and its outcome is the verdict of what it proves alone. Nothing a
-host merely implements or declares by hand earns a mark.
+A mark is a test's verdict. Nobody writes one by hand.
 
-| Mark | Meaning |
+| Mark | For your application |
 | :---: | --- |
-| ✅ | Every test of the member that ran on that host passed. |
-| ☑️ | The member is proven by its tests, but the host's register records what is still missing; the element's page in [the control dictionary](controls/README.md) names it. |
-| ✓ | Its tests passed only through the host's own entry or record - an act the driver hands past the toolkit's input, a read of what the host keeps rather than what the toolkit holds - which the driver names. The member works and its effect is proven, by weaker evidence than ✅: it counts as met, in a row of its own in each total. |
-| – | The member will never be met by that host's family - a phone with no menu bar, a desktop whose keyboard captions no return key, a view that takes no keyboard focus - and meets the contract there: the host's register, or the case that proved it absent, says why. |
-| 🧩 | Left to the application: the platform ships no control for it - a map on Android Views, WinUI 3, GTK 4 and the Web, where each provider needs the application's own key - so the host makes none, and the application registers its own control with the host, as each host's page shows ([Android Views](hosts/android.md#controls-acts-and-events-registered-in-swift)). Shown in each total, it is not counted as met: what the user gets there is the application's. |
-| ❌ | A test of the member failed on that host's last run; the note gives the first failure. |
-| ◐ | Some of its tests proved it and another could not run or read; the note says which. |
-| · | The driver cannot do or read what the test needs - not yet, or because the platform holds nothing the test reads; the note says which. |
-| ⏸ | Its test waits on another member the host does not realize. |
-| ⌛ | The verdict was written at another revision of its family than it stands at: each run writes its family's revision over its verdicts, and a change that changes what a family's cases prove raises the family's in `lib/StateUI/StateUI.Conformance/revisions.txt`, so a verdict of another is stale until the host's suite runs the family again. It carries no note: what that run said is no verdict of the family as it stands. |
-| empty | Not realized on that host, or no run of it; the note says which. It is deliberately not an estimate of how difficult the work will be. |
+| ✅ ✓ | It works there. |
+| ☑️ | It works, but not all of it: the element's page says what is missing. |
+| – | That platform never has it: a phone has no menu bar. Writing it changes nothing there, so give the user another way. |
+| 🧩 | The platform has none of its own, and you register yours: a map on Android, Windows, Linux and the Web ([how](hosts/README.md#a-control-an-act-and-an-event-of-your-own)). |
+| anything else, or empty | Not proved: do not count on it. The element's page says why. |
 
-A host's totals count its ✅, ✓ and –, a row each, and their sum is what it
-meets; its 🧩 stand in a row of their own, apart from the sum. An element's ✅ under
-[Control creation](#control-creation) means that host's own test proved it
-makes the element. It does not imply that every member has been completed;
-the member rows state that separately.
+- An element's ✅ under [Control creation](#control-creation) says that the
+  platform shows it, not that every property of it works there.
+- Under [Contract members](#contract-members) an element's row counts its
+  properties and events by mark. What it shares with other elements is on its
+  own page, since one element may honor what another does not.
 
-An element's row under [Contract members](#contract-members) counts its
-members by mark. A tier's member and an act are marked only on the page of
-each element that has it: one element may realize what another does not, so
-no one mark says it for a host, and the tables naming them here carry none.
-
-Member by member and element by element, the marks live in [the control
-dictionary](controls/README.md). Every table of marks here that a contract can
-say is rendered from the contracts and from each host's verdicts, as the
-dictionary is. Run `stateui repo docs update` to render the tables and
-`stateui repo docs check` to verify them. Raising a family's revision in
-`revisions.txt` marks its previous verdicts ⌛. The capabilities, the
-standard environment and the core view members name no contract member
-and carry no mark.
-
-The matrix describes observable StateUI semantics. Platform classes are
-implementation details. A host may choose another native class when it
-preserves the same state, event, accessibility, lifetime, and motion contract.
-
-## Target hosts
-
-| Platform | Runtime | Boundary | Native toolkit |
-| --- | --- | --- | --- |
-| macOS | Swift | typed `HostPatch` | AppKit |
-| iOS and iPadOS | Swift | typed `HostPatch` | UIKit |
-| Linux desktop | Swift with the C API | typed `HostPatch` | GTK 4 |
-| Android | Swift with JNI | typed `HostPatch` | Android Views |
-| Windows | Swift with C++/WinRT behind a C ABI | typed `HostPatch` | WinUI 3 |
-| Browser | Swift compiled to WebAssembly, under a JavaScript relay | typed `HostPatch` | DOM and CSS |
-
-Every host is Swift in the application's process. Code in a platform's own
-language - Java, C++/WinRT, JavaScript - relays calls beneath it and holds no
-StateUI logic.
-
-Web is last in the implementation order. The native desktop and mobile hosts
-settle the common semantics before they are mapped to the browser.
-
-## Admission rule
-
-A base control remains in StateUI only when it has one honest semantic contract
-across the target toolkits or is derived once in StateUI from smaller accepted
-primitives. An optional capability belongs to a provider package. A control,
-property, or event that meets neither rule does not remain as an inert API.
-
-A contract change is vertical. Public Swift API, host vocabulary, every
-applicable host, tests, Gallery example, and documentation change together.
-The core owns identity, state, diffing, and composition; the host is kept thin.
+[The dictionary](controls/README.md#reading-the-tables) lists every mark, and
+[Conformance and marks](internals/development.md#conformance-and-marks) says
+how a mark is made.
 
 ## Control creation
 
-Every element contract, with the layer that realizes it and a ✅ for each
-host whose own passing test proved it makes the element. An empty cell is not
-proven there yet: the element's page says what it is on each host, how many
-of its members each meets, and why a cell is empty.
+Each element, who realizes it, and a ✅ for each platform whose own test proved
+that it shows it.
 
 <!-- creation:begin -->
 | Element | Layer | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
@@ -161,53 +116,16 @@ of its members each meets, and why a cell is empty.
 | [ZStack](controls/ZStack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 <!-- creation:end -->
 
-The AppKit sidebar view uses `NSSplitViewController`.
-
-Every arrangement exposes an optional `barBackground` - a color or a material -
-and a `barForegroundColor` for its bar's title and native action affordances; a
-page's bar takes each from the nearest arrangement around it that declares one. A sidebar view's bar is both its panes': a sidebar
-with a bar of its own wears what its sidebar view declares, and nothing from
-around the sidebar view. On AppKit and WinUI 3 a tab selector keeps the
-toolkit's selected and unselected appearance; GTK 4 stands its switcher on a
-bar painted as its header bar is, and UIKit, Android Views and Web paint
-their tabs in the bar's colors. An unwritten background retains the native
-material; StateUI does not ask a host to rasterize an arbitrary brush into
-page chrome.
-
-On AppKit a written bar color paints the bars alone: the band the title bar
-and toolbar cover, the window's under a floating sidebar's glass and the
-visible content's - a sidebar view's detail. The window's background is the one
-written for the window; on a translucent window it tints the window's
-material, which shows around the sidebar and under the page. Text on a painted
-band - the page's title, and the application's name and line at the trailing
-edge - is in the declared `barForegroundColor`, else white or black by the
-band's lightness.
-On the system's material both keep the system's colors.
-
-`ItemsView` is the native virtualized collection. It presents identified
-items as a list, a row or a grid, and StateUI builds an item as the
-platform's collection comes near it. Its host adapters map to `NSCollectionView`,
-`UICollectionView`, `RecyclerView`, WinUI `ItemsView`, `GtkListView` or
-`GtkGridView`, and a semantic DOM list/grid; each member's mark is its case's
-verdict on that host, as for every element.
-
-`ForEach`, `GeometryReader` and `CarouselView` are StateUI compositions or
-readers rather than additional platform controls. The core implements them
-once; their platform behavior depends only on the rows they use.
-`Layout` is an element of StateUI's own - its arithmetic, its parameters
-and the hand that moves them are the core's - which every host stands on its ZStack,
-and its row below says how far each host carries it.
+`Label`, `Link`, `ForEach`, `GeometryReader`, `CarouselView` and
+`PositionDots` are made of other views, so they stand wherever those do and
+have no row.
 
 ## Native control mapping
 
-The table names the native class or API that each host adapts for a StateUI
-surface. It records no implementation status; the ✅ tables keep that. Each
-column names the class its host creates. `custom` marks the host's own view
-built on the class it names, `structure` a node that creates no native object
-of its own, `the application's own, registered` an element the application
-registers with that host, and `—` a toolkit without an honest native
-counterpart. A host may still choose another class that preserves the same
-contract.
+The native class or API that stands for each element. `custom` is a view of the
+host's own, built on the class named; `structure` is a part with no native
+object of its own; `the application's own, registered` is one you register; `—`
+is a platform with none. The classes may change; what the element does may not.
 
 | StateUI surface | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -215,7 +133,7 @@ contract.
 | `Window` | `NSWindow` | `UIWindow` | `Activity` | `Window` | `AdwApplicationWindow` | fixed `<div>` over the browser window |
 | `Page` | custom `NSView` | `UIViewController` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` in an `AdwToolbarView` | `<section>` |
 | `NavigationStack` | custom `NSView` stack; title, back and actions in the window's `NSToolbar` | `UINavigationController` | custom `ViewGroup` stack + `Toolbar` | custom `Panel` stack; title, back and actions in the window's `TitleBar` | `AdwNavigationView` of `AdwNavigationPage`s | `<div>` stack; one History API entry to go back |
-| `TabView` | `NSTabView`: tabless under a full-width select-one `NSSegmentedControl` beneath the toolbar - the sidebar view detail's `NSSplitViewItemAccessoryViewController` where the tabbed view stands in a sidebar view's detail, else the title bar's bottom accessory - with top tabs where no window serves it | `UITabBarController` | custom `ViewGroup` + `LinearLayout` tab row | custom `Panel` under a `SelectorBar` | `GtkStack` + `GtkStackSwitcher` | ARIA `tablist` of `<button>` tabs |
+| `TabView` | `NSTabView`: tabless under a full-width select-one `NSSegmentedControl` beneath the toolbar - the sidebar view detail's `NSSplitViewItemAccessoryViewController` where the tabbed view stands in a sidebar view's detail, else the title bar's bottom accessory - with top tabs where no window serves it | `UITabBarController` | custom `ViewGroup` + `LinearLayout` tab row | custom `Panel` under a `SelectorBar` | `GtkStack` under an `AdwToggleGroup` | ARIA `tablist` of `<button>` tabs |
 | `SidebarView` | `NSSplitViewController` | `UISplitViewController` | custom `ViewGroup`: a drawer where narrow, beside where wide | `SplitView`, the sidebar in its pane: beside the detail from 1008 DIPs, over it where narrower | `AdwOverlaySplitView` | `<aside>` in a CSS grid: beside the detail from 900px wide, a drawer over it where narrower |
 | `Sheet` | sheet `NSWindow` | `present(_:animated:)` | `FrameLayout` sheet over the activity | sheets of `ContentDialog`'s look in a `Grid` layer over the window | `AdwDialog` | `<dialog>` with `showModal()` |
 | `Anchor` | structure | structure | structure | structure | structure | structure |
@@ -225,7 +143,7 @@ contract.
 | `MenuToggle` | an `NSMenuItem` whose `state` is on or off | a `UIAction` whose `state` is on or off | a checkable `MenuItem` | `ToggleMenuFlyoutItem` | a `GMenu` item of a stateful action | `role=menuitemcheckbox` with `aria-checked` in an ARIA `menu` |
 | `MenuHeading` | an `NSMenuItem.sectionHeader` | the title of its section's inline `UIMenu` | none: the line parting its section | none: the line parting its section | the label of its `GMenu` section | a `role=group` labelled with its words, shown over its section |
 | `MenuPicker` | `NSMenuItem`s, the selected one's `state` on | an inline `UIMenu` of `.singleSelection`, its `UIAction`s' `state` | a `MenuItem` group checkable as one, exclusive | `RadioMenuFlyoutItem`s of one `GroupName` | `GMenu` items of one stateful action, each its target | `role=menuitemradio` with `aria-checked` in a `role=group` of an ARIA `menu` |
-| `ButtonMenu` | the host's `NSButton` popping its `NSMenu`, a split one's arrow a part of its own; on the bar at the page's foot `NSComboButton`, unified or split | `UIButton.menu`, opened by a tap or held | `PopupMenu` at the button, opened by a click or held | `DropDownButton`, `SplitButton` | `GtkMenuButton`, `AdwSplitButton` | `aria-haspopup` button opening an ARIA `menu`, or held for it |
+| `ButtonMenu` | the host's `NSButton` popping its `NSMenu`, a split one's arrow a part of its own; on the bar at the page's foot a split one's arrow is a button beside it | `UIButton.menu`, opened by a tap or held | `PopupMenu` at the button, opened by a click or held | `DropDownButton`, `SplitButton` | `GtkMenuButton`, `AdwSplitButton` | `aria-haspopup` button opening an ARIA `menu`, or held for it |
 | `Separator` | an `NSBox` separator | a hairline `UIView` in the separator color | a `View` in the theme's list divider | a line in `DividerStrokeColorDefaultBrush` | a `GtkSeparator` | `<hr>` |
 | `MenuSeparator` | a separator `NSMenuItem` | a group break in a `UIMenu` | a group divider in a menu | `MenuFlyoutSeparator` | a section break in a `GMenu` | `role=separator` in an ARIA `menu` |
 | `Toolbar` | custom `NSView`: the strip of native controls a page's foot stands, laid out in content | `UIToolbar` of its own | `Toolbar` of its own, as at a page's foot | custom `Panel` holding a row of two `CommandBar`s, as at a page's foot | `GtkActionBar` in a `GtkBox` | `<div>` with the ARIA role `toolbar` |
@@ -248,7 +166,7 @@ contract.
 | `TextField` | `NSTextField` / `NSSecureTextField` | `UITextField` | `EditText` | `TextBox` / `PasswordBox` | `GtkEntry` | `<input type=text>` / `<input type=password>` |
 | `TextEditor` | `NSTextView` in an `NSScrollView` | `UITextView` | multi-line `EditText` | multi-line `TextBox` | `GtkTextView` in a `GtkScrolledWindow` | `<textarea>` |
 | `SearchField` | `NSSearchField` | `UISearchTextField` | one-line `EditText` with a search key | `AutoSuggestBox` | `GtkSearchEntry` | `<input type=search>` |
-| `Picker` | `NSPopUpButton` | pop-up `UIButton` menu | `android.widget.Spinner` | `ComboBox` | `GtkDropDown` | `<select>` |
+| `Picker` | `NSPopUpButton`; `.segmented` and `.tabBar`, `NSSegmentedControl`; `.radio`, `NSButton` radio buttons | pop-up `UIButton` menu; `.segmented`, `UISegmentedControl`; `.radio`, a column of `UIButton`s; `.tabBar`, `UITabBar` | `android.widget.Spinner`; `.segmented` and `.radio`, `RadioGroup`; `.tabBar`, custom `LinearLayout` | `ComboBox`; `.segmented` and `.tabBar`, `SelectorBar`; `.radio`, `RadioButtons` | `GtkDropDown`; `.segmented`, linked `GtkToggleButton`s; `.radio`, `GtkCheckButton`s; `.tabBar`, `AdwToggleGroup` | `<select>`; `.segmented` and `.tabBar`, `<button>`s in a `radiogroup`; `.radio`, `<input type=radio>`s |
 | `DatePicker` | `NSDatePicker` | `UIDatePicker` | `TextView` opening a `DatePickerDialog` | `CalendarDatePicker` | `GtkCalendar` in a `GtkMenuButton`'s `GtkPopover` | `<input type=date>` |
 | `TimePicker` | `NSDatePicker` showing hour and minute | `UIDatePicker` in time mode | `TextView` opening a `TimePickerDialog` | `TimePicker` | an hour's and a minute's `GtkSpinButton` in a `GtkMenuButton`'s `GtkPopover` | `<input type=time>` |
 | `ColorPicker` | `NSColorWell` opening the color panel | `UIColorWell` opening `UIColorPickerViewController` | — | `DropDownButton` showing the color, its `Flyout` a `ColorPicker` | `GtkColorDialogButton` opening a `GtkColorDialog` | `<input type=color>` |
@@ -265,19 +183,14 @@ contract.
 | `ItemsView` | `NSCollectionView` | `UICollectionView` | AndroidX `RecyclerView` | `ItemsView` | `GtkListView` / `GtkGridView` | ARIA `list` or `listbox` |
 | `ControlContent` | structure: a layout inside the host's `NSButton` | structure: a layout inside `UIButton` | structure: a layout holding the `Button` and, over it, the content | structure: the `Button`'s own `Content` | structure: the button's own child | structure: a child of the `<button>` |
 
-### Completeness
+### Where a platform has no control of its own
 
-Every element contract appears exactly once in the first column; each
-element's page in the control dictionary takes its native counterparts from
-here, and `ControlDictionaryTests` holds the table to that.
-
-These surfaces lack an honest native counterpart on at least one target:
+What stands there instead:
 
 - `NavigationStack`: Android Views has no page-stack control; GTK 4 has one only in libadwaita, which its host requires.
 - `TabView`: Android Views has no framework tab bar; Web has no tab element.
 - `SidebarView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
 - `Sheet`: Android Views has no modal page presentation, so its host slides a sheet over the activity; WinUI 3 shows one `ContentDialog` at a time, so its host stacks sheets of a dialog's look over the window.
-- The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle` and `.pageIcon` - a tab shows its page's icon, and a sidebar's page that gives no title shows the application's name: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the sidebar page's `.pageIcon` as the mark before the application's name in its bar, none where the page gives none, and the browser's tab shows the site's icon.
 - Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
 - `Toggle`: UIKit has no check box, so its host draws one with the system's symbol; Web has no switch element, so its host draws one over a checkbox; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
@@ -289,60 +202,14 @@ These surfaces lack an honest native counterpart on at least one target:
 - `ItemsView`: Android Views depends on AndroidX `RecyclerView`; Web has no native virtualized list.
 - `WebView`: WinUI 3 and GTK 4 depend on an engine their toolkit does not ship - the WebView2 runtime, WebKitGTK - so their web view is a backend the application registers (`lib/Backends`); Web cannot observe navigation or set a user agent in a cross-origin `<iframe>`.
 
-## Shared state, patch, and motion capabilities
-
-What every host does with the renderer's patch and the motion it carries.
-These carry no mark: no conformance case gives a verdict for a capability
-as such, so none is claimed for any host.
-
-- sparse `HostRender` / `HostPatch` application
-- stable element identity and arranged children
-- driven state modes and typed channel kinds
-- native input committed before handler dispatch
-- silent application writes
-- host-driven channel interpolation with eased, spring and glide motion
-- host-driven channel retargeting with standing velocity
-- sparse property animations through `HostPatch.describedMotions`
-- layout motion through `HostPatch.layoutMotion` and `MotionLanes`
-- a movement's one result: arrival, supersession, a stop, detachment
-- a channel's stop where it stands, and a put under `.none`
-- StateUI display-cycle engines
-- element teardown releases external native attachments
-
-## Standard environment
-
-The facts a host supplies and keeps current, read through the environment by
-name - `\.device`, `\.locale`, `\.application` - but `device.info.architecture`,
-compiled into the application, never a host's. These carry no mark: no
-conformance case gives a verdict for a set of facts as a whole, so none is
-claimed for any host.
-
-- `device.accessibility`: `reducesMotion`, `prefersHigherContrast`, `isScreenReaderOn`, `textScale`
-- `device.battery`: `chargeLevel`, `state`, `powerSource`, `energySaver`
-- `device.connectivity`: `networkAccess`, `transports`
-- `device.display`: `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate`
-- `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`, `architecture`
-- `locale`: `language`, `languages`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection`
-- `application.info`: `name`, `packageName`, `version`, `build`, `libraryVersion`, `theme`, `accentColor`
-- `application`: `phase`
-
-The public provider and its fallback values exist whatever a host supplies.
-[Environment](concepts/environment.md) defines that schema; the hosts' pages
-say what each host supplies.
-
 ## Host acts
 
-An act is what the application asks a host to do rather than describes: ask
-the user a question or for a file, launch an address, read the clock or a
-zone's offset, keep a value, take a web view back or move a map. An act of the
-application's contract names no element; an element's act is called through a
-handle, on the one element it is pinned on. Calendar values are
-portable StateUI values; reading the clock or a zone's offset is a host act
-because the host owns the clock and the zone database - `currentTime` is
-`application.clock.now()` and `.today()`, and `utcOffset` is
-`application.clock.utcOffset(of:on:)`. The table names each act; its marks are
-on the page of its element - a tier's act on the page of each element wearing
-the tier.
+What the application asks a platform to do rather than describes: ask the user
+a question, open a file, launch an address, share. [Asking the
+platform](interface/asking-the-platform.md) and [A handle on a
+control](interface/handles.md) show how to call them, and the [clock's
+acts](concepts/dates-and-time.md#host-clock-and-time-zones) are called on
+`application.clock`. An act's marks are on the page of its element.
 
 <!-- acts:begin -->
 | Act | Contract |
@@ -384,19 +251,15 @@ the tier.
 
 ## Shared view members
 
-A property or event of the three tiers every view wears -
-[AutomationElement](controls/tiers/AutomationElement.md),
+What every view has: its size and place, gestures, names for assistive
+technology. How to write each is on [View](controls/tiers/View.md),
 [VisualElement](controls/tiers/VisualElement.md) and
-[View](controls/tiers/View.md) - is named here and marked on the page of each
-view: every view realizes it apart, and one may have what another lacks. The
-core view members are StateUI's own API, which a host serves without a member
-of its own; no case gives them a verdict of their own, so no page marks them:
+[AutomationElement](controls/tiers/AutomationElement.md); the marks are on each
+view's own page, since one view may have what another lacks.
 
-- identity: `id`
-- a control's handle, which its acts are called through: `control`
-- core reactions: `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine`
-- motion selection: `motionLaw`, `MotionValues`
-- focus feed: `isFocused`
+These every view has too, on every platform alike, with no mark: `id`,
+`control`, `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine`,
+`motionLaw` and `isFocused`.
 
 <!-- shared:begin -->
 | Member | Tier | Kind |
@@ -481,7 +344,8 @@ of its own; no case gives them a verdict of their own, so no page marks them:
 
 ## Control dictionary
 
-Every control, and every part an application, its windows and its pages are made of, has its members in [the control dictionary](controls/README.md): one row per property, event and act, with a mark per platform. The counts below are rendered with it.
+How many members each element has, and how many each platform meets. Each name
+leads to the element's page.
 
 <!-- dictionary:begin -->
 ### Controls
@@ -492,7 +356,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Canvas](controls/Canvas.md) | 84 | 41 ✅ · 3 ☑️ · 39 ✓ · 1 – | 41 ✅ · 3 ☑️ · 38 ✓ · 2 – | 63 ✅ · 5 ☑️ · 11 ✓ · 4 – | 43 ✅ · 3 ☑️ · 31 ✓ · 6 – | 51 ✅ · 3 ☑️ · 23 ✓ · 7 – | 57 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Capsule](controls/Capsule.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 3 ☑️ · 32 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ColorPicker](controls/ColorPicker.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 2 – | 42 ✅ · 3 ☑️ · 38 ✓ · 6 – | 89 – | 50 ✅ · 3 ☑️ · 30 ✓ · 6 – | 56 ✅ · 3 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 4 – |
-| [DatePicker](controls/DatePicker.md) | 101 | 50 ✅ · 3 ☑️ · 40 ✓ · 8 – | 43 ✅ · 2 ☑️ · 38 ✓ · 14 – | 74 ✅ · 6 ☑️ · 14 ✓ · 5 – | 60 ✅ · 5 ☑️ · 30 ✓ · 6 – | 65 ✅ · 6 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 7 – |
+| [DatePicker](controls/DatePicker.md) | 101 | 50 ✅ · 3 ☑️ · 40 ✓ · 8 – | 43 ✅ · 2 ☑️ · 38 ✓ · 14 – | 75 ✅ · 6 ☑️ · 13 ✓ · 5 – | 60 ✅ · 5 ☑️ · 30 ✓ · 6 – | 65 ✅ · 6 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Ellipse](controls/Ellipse.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 3 ☑️ · 32 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Grid](controls/Grid.md) | 96 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 59 ✅ · 3 ☑️ · 30 ✓ · 4 – | 64 ✅ · 2 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Image](controls/Image.md) | 87 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 44 ✅ · 3 ☑️ · 38 ✓ · 2 – | 66 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 32 ✓ · 7 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -501,7 +365,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Line](controls/Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 2 ☑️ · 32 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [Path](controls/Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Picker](controls/Picker.md) | 106 | 55 ✅ · 4 ☑️ · 41 ✓ · 3 – | 48 ✅ · 6 ☑️ · 43 ✓ · 6 – | 78 ✅ · 6 ☑️ · 11 ✓ · 6 – | 66 ✅ · 4 ☑️ · 30 ✓ · 6 – | 67 ✅ · 3 ☑️ · 23 ✓ · 13 – | 55 ✅ · 4 ☑️ · 21 ✓ · 16 – |
+| [Picker](controls/Picker.md) | 107 | 54 ✅ · 4 ☑️ · 41 ✓ · 3 – · 2 ❌ | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 4 ☑️ · 30 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
 | [Polygon](controls/Polygon.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Polyline](controls/Polyline.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](controls/ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -525,12 +389,12 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1838 | 1824 | 2567 | 1968 | 2186 | 2405 |
-| ✓ |  | 1457 | 1430 | 402 | 1095 | 857 | 794 |
+| ✅ |  | 1837 | 1824 | 2569 | 1969 | 2187 | 2406 |
+| ✓ |  | 1457 | 1431 | 401 | 1095 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3540 | **3391** | **3391** | **3199** | **3309** | **3313** | **3344** |
+| **Met** | 3541 | **3390** | **3392** | **3200** | **3310** | **3314** | **3345** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
-| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
+| ❌ |  | 2 | 0 | 0 | 0 | 0 | 0 |
 
 ### Application structure
 
@@ -578,13 +442,10 @@ Every control, and every part an application, its windows and its pages are made
 
 ## Contract members
 
-A row per contract with properties or events - the tiers, then the elements -
-naming them: a property by its modifier's name, an event with the `on…`
-modifier it is heard through beside it. "Count" is how many members the row
-names. An element's row counts them by mark on each host; a tier's carries no
-mark, its members marked on the page of each element wearing it. A contract's
-acts are under [Host acts](#host-acts); each member's own mark, its value and
-its layer are on the element's page in [the control dictionary](controls/README.md).
+What each tier and element declares: a property by its modifier's name, an
+event by the `on…` modifier that hears it, its own name beside it. "Count" is
+how many the row names. A tier is what many elements share; its marks are on
+each element's page. Acts are under [Host acts](#host-acts).
 
 <!-- members:begin -->
 ### Tiers
@@ -621,7 +482,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [PresentedElement](controls/tiers/PresentedElement.md) | `isPresented`, `isPresentedChanged` | 2 |
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
 | [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`), `offIcon` | 3 |
-| [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `options`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 4 |
+| [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `options`, `optionsVersion`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 5 |
 | [TextColorElement](controls/tiers/TextColorElement.md) | `textColor` | 1 |
 | [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textRole`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
 | [TextAlignmentElement](controls/tiers/TextAlignmentElement.md) | `horizontalTextAlignment` | 1 |
@@ -654,7 +515,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Button](controls/Button.md) | `role`, `kind`, `address` | 3 | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ☑️ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ |
 | [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
-| [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
+| [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 3 ✅ · 2 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
 | [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
 | [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 2 ✅ | 1 ✅ | 2 ✅ | 1 ✅ | 1 ✅ |
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 6 ✅ · 3 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
@@ -663,11 +524,10 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationClicked` (`locationClicked`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
 | [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `location`, `meaning`, `onSelected` (`selected`), `subtitle` | 5 | 5 ✅ | 3 ✅ · 2 ✓ | 5 🧩 | 5 🧩 | 5 🧩 | 5 🧩 |
 | [MenuBar](controls/MenuBar.md) | `order` | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [MenuPicker](controls/MenuPicker.md) | `optionsVersion` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [NavigationStack](controls/NavigationStack.md) | `popped` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
 | [Page](controls/Page.md) | `onAppearing` (`appearing`), `backButtonTitle`, `onDisappearing` (`disappearing`), `showsBackButton`, `showsCloseButton`, `showsNavigationBar`, `showsTitle`, `titlePosition`, `onNavigatedFrom` (`navigatedFrom`), `onNavigatedTo` (`navigatedTo`) | 10 | 8 ✅ | 10 ✅ | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ |
 | [Path](controls/Path.md) | `data` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [Picker](controls/Picker.md) | `iconSides`, `kind` | 2 | 1 ✅ · 1 ☑️ | 2 ☑️ | 1 ✅ · 1 ☑️ | 1 ✅ · 1 ☑️ | 2 ✅ | 1 ✅ · 1 ☑️ |
+| [Picker](controls/Picker.md) | `iconSides`, `kind` | 2 | 1 ☑️ · 1 ❌ | 2 ☑️ | 1 ✅ · 1 ☑️ | 1 ✅ · 1 ☑️ | 2 ✅ | 1 ✅ · 1 ☑️ |
 | [ProgressBar](controls/ProgressBar.md) | `progress` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SafeAreaInset](controls/SafeAreaInset.md) | `edge`, `spacing` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -695,17 +555,10 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated`, `localDropRefused` | 3 | 3 ✓ | 3 ✓ | 2 ✓ · 1 – | 3 ✓ | 3 ✓ | 3 ✓ |
 <!-- members:end -->
 
-A one-axis `ScrollView` owns input along its enabled axis. When it is nested,
-a dominant input on its disabled axis passes to the nearest enclosing scroller.
-This behavior is part of the shared contract; no conformance case proves the
-hand-off yet, so the `ScrollView` marks do not cover it.
-
 ## Complete host vocabulary
 
-The inventory is rendered from the contracts: every node type an element
-contract declares, and every name a member is declared under, so a review
-sees a name enter or leave the contract. Each contract's `layer` says who
-realizes the element and each of its members.
+Every name a contract declares, so that a change shows as a line added or
+gone.
 
 <!-- vocabulary:begin -->
 ### Controls and structural nodes

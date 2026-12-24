@@ -156,7 +156,7 @@ extension PositionDots {
         with { $0.dotColor = .value(value) }
     }
 
-    /// And of the one that is.
+    /// The color of the current dot.
     public func currentDotColor(_ value: Color) -> Self {
         with { $0.currentDotColor = .value(value) }
     }

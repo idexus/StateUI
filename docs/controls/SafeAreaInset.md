@@ -14,6 +14,71 @@ Grid { ScrollView { Text("Messages") } }
     }
 ```
 
+## A view along an edge
+
+An inset stands a view along an edge of another, and the content keeps clear of it. The one everybody needs is a field at
+a page's foot, over the keyboard:
+
+```swift
+struct Chat: View {
+    @State private var messages = ["Hello"]
+    @State private var draft = ""
+
+    var body: some View {
+        ScrollView {
+            VStack { ForEach(0..<messages.count) { Text(messages[$0]) } }
+                .spacing(8)
+                .padding(12)
+        }
+        .ignoresSafeArea(.all)
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                TextEditor($draft).growsWithText(true)
+                Button("Send") {
+                    messages.append(draft)
+                    draft = ""
+                }
+            }
+            .spacing(8)
+            .padding(12)
+        }
+    }
+}
+```
+
+`.ignoresSafeArea(.all)` on the scroller lets its rows run under the inset and under the page's bars; the first and the
+last still stop clear. Without it the content ends at the inset. A scroller at its end stays there as the inset grows.
+
+## Several, and beside
+
+The last one written is the outermost. `.start` and `.end` follow the reading direction:
+
+```swift
+ScrollView {
+    VStack { ForEach(1...40) { Text("Line \($0)") } }
+}
+.ignoresSafeArea(.top)
+.safeAreaInset(edge: .start) {
+    Text("Outline").width(120)
+}
+.safeAreaInset(edge: .top) {
+    Text("Chapter one").padding(12)
+}
+```
+
+`spacing: 8` leaves a gap between the inset and the content.
+
+| Written on | It stands |
+| --- | --- |
+| a page's content | within the page's bars, over the keyboard at the foot |
+| a view inside a page | along that view's own edge |
+| a `NavigationStack`, a `TabView`, a `SidebarView` | around its pages, staying as they change, so a field in it keeps the keyboard through a push |
+
+How rows look as they pass under it is a word of [ScrollEdge](ScrollEdge.md). A bar of buttons at the foot is
+`.toolbar(.bottom)` ([Toolbar](Toolbar.md)).
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -47,6 +112,15 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SafeAreaInsetContract.swift`.
 
 ## SafeAreaInset's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `edge` | `.safeAreaInset(edge:spacing:_:)` | `SafeAreaEdge`: `.bottom`, `.end`, `.start`, `.top` | The edge the view stands along. |
+| `spacing` | read as `\.spacing` | `Double` | How far what it leaves stands from it - less than nothing overlaps it. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

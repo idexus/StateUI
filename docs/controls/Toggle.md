@@ -13,6 +13,147 @@ Toggle("I agree to the terms", isOn: $agreed)
     .kind(.checkbox)
 ```
 
+## The setting
+
+A toggle turns a `Bool` over. The words stand first and are the control's: a press on them turns it, and a screen reader
+says them:
+
+```swift
+@State var wifi = true
+
+VStack {
+    Toggle("Wi-Fi", isOn: $wifi)
+    Text(wifi ? "Connected" : "Off")
+}
+```
+
+With no words of its own beside a text of yours, name it for a screen reader:
+
+```swift
+@State var wifi = true
+
+HStack {
+    Text("Wi-Fi")
+    Spacer()
+    Toggle($wifi).accessibilityLabel("Wi-Fi")
+}
+```
+
+A toggle given a plain value, `Toggle("Wi-Fi", isOn: true)`, shows it and keeps nothing: hear the user with `.onToggled`.
+
+## The form
+
+| `.kind(_:)` | Looks as | Choose it for |
+| --- | --- | --- |
+| `.automatic`, unless said | the check box on the Mac and the Web, the switch elsewhere | a setting, in the platform's own way |
+| `.switch` | a switch that slides | a setting that works at once |
+| `.checkbox` | a box that is ticked | a form answered as a whole |
+| `.button` | a button that stays pressed | a tool: bold, mute, a panel |
+
+```swift
+@State var agreed = false
+@State var bold = false
+
+VStack {
+    Toggle("I agree to the terms", isOn: $agreed)
+        .kind(.checkbox)
+    Toggle("Bold", isOn: $bold)
+        .kind(.button)
+}
+.spacing(12)
+```
+
+## A picture
+
+A toggle's button, a menu and a bar show a picture; a switch and a check box show words alone. `.offIcon(_:)` gives
+another picture for off, and `.shows(.iconOnly)` leaves the picture alone. On a switch or a box it hides the words, which
+still name it to a screen reader:
+
+```swift
+@State var playing = false
+
+Toggle(isOn: $playing) {
+    Label("Play", icon: .pause)
+}
+.offIcon(.play)
+.kind(.button)
+.shows(.iconOnly)
+```
+
+## Hearing the user
+
+The state is written before `.onToggled` runs, and it hears the user alone: a write of the application's says nothing.
+
+```swift
+@State var sync = false
+@State var turns = 0
+
+Toggle("Sync", isOn: $sync)
+    .onToggled { on in
+        turns += 1
+        if turns > 3 { sync = !on }
+    }
+```
+
+A handler that puts the value back is followed at once. A setting worked out from another value goes back by the
+conversion's `back:`; without one the toggle shows the value and cannot be turned:
+
+```swift
+@State var limit = 0.0
+
+VStack {
+    Toggle("Limit the size", isOn: $limit.convert { $0 > 0 } back: { $0 ? 10 : 0 })
+    Text(limit > 0 ? "At most \(Int(limit)) MB" : "Any size")
+}
+```
+
+## Its look
+
+`.tint` colors it while it is on, where the platform's control takes a color, and `.controlState(.on)` and `.off` say
+the rest. A toggle's button takes a box as a button does:
+
+```swift
+@State var locked = false
+
+Toggle(isOn: $locked) {
+    Label("Lock", icon: .lock).iconSize(16)
+}
+.offIcon(.unlock)
+.kind(.button)
+.background(.transparent)
+.shape(.roundedRectangle(6))
+.controlState(.on) { $0.background(.accent.opacity(0.2)) }
+```
+
+## In a menu and on a bar
+
+The same toggle is a menu's entry with a check, and a bar's two-state button:
+
+```swift
+struct Drawing: View {
+    @State private var ruler = false
+
+    var body: some View {
+        Text(ruler ? "Ruler shown" : "No ruler")
+            .contextMenu {
+                Toggle("Show ruler", isOn: $ruler)
+            }
+            .toolbar {
+                Toggle(isOn: $ruler) { Label("Ruler", icon: .edit) }
+            }
+    }
+}
+```
+
+## Where platforms differ
+
+- A Mac's switch keeps the accent color the user chose; its check box takes a tint. Android's switch and toggle button
+  take none, its check box does.
+- A box, a border and a picture are for `.button` alone: a switch and a check box draw themselves, and the log says what
+  was left out.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextualElement](tiers/TextualElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ControlContentElement](tiers/ControlContentElement.md) · [ToggleElement](tiers/ToggleElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md) · [TextAndIconElement](tiers/TextAndIconElement.md) · [IconPlacementElement](tiers/IconPlacementElement.md)
@@ -46,6 +187,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ToggleContract.swift`.
 
 ## Toggle's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `kind` | `.kind(_:)` | `ToggleKind`: `.automatic`, `.button`, `.checkbox`, `.switch` | Its form: the platform's own, a switch, a box that is ticked or a button that stays pressed while it is on. Another value makes the toggle anew - each is another control - keeping what it holds. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

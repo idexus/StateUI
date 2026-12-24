@@ -18,6 +18,108 @@ struct MainPage: View {
 }
 ```
 
+## A path
+
+A stack shows its root, and over it a page for each value of its path. The path is an array of your own values: append to
+go forward, remove to go back.
+
+```swift
+enum Route: Hashable {
+    case note(Int)
+    case settings
+}
+
+struct Notes: View {
+    @State private var path: [Route] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            VStack {
+                ForEach(1...3) { number in
+                    Button("Note \(number)") { path.append(.note(number)) }
+                }
+                Button("Settings") { path.append(.settings) }
+            }
+            .pageTitle("Notes")
+        } destination: { route in
+            switch route {
+            case .note(let number):
+                Button("Back to the start") { path = [] }
+                    .pageTitle("Note \(number)")
+            case .settings:
+                Text("Settings").pageTitle("Settings")
+            }
+        }
+    }
+}
+```
+
+The user's way back - the button, a swipe, a key - shortens the path, so the path always says where the user is.
+`path = [.note(1), .settings]` opens two pages deep at once, as a link into the application does.
+
+A page that navigates further is given the path as a `@Binding`:
+
+```swift
+struct NoteList: View {
+    @Binding var path: [Int]
+
+    var body: some View {
+        ItemsView(1...50) { Text("Note \($0)").padding(12) }
+            .onItemActivated { path.append($0) }
+    }
+}
+
+struct Home: View {
+    @State private var path: [Int] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            NoteList(path: $path)
+        } destination: { note in
+            Text("Note \(note)")
+        }
+    }
+}
+```
+
+## The bar
+
+Each page says its own title and actions ([Page](Page.md)). The stack says the look of the bar over all of them, and may
+add an action to every page:
+
+```swift
+struct Shop: View {
+    @State private var path: [Int] = []
+    @State private var helped = 0
+
+    var body: some View {
+        NavigationStack($path) {
+            Text("Products").pageTitle("Shop")
+        } destination: { product in
+            Text("Product \(product)").pageTitle("Product \(product)")
+        }
+        .barBackground(.indigo)
+        .barForegroundColor(.white)
+        .toolbar { Button("Help") { helped += 1 } }
+    }
+}
+```
+
+## Where it stands
+
+As a page: what a window shows, a tab, a sidebar view's half, a sheet. Written inside a `VStack` or a page's content it is
+left out, and the log says so. Parts of the application side by side are a [TabView](TabView.md); a list of places beside
+the page a [SidebarView](SidebarView.md).
+
+## Where platforms differ
+
+- A Mac and a browser show the stack's bar as the window's own, one for the window.
+- `.barButtonStyle` and `.barGroupSpacing` are for the Web and inline toolbars: the other platforms keep their own look
+  of a bar's buttons.
+- A blur on the bar is Apple's, Windows' and the Web's; Android and GNOME show its color.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [BarElement](tiers/BarElement.md) · [PageElement](tiers/PageElement.md) · [OpenedLinkElement](tiers/OpenedLinkElement.md) · [WindowCloseElement](tiers/WindowCloseElement.md)
@@ -51,6 +153,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/NavigationStackContract.swift`.
 
 ## NavigationStack's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `popped` | the path's binding | `Int` | The user went back natively, leaving this many pages above the root. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

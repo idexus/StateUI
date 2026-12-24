@@ -113,7 +113,7 @@ public enum Draw {
     ///   - y: the top edge.
     ///   - width: how wide.
     ///   - height: how tall.
-    ///   - startAngle: where the arc begins, in degrees, 0 being to the right.
+    ///   - startAngle: where the arc begins, in degrees clockwise from the right: -90 is the top.
     ///   - endAngle: where it ends.
     ///   - clockwise: which way round it goes between the two.
     ///   - closed: whether the two ends are joined back up.

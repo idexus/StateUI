@@ -53,8 +53,8 @@ any number, the first trailing closure by any label.
 
 ## The notes
 
-- [Architecture](architecture.md): the packages, one change end to end, and
-  the threads, drawn.
+- [Architecture](architecture.md): the packages, the threads and the public
+  surface, drawn.
 - [Glossary](glossary.md): StateUI's words and the common term for each.
 - [`core/`](core/README.md): the core drawn - a state write to a patch, the
   display cycle, the UI thread and the typed boundary - and the reasons of each part.

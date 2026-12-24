@@ -1,46 +1,56 @@
 # UIKit host
 
-The UIKit host renders a StateUI application with UIKit controls on iOS and
-iPadOS. It is Swift, in the application's own process, beside the application
-module and the library: it applies the typed sparse patches of the
-[host contract](../internals/host-contract.md) directly, over the runtime every host
-shares.
+The UIKit host shows your application on an iPhone and an iPad with iOS's own
+controls. The head that starts it is `Platforms/UIKit`, which `stateui new`
+makes.
 
-It presents StateUI's controls, arrangements and pages - the
-[platform contract](../platform-contract.md#control-creation) says which, member by
-member - and shows any other control's name in red where the control belongs,
-so a gap is visible rather than silent.
+| You want to | Write |
+| --- | --- |
+| see what this Mac lacks | `stateui doctor --host uikit` |
+| list the iPhones, iPads and simulators | `stateui devices --host uikit` |
+| run the application | `stateui run --project apps/Notes --host uikit --device "iPhone 18 Pro"` |
+| debug it | choose **UIKit** and a device in VS Code's status bar and press **F5** |
+| build it for a device | `stateui package --project apps/Notes --host uikit --device "My iPhone"` |
 
-```text
-lib/StateUI/StateUI.UIKit/
-  Sources/    StateUIUIKit: the runtime, scenes and windows, pages, controls and the registry
-  Tests/      the host's suite - an application of tests, run on a simulator
-apps/<App>/Platforms/UIKit/
-  main.swift        the application's UIKit head
-  Host/             what this host answers for the application
-```
+The other commands are [the same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
-The host builds on macOS with Xcode, for iOS and iPadOS 26.4 or newer, and runs
-on a simulator or on an iPhone or iPad paired with the Mac; `resvg` 0.50.0
-(`brew install resvg`) draws the application's pictures and icon. The `stateui`
-tool builds it with the Swift it builds every head with against the
-simulator's SDK, for `arm64-apple-ios26.4-simulator`, or against the
-device's, for `arm64-apple-ios26.4` - two builds of their own in
-`.build/uikit`. A device runs with Developer Mode on, and its build is
-signed with a development profile of this Mac's that provisions it - one
-Xcode makes for a team once the device is added - and a certificate of the
-keychain's that the profile names: the tool picks them as Xcode does, an
-exact application identifier before a wildcard, before it builds.
-`stateui devices --host uikit` lists the iPhones and iPads paired and the
-simulators, each with what names it.
+- a Mac on macOS 26.4 or newer with Xcode 27;
+- an iOS 26.4 or newer simulator (Xcode's Settings, Components), or an iPhone
+  or iPad on iOS 26.4 or newer, which is also the oldest your application runs
+  on;
+- `resvg` 0.50.0, which draws the pictures and the icon: `brew install resvg`.
+
+An iPhone or iPad needs three things more:
+
+- **Developer Mode** turned on, in its Settings, Privacy & Security;
+- to be **paired with the Mac**, over USB or Wi-Fi;
+- a **development certificate and a profile** that covers it. Sign in to
+  Xcode with your Apple Account and run any application on the device once:
+  Xcode makes both, and the tool finds them.
+
+`stateui doctor --host uikit` says what of this the machine has.
 
 ## The head
 
-An application's UIKit head is `Platforms/UIKit/main.swift`. It registers the
-application, says what this host answers for it, then starts the host, which
-never returns - here the Gallery's:
+A head is two statements. HelloWorld's, whole:
+
+```swift quote
+import HelloWorldUI
+import StateUI
+import StateUIUIKit
+
+HelloWorldApp.register()
+UIKitHost.run()
+```
+
+`register` names the application to the host; `run` starts it and never
+returns.
+
+What the application adds to the host stands between the two. The Gallery's
+head registers its own [controls, acts and
+events](#controls-acts-and-events-registered-in-swift):
 
 ```swift listing uikit.md.head
 // Platforms/UIKit/main.swift
@@ -60,98 +70,188 @@ GalleryEventSources.start()
 UIKitHost.run()
 ```
 
-The bundle the tool makes carries the application's `Resources/Images`
-in `Images/`, every SVG drawn three times over as PNGs, which
-`Image("mark.png")` finds as it finds the SVG on every other host, and the
-StateUI libraries in `Frameworks/`. Its icon is drawn from
-`Resources/AppIcon`: `appicon_bkg.svg` over the whole of a 1024-pixel square
-and `appicon_mark.svg` in its middle, opaque, which iOS rounds itself. Its
-`Info.plist` says the application supports many scenes.
+An SDK that asks for an application delegate of its own, as a push or an
+analytics one does, gets one: subclass `UIKitApplicationDelegate`, call `super`
+in what you override, and start with `UIKitHost.run(delegate: AppDelegate.self)`.
 
-An application's own keys - the reason it asks for the local network, a
-capability the device must have - stand in `Platforms/UIKit/Info.plist`,
-which the bundle's `Info.plist` takes in, the application's value where both
-name one key. The head's target, in `Platforms/UIKit/Package.swift`, leaves the
-file out, as a head leaves out anything that is not its Swift:
+## Running
 
-```swift quote
-.executableTarget(
-    name: "NotesUIKit", dependencies: head, path: ".", exclude: ["Package.swift", "Info.plist"])
+```bash
+stateui run --project apps/HelloWorld --host uikit --device "iPhone 18 Pro"
+stateui run --project apps/HelloWorld --host uikit --device "My iPhone"
 ```
+
+`--device` takes the name or the identifier `stateui devices --host uikit`
+lists. With none named it is the simulator that is booted, else an iPhone
+simulator, booted first. The run installs the application, starts it and shows
+what it prints until it ends.
+
+## Debugging
+
+In VS Code, choose **UIKit** and a device, and press **F5**. A breakpoint
+holds from the first line, on a simulator and on a device; ending the session
+ends the application.
+
+From a terminal, `--debugger` starts the application held and says its
+process. On a simulator that process is one of the Mac's; a device's is
+reached through the device:
+
+```bash
+stateui run --project apps/Notes --host uikit --device "My iPhone" --debugger
+lldb -o "device select <the device's identifier>" -o "device process attach --pid <the process said>"
+```
+
+Only a debug build can be held for a debugger.
+
+## Packaging
+
+```bash
+stateui package --project apps/Notes --host uikit --device "My iPhone"
+```
+
+lays `NotesUIKit.app`, built for release for that device, or for the simulator
+named, in `artifacts/Notes/UIKit`. With no device named it is built for a
+simulator. It is **not ready** for:
+
+| For | What is left to do |
+| --- | --- |
+| the App Store or TestFlight | the bundle is signed for development; the tool makes no archive, no `.ipa` and no distribution signature |
+| a device your profile does not cover | add the device to your team, and package again |
+
+## What is iOS's own
+
+**Windows.** On an iPad each window stands in a window scene of its own:
+`openWindow` opens one beside the others, and the user moves between them and
+closes them. On an iPhone the application has one window, and `openWindow`
+throws `WindowError.unsupported`. Ask before you offer it:
+[Opening and closing](../interface/application-and-sessions.md#opening-and-closing).
+
+**The bar and the menus.** Each page has a navigation bar of its own, and
+tabs stand in iOS's tab bar. A sheet goes away when the user pulls it down. A
+page's `.menuBar` shows in the iPad's menu bar; an iPhone shows none, so give
+its commands another place too.
+
+**A link of your own scheme**, `notes://note/7`, is declared in the head's
+`Platforms/UIKit/Info.plist`, and **a permission** is asked in words from the
+same file:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.example.notes</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>notes</string>
+            </array>
+        </dict>
+    </array>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Notes reaches its server on this network.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>The map shows where you are.</string>
 </dict>
 </plist>
 ```
 
-The trait `UIKit` is what makes a build a UIKit one: the head's own package,
-`Platforms/UIKit`, makes the executable and enables the trait on the
-application, which defines the `UIKIT` compilation condition for every module
-of the application, and on `lib/StateUI.Head`, which brings the `StateUIUIKit`
-host to the head. Swift written for this host alone stands under `#if UIKIT`.
+Without the words for a permission iOS grants nothing: a map never draws where
+the user is. Add the file to the head's `exclude`:
 
-A new application - **StateUI: New Application** in the editor, or
-`stateui new Notes` - has a UIKit head, as HelloWorld does.
+```swift quote
+path: ".", exclude: ["Package.swift", "Info.plist"],
+```
 
-## Scenes and windows
+The file's keys are laid over the bundle's own. The name, the identifier, the
+version and the build are `stateui.json`'s alone, and a build refuses them
+here. The page hears the link with
+[`.onLinkOpened`](../interface/application-and-sessions.md#links-into-the-application).
 
-Each StateUI window stands in a window scene of its own. On an iPad the
-application opens as many scenes as its windows ask for, and the user moves
-between them and closes them as between any application's windows: a window
-hears it is activated, put in the background and closed by the user as its
-scene is. A window the application closes leaves the one the user was in
-before in front of them. On an iPhone one scene stands, and a second window
-has none to stand in.
+**The icon** is drawn from `Resources/AppIcon`: `appicon_bkg.svg` over the
+whole square, `appicon_mark.svg` in its middle. iOS rounds it. **An SVG
+picture** is drawn as a PNG, three sizes over, so ask for `logo.svg` as
+`Image("logo.png")`.
 
-A window's pages are UIKit's own controllers - a navigation controller for a
-`NavigationStack`, a tab bar controller for a `TabView`, a sidebar view
-controller for a `SidebarView` - and its sheets are presented over it, the user's
-swipe down taking the top one away. The menus the page the user sees declares
-with `.menuBar` stand in the iPad's main menu.
+**Swift for this host alone** stands under `#if UIKIT`.
 
 ## Controls, acts, and events registered in Swift
 
-An application extends the host from its UIKit head. Registrations run before
-`UIKitHost.run`, on the main thread. Registering a contract or an act again
-replaces the earlier registration.
-
-**A host in the same process registers BY TYPE.** Every registration is
-written against the same `ElementContract` the application's own views are
-written against, so the compiler refuses a property of the wrong type and a
-performer whose arguments are not the act's. A property or an event of a
-contract the element does not wear compiles; the registration refuses it and
-says so once. The application's contracts are `public`, for the host's
-module to see them. The UIKit halves of the Gallery's own are in
-`apps/Gallery/Platforms/UIKit/Host/`.
+Write the element's contract and view first, with [Extending
+StateUI](../interface/extending.md#an-element-of-your-own); the words used
+below are explained [once for all hosts](README.md#a-control-an-act-and-an-event-of-your-own).
+The Gallery's native halves are in `apps/Gallery/Platforms/UIKit/Host/`.
 
 ### A control
 
-`StateUIControls.add` says what an application's own element IS on screen:
+On this host a control is a `UIView` of your own. The host asks its size with
+`sizeThatFits(_:)`, so answer there: a view that says nothing there has no
+size and is never seen.
+The Gallery's traffic light - the view, then its registration:
 
-```swift quote
-public static func add<Realized: ElementContract, Made: UIView>(
-    _ contract: Realized.Type,
-    create: @escaping @MainActor (ControlReports<Realized>) -> Made,
-    members: @MainActor (UIKitRegistration<Realized, Made>) -> Void = { _ in })
-```
-
-- **`create`** makes the view once per element, and wires what the view
-  reports: `reports.raise(Contract.member, values)` for an event of the
-  element's own or of a tier it wears, and `reports.report(property, value, as: event)` for a value
-  the USER changed - which lands on the state the value is carried in and
-  raises the event with it.
-- **`members`** registers what the view takes: `property(_:_:)` hands a value
-  over as the type its contract declares, `nil` where it is no longer
-  described, and `declares(_:)` records an event the view raises.
-
-```swift listing uikit.md.control
+```swift listing InteropControlSample.UIKit.swift
 // Platforms/UIKit/Host/TrafficLightView.swift
+/// Three lamps in a housing, one lit at a time - an ordinary `UIView` that
+/// knows nothing of StateUI.
+///
+/// `register()`, at the end of this file, adds it for `TrafficLightContract`,
+/// and that registration is the whole bridge. The Swift half is
+/// Sources/Samples/Interop/TrafficLight.swift.
+final class TrafficLightView: UIView {
+
+    /// A lamp was tapped; the argument is its index, top to bottom.
+    ///
+    /// The control does not switch itself: it reports, and whoever owns the
+    /// state decides.
+    var onLampTapped: ((Int) -> Void)?
+
+    /// Which lamp is lit, as the member number the Swift side sends: stop 0,
+    /// caution 1, go 2. Anything else - the initial -1 included - lights
+    /// nothing.
+    var signal: Int32 = -1 {
+        didSet { if signal != oldValue { repaint() } }
+    }
+
+    /// The housing and its three lamps, wired once.
+    init() {
+        super.init(frame: .zero)
+
+        backgroundColor = UIColor(red: 0.102, green: 0.090, blue: 0.145, alpha: 1)
+        layer.cornerRadius = 18
+
+        for _ in 0..<3 {
+            let lamp = UIView()
+            lamp.layer.cornerRadius = Self.lampSide / 2
+            lamp.isUserInteractionEnabled = false
+            addSubview(lamp)
+            lamps.append(lamp)
+        }
+
+        // One recognizer on the housing, the lamp read from where the tap lands.
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
+        repaint()
+    }
+
+    /// As tall as its three lamps and their padding, and as wide as one.
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        CGSize(
+            width: Self.padding * 2 + Self.lampSide,
+            height: Self.padding * 2 + Self.lampSide * 3 + Self.spacing * 2)
+    }
+
+    /// The lit lamp at full color, the others dimmed to embers.
+    private func repaint() {
+        for (index, lamp) in lamps.enumerated() {
+            let color = Self.lampColors[index]
+            lamp.backgroundColor = Int32(index) == signal ? color : color.withAlphaComponent(0.18)
+        }
+    }
+
+}
+
 extension TrafficLightView {
     /// Adds the light for `TrafficLightContract`: `create` makes the view once
     /// per element and wires the tap it reports, and `property` puts the
@@ -174,24 +274,20 @@ extension TrafficLightView {
 }
 ```
 
-The host asks a registered view how big it is with `sizeThatFits(_:)`, as
-UIKit asks any view it lays out, so a view of the application's own answers
-there. It keeps the view between renders by identity and applies the shared
-view properties around it: margins, alignment, opacity, sizing, gestures,
-focus, and frame reports. A registered view draws however it likes, the GPU
-included: the Gallery's `Cube3D` is an `MTKView` drawing with Metal, and its
-loop pauses in `didMoveToWindow` once no window shows it. A registered element
-is a leaf here: it draws the children of a contract it names itself, as the
-next section says, and no other child is shown.
+The listing leaves out the light's colors, its `layoutSubviews` and the method
+the tap calls; the whole file is
+`apps/Gallery/Platforms/UIKit/Host/TrafficLightView.swift`. The head calls
+`TrafficLightView.register()` before `UIKitHost.run()`.
+
+A view that draws with the GPU is registered the same way: the Gallery's
+`Cube3D` is an `MTKView`, which pauses in `didMoveToWindow` once no window
+shows it.
 
 ### Properties taken together
 
-A view that must take properties together - a rating bar its stars and its
-rating, a web view its agent before its page - names them with `applies`, and
-is handed them whole whenever any of them changes: each as the type its
-contract declares, and whether it changed (`ControlValues`). Each `property`
-alone comes in no promised order. The Gallery's rating bar also reports the
-rating the user taps, with `reports.report`:
+A rating stands within the bar's stars, whichever of the two changed, so the
+Gallery's rating bar takes both at once. It also reports the rating the user
+taps:
 
 ```swift listing uikit.md.applies
 // Platforms/UIKit/Host/RatingBarView.swift
@@ -221,25 +317,16 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView i
 
 ### Children a control draws
 
-A view may draw the children of one contract itself - a map draws its markers.
-`children` names their contract and what of each the view realizes, and hands
-it every such child, in the tree's order, whenever the element's children
-change: one added, moved, taken away, or given another value. A child is a
-`ControlChild` - its values read as the types its contract declares, and its own
-`reports` to raise its events on it - and stays the same child for as long as
-it lives, so the view keeps what it drew for one by it. Such a child has no
-view of its own. The Gallery's [Web](web.md#children-a-control-draws) and
-[Android](android.md#children-a-control-draws) heads register a map this way.
-
-This host draws a `Map` with MapKit itself. A library element a host does
-not realize - a `Map` on a platform with no map of its own - is registered
-the same way, with the provider and the key it needs.
+`children` hands a control the children it draws itself, as a map draws its
+markers. The Gallery registers a map this way on
+[Android](android.md#children-a-control-draws) and on
+[the Web](web.md#children-a-control-draws); on iOS the map is MapKit's already.
 
 ### An act
 
-`StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one on the application's own element, handed
-that element's view:
+A performer is handed what the act's contract declares and answers what it
+declares. It runs on the main thread and may await. One on a control is handed
+that control's view:
 
 ```swift listing uikit.md.acts
 // Platforms/UIKit/Host/GalleryActs.swift
@@ -259,16 +346,15 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
 }
 ```
 
-A performer runs on the main thread, takes the act's own types and answers
-its own. A thrown error, an act naming no element, and an act nobody registered each
-fail the call with the reason, named. The Swift half is under
-[Host-extension actions](../interface/interaction-and-actions.md#host-extension-actions).
+The application calls both as [Extending
+StateUI](../interface/extending.md#host-extension-actions) shows. What a
+performer throws, the call throws, as `StateUIError.notPerformed` with the
+reason.
 
 ### An event without a control
 
-`StateUIEvents.raise` pushes an event of the application's that belongs to no
-element, and `StateUIEvents.declares` declares it where its source is wired -
-here the Gallery's battery:
+Declare the event where its source is wired, and raise it as the platform
+reports - here the battery:
 
 ```swift listing uikit.md.event
 // Platforms/UIKit/Host/GalleryEventSources.swift
@@ -300,102 +386,6 @@ private static func report() {
 }
 ```
 
-`raise` is one door in from any thread, as a post is: the subscriptions hear
-it on the UI thread soon after, in the order raised; a raise nobody hears is
-an ordinary one. The Swift side subscribes with
-`HostEvents.on`; see
-[Host-extension events](../interface/interaction-and-actions.md#host-extension-events).
-
-## Running
-
-```bash
-stateui run --project apps/HelloWorld --host uikit --device "iPhone 18 Pro"
-stateui run --project apps/Gallery --host uikit --device "iPad Air 13-inch (M4)"
-stateui run --project apps/Gallery --host uikit --device "My iPhone"
-```
-
-`stateui run` builds the head, installs the application, starts it and
-follows what it prints until it ends; Ctrl+C ends the application and
-everything its start began. Where it goes is a device's name, its identifier
-or its UDID, or a simulator's name or UDID; with none named it is the
-simulator booted, else an iPhone. A simulator is booted where it is not
-running and the Simulator opened; a device is reached over USB or Wi-Fi, its
-build signed for it. `stateui build` builds and bundles without running.
-Every `STATEUI_` variable of the shell that runs it reaches the application,
-on a simulator and on a device:
-
-```bash
-STATEUI_TALLY=1 stateui run --project apps/Gallery --host uikit --configuration release --device "iPhone 18 Pro"
-```
-
-In VS Code, choose **UIKit** as the host and an iPhone, an iPad or a
-simulator, and press **F5**; the application's output is in **StateUI Run**,
-and the notification that follows it stops it.
-
-## Debugging
-
-**StateUI: Debug** runs the application held until a debugger attaches and
-attaches `lldb-dap` to it: a breakpoint in the application, in StateUI or in
-the host stops it from the first line, with its source, its stack and its
-variables. Ending the debug session ends the application. In a terminal,
-`--debugger` starts it held and says its process; a simulator's process is
-one of this Mac's, a device's is reached through the device:
-
-```bash
-stateui run --project apps/Gallery --host uikit --device "My iPhone" --debugger
-lldb -o "device select <the device's identifier>" -o "device process attach --pid <the process said>"
-```
-
-Only a debug build can be debugged.
-
-## Packaging
-
-```bash
-stateui package --project apps/Gallery --host uikit --device "My iPhone" --output artifacts/Gallery/UIKit
-```
-
-`stateui package` builds an application's head for release as an
-application bundle for the device named - a simulator, by its name or UDID,
-or an iPhone or iPad, the bundle then signed for it - and lays the bundle,
-`<App>UIKit.app`, in the folder named, made anew. **StateUI: Package** in the
-editor does so for the application and the device chosen, and lays the
-bundle in `artifacts/<application>/UIKit` of the application's workspace -
-the folder of the stateui-workspace.json listing it, a checkout's or a project
-group's.
-
-## Testing
-
-A view exists only in an application's process, so the host's suite is an
-application of tests, run in its own scene on a simulator:
-
-```bash
-stateui repo test --suite host:uikit --device "iPhone 18 Pro"
-stateui repo test --suite host:uikit --device "iPad Air 13-inch (M4)"
-stateui repo test --suite host:uikit --filter testSlider
-```
-
-Each test and each conformance case says as it ends where the run stands, and
-the run ends with *Executed N tests, with M failures*; then the facade and
-`StateUITesting` are held to their API records. `--filter` runs the tests
-whose name holds one of its comma-separated names. Every verdict is held to
-the marks recorded, nothing written. The suite runs with the simulator's
-accessibility on, as VoiceOver stands, so UIKit's accessibility answers for
-its controls as it does for a VoiceOver user, whatever ran before.
-
-A run's verdicts are held to `lib/StateUI/exports/marks/uikit`; `stateui repo conformance run --host uikit --record` writes them instead
-- `--all` every family and what the host declares, `--changed` the families
-whose verdicts stand at another revision or at none, `--family <name>` the
-ones named - each verdict file under the revision its family stands at in
-`lib/StateUI/StateUI.Conformance/revisions.txt`, then renders the
-[platform contract](../platform-contract.md#reading-the-matrix) and
-[the control dictionary](../controls/README.md) from them;
-`stateui repo conformance status --host uikit` says where they stand, and
-`stateui repo api record --host uikit` writes the API records:
-
-```bash
-stateui repo conformance run --host uikit --all --record --device "iPhone 18 Pro"
-stateui repo conformance run --host uikit --changed --record --device "iPhone 18 Pro"
-```
-
-In the editor, with UIKit and a simulator chosen, **StateUI: Conformance - Rebuild all**
-and **Rebuild changed** run the same.
+A raise nobody listens to is nothing wrong, so wire the source always. The
+application hears it with `.onHostEvent`
+([Host-extension events](../interface/extending.md#host-extension-events)).

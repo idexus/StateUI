@@ -11,6 +11,36 @@ TextField($amount)
     .textAlignment(horizontal: .end)
 ```
 
+## Inside its own room
+
+`.textAlignment(horizontal:)` places the words within the element: `.start`, `.center` or `.end`, which follow the
+writing direction. `.alignment(horizontal:)` places the whole element within its layout:
+
+```swift
+@State var amount = "120"
+
+VStack {
+    Text("Two short lines\nin the middle").textAlignment(horizontal: .center)
+    TextField($amount).textAlignment(horizontal: .end)
+    Text("At the end of the column").alignment(horizontal: .end)
+}
+.width(240)
+.spacing(8)
+```
+
+It shows where the element is wider than its words, as in a column. In a row a text is only as wide as its words, so
+nothing moves: give it a `.width`, or use a [Grid](../Grid.md) with a `.fill` column.
+
+A [Text](../Text.md) places its lines down its height too, `.textAlignment(vertical: .center)`, or both at once.
+Either may come from a state, `.textAlignment(horizontal: $side)`.
+
+## Where platforms differ
+
+- GNOME's and a browser's picker keep their words where the platform puts them.
+- In Windows' search field the typed words move and the placeholder stays at the start.
+
+## Its members
+
 Wears: [VisualElement](VisualElement.md)
 
 Worn by: [Picker](../Picker.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md)
@@ -19,6 +49,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextAlignmentElementContr
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `horizontalTextAlignment` | property | `TextAlignment` | native |
+| `horizontalTextAlignment` | `.textAlignment(horizontal:)` `.textAlignment(horizontal:vertical:)` | `TextAlignment`: `.center`, `.end`, `.start` | Where the text sits across its element. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

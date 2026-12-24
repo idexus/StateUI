@@ -15,6 +15,87 @@ Canvas {
 .onPointerPressed { point in dot = point }
 ```
 
+## A drawing
+
+A canvas runs a list of commands in order. Its closure is ordinary code: a loop, an `if`, a function of yours returning
+commands. A state read there draws it again:
+
+```swift
+struct Bars: View {
+    @State private var values = [3.0, 7, 5, 9, 4]
+
+    var body: some View {
+        VStack {
+            Canvas {
+                for (index, value) in values.enumerated() {
+                    Draw.fillColor(value > 6 ? .orange : .cornflowerBlue)
+                    Draw.fillRoundedRectangle(
+                        x: Double(index) * 44, y: 100 - value * 10, width: 36, height: value * 10, cornerRadius: 4)
+                }
+            }
+            .width(220)
+            .height(100)
+            Button("Shuffle") { values.shuffle() }
+        }
+        .spacing(12)
+    }
+}
+```
+
+## What can be drawn
+
+| Commands | Draw |
+| --- | --- |
+| `fillRectangle`, `fillRoundedRectangle`, `fillEllipse`, `fillArc`, `fillPath` | a figure in the fill's color |
+| `strokeLine`, `strokeRectangle`, `strokeEllipse`, `strokeArc`, `strokePath` | an outline |
+| `text(_:x:y:width:height:…)` | words in a box |
+| `fillColor`, `strokeColor`, `textColor`, `lineWidth`, `fontSize`, `opacity` | how what comes after is drawn |
+| `translate`, `rotate`, `scale` | where what comes after stands |
+| `saveGraphics`, `restoreGraphics` | the bounds of such a change |
+
+```swift
+@State var share = 0.7
+
+Canvas {
+    Draw.lineWidth(10)
+    Draw.strokeColor(.lightGray)
+    Draw.strokeEllipse(x: 10, y: 10, width: 80, height: 80)
+    Draw.strokeColor(.teal)
+    Draw.strokeArc(x: 10, y: 10, width: 80, height: 80, startAngle: -90, endAngle: share * 360 - 90, clockwise: true, closed: false)
+    Draw.fontSize(18)
+    Draw.text(
+        "\(Int(share * 100)) %", x: 0, y: 0, width: 100, height: 100,
+        horizontalAlignment: .center, verticalAlignment: .center)
+}
+.width(100)
+.height(100)
+.accessibilityLabel("70 % done")
+```
+
+Angles are in degrees from the right, growing clockwise: -90 is the top, 90 the bottom.
+
+## The hand on it
+
+The points a canvas hears are the ones its drawing uses:
+
+```swift
+@State var trail: [Point] = []
+
+Canvas {
+    Draw.fillColor(.steelBlue)
+    for point in trail {
+        Draw.fillEllipse(x: point.x - 3, y: point.y - 3, width: 6, height: 6)
+    }
+}
+.height(160)
+.onPointerPressed { point in trail.append(point) }
+```
+
+A drawing is a picture: nothing in it is focused, read by a screen reader or animated by itself. Give it an
+`.accessibilityLabel`, use controls for what the user operates, and [shapes](Rectangle.md) for what should travel.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -48,6 +129,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/CanvasContract.swift`.
 
 ## Canvas's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `drawing` | in the initializer | `[DrawCommand]` | What the canvas draws: its instructions, in order. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

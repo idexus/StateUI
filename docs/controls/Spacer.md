@@ -14,6 +14,49 @@ HStack {
 }
 ```
 
+## Room that pushes
+
+A spacer takes what its stack's other children leave. One between two views sends them to the ends; two share the room:
+
+```swift
+@State var sent = false
+
+VStack {
+    HStack {
+        Text("Draft")
+        Spacer()
+        Button("Send") { sent = true }
+    }
+    HStack {
+        Spacer()
+        Text("In the middle")
+        Spacer()
+    }
+}
+```
+
+A stack only as long as its children leaves nothing to push with: give it a width, or let it fill.
+
+## A gap of a length
+
+`.width(24)` in a row is exactly that much. `.preferredWidth(24)` asks for it and grows or shrinks with the room;
+`.minimumWidth` bounds it. In a column the same is said of the height:
+
+```swift
+HStack {
+    Text("Name")
+    Spacer().width(24)
+    Text("Size")
+    Spacer().preferredWidth(40).minimumWidth(8)
+    Text("Changed")
+}
+```
+
+The same gap between all children is the stack's `.spacing(8)`. On a bar a `Spacer()` is the bar's own room
+([ToolbarSpacer](ToolbarSpacer.md)).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [BorderElement](tiers/BorderElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -47,6 +90,15 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SpacerContract.swift`.
 
 ## Spacer's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `preferredWidth` | `.preferredWidth(_:)` | `Double` | The width the spacer asks along a row: what its row, measured by its children, counts for it, and what it keeps while the row has room - growing from it, and giving it back before any words in the row yield. |
+| `preferredHeight` | `.preferredHeight(_:)` | `Double` | The height the spacer asks along a column, as `preferredWidth` along a row. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

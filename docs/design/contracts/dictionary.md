@@ -83,17 +83,37 @@ host's facade, which that host's build compiles.
 
 ## Guides
 
-An element that is used in more ways than one example shows has a guide on
-its page: how an application gives it its values, what its forms are for, what
-it is heard by, where else it stands and where the platforms differ, each step
-with an example. It stands under the page's example and above the hosts, in the
-order an application meets the steps, and says what the tables only list. The
-guides are written once too, in `ControlDictionary+Guides.swift`, and rendered
-with the page, so the page has one source and `stateui repo docs check` refuses a
-line changed in the page alone. Their Swift blocks are compiled as the examples
-are. The handbook's chapter teaches a control among its neighbors and links here
-for the whole of it; a guide says nothing of a member's marks, which the tables
-below it carry.
+Every element's page has a guide, and so has every tier's: what it is for, how
+an application gives it its values, what its forms are for, what it is heard
+by, what a reader is likely to write wrongly, and where the platforms differ,
+each step with an example. It stands under the page's example and above the
+tables, in the order an application meets the steps, and is as long as the
+element needs ([where each thing is
+written](../../internals/documentation.md)). The guides stand a file a group in
+`Core/Tests/Support/Guides`, and are rendered with the page, so the page has one
+source and `stateui repo docs check` refuses a line changed in the page alone.
+Their Swift blocks are compiled as the examples are. `testEveryElementHasAGuide`
+holds that none is missing but for the parts no application writes
+(`unguided`). A guide says nothing of a member's marks, which the tables below
+it carry.
+
+## What a member is
+
+Under the guide each member stands with how it is written, the values it takes
+and what it is (`ControlDictionary+Members.swift`). Nothing of it is written by
+hand: the modifiers are those whose bodies in `Views/` name the member, or a
+method of its name on the element, its handle or a session; the values of a
+closed vocabulary are the cases in the recorded API; the words are the first
+paragraph over the member in its contract. So a new member needs that
+paragraph, written for whoever uses the element, and its page follows.
+
+## A view with no contract
+
+`Label`, `PositionDots` and `CarouselView` are composed of other views, and a
+`Link` is a button in a link's form: none has a contract, and an author looks
+them up as any control. Their pages stand among the others (`ControlDictionary+Compositions.swift`)
+with a guide and their own modifiers, whose words are the first sentence of
+each one's documentation.
 
 ## Marks
 
@@ -300,5 +320,5 @@ a document that differs from what the contracts render, a line that is no
 verdict, and a verdict on what no contract of its element declares. A change
 to a contract's first paragraph, its example, a member or a layer is committed together
 with the pages it renders. Use
-[the conformance command](../../development.md#conformance-and-marks)
+[the conformance command](../../internals/development.md#conformance-and-marks)
 with `--record` to refresh host verdicts and regenerate the pages.

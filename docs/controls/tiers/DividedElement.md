@@ -12,13 +12,49 @@ SplitView(.horizontal) {
 .dividerThickness(10)
 ```
 
+## The line between panels
+
+A [SplitView](../SplitView.md) puts a divider between its panels, which the user drags. `.dividerStyle(_:)` says how
+it looks, and `.dividerThickness(_:)` how much room it takes and how wide it is to grab:
+
+| Style | Drawn |
+| --- | --- |
+| `.line`, unless said | the platform's line, always |
+| `.capsule` | a short bar in the middle, while the pointer is over the split |
+| `.dots` | three dots in the middle, while the pointer is over the split |
+
+```swift
+@State var style = SplitDividerStyle.dots
+
+VStack {
+    Picker(SplitDividerStyle.allCases, selection: $style).kind(.segmented)
+    SplitView(.horizontal) {
+        Text("Folders").minimumWidth(80)
+        Text("Messages")
+    }
+    .dividerStyle(style)
+    .dividerThickness(10)
+    .height(120)
+}
+.spacing(12)
+```
+
+Each lights in the accent under the pointer and while it is dragged. Dots and a capsule show only then, so where the
+split is not plain to see keep the line. A finger needs more than a mouse: 10 or more on a phone or a tablet.
+
+A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it stands over the style.
+
+## Its members
+
 Worn by: [SplitView](../SplitView.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/DividedElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `dividerThickness` | property | `Double` | stateUI |
-| `dividerStyle` | property | `SplitDividerStyle` | stateUI |
+| `dividerThickness` | `.dividerThickness(_:)` | `Double` | The room each divider takes between neighboring panels, in logical units; the element's own default unless set. |
+| `dividerStyle` | `.dividerStyle(_:)` | `SplitDividerStyle`: `.capsule`, `.dots`, `.line` | The standard look drawn inside each divider where the element gives no drawing of its own; the platform's line unless set. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

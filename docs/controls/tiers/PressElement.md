@@ -15,13 +15,49 @@ Text("Inbox")
     }
 ```
 
+## While it is held
+
+`.onPressed` runs as the press begins and `.onReleased` as it ends, wherever the pointer ends up. They are for what
+lasts as long as the press: a recording, a preview, a value to save once the hand lets go.
+
+```swift
+@State var level = 0.5
+@State var saved = 0.5
+@State var recording = false
+@State var takes = 0
+
+VStack {
+    Button(recording ? "Recording" : "Hold to record, \(takes) so far") { takes += 1 }
+        .onPressed { recording = true }
+        .onReleased { recording = false }
+    Slider($level)
+        .onReleased { saved = level }
+    Text("Saved \(saved)")
+}
+.spacing(8)
+```
+
+A command belongs in the button's action, which runs only when the press ends on the button: the user who slides
+away has changed their mind. How it looks while held is `.controlState(.pressed)`, with no handler:
+`.controlState(.pressed) { $0.opacity(0.7) }`. A press held for its own meaning, on any view, is `.onLongPressed`
+([long press](../../interface/gestures.md#long-press)).
+
+## Where platforms differ
+
+- GNOME and Windows do not tell that a slider is held: save in `.onValueChanged`, or follow the state there.
+- A button on a page's bar tells of its press on the Web alone.
+
+## Its members
+
 Worn by: [Button](../Button.md) · [Slider](../Slider.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PressElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `onPressed` (`pressed`) | event |  | native |
-| `onReleased` (`released`) | event |  | native |
+| `pressed` | `.onPressed` |  | A press began on it: a finger, a pen or a mouse button went down. |
+| `released` | `.onReleased` |  | The press ended, wherever the pointer ended up. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

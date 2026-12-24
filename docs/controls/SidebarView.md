@@ -19,6 +19,92 @@ struct MainPage: View {
 }
 ```
 
+## Two pages
+
+A list of places beside the page they open. In a wide window both stand side by side; in a narrow one, and on a phone, the
+sidebar slides over the detail.
+
+```swift
+struct Folders: View {
+    @State private var folder = "Inbox"
+    @State private var shown = true
+    @State private var overlays = false
+
+    var body: some View {
+        SidebarView {
+            ItemsView(["Inbox", "Archive", "Trash"]) { Text($0).padding(12) }
+                .onItemActivated { name in
+                    folder = name
+                    if overlays { shown = false }
+                }
+                .pageTitle("Mail")
+        } detail: {
+            Text("Nothing in \(folder)").pageTitle(folder)
+        }
+        .showsSidebar($shown)
+        .sidebarOverlays(into: $overlays)
+    }
+}
+```
+
+`.sidebarOverlays(into:)` is the platform's word of whether the sidebar lies over the detail now, so a choice closes it on
+a phone and leaves it beside the page on a desktop. Without `.showsSidebar` the platform shows and hides it itself.
+
+A window that starts with room for both opens the sidebar and writes true into the binding, whatever the state began
+with. An iPad alone starts as the state says.
+
+## Further pages
+
+A stack goes into the detail, and a choice in the sidebar starts it anew:
+
+```swift
+struct Library: View {
+    @State private var shelf = "Books"
+    @State private var path: [Int] = []
+
+    var body: some View {
+        SidebarView {
+            VStack {
+                ForEach(["Books", "Films"]) { name in
+                    Button(name) {
+                        shelf = name
+                        path = []
+                    }
+                }
+            }
+            .pageTitle("Library")
+        } detail: {
+            NavigationStack($path) {
+                Button("Open the first") { path.append(1) }
+                    .pageTitle(shelf)
+            } destination: { number in
+                Text("\(shelf) \(number)").pageTitle("\(shelf) \(number)")
+            }
+        }
+    }
+}
+```
+
+It stands as the root of a window or of a sheet, nowhere further in. Its pages name themselves: a title written on the
+`SidebarView` says nothing.
+
+## Its bar and its ground
+
+An item of `.toolbar` stands over the detail, or over the sidebar with `.placement(.sidebar)`; `.hidesWithSidebar(true)`
+takes it away with the sidebar. `.showsSidebarToggle(false)` removes the platform's button: the sidebar then shows and
+hides by its state, and by an edge swipe on an iPhone and an iPad, and `.showsSidebarToggle(path.isEmpty)` keeps the
+button to the first page of the detail's stack. `.sidebarBackground` and
+`.sidebarOverlayBackground` say what the sidebar is made of beside the detail and over it.
+
+Two panels with a divider the user drags, anywhere on a page, are a [SplitView](SplitView.md).
+
+## Where platforms differ
+
+- A Mac hides the sidebar where the window is too narrow for both; it never lies over the detail.
+- Android and GNOME blur nothing: a blur shows its color.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [BarElement](tiers/BarElement.md) · [OpenedLinkElement](tiers/OpenedLinkElement.md) · [WindowCloseElement](tiers/WindowCloseElement.md)
@@ -52,6 +138,19 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/SidebarViewContract.swift`.
 
 ## SidebarView's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `showsSidebar` | `.showsSidebar(_:)` | `Bool` | Whether the sidebar is showing. |
+| `showsSidebarToggle` | `.showsSidebarToggle(_:)` | `Bool` | Whether the sidebar view's bar offers the user its toggle, showing and hiding the sidebar; offered where unwritten. |
+| `showsSidebarChanged` | `.showsSidebar(_:)` | `Bool` | The user showed or hid the sidebar, to the value it carries. |
+| `sidebarBackground` | `.sidebarBackground(_:)` | `Material` | What the sidebar stands on beside the detail; unwritten, the platform's own there. |
+| `sidebarOverlayBackground` | `.sidebarOverlayBackground(_:)` | `Material` | What the sidebar stands on while it slides over the detail; unwritten, the window's background laid over the platform's own surface there. |
+| `sidebarOverlays` | `.sidebarOverlays(into:)` | `Bool` | Whether the sidebar lies over the detail rather than beside it, as the platform places it for the room: the host writes it. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

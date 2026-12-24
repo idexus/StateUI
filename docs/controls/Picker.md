@@ -43,13 +43,8 @@ shows as nothing selected, and the state keeps it.
 
 ## What each value shows
 
-The closure after the selection, `label:`, is handed a value and says how it shows. It answers one of two, the same
-for the whole list:
-
-| It answers | The value shows | Write it for |
-| --- | --- | --- |
-| a `String` | those words | a list of words; left out, each value's description |
-| a `Label` | its picture beside its words, or its words alone for `icon: nil` | values with pictures, or words from a state |
+The closure after the selection, `label:`, is handed a value and says how it shows: a `String` for words alone, or a
+[Label](Label.md) for words with a picture, one of the two for the whole list. Left out, each value shows its description.
 
 ```swift
 enum Place: CaseIterable { case home, search, anywhere }
@@ -59,70 +54,22 @@ enum Place: CaseIterable { case home, search, anywhere }
 Picker(Place.allCases, selection: $place) { place in
     switch place {
     case .home: Label("Home", icon: .home)
-    case .search: Label("Search", icon: "magnifier.png")
+    case .search: Label("Search", icon: .search)
     case .anywhere: Label("Anywhere", icon: nil)
     }
-}
-```
-
-A `switch`, an `if/else` and a function by its name work alike. A value left without an answer, a `String` among
-labels, and another view do not compile. A model whose picture is optional gives it as it is:
-
-```swift
-enum Shelf: CaseIterable {
-    case books, films
-
-    var icon: ImageSource? {
-        switch self {
-        case .books: .star
-        case .films: nil
-        }
-    }
-}
-
-@State var shelf = Shelf.books
-
-Picker(Shelf.allCases, selection: $shelf) { Label("\($0)", icon: $0.icon) }
-```
-
-The picker takes the words and the picture and shows them its own way: a font, a color or a size written on the
-label is left out, and the log says so. Words from a state, `Label($name, icon: .person)` or
-`Label($name, icon: nil)`, follow it.
-
-The picture stands where the platform's control puts one in that form: over a tab's words on a phone, before the
-words everywhere else. `.iconSide(_:)` on the label asks for another side, held wherever the control lets an
-application choose it:
-
-```swift
-enum Step: CaseIterable { case back, forward }
-
-@State var step = Step.back
-
-Picker(Step.allCases, selection: $step) { step in
-    Label("\(step)", icon: step == .back ? .back : .forward).iconSide(.end)
-}
-.kind(.radio)
-```
-
-`.shows(_:)` asks for one of the two. Words out of sight still name the value to a screen reader, and a value with no
-picture shows its words whatever is asked for:
-
-```swift
-enum Side: CaseIterable { case back, forward }
-
-@State var side = Side.back
-
-Picker(Side.allCases, selection: $side) { side in
-    Label("\(side)", icon: side == .back ? .back : .forward)
 }
 .kind(.segmented)
 .shows(.iconOnly)
 ```
 
+`.shows(_:)` asks for the picture or the words alone; words out of sight still name the value to a screen reader, and a
+value with no picture shows its words. The picture stands where the platform's control puts it, or on the side
+`.iconSide(.end)` on the label asks for. Words from a state, `Label($name, icon: .person)`, follow it. A font or a color
+written on the label is left out: the picker dresses its words itself.
+
 ## The form
 
-`.kind(_:)` says how the values are offered. The values, the selection and the events are the same in each, so the
-form can change without the rest:
+`.kind(_:)` says how the values are offered. The values, the selection and the events are the same in each:
 
 | Kind | Looks as | Choose it for |
 | --- | --- | --- |
@@ -140,12 +87,11 @@ VStack {
     Picker(Size.allCases, selection: $size) { $0.rawValue }
     Picker(Size.allCases, selection: $size) { $0.rawValue }.kind(.segmented)
     Picker(Size.allCases, selection: $size) { $0.rawValue }.kind(.radio)
-    Picker(Size.allCases, selection: $size) { $0.rawValue }.kind(.tabBar)
 }
 .spacing(16)
 ```
 
-Every form stands in any layout. Several pickers of one state follow one another. Another kind makes the control anew, as each is another control.
+Several pickers of one state follow one another. Another kind makes the control anew, as each is another control.
 
 ## A bar of tabs over a page
 
@@ -172,29 +118,14 @@ struct Library: View {
 }
 ```
 
-On an iPhone and a Mac it floats on the system's glass, elsewhere on the platform's ground of what floats. It selects
-a value and shows no page of its own: the page around it reads the state. Where each tab is a page, kept as the user
-left it and with a navigation of its own, the arrangement is a [TabView](TabView.md).
+It selects a value and shows no page of its own: the page around it reads the state. Where each tab is a page, kept as
+the user left it and with a navigation of its own, the arrangement is a [TabView](TabView.md).
 
 ## Hearing the user
 
 The state is written before `.onSelectionChanged` runs, so its handler reads the value there. It hears the user's
-choice alone: a write of the application's, and a choice of the value already selected, are heard by none.
-
-```swift
-@State var size = "Medium"
-@State var limited = true
-@State var changes = 0
-
-Picker(["Small", "Medium", "Large"], selection: $size)
-    .onSelectionChanged {
-        if limited, size == "Large" { size = "Medium" }
-        changes += 1
-    }
-```
-
-A handler that puts another value back is followed at once. One that awaits says with `policy:` what a choice does
-while an earlier one is still handled:
+choice alone: a write of the application's, and a choice of the value already selected, are heard by none. One that
+awaits says with `policy:` what a choice does while an earlier one is still handled:
 
 ```swift
 @State var city = "Warsaw"
@@ -209,6 +140,9 @@ VStack {
     Text(forecast)
 }
 ```
+
+A handler that puts another value back is followed at once. Of two equal values the first is the one shown, and choosing the
+other says nothing.
 
 ## Opening the list
 
@@ -235,13 +169,11 @@ struct SizeField: View {
 }
 ```
 
-Segments, radio buttons and tabs have no list: `.isOpen` asks nothing of them.
-
 ## In a menu and on a bar
 
 The same `Picker` stands in a menu, where its values are a group of entries with the selected one checked, and on a
 bar, where it is a button showing the selected value and opening the list. Its form and its look are the menu's and
-the bar's there, and Android's and GNOME's menus show words alone:
+the bar's there:
 
 ```swift
 enum Order: String, CaseIterable { case name = "Name", date = "Date" }
@@ -253,7 +185,6 @@ struct Files: View {
         Text("Sorted by \(order.rawValue)")
             .toolbar {
                 Picker(Order.allCases, selection: $order) { $0.rawValue }
-                    .accessibilityLabel("Sort by")
             }
             .contextMenu {
                 Picker(Order.allCases, selection: $order) { $0.rawValue }
@@ -264,27 +195,22 @@ struct Files: View {
 
 ## Its look and its name
 
-A picker draws the platform's control. `.tint`, `.textColor`, `.font` and `.textAlignment` dress it where the
-platform's control takes them, and `.isEnabled(false)` turns it off. A style dresses every picker, or every picker of
-one kind:
+`.tint`, `.textColor`, `.font` and `.textAlignment` dress it where the platform's control takes them, and
+`.isEnabled(false)` turns it off. A style dresses every picker, or every picker of one kind:
 
 ```swift
 @MainActor
 enum FormStyles {
     static var sheet: StyleSheet {
         StyleSheet {
-            Style<Picker>()
-                .font(.size(15))
-
-            Style<Picker>(kind: .segmented)
-                .tint(.cornflowerBlue)
+            Style<Picker>().tint(.steelBlue)
+            Style<Picker>(kind: .segmented).font(.weight(.semibold))
         }
     }
 }
 ```
 
-A picker carries no caption of its own. Words beside it say what it chooses, and `.accessibilityLabel` says it to a
-screen reader:
+A picker beside words of its own says nothing of them to a screen reader. Name it:
 
 ```swift
 @State var size = "Medium"
@@ -304,11 +230,10 @@ HStack {
 - The control places the picture itself, whatever side the label asks for, in a segment and a tab of Apple's and of
   Windows'. A Mac's field is one line tall, so a picture asked over its words or under them stands before them.
 - Android has no segmented control: `.segmented` is a row of radio buttons, one under another where the row does not
-  fit. An application can open the list there and only the user closes it. A menu there shows words alone.
-- GNOME's menus show words alone too. GTK's field has no words for nothing selected, takes no tint, and says nothing of its list opening and closing.
+  fit. An application can open the list there and only the user closes it.
+- Android's and GNOME's menus show words alone. GTK's field has no words for nothing selected, takes no tint, and says
+  nothing of its list opening and closing.
 - A browser's list holds words alone, opens at the user's press alone, and says nothing of either.
-
-The tables below say it member by member.
 
 ## On each host
 
@@ -333,25 +258,34 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (106)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>55 ✅ · 4 ☑️ · 41 ✓ · 3 –</td><td><code>NSPopUpButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>48 ✅ · 6 ☑️ · 43 ✓ · 6 –</td><td>pop-up <code>UIButton</code> menu</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>78 ✅ · 6 ☑️ · 11 ✓ · 6 –</td><td><code>android.widget.Spinner</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>66 ✅ · 4 ☑️ · 30 ✓ · 6 –</td><td><code>ComboBox</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>67 ✅ · 3 ☑️ · 23 ✓ · 13 –</td><td><code>GtkDropDown</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>55 ✅ · 4 ☑️ · 21 ✓ · 16 –</td><td><code>&lt;select&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (107)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 4 ☑️ · 41 ✓ · 3 – · 2 ❌</td><td><code>NSPopUpButton</code>; <code>.segmented</code> and <code>.tabBar</code>, <code>NSSegmentedControl</code>; <code>.radio</code>, <code>NSButton</code> radio buttons</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>48 ✅ · 6 ☑️ · 44 ✓ · 6 –</td><td>pop-up <code>UIButton</code> menu; <code>.segmented</code>, <code>UISegmentedControl</code>; <code>.radio</code>, a column of <code>UIButton</code>s; <code>.tabBar</code>, <code>UITabBar</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>79 ✅ · 6 ☑️ · 11 ✓ · 6 –</td><td><code>android.widget.Spinner</code>; <code>.segmented</code> and <code>.radio</code>, <code>RadioGroup</code>; <code>.tabBar</code>, custom <code>LinearLayout</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>67 ✅ · 4 ☑️ · 30 ✓ · 6 –</td><td><code>ComboBox</code>; <code>.segmented</code> and <code>.tabBar</code>, <code>SelectorBar</code>; <code>.radio</code>, <code>RadioButtons</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>68 ✅ · 3 ☑️ · 23 ✓ · 13 –</td><td><code>GtkDropDown</code>; <code>.segmented</code>, linked <code>GtkToggleButton</code>s; <code>.radio</code>, <code>GtkCheckButton</code>s; <code>.tabBar</code>, <code>AdwToggleGroup</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>56 ✅ · 4 ☑️ · 21 ✓ · 16 –</td><td><code>&lt;select&gt;</code>; <code>.segmented</code> and <code>.tabBar</code>, <code>&lt;button&gt;</code>s in a <code>radiogroup</code>; <code>.radio</code>, <code>&lt;input type=radio&gt;</code>s</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/PickerContract.swift`.
 
 ## Picker's own members
 
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `iconSides` |  | `[IconSide]`: `.automatic`, `.bottom`, `.end`, `.start`, `.top` | The side of its words each option's picture stands on, in the options' order; none where the platform puts every one where its control does. |
+| `kind` | `.kind(_:)` | `PickerKind`: `.menu`, `.radio`, `.segmented`, `.tabBar` | How the values are offered: a menu, segments, radio buttons or a bar of tabs. Another value makes the picker anew - each is another control. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
+
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>iconSides</code></td><td>property</td><td><code>[IconSide]</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td></tr>
 <tr><td colspan="9">AppKit: Over a field's words and under them: AppKit's pop-up button is one line tall. AppKit's segmented control stands a segment's picture before its words.<br>UIKit: UIKit's segment draws words or a picture, never both. UIKit's tab bar places a tab's picture itself: over its words, and before them where the bar is wide.<br>WinUI 3: WinUI's <code>SelectorBar</code> stands an item's icon before its words.<br>Web: The browser's <code>&lt;select&gt;</code> holds words alone, in its field and in its list.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>kind</code></td><td>property</td><td><code>PickerKind</code></td><td>native</td><td align="center">✅</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">UIKit: UIKit has no radio buttons: <code>.radio</code> is a column of its buttons, each marked by a filled or an empty circle.<br>Android Views: Android has no segmented control: <code>.segmented</code> is a radio group in a row, one above another where the row does not fit.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>kind</code></td><td>property</td><td><code>PickerKind</code></td><td>native</td><td align="center">❌</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: what the case waited for never came<br>UIKit: UIKit has no radio buttons: <code>.radio</code> is a column of its buttons, each marked by a filled or an empty circle.<br>Android Views: Android has no segmented control: <code>.segmented</code> is a radio group in a row, one above another where the row does not fit.</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
@@ -578,6 +512,8 @@ What one value chosen out of a list holds and reports: a picker's, and a picker'
 <tr><td colspan="9">AppKit: only through the host's own: choose on Picker: the host's action called, not the pop-up's<br>UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action<br>Web: The browser's <code>&lt;select&gt;</code> holds words alone, in its field and in its list.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>options</code></td><td>property</td><td><code>[String]</code></td><td>structure</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">UIKit: only through the host's own: read options of Picker: the options the host wrote, not the menu's</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>optionsVersion</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">❌</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: what the case waited for never came<br>UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>selectedIndex</code></td><td>property</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onSelectionChanged</code> (<code>selectedIndexChanged</code>)</td><td>event</td><td><code>Int</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>

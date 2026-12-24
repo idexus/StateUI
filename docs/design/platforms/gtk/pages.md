@@ -264,8 +264,11 @@ and the tabs' bar scrolls them across where the page is narrower than they
 are. The
 switcher's selection is the user's: the pages hear it, then the selection's
 state, and the header bar follows the selected tab whether or not the
-application renders again. Over a tab that is a stack the stack's bar is the
-one (the host layer's `showsTheStacksBar`): the tabbed view's frame shows no
+application renders again. Tabs in a tab stand their bar under the outer tabs'
+one, in the same frame (`GTKPageChrome.tabRows`, the outermost first), and a
+page hiding its header bar hides the header alone: the tabs are the way to the
+other pages, and its foot is its own. Over a tab that holds a stack the stack's bar is the
+one: the tabbed view's frame shows no
 header bar - hidden at once with the tab's page, as it comes back at once
 for another tab; libadwaita's reveal, which a page hiding its own bar keeps,
 slid it and jumped the page by the bar's height - and the switcher - with a

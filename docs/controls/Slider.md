@@ -12,6 +12,87 @@ Slider($volume)
     .maximum(100)
 ```
 
+## The value and its ends
+
+A slider moves a `Double` between two ends, 0 and 1 unless said:
+
+```swift
+@State var volume = 40.0
+
+VStack {
+    Slider($volume)
+        .minimum(0)
+        .maximum(100)
+        .accessibilityLabel("Volume")
+    Text("\(Int(volume)) %")
+}
+```
+
+Given a plain value, `Slider(0.4)`, it shows that value and keeps nothing of the user's. Whole steps are the
+application's: keep the slider's own value and round what you show, or use a [Stepper](Stepper.md) for a small number.
+
+```swift
+@State var raw = 3.0
+
+VStack {
+    Slider($raw).minimum(1).maximum(5)
+    Text("\(Int(raw.rounded())) of 5")
+}
+```
+
+## Driving something with it
+
+Hand the same state to what should follow. The host moves both, and no body is built again:
+
+```swift
+@State var turn = 0.0
+
+VStack {
+    Rectangle()
+        .fill(.cornflowerBlue)
+        .width(80)
+        .height(80)
+        .rotation($turn)
+    Slider($turn).maximum(360)
+}
+.spacing(24)
+```
+
+## Hearing the user
+
+`.onValueChanged` hears each step of the drag, and nothing the application writes. `.onPressed` and `.onReleased` say
+when the user takes the thumb and lets it go, the moment to save:
+
+```swift
+@State var level = 0.5
+@State var saved = 0.5
+
+Slider($level)
+    .onReleased { saved = level }
+```
+
+## Moving it from the application
+
+Writing the state sends the thumb there. `motionChannel` moves it with a motion of its own:
+
+```swift
+@State var level = 0.2
+
+VStack {
+    Slider($level)
+    Button("Full") {
+        try $level.motionChannel?.move(to: 1, .eased(.milliseconds(400)))
+    }
+}
+```
+
+## Where platforms differ
+
+- GNOME's slider and Windows' say nothing of being held, so `.onPressed` and `.onReleased` are not heard there: save in
+  `.onValueChanged`, or from the state.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [RangeElement](tiers/RangeElement.md) · [HoverElement](tiers/HoverElement.md) · [PressElement](tiers/PressElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md)

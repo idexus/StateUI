@@ -501,7 +501,8 @@ described, and a choice landing on the selection before the picker's own
 handlers hear it. The hosts make a row of each option and check the selected
 one; two pickers are two groups, a `Separator` between them where the author
 wants a line, and a submenu holding a choice is a `Menu` holding the picker.
-The group hands the hosts its options' version too (`optionsVersion`), the
+The group hands the hosts its options' version too, as the picker itself does
+(`ChoiceElementContract.optionsVersion`), the
 number its values raise as they move whatever their captions say ([a number
 raised as a value moves](../core/identity-and-diffing.md#a-number-raised-as-a-value-moves)):
 a row chosen from a menu made under another version stands for nothing. The

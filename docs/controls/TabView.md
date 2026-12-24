@@ -18,6 +18,76 @@ struct Tab: View {
 TabView(["Today", "Archive"]) { name in Tab(name: name) }.selection($shown)
 ```
 
+## A page for each tab
+
+The tabs are your own values, and a closure gives each its page. The page says its tab's words and picture:
+
+```swift
+enum Place: CaseIterable { case notes, search }
+
+struct Main: View {
+    @State private var place = Place.notes
+
+    var body: some View {
+        TabView(Place.allCases) { place in
+            switch place {
+            case .notes:
+                Text("Notes").pageTitle("Notes").pageIcon(.home)
+            case .search:
+                Text("Search").pageTitle("Search").pageIcon(.search)
+            }
+        }
+        .selection($place)
+    }
+}
+```
+
+Writing `place` shows another tab; the user's choice writes it, and `.onSelectionChanged` hears that alone. Each page is
+kept as the user left it.
+
+## A stack in each tab
+
+Give each tab a path of its own, so going forward in one leaves the others where they were:
+
+```swift
+struct Mail: View {
+    enum Box: CaseIterable { case inbox, sent }
+
+    @State private var inbox: [Int] = []
+    @State private var sent: [Int] = []
+
+    var body: some View {
+        TabView(Box.allCases) { box in
+            let path = box == .inbox ? $inbox : $sent
+            NavigationStack(path) {
+                Button("Open the first") { path.wrappedValue.append(1) }
+                    .pageTitle(box == .inbox ? "Inbox" : "Sent")
+            } destination: { number in
+                Text("Message \(number)").pageTitle("Message \(number)")
+            }
+            .pageTitle(box == .inbox ? "Inbox" : "Sent")
+            .pageIcon(box == .inbox ? .mail : .share)
+        }
+    }
+}
+```
+
+A page in a tab with no stack has a bar of its own while it has an action or a search to show.
+
+## Tabs that change
+
+The list may come from a state. A tab is known by its value, not its place: moved, it stays the one shown; when the one
+shown goes, another shows and the selection follows it.
+
+A bar of tabs that only switches what one page shows is a [Picker](Picker.md) of the kind `.tabBar`.
+
+## Where platforms differ
+
+- A Mac shows the tabs in a row under the window's toolbar, an iPad at the top, a phone at the foot.
+- An iPhone shows five tabs; from the sixth on they stand in the system's More list.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [BarElement](tiers/BarElement.md) · [PageElement](tiers/PageElement.md) · [OpenedLinkElement](tiers/OpenedLinkElement.md) · [WindowCloseElement](tiers/WindowCloseElement.md)
@@ -44,13 +114,23 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>10 ✅ · 1 ✓ · 2 –</td><td><code>UITabBarController</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>8 ✅ · 2 ☑️ · 1 ✓ · 2 –</td><td>custom <code>ViewGroup</code> + <code>LinearLayout</code> tab row</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>9 ✅ · 1 ☑️ · 1 ✓ · 2 –</td><td>custom <code>Panel</code> under a <code>SelectorBar</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>7 ✅ · 1 ☑️ · 1 ✓ · 3 –</td><td><code>GtkStack</code> + <code>GtkStackSwitcher</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>7 ✅ · 1 ☑️ · 1 ✓ · 3 –</td><td><code>GtkStack</code> under an <code>AdwToggleGroup</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>11 ✅ · 1 ☑️ · 1 ✓</td><td>ARIA <code>tablist</code> of <code>&lt;button&gt;</code> tabs</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/TabViewContract.swift`.
 
 ## TabView's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `selectedTab` | `.selection(_:)` | `Int` | Which tab is showing, counted from zero; -1 where the selection names a tab that is not there. |
+| `selectedTabChanged` | `.onSelectionChanged` | `Int` | The user selected another tab, the one it carries. |
+| `tabShownInstead` |  | `Int` | The tab the view shows instead of the one the selection named, which is not there: the selection follows it, and the user chose nothing. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

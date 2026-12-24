@@ -13,6 +13,61 @@ Text {
     }
 ```
 
+## A run
+
+A span is one run of a [Text](Text.md) with a look of its own. It is no view: it stands in a text's closure and nowhere
+else, and takes a font, a color, a ground, `letterSpacing` and `textDecorations`.
+
+```swift
+Text {
+    TextSpan("Now ")
+    TextSpan("15 €").font(.weight(.bold)).textColor(.firebrick)
+    TextSpan(" was 20 €").textDecorations(.strikethrough)
+}
+```
+
+What the text says applies to every run, and a run's own word stands over it:
+
+```swift
+Text {
+    TextSpan("Press ")
+    TextSpan("Save").font(.monospaced)
+    TextSpan(" to keep the changes")
+}
+.font(.size(15))
+.textColor(.gray)
+```
+
+## From a state, from data
+
+A run's words may come from a state, and a write changes that run alone. Runs made of a list go in as an array:
+
+```swift
+struct Token {
+    let text: String
+    let isKeyword: Bool
+}
+
+@State var count = "3"
+let tokens = [Token(text: "let ", isKeyword: true), Token(text: "total", isKeyword: false)]
+
+VStack {
+    Text {
+        TextSpan("Unread: ")
+        TextSpan($count).font(.weight(.semibold))
+    }
+    Text {
+        tokens.map { TextSpan($0.text).textColor($0.isKeyword ? .purple : .black) }
+    }
+}
+```
+
+## Where platforms differ
+
+- Android spaces the letters of a whole text, never of one run.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [TextualElement](tiers/TextualElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [LetterSpacingElement](tiers/LetterSpacingElement.md) · [TextDecorationsElement](tiers/TextDecorationsElement.md)

@@ -10,6 +10,40 @@ Polyline([Point(x: 0, y: 30), Point(x: 20, y: 5), Point(x: 40, y: 25), Point(x: 
     .lineWidth(2)
 ```
 
+## A line through points
+
+An open outline: a chart, a trail, a signature. It takes a list of points in units of its own room, worked out from data:
+
+```swift
+struct Chart: View {
+    @State private var readings = [12.0, 30, 22, 48, 41, 60]
+
+    private var points: [Point] {
+        readings.indices.map { index in
+            Point(x: Double(index) * 40, y: 70 - readings[index])
+        }
+    }
+
+    var body: some View {
+        VStack {
+            Polyline(points)
+                .stroke(.cornflowerBlue)
+                .lineWidth(3)
+                .lineJoin(.round)
+                .lineCap(.round)
+                .height(80)
+            Button("Next reading") { readings = Array(readings.dropFirst()) + [Double(readings.count * 9)] }
+        }
+        .spacing(12)
+    }
+}
+```
+
+`.lineJoin` says how two parts meet - `.miter`, `.round`, `.bevel` - and `.lineCap` how the ends stop. Closed, the same
+points are a [Polygon](Polygon.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [FilledShape](tiers/FilledShape.md) · [CorneredShape](tiers/CorneredShape.md) · [PointsShape](tiers/PointsShape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)

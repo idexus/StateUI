@@ -22,6 +22,81 @@ struct MainPage: View {
 }
 ```
 
+## The window a view is in
+
+A window is declared in a [Scene](Scene.md); a view in it reads its session and writes to it:
+
+```swift
+struct Editor: View {
+    @Environment(\.window) private var window
+    @State private var text = ""
+
+    var body: some View {
+        TextEditor($text)
+            .pageTitle("Draft")
+            .onCreated {
+                window.width = 900
+                window.height = 640
+                window.minimumWidth = 480
+            }
+            .onChanged(window.phase) { _, phase in
+                if phase == .background { print("save the draft") }
+            }
+    }
+}
+```
+
+| Of the window | Is |
+| --- | --- |
+| `title` | its name while the page shown has none |
+| `x`, `y`, `width`, `height` | where it stands and how large; nil leaves it to the user and the platform |
+| `minimumWidth` … `maximumHeight` | how far the user may size it |
+| `background` | what it is made of behind its pages: a color, a blur of the desktop |
+| `phase` | `.active` in use, `.inactive` in sight, `.background` out of sight: save there |
+| `close()` | closes it |
+
+`width` and `height` are the room for the content, without the title bar and the toolbar. Each value is a request of
+its own: writing one leaves the others as the user has them, and `nil` gives it back to the user and the platform. An
+equal minimum and maximum make a size that cannot be changed; a minimum wins over a smaller maximum. A maximum bounds
+maximizing too, and a Mac's window that has one takes no full screen.
+
+| Request | Honored on |
+| --- | --- |
+| `width`, `height`, `minimumWidth`, `minimumHeight` | Mac, Windows, GNOME |
+| `x`, `y`, `maximumWidth`, `maximumHeight`, `isMaximizable`, `isMinimizable` | Mac, Windows |
+
+`x` and `y` count from the top left corner of the screen's work area. A background can differ by theme: in
+`Material(light: nil, dark: .blur(.thick))` the nil half keeps the platform's own window.
+
+## Asking before it closes
+
+The page answers whether its window may close:
+
+```swift
+struct Draft: View {
+    @Environment(\.window) private var window
+    @State private var text = ""
+    @State private var saved = ""
+
+    var body: some View {
+        TextEditor($text)
+            .onWindowCloseRequested {
+                guard text != saved else { return true }
+                return try await window.confirm("Discard the changes?", accept: "Discard", cancel: "Keep editing")
+            }
+    }
+}
+```
+
+## Where platforms differ
+
+- A place and a size are a desktop's: iPadOS, Android and a browser size their windows themselves, and GNOME places them.
+- An iPad's window swiped away and a browser's tab close without asking. Keep what must survive in
+  `@State(sceneKey:)`.
+- The desktop shows through a window's blur on a Mac and on Windows; elsewhere the blur shows its color.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [BackgroundElement](tiers/BackgroundElement.md) · [SessionElement](tiers/SessionElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -55,6 +130,32 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/WindowContract.swift`.
 
 ## Window's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `closeRequested` | `.onWindowCloseRequested(_:)` on a view of its page |  | The window's user asks to close it - its close button, the system's Back - while a page of it is asked first: the window stays, and closes once its pages agree. |
+| `created` |  |  | The platform made the window. |
+| `destroying` |  |  | The window is going. |
+| `floatsOnTop` | `.floatsOnTop(_:)` | `Bool` | Whether the window floats above the application's other windows. |
+| `height` | `window.height` | `Double` | How tall the window is, in device units. |
+| `hidesWhenInactive` | `.hidesWhenInactive(_:)` | `Bool` | Whether the window hides while another scene of the application is in front. |
+| `isMaximizable` | `window.isMaximizable` | `Bool` | Whether the user can make the window fill the screen. |
+| `isMinimizable` | `window.isMinimizable` | `Bool` | Whether the user can put the window away. |
+| `keyboardVisibilityChanged` | `window.isOnScreenKeyboardVisible` | `Bool` | Whether a docked on-screen keyboard covers part of the window after a change. |
+| `maximumHeight` | `window.maximumHeight` | `Double` | The most height the window takes, in device units. |
+| `maximumWidth` | `window.maximumWidth` | `Double` | The most width the window takes, in device units. |
+| `minimumHeight` | `window.minimumHeight` | `Double` | The least height the window takes, in device units. |
+| `minimumWidth` | `window.minimumWidth` | `Double` | The least width the window takes, in device units. |
+| `title` | `window.title` | `String` | The window's title. |
+| `width` | `window.width` | `Double` | How wide the window is, in device units. |
+| `windowKind` |  | `Name` | What kind of window it is - the kind a scene declares it under. |
+| `windowValue` |  | `String` | The value a window of the kind was opened for, written down with it. |
+| `x` | `window.x` | `Double` | Where the window stands across the screen, in device units. |
+| `y` | `window.y` | `Double` | Where the window stands down the screen, in device units. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

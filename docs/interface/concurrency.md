@@ -1,81 +1,165 @@
 # Concurrency
 
-StateUI handlers may suspend without leaving the platform UI thread. That
-thread is Swift's `MainActor` on every platform: on Apple it is the main queue
-UIKit and AppKit drain, and on Android, Windows, Linux and the Web StateUI
-makes it a queue the host drains on its UI thread. Application code uses
-ordinary Swift concurrency while the host remains the owner of its native
-event loop.
+Every handler of yours runs on the UI thread, which is Swift's `MainActor` on
+every platform. It may `await` without leaving it, and it says what happens when
+its event comes again meanwhile.
 
-## Handler isolation
+| You want | Write |
+| --- | --- |
+| an action that is over at once | `Button("Add") { count += 1 }` |
+| an action that waits: a request, a file, a question | `Button("Load", policy: .ignoreWhileRunning) { try await … }` |
+| only the newest of many to count: a search | [`policy: .cancelPrevious`](#when-the-event-comes-again) |
+| two buttons that never work at once | [one `Gate`](#one-gate-for-several) |
+| work a model starts: an autosave | [`Task(gate:)`](#work-started-from-code) |
+| work that goes on after its page closed | [`Task.detached`](#work-that-outlives-its-element) |
+| arithmetic long enough to stop the screen | [`Task.detached { … }.value`](#work-off-the-ui-thread) |
+| a state written by another thread | [`$state.post(…)`](../concepts/state-and-reactivity.md#writes-from-other-threads) |
+| a pause; something every second | [`Task.sleep`; a `Ticker`](#sleeping-and-ticking) |
 
-Every StateUI event, change, lifetime, ticker, and host-event handler runs on
-`MainActor`. It can read and write state directly and may call an asynchronous
-function; an event, change or host-event handler that does names a policy,
-which says what happens when its event comes again while it is still running.
-Such a handler is an `EventHandler`, or a `ValueEventHandler` where its event
-carries values, one parameter each:
+## Event handlers
+
+A handler with no `await` runs whole inside its event. Several handlers of one
+event run in the order they are written, and a control's own state holds the
+new value before the first of them starts
+([hearing the user](controls-and-input.md#who-hears-a-change)). A
+write of the application's own raises no user event.
+
+A handler may throw. An error nobody catches is told in the log and ends that
+run alone; the application goes on. Catch one where the user should see it:
 
 ```swift
-@State var status = "Idle"
+struct Forecast: View {
+    @Environment(\.application) private var application
+    @State private var words = "Not asked yet"
 
-Button("Load", policy: .ignoreWhileRunning) {
-    status = "Loading"
-    try await Task.sleep(for: .milliseconds(100))
-    status = "Ready"
+    var body: some View {
+        VStack {
+            Button("Ask", policy: .ignoreWhileRunning, action: ask)
+            Text(words)
+        }
+    }
+
+    private func ask() async throws {
+        words = "Asking"
+        do {
+            words = try await application.send(HTTPRequest("https://example.com/forecast")).text
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            words = "No answer. Try again."
+        }
+    }
 }
 ```
 
-A handler without an `await` completes during the event dispatch that started
-it. After a suspension, continuation requires a later turn of the platform UI
-loop. The host wakes for MainActor's jobs even when the awaited work was not a
-host action, so `Task.sleep`, task values, streams and continuations resume
-promptly, and a post made on another thread lands promptly.
+`CancellationError` goes on being thrown: it says the run is no longer wanted,
+and ends it quietly.
 
-An uncaught error of a run still wanted is reported through the active host;
-a superseded run's is refused with the rest of what it asks of the host. Use
-`do` and `catch` only when the application can recover or present a more
-useful state.
+A view of yours that takes an action takes an `EventHandler`, or a
+`ValueEventHandler` where the action is handed values:
+
+```swift
+struct ConfirmButton: View {
+    let words: String
+    let action: EventHandler
+
+    var body: some View {
+        Button(words, policy: .ignoreWhileRunning, action: action)
+            .role(.primary)
+    }
+}
+```
 
 ## When the event comes again
 
-A handler that awaits can still be running when an event comes again - a
-second click on Save, a newer search query, another drop. It passes through a
-gate, whose policy says what happens then; there is no default, and a handler
-that awaits without one does not compile:
+A handler that awaits can still be running when its event comes again: a second
+click on Save, a newer query. No default suits a save, a search and a counter
+alike, so the handler says it. **An awaiting handler with no policy does not
+compile**, and the compiler then says that an `async` function was passed where
+none is expected.
 
-| Policy | The event that comes while a run is under way |
-| --- | --- |
-| `.ignoreWhileRunning` | is let go - a save, an order, a dialog |
-| `.cancelPrevious` | cancels the run under way and starts its own - a search, a movement to a new place |
-| `.waitForPrevious` | waits, and runs after the runs before it, in the order they came |
-| `.runConcurrently` | starts a run beside the ones under way |
+| Policy | The event that comes while a run is under way | For |
+| --- | --- | --- |
+| `.ignoreWhileRunning` | is let go | a save, an order, a dialog |
+| `.cancelPrevious` | cancels that run and starts its own | a search, a movement to a new place |
+| `.waitForPrevious` | waits its turn, in the order they came | messages sent one by one |
+| `.runConcurrently` | runs beside it | downloads that do not touch each other |
+
+It is written `policy:`, after the event's own arguments:
 
 ```swift
-@State var query = ""
-@State var results: [String] = []
+struct Search: View {
+    @State private var query = ""
+    @State private var results: [String] = []
 
-TextField($query)
-    .onChanged(query, policy: .cancelPrevious) {
-        try await Task.sleep(for: .milliseconds(250))
-        results = ["\(query) 1", "\(query) 2"]
+    var body: some View {
+        VStack {
+            SearchField($query)
+                .onTextChanged(policy: .cancelPrevious) { words in
+                    try await Task.sleep(for: .milliseconds(250))
+                    results = words.isEmpty ? [] : ["\(words) 1", "\(words) 2"]
+                }
+            Text(results.joined(separator: ", "))
+        }
     }
+}
 ```
 
-The policy is written `policy:` after the event's own
-arguments - `.onChanged(query, policy: .cancelPrevious)` - and after a button's
-words, `Button("Load", policy: .ignoreWhileRunning) { … }`. A policy gives the
-handler a gate of its own: two buttons written with `.ignoreWhileRunning` never
-hold each other back. Where several actions touch one thing - a save and a
-delete of one document - they pass through one `Gate`, kept in a state or a
-model and given as `policy: .through(gate)`, and its `isBusy` says whether a run is under way
-through it. This is a read-only fact; starting and completing work update it:
+Each letter cancels the run of the one before it, so a search starts only after
+a quarter of a second with no typing.
+
+`.onCreated` and `.onDestroying` come once and take no policy, even when they
+await.
+
+### A run no longer wanted
+
+A run ends when a later event cancels it or its view leaves the page. From then
+on it changes nothing: its writes, movements and questions are refused, so a
+slow old answer never covers a new one and a page already left never navigates.
+What it awaits from the platform throws `CancellationError` at once, and a
+request is cancelled. The log says each refusal once:
+
+```text
+[SUPERSEDED_RUN] a write of `results` came from a run that a later event, its
+task's cancellation or its element leaving superseded; it was refused. …
+```
+
+A `Task { }` the run started is refused with it. One started with `Task(gate:)`
+or `Task.detached` is not.
+
+### A value read before an `await`
+
+While a handler waits, others run, and may write what it read. Read the state
+again after the `await`:
+
+| Write | Not |
+| --- | --- |
+| `try await save(); count += 1` | `let old = count; try await save(); count = old + 1` |
+
+The second loses what was written meanwhile. A debug build says so in the log as
+it happens: *was written by a handler that read it before an `await`*.
+
+### One gate for several
+
+A policy gives its handler a gate of its own: two buttons with
+`.ignoreWhileRunning` never hold each other back. Where several actions touch
+one thing, they pass one `Gate`, kept in a state or a model. Its `isBusy` is a
+state to dim a control by:
 
 ```swift
 @MainActor
 final class Document {
-    func save() async {}
-    func delete() async {}
+    @State var said = "Unsaved"
+
+    func save() async throws {
+        try await Task.sleep(for: .milliseconds(200))
+        said = "Saved"
+    }
+
+    func delete() async throws {
+        try await Task.sleep(for: .milliseconds(200))
+        said = "Deleted"
+    }
 }
 
 struct DocumentActions: View {
@@ -84,38 +168,21 @@ struct DocumentActions: View {
 
     var body: some View {
         HStack {
-            Button("Save", policy: .through(busy)) { await document.save() }.isEnabled(!busy.isBusy)
-            Button("Delete", policy: .through(busy)) { await document.delete() }.isEnabled(!busy.isBusy)
+            Button("Save", policy: .through(busy)) { try await document.save() }
+            Button("Delete", policy: .through(busy)) { try await document.delete() }
+            Text(document.said)
         }
+        .isEnabled(!busy.isBusy)
     }
 }
 ```
 
-A handler that reads a state, awaits, and writes it from what it read loses
-what another wrote while it waited; a debug build says so the moment it
-happens. Read the state again after the `await`: `count += 1`, not `let old =
-count` before it and `count = old + 1` after.
-
-A run that a later event cancels, or whose element leaves the tree, changes
-nothing from then on: its task is cancelled, and its state writes, movements,
-posts and acts are refused, each refusal said once - a slower, older search
-never overwrites a newer one, and a page already left never navigates. What
-it awaits from the host ends with it: the `await` throws `CancellationError`
-at once, which ends the run quietly, and the host stops the call - a request
-is cancelled, a question not yet shown is never shown. A
-`Task { }` or a child task the run started is refused with it; one started
-with `Task(gate:)` or `Task.detached` is not. An element leaving ends its own runs
-alone: behind a shared gate, the others' runs go on. A handler without an
-`await` names no policy: it runs whole inside its event, so nothing supersedes
-it.
-`.onCreated` and `.onDestroying` name none either, as they come once.
+A view that leaves ends its own runs; the others' through the same gate go on.
 
 ### Work started from code
 
-Work a model starts from its own code - an autosave, a refresh a timer asks
-for - passes a shared gate with `Task(gate:)`, as a handler written with the
-gate would. A save the user asks for and an autosave never run at once, and
-the gate's `isBusy` covers both:
+Work a model starts itself passes a gate with `Task(gate:)`, so an autosave and
+a save the user asks for never run at once:
 
 ```swift
 @MainActor
@@ -135,26 +202,21 @@ struct DraftActions: View {
     let draft: Draft
 
     var body: some View {
-        Button("Save") { draft.save() }
+        Button("Save \(draft.saves)") { draft.save() }
             .isEnabled(!draft.saving.isBusy)
     }
 }
 ```
 
-The task is the run: awaiting its `value` waits for the work's end, cancelling
-it ends the run as a later event would - one still waiting its turn leaves the
-queue at once - and a task the gate lets go ends at once, its work not run. It belongs to the gate - not to an element, nor to the
-handler that started it - so no element leaving ends it. A task takes a
-`Gate` only: a policy alone has no element to keep its runs.
+The task belongs to the gate, not to the handler that started it, so no view
+leaving ends it. Awaiting its `value` waits for the work; cancelling it ends the
+work as a later event would. A task the gate lets go ends at once, its work not
+done.
 
 ### Work that outlives its element
 
-A superseded run changes nothing anywhere - a model the page does not own
-included - and says so, naming what it refused. Work that must outlive its
-element - a save the user asked for before the sheet closed - goes to a task
-of its own, detached from the run, which no run's end refuses. Awaited in the
-handler instead, the save would be the run's, which the sheet's leaving
-supersedes, and its write would be refused:
+A save the user asked for before a sheet closed must not end with the sheet.
+Give it a task of its own:
 
 ```swift
 @MainActor
@@ -175,127 +237,97 @@ struct DraftSheet: View {
     var body: some View {
         VStack {
             TextField($draft)
-            Button("Save") {
-                let draft = draft
-                Task.detached { await notes.save(draft) }
-                shown = false
-            }
+            Button("Save", action: save)
+                .role(.primary)
         }
+    }
+
+    private func save() {
+        let words = draft
+        Task.detached { await notes.save(words) }
+        shown = false
     }
 }
 ```
 
-## Application async functions
+Awaited in the handler instead, the save would be the sheet's run: the sheet
+leaves, the write to `saved` is refused, and the log says `SUPERSEDED_RUN`.
 
-An asynchronous helper called by a handler must inherit its caller's executor
-or state its isolation explicitly:
+## Work off the UI thread
+
+While a handler works, nothing else on screen does. Work that takes longer than
+a frame goes to another thread, and its answer comes back to the handler:
 
 ```swift
-struct OpenButton: View {
-    @Environment(\.window) private var window
-    @State private var currentDocument = ""
+struct Primes: View {
+    @State private var count = 0
 
     var body: some View {
-        Button("Open", policy: .ignoreWhileRunning) { try await loadDocument() }
-    }
-
-    @MainActor
-    func loadDocument() async throws {
-        let name = try await window.prompt(
-            "Open", message: "Document name", placeholder: "Name")
-        if let name { currentDocument = name }
-    }
-}
-```
-
-Every Swift module in an application enables
-`NonisolatedNonsendingByDefault` so an unannotated nonisolated async function
-inherits its caller's executor. The setting is per target:
-
-```swift quote
-.target(
-    name: "NotesUI",
-    dependencies: ["StateUI"],
-    swiftSettings: [
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault")
-    ]
-)
-```
-
-Keep this setting on platform-neutral application modules, native entry
-targets, and test targets. `@MainActor` names a function whose contract is
-specifically UI-isolated rather than merely caller-inheriting; a package whose
-UI code is already isolated to `@MainActor` runs unchanged.
-
-`DispatchQueue.main` runs its work on the UI thread on every native host - off
-Apple the host drains libdispatch's main queue there; the Web has none. Work
-for the UI thread still goes to `MainActor`, whose isolation the compiler
-checks.
-
-## State across tasks
-
-A `@State` is the UI thread's: it is read and written on `MainActor`, where
-application handlers are serialized and `total += 1` is one step. A task
-elsewhere cannot touch it - the compiler refuses - and posts to it instead:
-
-```swift
-@State var total = 0
-
-Button("Count", policy: .ignoreWhileRunning) {
-    let counter = $total
-    await withTaskGroup(of: Void.self) { group in
-        for _ in 0..<4 {
-            group.addTask { counter.post { value in value + 1 } }
+        VStack {
+            Button("Count", policy: .ignoreWhileRunning, action: countThem)
+            Text("\(count) primes")
         }
     }
+
+    private func countThem() async throws {
+        count = await Task.detached {
+            (2...20_000).count { number in
+                !(2..<number).contains { number % $0 == 0 }
+            }
+        }.value
+    }
 }
 ```
 
-A posted change runs in a job on `MainActor` soon after, over the value as it
-stands then, in the order posted; a value posted replaces the changes waiting
-before it, so ten thousand values posted from a loop are one write and one
-render. A post is a message even on the UI thread: nothing reads it before its
-job runs. A write or a post to an element its collection no longer has - an
-index past the end - is dropped and said once. Several states that must change
-as one invariant change together on `MainActor`: nothing runs between the
-lines of a handler until it awaits.
+Reading or writing a state on another thread does not compile. Work that says
+how far it has come posts to a state instead: `$done.post { $0 + 1 }`
+([writes from other threads](../concepts/state-and-reactivity.md#writes-from-other-threads)).
 
-A write requests a render; the renderer coalesces pending work. A task that
-reads state outside a description does not become a view reader. Read tracking
-belongs to descriptions the differ is currently building.
+An asynchronous function of yours stays on the thread that called it, because
+every target of an application turns on one setting, which `stateui new` writes
+into its manifests:
 
-## Ordering host actions
+```swift quote
+let settings: [SwiftSetting] = [
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"), .enableUpcomingFeature("MemberImportVisibility"),
+] + hosts.map { .define($0.uppercased(), .when(traits: [$0])) }
+```
 
-Host actions are asynchronous requests with typed replies. Starting several
-actions in one handler preserves the order in which they are issued, but the
-batch is not a transaction and their completions can arrive independently.
-Use `await` to express a dependency:
+Give `swiftSettings: settings` to every target you add. The second setting asks
+each file to import the modules whose members it uses.
+
+`DispatchQueue.main` runs its work on the UI thread on every native host; the Web
+has none. Write `MainActor`, whose isolation the compiler checks.
+
+## Several questions in one handler
+
+Requests are answered in their own time, so `await` is what orders them:
 
 ```swift
-@Environment(\.window) private var window
-@State private var title = "Draft"
+struct RenameButton: View {
+    @Environment(\.window) private var window
+    @State private var title = "Draft"
 
-Button("Rename and confirm", policy: .ignoreWhileRunning) {
-    guard let name = try await window.prompt(
-        "Rename", message: "New name", placeholder: "Name")
-    else { return }
+    var body: some View {
+        Button("Rename \(title)", policy: .ignoreWhileRunning, action: rename)
+    }
 
-    title = name
-    try await window.alert("Renamed", message: name)
+    private func rename() async throws {
+        guard let name = try await window.prompt("Rename", message: "New name", placeholder: "Name") else { return }
+        title = name
+        try await window.alert("Renamed", message: name)
+    }
 }
 ```
 
-An `async let` or child task may run work concurrently, off `MainActor`: it
-posts what it found to a state, or answers it to the handler, whose
-`MainActor` continuation makes the UI decision. Concurrency changes completion
-order; it does not weaken StateUI's identity or render ordering.
+Two requests that do not depend on each other start together with `async let`.
+Between two `await`s nothing else touches your states, so states that must agree
+are written together there.
 
-## Sleeping and deadlines
+## Sleeping and ticking
 
-Use `Task.sleep` for a one-off delay. Repeated `sleep(for:)` loops accumulate
-the small time spent resuming and doing work on every lap. For a repeating
-interface clock, use `Ticker`, which advances a deadline and spends that
-lateness instead of adding it to the next interval.
+`Task.sleep` is a pause. A loop of pauses runs late, each lap adding the time
+its work took. For something regular write a `Ticker`, which keeps its beat:
 
 ```swift
 struct Countdown: View {
@@ -304,7 +336,6 @@ struct Countdown: View {
     var body: some View {
         VStack {
             Text("\((ticker.limit ?? 0) - ticker.ticks)")
-
             Button(ticker.isRunning ? "Stop" : "Start") {
                 ticker.isRunning ? ticker.stop() : ticker.start()
             }
@@ -313,79 +344,55 @@ struct Countdown: View {
 }
 ```
 
-Hold a ticker in `@State` so the same instance survives view rebuilds. Reading
-`ticks`, `isRunning`, `isFinished`, `interval` or `limit` subscribes the
-current description to that ticker. A tick, and each change to `interval` or
-`limit`, requests a render; setting `onTick` does not.
+Keep a ticker in `@State`, or each build makes another. A view that reads it
+follows it:
 
-`ticks` and `isRunning` are read-only facts. Use `start()`, `stop()` and
-`reset()` to control them; the writable settings `interval` and `limit` also
-offer bindings for controls, `ticker.$interval` and `ticker.$limit`.
+| Member | What it is |
+| --- | --- |
+| `ticks` | how many ticks have come; read only |
+| `isRunning`, `isFinished` | whether another tick is coming; whether the limit is reached |
+| `interval`, `limit` | written while it runs, they hold from the next tick; `$interval` and `$limit` go to a control. An interval is a millisecond at least; no limit, `nil`, goes on until stopped |
+| `start()` | begins, the first tick an interval away; a ticker at its limit counts from zero again; one running goes on as it is |
+| `stop()`, `reset()` | stops and keeps the count; stops and forgets it |
 
-`start()` returns immediately and does nothing while the same run is already
-active. A completed limited ticker starts again from zero. `stop()` keeps the
-count; `reset()` stops and sets it to zero. A ticker ends with whoever holds
-it: its loop holds it only through a tick, so one a view keeps in `@State`
-stops when the view goes. One that should keep counting is held by something
-that stays. A tick that reaches the view's state holds that state, the ticker
-among it, so such a ticker is stopped in `.onDestroying`, as the poll below. A
-ticker a handler starts belongs to no run: it goes on after that run is
-superseded, until it is stopped or nobody holds it.
+A clock on the wall asks the time, `application.clock.now()`
+([the host's clock](../concepts/dates-and-time.md#host-clock-and-time-zones)), and
+does not count ticks.
 
-An interval shorter than one millisecond sleeps one millisecond; the
-interval itself holds what was written. The platform scheduler may have a
-coarser practical resolution.
+### Work on each tick
 
-## Work on each tick
-
-`onTick` is an optional `@MainActor` asynchronous closure. Ticks never overlap:
-the next waits for the current closure to finish and falls due one interval
-after the last deadline; if the work outlasts a whole interval, the next
-deadline starts from completion instead of releasing a burst of missed ticks.
-
-A ticker of `limit: 1` is a reusable delay: started again, it counts from
-none. It is useful for polling that must not overlap:
+`onTick` is run by every tick. It may await, and ticks never overlap: the next
+waits for this one's work. It cannot throw, so catch an error inside it and
+write it to a state. A ticker of `limit: 1` that starts itself again is a poll:
 
 ```swift
-struct StatusService {
-    func status() async -> String { "Ready" }
-}
+struct ServiceStatus: View {
+    @State private var status = "Waiting"
+    @State private var checks = 0
+    @State private var poll = Ticker(every: .seconds(30), limit: 1)
 
-let service = StatusService()
-@State private var status = "Waiting"
-@State private var poll = Ticker(every: .seconds(30), limit: 1)
-
-VStack { Text(status) }
-    .onCreated {
-        poll.onTick = {
-            status = await service.status()
-            poll.start()
-        }
-        poll.start()
+    var body: some View {
+        Text("\(status), checked \(checks) times")
+            .onCreated {
+                poll.onTick = {
+                    checks += 1
+                    status = "Ready"
+                    poll.start()
+                }
+                poll.start()
+            }
+            .onDestroying { poll.stop() }
     }
-    .onDestroying { poll.stop() }
+}
 ```
 
-The final tick clears `isRunning` before invoking `onTick`, so that closure may
-start the next run. Consequently, `isRunning == false` means that no later tick
-is scheduled; it does not promise that the current closure has returned.
+A ticker ends when nobody holds it, so one that only counts stops with its view.
+One whose `onTick` reaches the view's states holds that view's states itself:
+stop it in `.onDestroying`, as here.
 
-Use the host's clock, `application.clock.now()`, when the value represents civil time.
-A wall clock should ask what time it is rather than infer time by counting
-ticks.
+## See that it works
 
-## Foundation boundary
-
-Application code may use Foundation for networking, serialization and domain
-models; which import a job needs is one table in
-[Environment](../concepts/environment.md#foundation-boundary). At the UI
-boundary use StateUI's portable values and execution primitives:
-
-- `LocalDate`, `LocalTime` or a `Date` for picker state;
-- `UserLocale` for host-normalized locale and zone facts, and `application.clock`
-  for the time;
-- `Task.sleep` and `Ticker` for timing;
-- `MainActor` for UI isolation.
-
-This keeps the core deterministic and gives each native host one explicit
-place to connect Swift concurrency to its toolkit event loop.
+In a [test window](testing.md), `perform(_:)` waits until a handler and all it
+started are done. To see what a second click does, send two without waiting:
+[Retry a failed request once](../authoring/retry-page.md) does it with a reply
+that comes late.

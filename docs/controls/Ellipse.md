@@ -11,6 +11,38 @@ Ellipse()
     .height(48)
 ```
 
+## An oval, a circle
+
+An ellipse fills its room, so equal sides make a circle. A dot on a picture, a badge, an avatar's ground:
+
+```swift
+ZStack {
+    Image(.mail).width(28).height(28)
+    Ellipse()
+        .fill(.firebrick)
+        .width(10)
+        .height(10)
+        .alignment(horizontal: .end, vertical: .top)
+}
+.width(32)
+.height(32)
+```
+
+An outline alone is a ring:
+
+```swift
+Ellipse()
+    .fill(.transparent)
+    .stroke(.steelBlue)
+    .lineWidth(4)
+    .width(48)
+    .height(48)
+```
+
+Part of a ring - a gauge - is an arc drawn on a [Canvas](Canvas.md). The rest is as on a [Rectangle](Rectangle.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [Shape](tiers/Shape.md) · [FilledShape](tiers/FilledShape.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [LanguageElement](tiers/LanguageElement.md)

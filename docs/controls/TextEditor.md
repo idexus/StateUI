@@ -12,6 +12,118 @@ TextEditor($notes)
     .growsWithText(true)
 ```
 
+## Several lines
+
+An editor edits a `String` of any length. Return is text in it, and it scrolls itself in the height it is given:
+
+```swift
+@State var notes = ""
+
+TextEditor($notes)
+    .placeholder("Anything worth remembering")
+    .accessibilityLabel("Notes")
+    .height(160)
+```
+
+`.growsWithText(true)` makes it as tall as its lines instead, between the bounds you give: a message being written.
+
+```swift
+struct Composer: View {
+    @State private var draft = ""
+    @State private var sent: [String] = []
+
+    var body: some View {
+        HStack {
+            TextEditor($draft)
+                .growsWithText(true)
+                .minimumHeight(36)
+                .maximumHeight(140)
+            Button("Send", action: send)
+                .isEnabled(!draft.isEmpty)
+        }
+        .spacing(8)
+    }
+
+    private func send() {
+        sent.append(draft)
+        draft = ""
+    }
+}
+```
+
+At a page's foot, over the keyboard, it is an inset of the page's scroller ([SafeAreaInset](SafeAreaInset.md)).
+
+## The selection
+
+`.selection($range)` carries the caret and the selected words both ways, as a `TextSelection`: where it starts and how
+many characters it holds, counted as a reader sees them.
+
+```swift
+struct Editor: View {
+    @State private var text = "Read the draft twice."
+    @State private var range = TextSelection()
+
+    var body: some View {
+        VStack {
+            TextEditor($text)
+                .selection($range)
+                .height(120)
+            HStack {
+                Button("Select all") { range = TextSelection(start: 0, count: .max) }
+                Button("Go to the end") { range = TextSelection(start: text.count) }
+                Text("\(range.count) selected")
+            }
+            .spacing(8)
+        }
+    }
+}
+```
+
+## Hearing the user
+
+`.onTextChanged` hears each change after the state is written. To save when the typing pauses:
+
+```swift
+@State var text = ""
+@State var saved = ""
+
+TextEditor($text)
+    .height(120)
+    .onChanged(text, policy: .cancelPrevious) {
+        try await Task.sleep(for: .seconds(1))
+        saved = text
+    }
+```
+
+Undo takes back what the user typed, never what the application wrote.
+
+## Read, checked, turned off
+
+`.isReadOnly(true)` lets the user select and copy and change nothing; `.isEnabled(false)` takes the whole editor out of
+use. `.isSpellCheckEnabled(false)` suits code, with `.font(.monospaced)`:
+
+```swift
+let log = "Build started\nBuild complete"
+
+TextEditor(log)
+    .isReadOnly(true)
+    .isSpellCheckEnabled(false)
+    .font(.monospaced.size(13))
+    .height(120)
+```
+
+An editor has no Return to submit with, so on a phone the keyboard goes down by a drag of the page's scroller on iOS, by
+Back on Android, or by a button calling `window.hideOnScreenKeyboard()`.
+
+One line is a [TextField](TextField.md); words nobody edits are a [Text](Text.md).
+
+## Where platforms differ
+
+- Android turns spell checking off with the suggestions, `.isTextPredictionEnabled(false)`, never alone.
+- GNOME and Windows fill in no names, passwords or codes; `.inputPurpose` still sets the keys and the checking there.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextInput](tiers/TextInput.md) · [TextualElement](tiers/TextualElement.md) · [PlaceholderElement](tiers/PlaceholderElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [TextAlignmentElement](tiers/TextAlignmentElement.md) · [BorderElement](tiers/BorderElement.md) · [LanguageElement](tiers/LanguageElement.md) · [KeyboardElement](tiers/KeyboardElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -45,6 +157,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/TextEditorContract.swift`.
 
 ## TextEditor's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `growsWithText` | `.growsWithText(_:)` | `Bool` | Whether the editor grows as the text does. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

@@ -29,13 +29,13 @@ final class TestingInstructionsTests: XCTestCase {
         }
         XCTAssertTrue(files.contains(".github/workflows/build-mac.yml"))
         XCTAssertTrue(files.contains("apps/HelloWorld/Package.swift"))
-        XCTAssertTrue(files.contains("docs/development.md"))
+        XCTAssertTrue(files.contains("docs/internals/development.md"))
         let direct = "swift" + " test"
         let example = "\n```bash\n\(direct) --package-path tools/StateUI.CLI\n```"
         for path in files {
             var text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
                 .replacingOccurrences(of: "\r\n", with: "\n")
-            if path == "docs/development.md" {
+            if path == "docs/internals/development.md" {
                 let section = try XCTUnwrap(text.range(of: "### Testing the CLI\n"))
                 let end = text[section.upperBound...].range(of: "\n##")?.lowerBound ?? text.endIndex
                 let allowed = try XCTUnwrap(text[section.upperBound..<end].range(of: example))

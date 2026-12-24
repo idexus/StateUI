@@ -13,6 +13,98 @@ Button("Edit") { editing = true }
     }
 ```
 
+## A page over the window
+
+A sheet shows while its state is true. The user takes it away too - a swipe, Escape, the way back - and that writes
+false, so the state always tells the truth:
+
+```swift
+struct Tasks: View {
+    @State private var tasks = ["Milk"]
+    @State private var adding = false
+    @State private var name = ""
+
+    var body: some View {
+        VStack {
+            ForEach(tasks) { Text($0) }
+            Button("Add a task") { adding = true }
+        }
+        .sheet(isPresented: $adding) {
+            VStack {
+                TextField($name).placeholder("What needs doing?")
+                Button("Add", action: add)
+                    .isEnabled(!name.isEmpty)
+            }
+            .spacing(12)
+            .padding(24)
+        }
+    }
+
+    private func add() {
+        tasks.append(name)
+        name = ""
+        adding = false
+    }
+}
+```
+
+## Showing one of many
+
+`item:` opens a sheet for a value, and nil takes it away:
+
+```swift
+struct Contacts: View {
+    @State private var opened: String? = nil
+
+    var body: some View {
+        ItemsView(["Anna", "Jan", "Ola"]) { Text($0).padding(12) }
+            .onItemActivated { opened = $0 }
+            .sheet(item: $opened) { name in
+                Text("All about \(name)").padding(24)
+            }
+    }
+}
+```
+
+## Its bars
+
+The bar at the page's foot, `.toolbar(.bottom)`, shows in any sheet. A bar at the top, with a title, actions and the
+button that closes it, comes with a `NavigationStack` in the sheet:
+
+```swift
+struct Settings: View {
+    @State private var shown = false
+    @State private var path: [String] = []
+
+    var body: some View {
+        Button("Settings") { shown = true }
+            .sheet(isPresented: $shown) {
+                NavigationStack($path) {
+                    Button("Account") { path.append("Account") }
+                        .pageTitle("Settings")
+                        .toolbar { Button("Reset") { path = [] } }
+                } destination: { name in
+                    Text(name).pageTitle(name)
+                }
+            }
+    }
+}
+```
+
+`.showsCloseButton(false)` takes the bar's close button away. It locks nothing: Escape, a swipe and the way back still
+close the sheet, so keep a half-finished answer in the state of the view that shows it. The sheet's own `@State` starts
+anew each time it opens.
+
+## Its size
+
+On a wide screen a sheet is as large as its page asks, and at the platform's standard size where the page holds a stack,
+tabs, a list or a web view. On a phone it rises from the bottom.
+
+A view holds one sheet; two are written on two views. A few words and a yes or no are
+`try await window.confirm("Delete it?")`; something small beside the button that opened it a [Popover](Popover.md).
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [PresentedElement](tiers/PresentedElement.md)

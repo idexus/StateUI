@@ -17,6 +17,107 @@ ScrollView {
 .scrollOffset($offset)
 ```
 
+## Content longer than its room
+
+A scroller shows a part of its content and lets the user move the rest into sight. Put a stack in it:
+
+```swift
+ScrollView {
+    VStack {
+        ForEach(1...40) { Text("Line \($0)") }
+    }
+    .spacing(8)
+    .padding(16)
+}
+```
+
+It needs less room than its content: a page, a `.fill` row of a [Grid](Grid.md), a `.height`. In a `VStack` it stands as
+tall as its content, so nothing scrolls. `.orientations(.horizontal)` scrolls across, `.all` each way, and
+`.scrollIndicator(vertical: .never)` hides the bar.
+
+It builds all of its content at once. More than a few screens of rows belong in an [ItemsView](ItemsView.md).
+
+## Where it stands
+
+`.scrollOffset($offset)` goes both ways: writing it moves the content, the user's scrolling writes it.
+
+```swift
+struct Terms: View {
+    @State private var offset = Point.zero
+
+    var body: some View {
+        Grid {
+            ScrollView {
+                VStack { ForEach(1...80) { Text("Paragraph \($0)") } }
+            }
+            .scrollOffset($offset)
+            Button("To the top") { offset = .zero }
+                .gridRow(1)
+        }
+        .rows(.fill, .automatic)
+    }
+}
+```
+
+To follow it frame by frame - a header that shrinks - read where it stands: `.samples(\.scrollOffset) { … }`.
+`.onScrollStopped` runs once a movement of the user's has ended, never after the application's own write: the moment to
+snap to a page of yours:
+
+```swift
+struct CardStrip: View {
+    @State private var offset = Point.zero
+    @State private var stands = Point.zero
+
+    var body: some View {
+        ScrollView {
+            HStack {
+                ForEach(1...6) { card in Text("Card \(card)").width(320) }
+            }
+        }
+        .orientations(.horizontal)
+        .scrollOffset($offset)
+        .samples(\.scrollOffset, into: $stands)
+        .onScrollStopped {
+            offset = Point(x: (stands.x / 320).rounded() * 320, y: 0)
+        }
+    }
+}
+```
+
+## Around it
+
+- A header, or a field at the foot that rises with the keyboard, is an [inset](SafeAreaInset.md); `.ignoresSafeArea(.all)`
+  lets the rows run under it and under the page's bars.
+- `.onRefreshRequested` offers the pull that refreshes, on a phone, a tablet and Windows
+  ([RefreshElement](tiers/RefreshElement.md)).
+
+```swift
+struct News: View {
+    @State private var items = ["Morning"]
+    @State private var refreshing = false
+
+    var body: some View {
+        ScrollView {
+            VStack { ForEach(items) { Text($0) } }
+        }
+        .isRefreshing($refreshing)
+        .onRefreshRequested(policy: .ignoreWhileRunning) {
+            defer { refreshing = false }
+            try await Task.sleep(for: .seconds(1))
+            items.insert("News \(items.count + 1)", at: 0)
+        }
+    }
+}
+```
+
+A scroller inside another in the same direction fights it for the hand; across it, a row of cards in a page, is fine.
+
+## Where platforms differ
+
+- A Mac, GNOME and a browser have no pull to refresh: offer a button or a menu item there.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md) · [RefreshElement](tiers/RefreshElement.md)
@@ -50,6 +151,18 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/ScrollViewContract.swift`.
 
 ## ScrollView's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `orientations` | `.orientations(_:)` | `Orientations` | Which ways it scrolls; down where it says none. |
+| `horizontalScrollIndicator` | `.scrollIndicator(horizontal:)` `.scrollIndicator(horizontal:vertical:)` | `ScrollIndicatorVisibility`: `.automatic`, `.never`, `.visible` | Whether the bar along the bottom is drawn. |
+| `scrollOffset` | `.scrollOffset(_:)` | `Point` | Where the scroller stands, in device units from the content's top-left corner: one point, so a diagonal scroll arrives on both orientations together. |
+| `scrollStopped` | `.onScrollStopped` |  | The scroller came to rest. |
+| `verticalScrollIndicator` | `.scrollIndicator(vertical:)` `.scrollIndicator(horizontal:vertical:)` | `ScrollIndicatorVisibility`: `.automatic`, `.never`, `.visible` | Whether the bar down the side is drawn. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

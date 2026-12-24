@@ -10,13 +10,39 @@ Polygon([Point(x: 20, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 15), Point(x: 4
     .fill(.gold)
 ```
 
+## An outline that crosses itself
+
+The points stand in the initializer. Where the lines between them cross, `.fillRule` says what is inside:
+
+```swift
+let star = [
+    Point(x: 40, y: 0), Point(x: 64, y: 76), Point(x: 0, y: 28), Point(x: 80, y: 28), Point(x: 16, y: 76),
+]
+
+HStack {
+    Polygon(star).fill(.gold)
+    Polygon(star).fill(.gold).fillRule(.nonzero)
+}
+.spacing(16)
+```
+
+`.evenOdd`, unless said, leaves the middle of the star empty; `.nonzero` fills it. The outline is the same either
+way, and an outline that crosses nothing looks the same under both.
+
+A [Polygon](../Polygon.md) joins its last point to the first. A [Polyline](../Polyline.md) stays open, and a fill in
+it is painted as if it were joined.
+
+## Its members
+
 Worn by: [Polygon](../Polygon.md) · [Polyline](../Polyline.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PointsShapeContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `points` | property | `[Point]` | stateUI |
-| `fillRule` | property | `FillRule` | stateUI |
+| `points` | in the initializer | `[Point]` | The points, in order. |
+| `fillRule` | `.fillRule(_:)` | `FillRule`: `.evenOdd`, `.nonzero` | Which parts of a self-crossing outline count as inside it. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

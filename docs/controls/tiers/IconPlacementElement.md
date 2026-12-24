@@ -14,14 +14,68 @@ Button {
 }
 ```
 
+## Where the picture stands
+
+A button's, a toggle's and a link's [Label](../Label.md) says on which side of the words its picture stands, how far
+from them and how large. A style, [installed](../../interface/styles-and-drawing.md#style-sheets) once, says it for
+all of them:
+
+```swift
+@MainActor
+enum Tools {
+    static var sheet: StyleSheet {
+        StyleSheet {
+            Style<Button>()
+                .iconSize(18)
+                .iconSpacing(6)
+        }
+    }
+}
+
+struct Bar: View {
+    @State private var said = ""
+
+    var body: some View {
+        HStack {
+            Button {
+                said = "Copied"
+            } label: {
+                Label("Copy", icon: .copy)
+            }
+            Button {
+                said = "Shared"
+            } label: {
+                Label("Share", icon: .share).iconSide(.top).iconSize(28)
+            }
+        }
+        .spacing(8)
+    }
+}
+```
+
+Sides are `.start` and `.end`, which follow the writing direction, `.top` and `.bottom`; `.automatic`, unless said,
+is before the words. `.iconSize(18)` stands the picture in a square of 18 points. Say it for a row of tools: unsaid,
+each platform sizes the picture by itself.
+
+A menu and a bar place the picture their own way, whatever is said here.
+
+## Where platforms differ
+
+- A Mac's button keeps its own gap between the picture and the words.
+- A switch and a check box have no picture to place: this is for a toggle of `.kind(.button)`.
+
+## Its members
+
 Worn by: [Button](../Button.md) · [Toggle](../Toggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/IconPlacementElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `iconSide` | property | `IconSide` | adaptive |
-| `iconSpacing` | property | `Double` | adaptive |
-| `iconSize` | property | `Double` | adaptive |
+| `iconSide` | `.iconSide(_:)` | `IconSide`: `.automatic`, `.bottom`, `.end`, `.start`, `.top` | Which side of the words the picture stands on. |
+| `iconSpacing` | `.iconSpacing(_:)` | `Double` | The gap between the picture and the words, in device units. |
+| `iconSize` | `.iconSize(_:)` | `Double` | The side of the square the picture stands in, in points: a platform's glyph drawn to fit it, a picture fitted in it as its content mode says; the platform's own size unless set. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

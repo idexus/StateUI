@@ -18,6 +18,39 @@ SplitView(.vertical) {
 }
 ```
 
+## A look of your own
+
+`.divider` on a [SplitView](SplitView.md) draws each divider. The closure is told what happens to it; the split keeps the
+drag, the keyboard and what a screen reader hears:
+
+```swift
+SplitView(.horizontal) {
+    Text("Source")
+    Text("Preview")
+}
+.dividerThickness(10)
+.divider { divider in
+    Capsule()
+        .fill(divider.isResizing ? .accent : .gray)
+        .width(3)
+        .height(24)
+        .opacity(divider.isRevealed ? 1 : 0)
+}
+.height(160)
+```
+
+| It says | True while |
+| --- | --- |
+| `isHovered` | the pointer is over the divider |
+| `isResizing` | the user drags it |
+| `isRevealed` | the grip should show: the pointer moves in the split, the keyboard is on the divider, or the screen is touched, where it always shows |
+| `isAdjustable` | it can be moved at all |
+| `orientation` | which way the line itself runs |
+
+The three ready looks need no drawing: `.dividerStyle(.line)`, `.capsule`, `.dots`.
+
+## On each host
+
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
 Inherits: [KeyboardElement](tiers/KeyboardElement.md) · [FocusElement](tiers/FocusElement.md)

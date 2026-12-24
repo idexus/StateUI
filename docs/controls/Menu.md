@@ -18,6 +18,53 @@ Text("Sorted by \(order)")
     }
 ```
 
+## A menu and its entries
+
+A `Menu` is words and the entries they open. Where it is written decides what it is:
+
+| Written | It is |
+| --- | --- |
+| in `.menuBar { }` | a menu of the menu bar |
+| in another menu | a submenu |
+| in `.toolbar { }` | a bar's button opening it |
+| among views | a button opening it ([ButtonMenu](ButtonMenu.md)) |
+
+```swift
+struct Files: View {
+    @State private var order = "Name"
+    @State private var hidden = false
+    let recent = ["Report.txt", "Notes.txt"]
+
+    var body: some View {
+        Text("Sorted by \(order)")
+            .menuBar {
+                Menu("File") {
+                    Button("Open…") { order = "Name" }
+                        .keyboardShortcut("o")
+                    Menu("Open recent") {
+                        recent.map { name in Button(name) { order = name }.id(name) }
+                    }
+                }
+                .joins(.file)
+                Menu("View") {
+                    Picker(["Name", "Date"], selection: $order)
+                    Separator()
+                    Toggle("Hidden files", isOn: $hidden)
+                }
+            }
+    }
+}
+```
+
+Its entries are a `Button`, a `Link`, a `Toggle`, a `Picker`, a `Text`, a `Separator` and a `Menu`; anything else does not
+compile. Entries made from data go in as an array, each with an `.id`. An `if` and `.isVisible($shown)` show and hide one.
+
+## Where platforms differ
+
+- Android's and GNOME's menus show words alone, no pictures.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [TextElement](tiers/TextElement.md) · [IconElement](tiers/IconElement.md) · [EnabledElement](tiers/EnabledElement.md)

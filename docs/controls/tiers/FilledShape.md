@@ -12,6 +12,38 @@ Ellipse()
     .height(40)
 ```
 
+## What is inside
+
+`.fill` paints the inside with a color, a gradient, a blur of what lies behind, or glass. A shape with neither a
+`.fill` nor a `.stroke` shows nothing:
+
+```swift
+@State var color = Color.steelBlue
+
+VStack {
+    Ellipse()
+        .fill(.radialGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)]))
+        .width(80)
+        .height(80)
+    Rectangle()
+        .fill($color)
+        .cornerRadius(8)
+        .height(40)
+    Button("Warmer") { color = .tomato }
+}
+.spacing(12)
+```
+
+From a state of a `Color`, as here, the fill animates to each new one. `.background` is not the same: it paints the
+rectangle the shape stands in, around the figure.
+
+## Where platforms differ
+
+- Android, GNOME and Windows blur nothing behind a figure: a blur shows the theme's color let through. The Web has
+  no glass and draws a blur for it.
+
+## Its members
+
 Wears: [Shape](Shape.md)
 
 Worn by: [Capsule](../Capsule.md) · [Ellipse](../Ellipse.md) · [Path](../Path.md) · [Polygon](../Polygon.md) · [Polyline](../Polyline.md) · [Rectangle](../Rectangle.md)
@@ -20,6 +52,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/FilledShapeContract.swift`
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `fill` | property | `Material` | stateUI |
+| `fill` | `.fill(_:)` | `Material` | What the inside of the shape is made of: a color, a gradient, a blur of what lies behind it, or the platform's glass. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

@@ -1,63 +1,104 @@
-# Put a header on a navigation page
+# Put a heading over one page
 
 <!-- stateui-explain View.safeAreaInset View.pageTitle NavigationStack -->
 
-**Request.** Keep an Inbox heading above the button for a note. Opening a
-note should show its number. Returning should show the heading again.
+**The request.** The first page has a heading, Inbox, above its button.
+Opening a note shows the note without it; going back shows the heading again.
 
-[NoteReader.swift](../../lib/StateUI/StateUI.Testing/Tests/Recipes/NoteReader.swift) ·
-[NoteReaderTests.swift](../../lib/StateUI/StateUI.Testing/Tests/Recipes/NoteReaderTests.swift)
+## What to choose
 
-## Which page owns the header?
+| The words are | Write |
+| --- | --- |
+| the page's title, in the platform's bar | `.pageTitle("Notes")` |
+| a view of yours above one page's content | `.safeAreaInset(edge: .top) { … }` on that **page's content** |
+| a view of yours above every page, such as "You are offline" | the same modifier on the **`NavigationStack`** |
 
-A title in navigation chrome belongs to the page. A strip of custom
-content above its controls belongs inside that page. In this example
-`.pageTitle("Notes")` supplies the title. The inset contains the separate
-`Text("Inbox")` above one button that opens note 7.
+The heading belongs to the first page alone, so it is the second. The state is
+the path: `[]` is the first page, and `path.append(7)` opens note 7
+([NavigationStack](../controls/NavigationStack.md),
+[SafeAreaInset](../controls/SafeAreaInset.md)).
 
-1. Keep the path in `@State` on `NoteReader`. Start with an empty `[Int]`.
-2. Put `.safeAreaInset(edge: .top)` on the root content **inside** the first
-   closure of `NavigationStack($path)`. The inset reserves space for the heading.
-3. Append the note ID to the path. The destination receives that ID.
-   Remove the IDs to return to the root.
+## The code
 
-## Run the test
+[NoteReader.swift](../../lib/StateUI/StateUI.Testing/Tests/Recipes/NoteReader.swift):
 
-Run the original example from the StateUI checkout.
+```swift
+import StateUI
+
+struct NoteReader: View {
+    @State private var path: [Int] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            Button("Read note") { path.append(7) }
+                .accessibilityIdentifier("read")
+                .safeAreaInset(edge: .top) {
+                    Text("Inbox").accessibilityIdentifier("inbox")
+                }
+                .pageTitle("Notes")
+        } destination: { id in
+            VStack {
+                Text("Note \(id)").accessibilityIdentifier("note")
+                Button("Return to inbox") { path.removeAll() }
+                    .accessibilityIdentifier("back")
+            }
+        }
+    }
+}
+```
+
+## The slip to avoid
+
+Written after the stack's last brace, the heading belongs to the stack. It
+compiles, the first page looks right, and nothing is said. Open the note, and
+Inbox still stands above it.
+
+## The test
+
+[NoteReaderTests.swift](../../lib/StateUI/StateUI.Testing/Tests/Recipes/NoteReaderTests.swift):
+
+```swift quote
+import StateUI
+import StateUITesting
+import XCTest
+
+@MainActor
+final class NoteReaderTests: XCTestCase {
+    func testOpenAndReturn() async throws {
+        let window = try await TestWindow(motionLaw: .none) { NoteReader() }
+        XCTAssertEqual(try window.element("inbox").value(TextElementContract.text), "Inbox")
+
+        try await window.element("read").perform(.activate)
+        let note = try window.element("note")
+        let noteID = try note.presentation().id
+        XCTAssertEqual(try note.value(TextElementContract.text), "Note 7")
+        XCTAssertEqual(try window.count("inbox", activeOnly: true), 0, "the heading is the root's, not the stack's")
+
+        try await window.element("back").perform(.activate)
+        XCTAssertNil(window.presentation(noteID))
+        XCTAssertEqual(try window.element("inbox").value(TextElementContract.text), "Inbox")
+        try await window.close()
+    }
+}
+```
+
+The line with `activeOnly: true` is the one that catches the slip: while the
+note is open, the heading may not be in sight. The first page is still there
+under the note, so `count("inbox")` alone would find it either way. After
+going back, `presentation(noteID)` is `nil`: the note is gone, not covered.
+
+## Run it
+
+Copy both files into the application's `Tests/`, then, in its folder:
+
+```sh
+stateui test run --suite Notes --filter NoteReaderTests
+```
+
+In a StateUI checkout the test stands already:
 
 ```sh
 stateui repo test --suite testing --filter NoteReaderTests/testOpenAndReturn
 ```
 
-If you [copied the two files into your application](README.md#in-your-application),
-run this from the project folder. Replace `Desk` with the suite ID from
-`stateui test list`.
-
-```sh
-stateui test run --suite Desk --filter NoteReaderTests/testOpenAndReturn
-```
-
-The test reads `Inbox`, activates `Read note` and checks for `Note 7`.
-Before returning, it saves the note's `presentation().id`. After
-`Return to inbox`, `window.presentation(noteID)` must be `nil` and the
-heading must be present. The test makes no assumption about the pixel
-height of the heading or the native navigation bar.
-
-## Check the failure
-
-Move the inset to the end of `NavigationStack`, after its destination
-closure. The code still compiles. The stack stays visible and the button
-still works, but StateUI reports the ignored inset and the test cannot
-find `inbox`. Put the inset back on the content.
-
-The same placement rule applies to `.identityScope(keeping:)`. To move
-an editor between two panels on one page, reserve its ID on a stable
-ancestor of both panels within that page. A scope on each panel creates
-independent identities.
-
-See [navigation](../interface/navigation-and-presentation.md#navigation-stack),
-[page properties](../interface/application-and-sessions.md#what-a-view-says-of-its-page),
-[identity across layouts](../interface/layout.md#identity-across-layouts)
-and the [Grid inset contract](../controls/Grid.md).
-
-[Back to the authoring guide](README.md)
+[All recipes](README.md#recipes)

@@ -1655,6 +1655,14 @@ distance from UTC asked on such a day fails with the day (`HostActs.noDay`); a d
 whichever the tree gave first; and a time is its hours, minutes and seconds
 added up from midnight around the day, so 25:99 shows as 02:39.
 
+The day asked for and the range are held apart (`HeldDay`): the day shown is
+worked out of both, so a range narrowed over the day and widened again shows
+the day the state holds, not the end it was pushed to. The user's choice is
+asked for as the tree's day is. A toolkit whose own calendar moves its day into a
+new range and says so says it as the program writes, and it asks for nothing. An
+open calendar that reads its range as it opens closes as the range moves:
+Android's would go on offering a day the state no longer takes.
+
 What a picker shows - its list, its calendar, its clock - is opened and
 closed by the program and by the user, and only the user's are heard
 (`PickerOpening`): the program asks, and the toolkit's next opening or

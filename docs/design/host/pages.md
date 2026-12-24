@@ -270,6 +270,14 @@ platform's dialog bounds and the window around the sheet -, how tall that bar
 stands (`foot`) and its measure of the page; on a narrow screen a sheet rises from the bottom as the platform's
 own does, and the rule is not asked.
 
+The page's size moves with what it holds: a row come, words grown, a height a
+state carries on its way. No bar changes then, so nothing would ask again. An
+element whose measured value or children moved, by a render or on a frame, says
+so where a sheet stands around it that asks a size (`measureMoved`), and the
+runtime has the toolkit fit its sheets once after what it presented
+(`RuntimeToolkit.fitSheets`). It is never asked from a toolkit's own layout
+pass, where a size asked would lay the sheet out and ask again.
+
 ## An anchor stands as what it holds
 
 A composed view's anchor has no view of its own (`viewlessTypes`): what it

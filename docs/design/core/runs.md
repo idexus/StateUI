@@ -117,7 +117,17 @@ either: a picker, a view of tabs, a setting in a menu. The say is written with t
 handlers (`Node.addAdmission`, a `GatedHandler` that runs nothing), so it goes
 wherever they go - onto a composed view's body, into a menu's group - and the
 event's handlers start only where every say of the element admits the payload
-(`EventHandlers.start`). Refused, no handler runs and no gate is taken: a
+(`EventHandlers.start`).
+
+A choice is of what the user saw. A picker, a view of tabs, a list and a setting
+in a menu read their state as they are described, and say then which fields it
+lends (`Node.admitsChoices`, `DrivingState.choiceFields`: the state's own and,
+through a conversion, its sources'). Where a model was replaced and the control has not
+been described since, the fields are another object's, and the choice, made of the
+model before, edits neither. A control the host carries has the same rule of its
+image ([an observable model](state.md#an-observable-model)). A report of what the
+screen no longer shows - a sheet closed, a page popped - is a fact, not a choice,
+and is written wherever the state leads. Refused, no handler runs and no gate is taken: a
 handler that ignores while running stays free for the next event.
 
 ## A step

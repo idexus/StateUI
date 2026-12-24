@@ -13,6 +13,31 @@ Text("Inbox")
     }
 ```
 
+## Words on the bar
+
+A `Text`, or a `Label` with a picture, says something nobody presses: how many, how far, whether it is saved.
+
+```swift
+struct Inbox: View {
+    @State private var unread = 3
+    @State private var status = "Synced"
+
+    var body: some View {
+        Button("Read one") { unread = max(0, unread - 1) }
+            .toolbar(.bottom) {
+                Label("\(unread) unread", icon: .mail)
+                    .placement(at: .start)
+                Text($status)
+            }
+    }
+}
+```
+
+Words from a state change with it alone. Their place is said as every item's, `.placement(at:)`; a handler or a gesture on
+them keeps them off the bar, and the log says so. The page's name is `.pageTitle`, not words on its bar.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md)

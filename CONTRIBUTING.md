@@ -5,11 +5,13 @@ Changes should make that model smaller, clearer, and more deterministic.
 
 ## Know the decisions first
 
-[Why StateUI is shaped this way](docs/concepts/why.md) states the decisions
-every API follows and the shapes deliberately rejected - among them a modifier
+[Why StateUI is shaped this way](docs/concepts/why.md) says what the library
+promises an application's author, and
+[The rules of the public API](docs/internals/api-rules.md) what follows for
+whoever changes it, with the shapes deliberately rejected - among them a modifier
 without an argument such as `.bold()` or `.center()`, tracking `@Observable`
 models, and routers. Every contribution follows them. A rejected shape is not a
-gap waiting to be filled: a change to one of these decisions starts as a
+gap waiting to be filled: a change to one of these rules starts as a
 **Proposal** issue that answers the reason the page gives.
 
 ## Start with an issue
@@ -43,7 +45,7 @@ the solution. A bug-fix pull request without an issue is not reviewed.
 
 A **Proposal** issue comes first, agreed before any code, for a new or renamed
 public API, a change to the host contract, a new dependency, a change to one
-of the decisions in [Why StateUI is shaped this way](docs/concepts/why.md), or
+of [the rules of the public API](docs/internals/api-rules.md), or
 another substantial design decision. Its branch is `feature/<issue>-<short-name>`.
 
 A documentation-only correction, or repository maintenance that changes
@@ -68,11 +70,20 @@ A control, property, or event decision reaches every active layer together:
 - the Gallery, on every host the change reaches;
 - the handbook (`README.md`, `docs/`, and public `///` documentation).
 
-Update `docs/platform-contract.md` and `docs/controls/` in the same change.
-Record the affected [conformance families](docs/development.md#conformance-and-marks)
-on their hosts. Run `stateui repo docs update` to render the documents
-from those verdicts, then `stateui repo docs check` to verify them.
-Every mark comes from a test.
+[Changing the public
+contract](docs/internals/development.md#changing-the-public-contract) walks
+through it. The records go in the same change:
+
+| You changed | Write again |
+| --- | --- |
+| a public declaration | `stateui repo api record`, `stateui repo explain record` |
+| a host's own facade | `stateui repo api record --host <host>` |
+| what a member does, or a case that proves it | the [conformance families](docs/internals/development.md#conformance-and-marks) it touches, on each host, with `--record` |
+| a contract, or a guide of the control dictionary | `stateui repo docs update` |
+| a Gallery sample | `stateui repo samples update` |
+
+Where a page of the handbook belongs, and how it is written:
+[Where each thing is written](docs/internals/documentation.md).
 
 Remove obsolete API, examples, and tests when the contract deliberately drops
 the capability. Do not preserve aliases unless compatibility is an explicit
@@ -80,21 +91,21 @@ requirement.
 
 ## Keep the core platform-neutral
 
-Code under `lib/StateUI/Core/Sources` and `lib/StateUI/StateUI.Host/Sources` does not
-import a platform UI framework, nor Foundation but for `Date` in the three sources of
-the pickers of a moment. Each host is a sibling package of
-its own - `lib/StateUI/StateUI.AppKit`, `lib/StateUI/StateUI.UIKit`, `lib/StateUI/StateUI.Android`,
-`lib/StateUI/StateUI.WinUI`, `lib/StateUI/StateUI.GTK`, `lib/StateUI/StateUI.Web` - standing on the
-host layer, built by the `stateui` tool. Swift written for one host alone stands under
-that host's condition - `#if APPKIT`, `#if UIKIT`, `#if ANDROID`, `#if WINUI`,
-`#if GTK`, `#if WEB` - which its builds define.
+Code under `lib/StateUI/Core/Sources` and `lib/StateUI/StateUI.Host/Sources`
+does not import a platform UI framework, nor Foundation but for `Date` in the
+three sources of the pickers of a moment. Each host is a sibling package of
+its own, `lib/StateUI/StateUI.<Host>`, standing on the host layer, built by
+the `stateui` tool. Swift written for one host alone stands under that host's
+condition - `#if APPKIT`, `#if UIKIT`, `#if ANDROID`, `#if WINUI`, `#if GTK`,
+`#if WEB` - which its builds define.
 
 The core schedules nothing on Foundation's `Timer` or `RunLoop` - nothing
 turns them off Apple - and nothing on `DispatchQueue.main` but the one drain
 `UIThread.swift` posts there. Every native host off Apple drains that queue on
 its UI thread, for an application's own posts; the library's work for the UI
-thread goes to `MainActor`, and a timer is `Task.sleep` or `Ticker`. Memory allocated in Swift is freed in Swift - never
-`strdup` and `free` - because several C runtimes can share a Windows process.
+thread goes to `MainActor`, and a timer is `Task.sleep` or `Ticker`. Memory
+allocated in Swift is freed in Swift - never `strdup` and `free` - because
+several C runtimes can share a Windows process.
 
 StateUI's core owns identity, diffing, state, channels, and motion
 descriptions. Hosts own native objects, platform callbacks, and display-frame
@@ -118,7 +129,8 @@ The code says what a declaration is; `docs/design/` says why. One rule keeps
 it so, and `DesignNotesTests` holds it in every source directory of the
 library, its hosts and its backends:
 
-- **Comments stay under 30% of every source file's lines.** The license
+- **Comments stay under 30% of every source file's lines**, or within eight
+  lines, where 30% is fewer. The license
   header is not counted, nor is the `///` documentation of a public
   declaration - what an editor shows on `.`: it says enough to choose and use
   the declaration, and no more.
@@ -153,39 +165,37 @@ the rule as the test reads it.
 
 ## Test
 
-Run the suite owned by the area while iterating, then every suite before
-handing off a complete vertical change. In VS Code, run **StateUI: Run Tests**
-once with each host this machine runs - AppKit, UIKit, Android and the Web on
-a Mac. From a terminal, `stateui repo test --plan portable` runs the suites
-of the library, the host layer, the conformance package, application testing,
-the applications and the tool, `stateui repo test --suite host:appkit` the
-AppKit host's, `stateui repo test --suite host:uikit` the UIKit host's on a
-simulator, `stateui repo test --suite host:android --device <serial>` the Android host's on a
-device, and `stateui repo test --suite host:web` the Web host's:
+The tests run through the `stateui` tool, built from the checkout
+([The tool](docs/internals/development.md#the-tool)). While you work, run the
+classes you touch; before you hand the change over, the portable plan and the
+suite of every host it reaches:
 
 ```bash
+stateui repo test --suite core --filter PageTests
 stateui repo test --plan portable
 stateui repo test --suite host:appkit
 stateui repo test --suite host:uikit --device "iPhone 18 Pro"
 stateui repo test --suite host:android --device emulator-5554
+stateui repo test --suite host:winui
+stateui repo test --suite host:gtk
 stateui repo test --suite host:web
 ```
 
-Use `stateui repo test --suite core --filter PageTests` for a focused
-package check. A portable suite only compiles shared code. Run the
-corresponding host suite to check platform-specific code. See
-[Testing the CLI](docs/development.md#testing-the-cli) to check the tool itself.
+AppKit's, UIKit's and Android's run on a Mac, WinUI's on Windows, GTK's on
+Linux, the Web's on a Mac or Linux. A Mac runs WinUI's and GTK's in a guest,
+with `--device`. If you have no machine for a host, say so in the pull request:
+its workflow runs the suite. [Test](docs/internals/development.md#test) says
+what each suite needs, and [Testing the
+CLI](docs/internals/development.md#testing-the-cli) how to check the tool
+itself.
 
-Run the Gallery with **StateUI: Debug** on each host the change reaches. From a
-terminal:
+A suite does not see what a platform draws. Run the Gallery on each host the
+change reaches, and use what you changed:
 
 ```bash
-stateui build --project apps/Gallery --host appkit
+stateui run --project apps/Gallery --host appkit
 stateui run --project apps/Gallery --host android --device emulator-5554
 ```
-
-Run one application build at a time. Concurrent application builds share Swift
-object directories and can silently execute stale output.
 
 ## Pull requests
 
@@ -209,9 +219,9 @@ pull request.
 
 ## Keep changes reviewable
 
-Every source under `lib/` and `editors/` starts with the project's two SPDX
-lines, apart from the documented `Package.swift` exception. Preserve unrelated
-worktree changes; they belong to their author.
+Every source under `lib/`, `editors/` and `tools/` starts with the project's
+two SPDX lines, apart from the documented `Package.swift` exception. Preserve
+unrelated worktree changes; they belong to their author.
 
 A commit message is a short declarative sentence describing what is now true.
 Do not include generated-by text or authorship trailers.

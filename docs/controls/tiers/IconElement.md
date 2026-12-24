@@ -14,12 +14,61 @@ Button {
 }
 ```
 
+## Which picture
+
+The picture beside words is a file of yours, `"inbox.png"`, or one of the platform's own icons, `.save`
+([Image](../Image.md) lists them). Where it is written follows from what it belongs to:
+
+| Of | Write |
+| --- | --- |
+| a button, a toggle, a link, a picker's value | `Label("Save", icon: .save)` in its `label:` ([Label](../Label.md)) |
+| a toggle while it is off | `.offIcon(.play)` |
+| a [menu](../Menu.md) | `Menu("More") { … }.icon(.more)` |
+| a page: its tab, its mark in a sidebar | `.pageIcon("notes.png")` |
+| every link of the application | `Style<Link>().icon(.link)` |
+
+```swift
+struct Note: View {
+    @State private var said = "A note"
+
+    var body: some View {
+        VStack {
+            Text(said)
+            Button {
+                said = "Saved"
+            } label: {
+                Label("Save", icon: .save)
+            }
+            Menu("More") {
+                Button("Rename") { said = "Renamed" }
+                Button("Archive") { said = "Archived" }
+            }
+            .icon(.more)
+        }
+        .spacing(8)
+        .pageIcon(.edit)
+    }
+}
+```
+
+The words are said even where the picture stands alone, by [`.shows(.iconOnly)`](TextAndIconElement.md): a screen
+reader reads them, and a menu shows them.
+
+## Where platforms differ
+
+- Android's and GNOME's menus show words alone.
+- A switch and a check box show no picture on any platform: a toggle's stands on its button, in a menu and on a bar.
+
+## Its members
+
 Worn by: [Button](../Button.md) · [Menu](../Menu.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [TabView](../TabView.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/IconElementContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Value | What it is |
 | --- | --- | --- | --- |
-| `icon` | property | `ImageSource` | adaptive |
+| `icon` | `.icon(_:)` `.offIcon(_:)` `.pageIcon(_:)` | `ImageSource` | The picture beside its words, or for them. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.

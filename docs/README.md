@@ -1,166 +1,106 @@
 # StateUI handbook
 
-This handbook is the complete conceptual guide to the current StateUI model.
-The declarations in `lib/StateUI/Core/Sources` are the API reference, the Gallery
-exercises the contract, and the platform matrix records which native hosts have
-proved each part.
+For whoever writes an application with StateUI, a person or a coding agent.
+Find what you want to do, and read that page.
 
-StateUI is under active development. Before 1.0, public declarations and the
-host contract may change together when native evidence improves the shared
-model. A declaration that has no checked host in the platform matrix is not a
-usable platform promise.
-
-The handbook stands in folders by topic, in the order below: `editors/` each
-editor's extension, `concepts/` the model, `interface/` building an interface,
-`internals/` the core and the host layer, `hosts/` each native host; the
-matrix, the control dictionary and the design notes beside them.
-
-## Start here
-
-- [Look up a symbol offline](authoring/README.md#look-up-a-symbol-offline) with
-  `stateui explain TextEditor.selection` to see overloads, a verified example
-  and the test for the project's version.
-- [From a request to tested Swift](authoring/README.md) helps authors and coding
-  agents find the API in the version their app uses. Try the
-  [text selection](authoring/review-desk.md) and
-  [navigation](authoring/note-reader.md) recipes with their tests.
-- [Getting started](getting-started.md) lists what a machine needs, builds the
-  smallest application, and explains the application module, native host,
-  resources, and registration boundary.
-- [Every host from one Mac](every-host-from-a-mac.md) builds and runs the GTK
-  and WinUI heads in Parallels guests of a Mac, beside the Mac's own hosts.
-- [Working on another machine](another-machine.md) pairs a project with the
-  `stateui` service of a machine of the network and builds, runs and packages
-  a head there.
-- [StateUI for VS Code](editors/VSCode/README.md) installs the StateUI
-  extension and covers everything it does: the host and the application chosen
-  once, the launches, the suites, deploying, the conformance marks and project
-  groups.
-- [Glossary](design/glossary.md) maps StateUI's own words - kept, worn,
-  honors, channel, handle - to the common term for each; keep it open beside
-  the rest.
-
-## Concepts
-
-- [Architecture](concepts/architecture.md) defines StateUI's two reactive
-  paths, the motion channel, host-side motion, engines, and ownership split.
-- [Why StateUI is shaped this way](concepts/why.md) states the decisions every
-  API follows and the shapes deliberately rejected; read it before
-  contributing.
-- [State and reactivity](concepts/state-and-reactivity.md) is the practical
-  guide to `@State`, `@Binding`, persistence, conversions, sampling, and
-  engines.
-- [Motion and channels](concepts/motion-and-channels.md) defines motion laws,
-  precedence, a state's channel, interruption, visibility, layout motion, and
-  how a view comes and goes.
-- [Environment](concepts/environment.md) covers application objects, the
-  facts the library offers by name (`\.application`, `\.scene`, `\.window`,
-  `\.device`, `\.locale`), dates, time and time zones.
-- [Localization](concepts/localization.md) covers typed resources in each
-  language, messages and plural forms, formats, and a document in its own
-  language.
-
-## Build an interface
-
-- [Applications and sessions](interface/application-and-sessions.md) covers
-  `Application -> Scene -> windows -> a view`, restoration, scene-local state,
-  window groups, lifecycle, and geometry.
-- [Navigation and presentation](interface/navigation-and-presentation.md)
-  covers stacks, tabs, sidebar views, modal pages, toolbars, menu bars, and
-  context menus.
-- [Choose a layout](interface/layout.md) for a row, column, overlay, grid, or resizable split.
-  The chapter also covers sizing, scrolling, and frame readings.
-  - [Identity across layouts](interface/layout.md#identity-across-layouts) shows how to move
-    a view between parents while keeping its local state.
-  - [Custom layout](interface/layout.md#custom-layout) shows how to place children with
-    `Layout`, measure them, and adapt their positions to available space or a gesture.
-- [Split view API](interface/split-view-api.md) covers panel lengths, divider appearance
-  and editing saved sizes. [Studio](../apps/Studio) uses these primitives for a document workspace.
-- [Controls and input](interface/controls-and-input.md) explains control
-  initializers, modifiers, two-way input, text, selection, focus, and control
-  events.
-- [Styles and drawing](interface/styles-and-drawing.md) covers style
-  resolution, themes, control states, images, brushes, shapes, and `Canvas`.
-- [Interaction and actions](interface/interaction-and-actions.md) covers
-  gestures, accessibility, a control's handle, dialogs, and host actions.
-- [Composition and identity](interface/composition-and-identity.md) covers
-  composed views, builders, identity, lifetime reactions, frame reports, and
-  render diagnostics.
-- [Extending StateUI](interface/extending.md) adds an element, a value and
-  the application's own acts and events: the second public surface, which
-  the library's own controls are written with.
-- [Testing an application](interface/testing.md) shows a page in a test
-  window and uses it as its user does: views found by their identifier or
-  handle, acts, and reads of contract members.
-- [Concurrency](interface/concurrency.md) defines handler isolation on
-  `MainActor`, what an awaiting handler does when its event comes again
-  (`GatePolicy`, `Gate`, `Task(gate:)`), a run superseded, posting to state from other threads,
-  `Ticker`, and the application module's compiler setting.
-
-## Internals
-
-- [Host contract](internals/host-contract.md) specifies typed sparse patches,
-  update order, host-carried state, native ownership, and the values a host is
-  handed.
-- [StateUI core](internals/core.md) maps the library every application and
-  host links, folder by folder: what each part owns, who reaches it, and the
-  typed boundary a host reads.
-- [Host layer](internals/host-layer.md) maps the Swift every host runs on,
-  module by module: what it decides for every host, and what a host provides
-  and calls.
-
-## Hosts
-
-Each page builds, runs, and tests one Swift host, in the application's
-process.
-
-- [AppKit](hosts/appkit.md) renders an application with AppKit on macOS.
-- [UIKit](hosts/uikit.md) renders it with UIKit on iOS and iPadOS, on a
-  simulator or a device.
-- [Android Views](hosts/android.md) renders it with Android views.
-- [WinUI](hosts/winui.md) renders it with WinUI 3 on Windows.
-- [GTK](hosts/gtk.md) renders it with GTK 4 and libadwaita on Linux.
-- [Web](hosts/web.md) renders it in a browser's page, as a WebAssembly module.
-
-## Support and development
-
-- [Platform contract](platform-contract.md) is the matrix of controls,
-  properties, events and acts. Each mark is the verdict of the conformance
-  case the host's suite runs.
-- [Control dictionary](controls/README.md) lists every control and part of an
-  application's structure member by member, each with a mark per platform.
-- [Tested setups](tested-setups.md) names the systems, toolchains and
-  devices on which each host's suites pass and its Gallery is walked.
-- [Project structure and development](development.md) covers repository
-  layout, Gallery samples, vertical feature work, tests, and native builds.
-- [Testing the CLI](development.md#testing-the-cli) explains how to check
-  the tool itself, including on a machine without an installed copy.
-- [Design notes](design/README.md) draw the architecture and give the reasons
-  behind the code, with a glossary of StateUI's terms.
-- [Contributing](../CONTRIBUTING.md) states the evidence, documentation, and
-  review rules for changing the contract.
-
-## Project terms
-
-- [License](../LICENSE) and [NOTICE](../NOTICE) state the terms and attribution
-  carried by the source.
-- [Trademark policy](../TRADEMARK.md) explains use of the StateUI name and
-  mark, including forks and integrations.
-- [Contributor agreement](../CLA.md) records the terms accepted for submitted
-  contributions.
-
-## Sources of truth
-
-StateUI uses one source for each kind of question:
-
-| Question | Source |
+| You want to | Read |
 | --- | --- |
-| What StateUI means | this handbook and public `///` documentation |
-| What an application can spell | public declarations in `lib/StateUI/Core/Sources` |
-| What crosses a host boundary | the element contracts and [Host contract](internals/host-contract.md) |
-| What a particular host implements | [Platform contract](platform-contract.md) and the [control dictionary](controls/README.md) |
-| What works as visible behavior | the native Gallery |
-| What keeps the contract stable | core, host, and Gallery tests |
+| make a first application | [Getting started](getting-started.md) |
+| know what holds everywhere, before the rest | [Why StateUI is shaped this way](concepts/why.md) |
+| find a control and how it is written | [The control dictionary](controls/README.md) |
+| look up one name, offline | `stateui explain Toggle.offIcon` ([how](authoring/README.md#look-up-a-symbol-offline)) |
+| go from a request to a passing test, with an agent or alone | [One way of working](authoring/README.md) |
+| run on another platform, or package | [Hosts](hosts/README.md) |
+| know what a platform cannot do | [The platforms side by side](platform-contract.md), and each control's page |
 
-A declaration is not evidence that every host implements it. Check the matrix
-before relying on a capability on a target platform.
+An example that writes no `import` is of a file that says `import StateUI`.
+
+## The ideas
+
+The first two are worth reading whole. The others can wait until you need them.
+
+| About | Page |
+| --- | --- |
+| owning, lending and keeping a value; what is built again | [State and reactivity](concepts/state-and-reactivity.md) |
+| how a change travels, a movement you start, await and stop | [Motion and channels](concepts/motion-and-channels.md) |
+| an object for a whole branch of views; the device, the window, the language | [Environment](concepts/environment.md) |
+| a day, an hour, a moment, a time zone; which module to import | [Dates and time](concepts/dates-and-time.md) |
+| words in several languages, plurals, formats | [Localization](concepts/localization.md) |
+
+## Building an interface
+
+| You want to | Read |
+| --- | --- |
+| choose among controls, take what the user types or picks | [Controls and input](interface/controls-and-input.md) |
+| give views their size and place, scroll, keep clear of the edges | [Layout](interface/layout.md) |
+| place views by a rule of your own | [Custom layout](interface/custom-layout.md) |
+| know how large a view is, or where it stands | [Frame readings](interface/frame-readings.md) |
+| build a window of panels | [Panels](interface/split-views.md) |
+| go from page to page: stacks, tabs, sidebars, sheets | [Navigation and presentation](interface/navigation-and-presentation.md) |
+| put commands on a bar, in a menu, in a context menu | [Toolbars and menus](interface/toolbars-and-menus.md) |
+| open windows, keep a scene's state, restore it | [Applications and sessions](interface/application-and-sessions.md) |
+| give the application its look: styles, themes, shapes | [Styles and drawing](interface/styles-and-drawing.md) |
+| hear a tap, a drag, a pinch, a pointer; drag and drop | [Gestures, drag and drop](interface/gestures.md) |
+| give commands their keys | [The keyboard](interface/keyboard.md) |
+| call what a control can do: focus, scroll to a row | [A handle on a control](interface/handles.md) |
+| ask the user, open and save files, copy, share, fetch | [Asking the platform](interface/asking-the-platform.md) |
+| serve a screen reader; add tooltips | [Accessibility](interface/accessibility.md) |
+| write views of your own; keep a view's state, or start it afresh | [Composition and identity](interface/composition-and-identity.md) |
+| await in a handler, search as the user types, work off the UI thread | [Concurrency](interface/concurrency.md) |
+| test all of it | [Testing an application](interface/testing.md) |
+| show a native control of your own, call platform code | [Extending StateUI](interface/extending.md) |
+
+## Element by element
+
+[The control dictionary](controls/README.md) opens with a table of what you want
+and what to write. Each page has the element's forms, its events, its look, what
+differs between platforms, and every member. Some of the most used:
+
+- words and pictures: [Text](controls/Text.md), [Label](controls/Label.md),
+  [Image](controls/Image.md), [Link](controls/Link.md)
+- actions and choices: [Button](controls/Button.md),
+  [Toggle](controls/Toggle.md), [Picker](controls/Picker.md),
+  [Menu](controls/ButtonMenu.md)
+- input: [TextField](controls/TextField.md),
+  [TextEditor](controls/TextEditor.md), [Slider](controls/Slider.md),
+  [DatePicker](controls/DatePicker.md)
+- containers: [Stack](controls/Stack.md), [Grid](controls/Grid.md),
+  [ScrollView](controls/ScrollView.md), [ItemsView](controls/ItemsView.md),
+  [CarouselView](controls/CarouselView.md) with its
+  [PositionDots](controls/PositionDots.md)
+
+What many elements share has a page of its own: what
+[every view](controls/tiers/View.md) can do, [fonts](controls/tiers/FontElement.md),
+[what every field has](controls/tiers/TextInput.md),
+[text alignment](controls/tiers/TextAlignmentElement.md).
+
+## Running and packaging
+
+| Platform | Page |
+| --- | --- |
+| macOS | [AppKit](hosts/appkit.md) |
+| iPhone and iPad | [UIKit](hosts/uikit.md) |
+| Android | [Android Views](hosts/android.md) |
+| Windows | [WinUI 3](hosts/winui.md) |
+| Linux | [GTK 4](hosts/gtk.md) |
+| a browser | [Web](hosts/web.md) |
+
+[Hosts](hosts/README.md) has the commands they share.
+[Every host from one Mac](hosts/every-host-from-a-mac.md) builds for Windows and
+Linux in virtual machines, and
+[Working on another machine](hosts/another-machine.md) on another computer of
+your network. [StateUI for VS Code](editors/VSCode/README.md) does all of it from
+the editor.
+
+[Changes](../CHANGELOG.md) says what a new release breaks and what to write
+instead. [Support](../SUPPORT.md) says what to expect when you need help, and
+[Security](../SECURITY.md) where a vulnerability is reported.
+
+## Working on StateUI itself
+
+Changing the library, a host or the tool is another job, with a part of its own:
+[Working on StateUI itself](internals/README.md). Start a change from
+[Contributing](../CONTRIBUTING.md). The terms are in the
+[license](../LICENSE), the [notice](../NOTICE), the
+[trademark policy](../TRADEMARK.md) and the
+[contributor agreement](../CLA.md).

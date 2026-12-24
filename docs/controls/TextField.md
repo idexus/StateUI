@@ -14,6 +14,149 @@ TextField($name)
     .onSubmitted { greeting = "Hello, \(name)" }
 ```
 
+## The text
+
+A field edits a `String` in one line. The state always holds what the field shows:
+
+```swift
+@State var name = ""
+
+VStack {
+    TextField($name)
+        .placeholder("Your name")
+        .accessibilityLabel("Name")
+    Text(name.isEmpty ? "Who are you?" : "Hello, \(name)")
+}
+```
+
+The placeholder shows while the field is empty and is no label: name the field in words beside it, or for a screen
+reader alone as here. `.maximumLength(40)` stops the typing there.
+
+## What it is for
+
+`.inputPurpose(_:)` picks the keyboard, the checking and what the platform fills in; `.isPassword(true)` hides the words:
+
+```swift
+@State var email = ""
+@State var password = ""
+@State var code = ""
+
+VStack {
+    TextField($email).placeholder("Email").inputPurpose(.email)
+    TextField($password).placeholder("Password").isPassword(true).inputPurpose(.newPassword)
+    TextField($code).placeholder("Code from the message").inputPurpose(.oneTimeCode)
+}
+.spacing(8)
+```
+
+`.textCase(.uppercase)`, `.isSpellCheckEnabled(false)` and `.isTextPredictionEnabled(false)` suit a serial number. A
+number is text until you read it:
+
+```swift
+@State var amount = "12"
+
+HStack {
+    TextField($amount).inputPurpose(.numeric).width(120)
+    Text(Double(amount).map { "\($0 * 2)" } ?? "Not a number")
+}
+.spacing(8)
+```
+
+## Return, and the next field
+
+`.onSubmitted` hears Return. `.submitLabel(.next)` hands the keyboard to the next field of the page by itself
+([SubmitElement](tiers/SubmitElement.md)):
+
+```swift
+@State var name = ""
+@State var city = ""
+@State var sent = false
+
+VStack {
+    TextField($name).placeholder("Name").submitLabel(.next)
+    TextField($city)
+        .placeholder("City")
+        .submitLabel(.send)
+        .onSubmitted { sent = true }
+}
+.spacing(8)
+```
+
+## Hearing the user
+
+`.onTextChanged` hears each change the user makes, after the state is written. To work when they pause, follow the state
+and let a new change end the earlier run:
+
+```swift
+@State var query = ""
+@State var found = ""
+
+VStack {
+    TextField($query).placeholder("Search")
+    Text(found)
+}
+.onChanged(query, policy: .cancelPrevious) {
+    try await Task.sleep(for: .milliseconds(300))
+    found = query.isEmpty ? "" : "Results for \(query)"
+}
+```
+
+## The keyboard and the caret
+
+`.isFocused(into: $editing)` says whether the field holds the keyboard. A handle gives it the keyboard:
+
+```swift
+struct Rename: View {
+    @State private var title = "Untitled"
+    @State private var field = Control<TextField>()
+    @State private var editing = false
+
+    var body: some View {
+        VStack {
+            TextField($title)
+                .control(field)
+                .isFocused(into: $editing)
+            Button("Rename", policy: .ignoreWhileRunning) { _ = try await field.focus() }
+                .isEnabled(!editing)
+        }
+    }
+}
+```
+
+`.selection($range)` carries the caret and the selected words both ways ([TextInput](tiers/TextInput.md)).
+`.onKeyPressed([.upArrow, .downArrow])` hears keys while the field holds the keyboard, for a list of suggestions
+([KeyboardElement](tiers/KeyboardElement.md)).
+
+## Its look
+
+`.stroke`, `.lineWidth` and `.shape` draw a frame of your own in place of the platform's, over `.background`:
+
+```swift
+@State var note = ""
+
+TextField($note)
+    .placeholder("Note")
+    .placeholderColor(.gray)
+    .background(.white)
+    .shape(.roundedRectangle(10))
+    .stroke(.lightGray)
+    .lineWidth(1)
+    .controlState(.focused) { $0.stroke(.accent) }
+```
+
+Several lines are a [TextEditor](TextEditor.md), words to look for a [SearchField](SearchField.md).
+
+## Where platforms differ
+
+- `.showsClearButton(true)` is followed on an iPhone and an iPad alone: elsewhere put a button beside the field where
+  emptying it matters ([TextFieldElement](tiers/TextFieldElement.md)).
+- GNOME and Windows fill in no names, passwords or codes, whatever `.inputPurpose` says.
+- Windows' password field keeps no caret, selection, alignment or letter case.
+- Android turns spell checking off with the suggestions, `.isTextPredictionEnabled(false)`, never alone.
+- A desktop shows no caption on Return; `.next` hands the keyboard on all the same.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextInput](tiers/TextInput.md) · [TextualElement](tiers/TextualElement.md) · [PlaceholderElement](tiers/PlaceholderElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [SubmitElement](tiers/SubmitElement.md) · [TextFieldElement](tiers/TextFieldElement.md) · [HoverElement](tiers/HoverElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [TextAlignmentElement](tiers/TextAlignmentElement.md) · [BorderElement](tiers/BorderElement.md) · [LanguageElement](tiers/LanguageElement.md) · [KeyboardElement](tiers/KeyboardElement.md) · [FocusElement](tiers/FocusElement.md)
@@ -47,6 +190,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/TextFieldContract.swift`.
 
 ## TextField's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `isPassword` | `.isPassword(_:)` | `Bool` | Whether what is typed is hidden behind the platform's secure-entry marks. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

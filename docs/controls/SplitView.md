@@ -12,6 +12,95 @@ SplitView(.horizontal) {
 .dividerThickness(8)
 ```
 
+## Panels the user resizes
+
+Panels stand side by side, or one over another, with a divider between neighbors. `.splitLength` says how much each
+starts with, `.minimumWidth` how far it may shrink:
+
+```swift
+@State var draft = "# Title"
+
+SplitView(.horizontal) {
+    TextEditor($draft)
+        .splitLength(.proportional(2))
+        .minimumWidth(160)
+    Text(draft)
+        .minimumWidth(120)
+}
+.height(240)
+```
+
+| `.splitLength` | The panel starts with |
+| --- | --- |
+| `.fill`, unless said | a share of the room |
+| `.proportional(2)` | two shares |
+| `.fixed(240)` | 240 units, and keeps them: its divider does not move |
+| `.automatic` | what its content asks |
+
+A split can stand in a panel of another. The keyboard reaches a divider: the arrows move it, Escape takes a drag back.
+
+## Keeping the sizes
+
+Lend it a state and the sizes the user gives are a value: kept with the window, or put back:
+
+```swift
+extension SceneKey where Value == SplitViewLayout {
+    static var editorSplit: Self { Self("editorSplit") }
+}
+
+struct Workspace: View {
+    @State(sceneKey: .editorSplit) private var sizes = SplitViewLayout()
+
+    var body: some View {
+        VStack {
+            SplitView(.horizontal, layout: $sizes) {
+                Text("Files").id("files").minimumWidth(120)
+                Text("Editor").id("editor")
+            }
+            .height(240)
+            Button("Reset sizes") { sizes = SplitViewLayout() }
+        }
+    }
+}
+```
+
+Name the panels by `.id`, so a size stays with its panel when others come or go.
+
+To hide a panel from code, give it a share of nothing; `nil` gives back its own:
+
+```swift
+struct Files: View {
+    @State private var sizes = SplitViewLayout()
+
+    var body: some View {
+        VStack {
+            SplitView(.horizontal, layout: $sizes) {
+                Text("Files").id("files")
+                Text("Editor").id("editor")
+            }
+            .height(240)
+            Button("Hide files") {
+                sizes[panel: .text("files"), along: .horizontal] =
+                    SplitPanelAdjustment(declared: .fill, value: .proportional(0))
+            }
+            Button("Show files") { sizes[panel: .text("files"), along: .horizontal] = nil }
+        }
+    }
+}
+```
+
+`declared:` is the panel's `.splitLength`, and another one is passed over. A panel with a `.minimumWidth` stops there; to
+take it away, write an `if` around it.
+
+## The divider
+
+`.dividerStyle(.line)`, `.capsule` or `.dots` chooses a look, `.dividerThickness(8)` its room, and `.divider { … }` draws
+your own ([SplitDivider](SplitDivider.md)). A divider takes 6 units unless you say; dots take 4, and 6 on a phone or a tablet.
+
+A list of places beside a page, sliding over it on a phone, is a [SidebarView](SidebarView.md).
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [DividedElement](tiers/DividedElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -45,6 +134,16 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SplitViewContract.swift`.
 
 ## SplitView's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `adjustments` | `SplitView(_:layout:content:)` | `[SplitAdjustment]` | The committed sizing for each axis of this split. |
+| `orientation` | in the initializer | `Orientation`: `.horizontal`, `.vertical` | The axis along which the panels are arranged. |
+| `resized` | `SplitView(_:layout:content:)` | `SplitViewAdjustment` | The user completed an adjustment along one axis. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

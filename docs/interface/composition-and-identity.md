@@ -1,60 +1,41 @@
 # Composition and identity
 
-StateUI applications build larger meanings from small native primitives.
-Composition stays in Swift; identity lets the differ preserve the native
-controls, state, focus, caret, and scroll positions that belong to that
-meaning.
+A screen is built of views of your own, and each keeps its state for as long as
+it is the same view. This page is about both: how to write one, and what makes
+it the same one tomorrow.
 
-## Composed views
+| You want | Write |
+| --- | --- |
+| a part of a screen with a name | [a `struct` that is a `View`](#a-view-of-your-own) |
+| to change its look from outside | [a modifier answering `Self`](#a-view-of-your-own) |
+| a view that holds what the caller writes in its braces | [a `@ViewBuilder` closure](#a-view-of-your-own) |
+| a view for each item | `ForEach(items, id: \.id) { … }` |
+| a view that starts afresh for another record | [`.id(record.id)`, written where the view is used](#identity-which-view-goes-on) |
+| a view moved to another place, its state kept | [`.identityScope(keeping:)`](#identity-across-layouts) |
+| something done as a view comes, or leaves | [`.onCreated`, `.onDestroying`](#element-lifetime) |
+| something done when a value changes, whoever changed it | [`.onChanged(value)`](#reacting-to-a-changed-value) |
+| to know why a view was built, or what the library refused | [`debugInfo()`, the inspector, the log](#build-diagnostics) |
 
-A `View` declares one semantic component and returns the views it is
-made from:
+## A view of your own
+
+A `View` says what it is made of in its `body`. What it is for stands in its
+initializer; what may be left out is a modifier that answers a changed copy:
 
 ```swift
 struct StatusBadge: View {
     let title: String
-    let ready: Bool
+    private var color = Color.gray
+
+    init(_ title: String) {
+        self.title = title
+    }
 
     var body: some View {
         HStack {
-            Rectangle()
-                .fill(ready ? .green : .gray)
-                .width(8)
-                .height(8)
+            Ellipse().fill(color).width(8).height(8)
             Text(title)
         }
         .spacing(8)
-    }
-}
-
-StatusBadge(title: "Archive", ready: true)
-    .margin(12)
-```
-
-The initializer carries the component's purpose. Optional presentation and
-behavior are modifiers. A composed view receives the modifiers common to
-every view; a control-specific modifier belongs inside the component, on the
-control that actually implements it.
-
-A composed view does not create an extra native wrapper. Its placeholder gives
-the differ an ownership boundary, then resolves to `body` when that boundary
-must be described. This keeps composition cheap while giving local state and
-invalidation a precise owner.
-
-Prefer composition when several primitives together express an application
-concept. Add a base control only when the behavior has one honest native
-contract across the target platforms or belongs to an optional provider.
-
-A modifier specific to the composed concept returns another `Self`:
-
-```swift
-struct Badge: View {
-    private var color = Color.cornflowerBlue
-
-    var body: some View {
-        Text("New")
-            .textColor(.white)
-            .background(color)
     }
 
     func color(_ value: Color) -> Self {
@@ -64,87 +45,131 @@ struct Badge: View {
     }
 }
 
-Badge()
-    .color(.gold)
-    .margin(8)
+VStack {
+    StatusBadge("Draft")
+    StatusBadge("Published").color(.green).margin(12)
+}
 ```
 
-Write a component-specific modifier before common view modifiers. A common
-modifier such as `margin` returns StateUI's modified wrapper, whose surface is
-the shared view contract rather than the original component's custom methods.
-The library's own composed views - `ItemsView`, `CarouselView`,
-`Layout`, `PositionDots` - take their own modifiers and the common ones
-in any order, as a control does.
+Write its own modifiers before the ones every view has: `.margin(12)` answers a
+view that is no longer a `StatusBadge`, so `.margin(12).color(.green)` does not
+compile. A modifier of one control, such as a button's `.role`, belongs inside
+the `body`, on that control.
 
-## What makes a composed view rebuild
+What it needs from its owner it takes in one of three ways:
 
-When a parent is described again, the differ compares what each composed child
-was built with. Equal comparable inputs allow the complete child subtree to be
-carried without rebuilding it. The comparison follows the semantic kind of an
-input:
-
-| Input | What is compared |
+| It needs | Declare |
 | --- | --- |
-| value conforming to `Equatable` | value equality |
-| ordinary class | object identity |
-| `@Binding` | the state's storage being borrowed and the part of it lent - the whole, a field, a position - not its current value |
-| owned `@State` | the adopted storage box |
-| `@Environment` | the resolved object |
-| opaque closure or value | not comparable, so the view rebuilds |
+| to show a value | `let title: String` |
+| to change a state of its owner's | `@Binding var title: String`, given `$title` |
+| to tell its owner something | `let onSave: () -> Void`, or an [`EventHandler`](concurrency.md#event-handlers) where the action may await |
 
-This comparison complements read tracking. A changed input rebuilds the child;
-a write to state the child read also rebuilds it. A binding passed through but
-not read remains a stable channel and does not become a reason to rebuild.
-
-The comparison always errs toward rebuilding. An input whose equality cannot
-be established is never assumed unchanged.
-
-## Element identity
-
-Identity answers one question: which element in the new description continues
-which element from the previous description? A continuing element keeps its
-native control, local state, handlers, focus, caret, selection, and other
-platform-owned standing state.
-
-StateUI resolves identity in this order:
-
-1. An explicit `.id(...)` written by the application.
-2. The item identity supplied by `ForEach`.
-3. The stable path recorded by `ViewBuilder`, including conditional branches.
-4. Position among siblings when no stronger identity exists.
-
-An explicit ID must be unique among siblings and stable while the element
-means the same thing. Equality uses the ID's value, so two different IDs can
-have the same printed description. Identify a class instance by a stable
-property it owns. A duplicate ID among siblings produces a diagnostic.
-
-By default, the same ID under two parents identifies two elements. To move
-one view between parents, reserve its ID on a common ancestor with
-[`.identityScope(keeping:)`](layout.md#identity-across-layouts).
+A view that surrounds what the caller writes takes it as a builder:
 
 ```swift
-struct FileRow: View {
+struct Card<Content: Views>: View {
+    let title: String
+    let content: () -> Content
+
+    init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.content = content
+    }
+
+    var body: some View {
+        VStack {
+            Text(title).font(.weight(.bold))
+            VStack(content: content)
+        }
+        .spacing(8)
+        .padding(16)
+    }
+}
+
+Card("Account") {
+    Text("Ada Lovelace")
+    Text("ada@example.com")
+}
+```
+
+A view of your own adds nothing to the screen: only what its `body` holds
+stands there. So split a long `body` freely.
+
+## What is built again
+
+A write to a state builds again what read that state, and nothing else:
+
+| Where the state is read | What is built again |
+| --- | --- |
+| in a view's `body`, outside any braces | that `body` |
+| inside a container's braces, such as an `HStack`'s | that container's content, and not the body around it |
+| nowhere, only handed on as `$state` | nothing: the platform is given the new value |
+| in a handler | nothing: a handler reads as it runs |
+
+When a `body` is built again, each view of yours inside it is built only if it
+was given something new. Values are compared with `==`, objects by identity, a
+`@Binding` by the state it lends. A closure cannot be compared, so a view given
+one is built each time its owner is. A view is never left out by mistake: what
+cannot be compared counts as new.
+
+Building is cheap, and most screens need no care. Where one does, hand the state
+over instead of reading it, or move the part that reads it into a view of its
+own ([selecting a reactive path](../concepts/state-and-reactivity.md#selecting-a-reactive-path)).
+
+## Identity: which view goes on
+
+As a `body` is built again, each view in it goes on as one that stood before, or
+is new. One that goes on keeps its `@State`, its focus, its caret and its place
+in a scroll. What decides, the first that applies:
+
+1. the `.id(…)` written on it;
+2. its item in a `ForEach` or an `ItemsView`;
+3. where it is written: which statement, which branch of an `if`.
+
+Write `.id` where the view is used. Another `id` is another view, which starts
+afresh:
+
+```swift
+struct FileName: View {
     let path: String
     @State private var name = ""
 
     var body: some View {
-        TextField($name)
-            .placeholder(path)
-            .id(path)
+        VStack {
+            TextField($name).placeholder("A name for \(path)")
+            Text(name.isEmpty ? "No name yet" : name)
+        }
+    }
+}
+
+struct FilePage: View {
+    @State private var path = "notes.txt"
+
+    var body: some View {
+        VStack {
+            Button("The other file") { path = path == "notes.txt" ? "plan.txt" : "notes.txt" }
+            FileName(path: path).id(path)
+        }
     }
 }
 ```
 
-`.id` is internal tree identity. `.accessibilityIdentifier` is a stable external handle
-for platform automation. `.control` pins the handle an action reaches the element through. These
-three names solve different problems and do not replace one another.
+Without `.id(path)` the same view goes on, and shows the name typed for the
+first file under the second. Written on the `VStack` inside `FileName`, it
+changes nothing: the view was already found by where its owner wrote it.
 
-## Builders and conditional identity
+An id is any `Hashable` value, unique among the views beside it, and the same
+for as long as the view means the same thing. Two alike are said in the log,
+`[REPEATED_IDENTITY]`, and told apart by their place.
 
-`ViewBuilder` records the statement and branch that produced each child, and
-several statements are `Statements`, each keyed by its number. A
-view after an optional branch therefore keeps its identity when that branch
-appears or disappears:
+`.id` is not the name a test or automation finds the view by, which is
+`.accessibilityIdentifier`, nor a way to call it, which is a
+[handle](handles.md).
+
+### Builders and conditional identity
+
+A view keeps its place while an `if` before it comes and goes. The field here
+keeps its words, its focus and its caret as the greeting appears:
 
 ```swift
 @State var signedIn = false
@@ -154,68 +179,158 @@ VStack {
     if signedIn {
         Text("Welcome")
     }
-
     TextField($search)
+    Toggle("Signed in", isOn: $signedIn)
 }
 ```
 
-The `TextField` remains the second statement in the builder even while its
-flattened array position changes. Its native focus and caret do not belong to
-the temporary array index.
+An `if` and its `else` are two places, so passing from one to the other makes a
+new view, even where both hold the same control. To keep one control, write it
+once and change its value: `TextField($search).isEnabled(!locked)`, never one
+field in each branch.
 
-An `if` and its `else` have distinct builder paths. Without an explicit
-identity, switching branches replaces the element even when both branches
-create the same control type.
-
-A view whose type a value chooses - one of several kept together, or one held
-as `any View` - goes in as an `AnyView`:
+A plain `for` does not compile among views. `ForEach` gives each view the
+identity of its item, so a list that loses or reorders items keeps the state of
+the rest:
 
 ```swift
-let samples: [String: AnyView] = [
-    "Text": AnyView(Text("Hello")),
-    "Button": AnyView(Button("Press") {}),
-]
-
-VStack {
-    samples["Button"] ?? AnyView(Text("None"))
+struct Track {
+    let id: Int
+    let title: String
 }
-```
 
-Its type no longer tells what it holds, so where a type can say it, it keeps
-saying it: an `if`/`else` of views is one view, and a `ViewScope` holds one.
+struct Tracks: View {
+    @State private var tracks = [Track(id: 1, title: "Dawn"), Track(id: 2, title: "Dusk")]
 
-A plain `for` is deliberately unavailable inside `ViewBuilder`. Use `ForEach`
-so each repeated child has an item identity:
-
-```swift
-let names = ["Ada", "Grace", "Linus"]
-
-VStack {
-    ForEach(names) { name in
-        Text(name)
+    var body: some View {
+        VStack {
+            ForEach(tracks, id: \.id) { track in
+                Text(track.title)
+            }
+            Button("Turn over") { tracks.reverse() }
+        }
     }
 }
 ```
 
-Items must be distinct. If complete values repeat or are not `Hashable`, pass a
-stable distinct key path with `ForEach(items, id: \.id)`.
+Items that are `Hashable` and never alike need no `id:`. An index as the
+identity, `id: \.offset`, gives a row the state of whichever item stands there
+now.
 
-## State follows identity
+`AnyView` holds a view of any type, for a program that chooses among several
+kept together:
 
-State declared by a value-type composed view survives because the differ adopts
-the previous element's state storage before building its new value. The rule is
-simple: same identity and same composed-view type means the same owned state.
-A different identity or view type starts from the declaration's initial value.
+```swift
+let samples: [String: AnyView] = [
+    "Text": AnyView(Text("Hello")),
+    "Spinner": AnyView(Spinner(true)),
+]
 
-Moving an identified row preserves its state. Removing the row normally
-ends that state, so reintroducing its ID later creates a new element.
-An [identity scope](layout.md#identity-across-layouts) lets you keep a
-previously shown view alive while none of its branches are visible.
+VStack {
+    samples["Spinner"] ?? AnyView(Text("None"))
+}
+```
+
+Where an `if` or a `switch` can say it, write that: the compiler then knows what
+stands there.
+
+### State follows identity
+
+A view's `@State` lives while the view goes on: the same identity and the same
+type. A row moved in its list keeps it. A row removed loses it, and one that
+comes back later under the same `id` starts from the first value. Keep what must
+survive in the owner's state, in a model, or
+[until the next launch](../concepts/state-and-reactivity.md#persistent-state).
+
+### Identity across layouts
+
+An `.id` holds among the views of one container. To move a view from one
+container to another with its state, give it the same `.id` in both places and
+reserve that id on a view around them, with `.identityScope(keeping:)`:
+
+```swift
+struct Counter: View {
+    @State private var count = 0
+
+    var body: some View {
+        Button("Count \(count)") { count += 1 }
+    }
+}
+
+struct MovingCounter: View {
+    @State private var onRight = false
+
+    var body: some View {
+        VStack {
+            Toggle("On the right", isOn: $onRight)
+            HStack {
+                VStack {
+                    if !onRight { Counter().id("counter") }
+                }
+                Grid {
+                    if onRight { Counter().id("counter") }
+                }
+            }
+            .identityScope(keeping: ["counter"])
+        }
+    }
+}
+```
+
+Press the counter, then move it: the count goes with it, and so do focus and
+selection. Without the scope it starts from zero on the other side.
+
+- The scope stands on one view that stays, around both places, and inside a
+  page. On a `NavigationStack`, a `TabView` or a `SidebarView` it is left out,
+  which the log says.
+- Show an id in one place at a time. The second is left out, and the log says
+  *an identity scope shows the identity "counter" in two places*.
+- A scope on each side would give each side a counter of its own.
+
+**While an id stays in `keeping:`, a view shown once stays alive, shown or not.**
+So tabs keep what was typed in them when the scope is given every open tab, and
+closing one takes its id away:
+
+```swift
+struct TabNote: View {
+    let title: String
+    @State private var words = ""
+
+    var body: some View {
+        TextEditor($words).placeholder("Notes on \(title)")
+    }
+}
+
+struct OpenTabs: View {
+    @State private var open = ["Plan", "Ideas"]
+    @State private var shown = "Plan"
+
+    var body: some View {
+        VStack {
+            Picker(open, selection: $shown).kind(.segmented)
+            VStack {
+                if open.contains(shown) { TabNote(title: shown).id(shown) }
+            }
+            .identityScope(keeping: open)
+            Button("Close \(shown)", action: close)
+        }
+    }
+
+    private func close() {
+        open.removeAll { $0 == shown }
+        shown = open.first ?? ""
+    }
+}
+```
+
+A hidden view takes no input. An item of a toolbar is kept by no scope. Pages
+the user switches between are a [`TabView`](../controls/TabView.md), which keeps
+them by itself.
 
 ## Element lifetime
 
-`onCreated` and `onDestroying` describe membership in the StateUI tree, not
-allocation of a platform object:
+`.onCreated` runs once as the view first stands on the page, `.onDestroying`
+once as it leaves for good:
 
 ```swift
 @State var visible = true
@@ -223,132 +338,99 @@ allocation of a platform object:
 
 VStack {
     Button(visible ? "Hide" : "Show") { visible.toggle() }
-
     if visible {
         Text("Draft")
             .onCreated { log.append("created") }
             .onDestroying { log.append("destroying") }
     }
+    Text(log.joined(separator: ", "))
 }
 ```
 
-`onCreated` runs once after the render that first describes the element has
-walked the tree. State and environment already resolve, and writes made before
-the handler's first suspension can enter that render's patch.
-
-`onDestroying` runs once after the first render that no longer describes the
-element. Its state and environment still answer, which makes it the place to
-save local work or stop a resource owned by that element. Descendants destroy
-inside-out before a replacement is created; creation runs outside-in.
-
-Rebuilding or carrying an existing element is neither creation nor destruction.
-
-Both come once, so neither names a policy, even when it awaits. An
-`onCreated` still awaiting when its element leaves is cancelled and changes
-nothing from then on; an `onDestroying` runs to its end.
+- Building a view again is neither. Hiding it with `.isVisible(false)` is
+  neither: it goes on.
+- State and environment answer in both, so `.onDestroying` is the place to save
+  and to stop what the view began.
+- Both may await and take no policy. An `.onCreated` still waiting as its view
+  leaves is cancelled; an `.onDestroying` runs to its end.
+- A page covered by another has not left. For a page shown and covered, write
+  [`.onAppearing` and `.onDisappearing`](navigation-and-presentation.md#coming-and-going).
 
 ## Reacting to a changed value
 
-`onChanged` compares one `Equatable` value with the value the same element
-carried in its previous description:
+`.onChanged` runs when a value is not what it was at the last build, whoever
+wrote it. It hands the old value and the new, or neither:
 
 ```swift
-@State var step = 0
-@State var direction = ""
+struct Steps: View {
+    @State private var step = 0
+    @State private var direction = "nowhere"
 
-Text(direction)
-    .onChanged(step) { old, new in
-        direction = new > old ? "forward" : "back"
+    var body: some View {
+        VStack {
+            Stepper($step.convert { Double($0) } back: { Int($0) })
+            Text("Step \(step), \(direction)")
+                .onChanged(step) { old, new in
+                    direction = new > old ? "forward" : "back"
+                }
+        }
     }
+}
 ```
 
-It does not run on the first description; use `onCreated` when arrival itself
-requires work. Multiple watchers are paired by modifier order. If their count
-changes, the element starts watching afresh; a watcher whose value type
-changed starts over alone, instead of matching an unrelated slot.
+| You want to hear | Write |
+| --- | --- |
+| the user alone | the control's own event, such as `.onTextChanged` |
+| the user and the application alike | `.onChanged(value)` |
 
-A watcher belongs to the view it is written on. One written in a branch of an
-`if` is that branch's view's and starts afresh as the other branch shows; one
-written on a composed view watches while that view stands, whichever branch
-its body shows. A `ViewScope` is such a view written in place - no view and
-no layout of its own, holding one view - so a value watched across a
-condition is watched on the scope holding it:
+It does not run for the first value: write `.onCreated` for that. A handler that
+awaits names a [policy](concurrency.md#when-the-event-comes-again),
+`.onChanged(query, policy: .cancelPrevious)`. A handler that writes the value it
+watches must stop somewhere, or it runs for ever.
+
+### What outlives a branch
+
+What is written on a view inside an `if` lasts as long as that branch. To watch
+across both branches, write it on a view around them. `ViewScope` is that view,
+with no place on the screen of its own:
 
 ```swift
 struct AccountPage: View {
-    @State var signedIn = false
-    @State var changes = 0
+    @State private var signedIn = false
+    @State private var showsHelp = false
+    @State private var changes = 0
 
     var body: some View {
         ViewScope {
             if signedIn {
-                Text("Signed in")
+                Button("Sign out, \(changes) changes") { signedIn = false }
             } else {
                 Button("Sign in") { signedIn = true }
             }
         }
         .onChanged(signedIn) { changes += 1 }
-    }
-}
-```
-
-A handler that awaits names what a newer change does while it runs - a search
-cancels the one before it:
-
-```swift
-@State var query = ""
-@State var results: [String] = []
-
-Text(results.joined(separator: ", "))
-    .onChanged(query, policy: .cancelPrevious) { _, new in
-        try await Task.sleep(for: .milliseconds(250))
-        results = ["\(new) 1", "\(new) 2"]
-    }
-```
-
-Handlers run after the tree walk. A write made by a handler can therefore be
-settled safely. A handler that unconditionally changes the value it watches
-creates a feedback loop; every such write needs a stopping condition.
-
-## What outlives a branch
-
-A composed view, a `ViewScope` or an `if/else` builds one view or another as
-its state moves, and the view it showed is replaced. What is written on it to
-last as long as it stands - `.onChanged`, `.onCreated` and `.onDestroying`,
-`.onHostEvent`, `.sheet` and `.popover` - stays through the switch: a watch
-keeps watching, a sheet stays shown, and `.onDestroying` runs once the view
-itself leaves.
-
-```swift
-struct AccountPage: View {
-    @State var signedIn = false
-    @State var showsHelp = false
-
-    var body: some View {
-        ViewScope {
-            if signedIn {
-                Text("Signed in")
-            } else {
-                Button("Sign in") { signedIn = true }
-            }
-        }
         .sheet(isPresented: $showsHelp) { Text("Help") }
+        .toolbar { Button("Help") { showsHelp = true } }
     }
 }
 ```
 
-Signing in while the help shows leaves it shown. What is about the look - a
-margin, an opacity, a handler of the view's own events - stands on the view
-shown, branch by branch. Such a view stands on an anchor: an element with no
-view and no layout of its own, which a layout places as what it holds. It is
-made only where the view may build one root or another, as its type tells - a
-view whose body is a `VStack` keeps one root and needs none. An `.id` written
-on the view stays the view's, before `.onCreated` or after it: a test finds
-the list by it, not the element around it.
+On such a view, and on a view of your own whose `body` is an `if` with an
+`else`, `.onChanged`, `.onCreated`, `.onDestroying`, `.onHostEvent`, `.sheet`
+and `.popover` go on as the branch changes, so an open sheet stays open. A look,
+such as a margin, is the shown branch's.
 
 ## Build diagnostics
 
-Call `debugInfo()` inside the description whose work you want to understand:
+| You want to know | Look at |
+| --- | --- |
+| why this view was built, and how often | `Text(debugInfo())` in its `body` |
+| what each change built, and what it cost | the inspector |
+| the same as text, from the first build, or on a device | `STATEUI_INSPECT=1` |
+| whether a page that left was let go | `STATEUI_TALLY=1` |
+| what the library was handed and could not use | [its complaints](#complaints) |
+
+`debugInfo()` answers words such as *BuildProbe: 3 builds, for count*:
 
 ```swift
 struct BuildProbe: View {
@@ -357,21 +439,15 @@ struct BuildProbe: View {
     var body: some View {
         VStack {
             Text(debugInfo())
-            Button("Build") { count += 1 }
-            Text("\(count)")
+            Button("Build again, \(count)") { count += 1 }
         }
     }
 }
 ```
 
-It reports the current composed view, its build count, and why it is being
-described: first time, a named state it read, the whole tree, or with its
-parent. It is a reading taken during construction and has no meaning outside a
-build scope.
-
-The Inspector records complete render passes only while it is open or host
-logging is enabled. Offer it from a page toolbar and optionally give the scene
-its own inspector window:
+The inspector lists every pass: what was written, which views were built or left
+as they were, how long Swift and the platform took, and the complaints. It opens
+from a button of yours, and a scene can give it a window of its own:
 
 ```swift
 struct EditorPage: View {
@@ -380,7 +456,7 @@ struct EditorPage: View {
 
     var body: some View {
         TextEditor($text)
-            .toolbar { Button("ⓘ") { window.toggleDebugInspector() } }
+            .toolbar { Button("Inspect") { window.toggleDebugInspector() } }
     }
 }
 
@@ -392,38 +468,41 @@ struct EditorScene: Scene {
 }
 ```
 
-The inspector shows what caused each pass, whether a composed view was built,
-carried, or walked, the Swift and host costs, and how many native controls were
-made or kept; its Complaints list what the library said, newest first. It records nothing while closed, so applications that do not use
-it pay only disabled checks.
-
-Set `STATEUI_INSPECT=1` in the host process to emit the same render record as
-diagnostic text from the first pass. Use this for automated runs or a problem
-that happens before the inspector can be opened. `STATEUI_TALLY=1` writes the
-running totals instead: messages applied, controls made and kept, renders, the
-elements alive, the runs under way or waiting and the host's native views alive -
-the numbers that tell a page left in memory from one let go. A line prints as
-a render is applied, and a platform may let a page's views go as its
-transition ends, after that: read what a page let go on a render that follows
-its leaving. Both go to the
-standard error, which an Android application sends to logcat; `stateui run`
-hands every `STATEUI_` variable of its environment to the application:
+`stateui run` hands every `STATEUI_` variable of the shell to the application,
+on a device too:
 
 ```bash
-STATEUI_TALLY=1 stateui run --project apps/Gallery --host android --device emulator-5554
+STATEUI_TALLY=1 stateui run --host appkit
 ```
+
+The tally prints a line as each change is shown: controls made and kept, views
+alive, handlers still running. Open a page and leave it twice; the count of
+views alive comes back to the same number. A platform may let a page go a
+moment after its transition, so read the line of the change after it.
 
 ### Complaints
 
-When an application hands the library something it cannot use - a carousel's
-fade of 1.4, a write from a run that a later event, or its element leaving,
-superseded - the library carries on
-with what it can use and says so once per process - in the host's log, where
-the host keeps one, else on the standard output. What no value can mend stops
-the application instead: one persistent key's name given two types
-([Persistent state](../concepts/state-and-reactivity.md#persistent-state)).
-An application routes those complaints to its own log or crash reporter, each
-on the thread that complained:
+What the library was handed and cannot use, it says once and goes on: a carousel's
+fade of 1.4, two views with one identity, a write by a run no longer wanted. The
+words stand in the platform's log, or on the standard output, and in the
+inspector. Read them while you build: the mistake that does nothing is said
+there. Only what no value can mend stops the application, such as one
+[persistent key](../concepts/state-and-reactivity.md#persistent-state) with two
+types.
+
+A complaint is its code in brackets, where it has one, and its words: the code
+stays the same from version to version, and the words may be mended.
+
+| Code | It says | Do |
+| --- | --- | --- |
+| `REPEATED_IDENTITY` | two views side by side have one identity | give each its own, with `id:` or `.id` |
+| `EMPTY_VIEWPORT` | a list with rows stands with no room to show one | give it a height, or put it in a `Grid` that fills its room ([ItemsView](../controls/ItemsView.md)) |
+| `UNSUPPORTED_CONTEXT` | something is written where it cannot be shown: a context menu on a `Menu`, `.collapses(_:)` on a search field off a bar, a view no bar shows in a `.toolbar` | the words name what was left out, and where it belongs |
+| `SUPERSEDED_RUN` | a write came from a [run no longer wanted](concurrency.md#a-run-no-longer-wanted) | give work that must outlive its view a task of its own |
+| `ELEMENT_GONE` | `$rows[3]` names a row the list no longer has | hand on the row's own state, or find it by its identity ([editing a record](../concepts/state-and-reactivity.md#editing-a-record-three-ways)) |
+| `HANDLER_FAILED` | in a test, a handler threw and nobody caught it | [read the window's complaints](testing.md#what-the-page-says-by-itself) |
+
+An application can send them to a log or a crash reporter of its own:
 
 ```swift
 struct LoggingApp: Application {
@@ -437,35 +516,7 @@ struct LoggingApp: Application {
 }
 ```
 
-`Complaints.route(to: nil)` sends them back to the host's log, or to the
-standard output where the host keeps none.
-
-A complaint is a `Complaint`: its `message`, the words for a reader, and its
-`code`, which names the complaint. The words may be mended between versions;
-the code stays, so a test and a log's reader ask for the code -
-`complaint.code == .repeatedIdentity`. Written out, a complaint is its code
-in brackets before its words, `[REPEATED_IDENTITY] two siblings share …`. A
-complaint the library has given no code yet has a `code` of nil and is
-written as its words alone; a code is compared, never switched over, as the
-library comes to name more:
-
-| Code | Said when | What to do |
-|---|---|---|
-| `HANDLER_FAILED` | A handler threw an uncaught error in a test window | Inspect the window's complaints and use `checkForUnhandledErrors()` for [outstanding errors](testing.md) |
-| `UNSUPPORTED_CONTEXT` | A container cannot show a separate context menu on `Menu` or a search field in a standalone toolbar or bottom bar | Put commands inside `Menu`. Use the page toolbar for search or put the field beside the toolbar. |
-| `REPEATED_IDENTITY` | Two siblings were given one identity | Give each its own, `id:` |
-| `SUPERSEDED_RUN` | A change came from a run that a later event, its task's cancellation or its element leaving superseded | Give work that must outlive its element a task of its own |
-| `ELEMENT_GONE` | A part of a state named an element its collection no longer has | Hand on the element's identity, not its index |
-| `EMPTY_VIEWPORT` | A list with items stands with no room to show one once its page settles | Give the list the height it lacks - in a row, the width - or stand it in a Grid that fills its room ([Collections](controls-and-input.md#collections)) |
-
-## Recovery and resynchronization
-
-Normal renders are sparse: unchanged properties, handlers, driven bindings,
-and children are absent from the patch. If a host reports that it lost its
-tree, the renderer sends one complete generation. That pass builds even the
-composed views that an ordinary render could carry, because the host needs
-every effective field once. It still reconciles against the retained tree, so
-the same identities and current state reconcile the complete native hierarchy
-without creating or destroying continuing elements. Application code does not
-maintain a second recovery path. The exact update semantics are defined in
-[Host contract](../internals/host-contract.md).
+Each is a `Complaint` with a `message` and a `code`, called on the thread that
+complained. Compare the code, `complaint.code == .repeatedIdentity`, and do not
+`switch` over it: the library comes to name more. `Complaints.route(to: nil)`
+sends them back to the platform's log.

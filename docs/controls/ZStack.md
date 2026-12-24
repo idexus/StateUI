@@ -14,6 +14,74 @@ ZStack {
 .height(160)
 ```
 
+## One over another
+
+Each child stands in the whole room by its own alignment; a later one lies over an earlier one:
+
+```swift
+@State var unread = 3
+
+ZStack {
+    Image("avatar.png").width(56).height(56)
+    HStack { Text("\(unread)").textColor(.white).font(.size(12)) }
+        .padding(horizontal: 6, vertical: 1)
+        .background(.firebrick)
+        .shape(.capsule)
+        .alignment(horizontal: .end, vertical: .top)
+}
+.width(64)
+.height(64)
+```
+
+`.zIndex(1)` lifts a child over the others without moving it.
+
+## A part of the room
+
+`.area` gives a child a rectangle of the room, in shares of it or in units:
+
+```swift
+ZStack {
+    Rectangle().fill(.lightGray)
+    Rectangle()
+        .fill(.steelBlue)
+        .area(.proportional(Rect(x: 0, y: 0.5, width: 0.5, height: 0.5)))
+    Text("Pinned")
+        .area(.absolute(Rect(x: 12, y: 12, width: 80, height: 24)))
+}
+.height(140)
+```
+
+## Something over the content
+
+A message over a list, a shade while the user waits. A layer that should not take the user's hand says
+`.letsInputThrough(true)`:
+
+```swift
+struct Editor: View {
+    @State private var text = ""
+    @State private var saving = false
+
+    var body: some View {
+        ZStack {
+            TextEditor($text)
+            if saving {
+                ZStack {
+                    Surface(.black.opacity(0.2))
+                    Spinner(true).width(32).height(32)
+                        .alignment(horizontal: .center, vertical: .center)
+                }
+            }
+        }
+        .height(160)
+    }
+}
+```
+
+What stays over every page of a window is an [Overlay](Overlay.md); a page over the window a [Sheet](Sheet.md). A figure
+of many positions worked out by a rule is a [Layout](Layout.md).
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -47,6 +115,16 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/ZStackContract.swift`.
 
 ## ZStack's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `localDropScope` | `.onLocalDropUpdated(in:_:)` | `Int` | The number of the private drag area this surface takes values from. |
+| `localDropUpdated` | `.onLocalDropUpdated` | `(GesturePhase, Point, LayoutDirection)` | A drag of the area's own value changed, in surface coordinates and its resolved reading direction. |
+| `localDropRefused` |  | `Bool` | Whether what the surface proposes refuses the value at the point it is dragged to now: a host shows its native refusal there. Absent, the surface takes it. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

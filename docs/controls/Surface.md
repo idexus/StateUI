@@ -14,6 +14,57 @@ ZStack {
 .height(120)
 ```
 
+## A room made of something
+
+A surface takes the room it is offered and shows what it is made of: a color, a gradient, a blur of what is behind it,
+glass.
+
+```swift
+ZStack {
+    Image("landscape.jpg").contentMode(.fill)
+    Surface(.blur(.regular))
+        .shape(.roundedRectangle(16))
+        .margin(24)
+    Text("Over the blur")
+        .alignment(horizontal: .center, vertical: .center)
+}
+.height(180)
+```
+
+Along a stack it has only the length you state, so a thin one is a rule:
+
+```swift
+@State var tint = Color.gray
+
+VStack {
+    Text("Inbox")
+    Surface($tint).height(1)
+    Text("Archive")
+}
+.spacing(8)
+```
+
+`Surface()` is clear and still takes the user's hand: a place for a gesture over other views.
+
+```swift
+@State var taps = 0
+
+ZStack {
+    Text("Tapped \(taps) times")
+    Surface().onTapped { taps += 1 }
+}
+.height(80)
+```
+
+A layout with content paints its own ground, `.background(.blur(.thin))` on a stack, with no surface behind it. A room
+that pushes others apart is a [Spacer](Spacer.md).
+
+## Where platforms differ
+
+- Android and GTK blur nothing inside a window: a blur or glass shows its color. Glass is Apple's; elsewhere it is a blur.
+
+## On each host
+
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [BorderElement](tiers/BorderElement.md) · [LanguageElement](tiers/LanguageElement.md)

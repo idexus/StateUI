@@ -11,6 +11,106 @@ Image("avatar.png")
     .height(64)
 ```
 
+## Which picture
+
+| Written | Shows |
+| --- | --- |
+| `Image("avatar.png")` | a file of the application's `Resources/Images`; `avatar_dark.png` beside it is drawn in the dark theme |
+| `Image(.share)` | the platform's own icon for that meaning, in the color of what holds it |
+| `Image(.bytes(data))` | a PNG or a JPEG the application downloaded or made |
+
+```swift
+HStack {
+    Image("avatar.png").width(48).height(48)
+    Image(.star).tint(.orange)
+}
+.spacing(12)
+```
+
+A vector picture is asked for as a PNG: `logo.svg` in the folder is `Image("logo.png")`.
+
+The icons are a closed set, so each platform draws its own: `.add`, `.back`, `.calendar`, `.checkmark`, `.clock`, `.close`, `.copy`, `.delete`, `.down`, `.download`, `.edit`, `.forward`, `.heart`, `.home`, `.info`, `.link`, `.lock`, `.mail`, `.maximize`, `.menu`, `.more`, `.move`, `.newWindow`, `.pause`, `.person`, `.play`, `.preview`, `.refresh`, `.remove`, `.restore`, `.save`, `.search`, `.settings`, `.share`, `.splitDown`, `.splitRight`, `.star`, `.unlock`, `.up`, `.upload`, `.warning`.
+
+## In its room
+
+`.contentMode` says how the picture fills the room it has:
+
+| Mode | The picture |
+| --- | --- |
+| `.fit` | whole, as large as fits |
+| `.fill` | covers the room, cut where it is too long |
+| `.stretch` | pulled to the room's shape |
+| `.center` | at its own size, in the middle |
+
+```swift
+Image("landscape.jpg")
+    .contentMode(.fill)
+    .width(160)
+    .height(90)
+```
+
+A round avatar is a layout's shape around the picture:
+
+```swift
+ZStack {
+    Image("avatar.png").contentMode(.fill)
+}
+.width(64)
+.height(64)
+.shape(.ellipse)
+.clipsContent(true)
+```
+
+## Downloaded, and moving
+
+A picture on a server is downloaded, then shown by its bytes. A name that looks like an address is still a file's:
+
+```swift
+struct Avatar: View {
+    @Environment(\.application) private var application
+    @State private var bytes: [UInt8]? = nil
+    let address: String
+
+    var body: some View {
+        ZStack {
+            if let bytes {
+                Image(.bytes(bytes)).contentMode(.fill)
+            } else {
+                Image(.person)
+            }
+        }
+        .width(48)
+        .height(48)
+        .onCreated {
+            let response = try await application.send(HTTPRequest(address))
+            if response.status == 200 { bytes = response.body }
+        }
+    }
+}
+```
+
+A GIF or an animated WebP among the files runs by itself; `.isAnimating($playing)` stops and starts it.
+
+## Say what it shows
+
+A picture that says something needs words for a screen reader; one that only decorates is hidden from it:
+
+```swift
+VStack {
+    Image("chart.png").accessibilityLabel("Sales, up a third since May")
+    Image("divider.png").accessibilityPresence(.hidden)
+}
+```
+
+Words with a picture are a [Label](Label.md), a picture that is pressed a [Button](Button.md) of `.shows(.iconOnly)`, and a figure
+drawn by the application a [Path](Path.md) or a [Canvas](Canvas.md).
+
+## Where platforms differ
+
+- GTK shows the first frame of a moving picture alone.
+
+## On each host
+
 Layer: `native`. Every base host presents it with its native toolkit.
 
 Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ContentModeElement](tiers/ContentModeElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md)
@@ -44,6 +144,15 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ImageContract.swift`.
 
 ## Image's own members
+
+| Member | Written | Value | What it is |
+| --- | --- | --- | --- |
+| `isAnimating` | `.isAnimating(_:)` | `Bool` | Whether an animated picture runs its frames; unwritten, it runs. |
+| `source` | in the initializer | `ImageSource` | The picture shown. |
+
+A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

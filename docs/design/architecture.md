@@ -66,34 +66,10 @@ links no library dynamically. Code in the platform's own language - Java
 through JNI, C++/WinRT behind a C ABI, JavaScript in the page - relays calls
 beneath the host and holds no StateUI logic.
 
-## One change, end to end
-
-```text
-  the user taps a button              the user drags a slider
-        |                                   |
-        v                                   v
-  handler on MainActor                report through CoreLink
-  writes @State                       lands on the state, no rebuild
-        |                                   |
-        +-----------------+-----------------+
-                          |
-          a body read it  |  a control is bound to it
-          (path 1)        |  (path 2)
-                          v
-  render: rebuild the bodies that read it, diff by key -> HostPatch
-  cycle:  engines and conversions -> the bound states' changes
-                          |
-                          v
-  host: PatchIntake applies the patch; StateChannels carry the bound values;
-        Animator animates both; one walk of the tree sets native properties
-                          |
-                          v
-                   native views on screen
-```
-
 The core owns state, keys, diffing, the timing laws and the engines. The host
 owns native objects, their lifetime, input, layout integration and the display
-frame, and never computes again what the core decides.
+frame, and never computes again what the core decides. What happens between a
+write and a frame is drawn in [the model](../internals/architecture.md#one-change-end-to-end).
 
 ## A moving value has three owners
 
@@ -121,9 +97,8 @@ copy of an animated value, or a native animation left to run beside the
 channel, drifts from the channel within a frame, and two controls tied to one
 state then stand in two places.
 
-What always holds for a moving value ([the handbook's
-list](../concepts/architecture.md#what-always-holds)) is kept where its rule
-lives, each by tests of its own:
+What [always holds](../internals/architecture.md#what-always-holds) for a
+moving value is kept where its rule lives, each by tests of its own:
 
 ```text
   one value              State.Storage holds the destination; a frame's report

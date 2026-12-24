@@ -1,42 +1,49 @@
 # AppKit host
 
-The AppKit host renders a StateUI application with AppKit controls on macOS. It
-runs in the same process as the application module and the library, and applies
-the typed sparse patches of the [host contract](../internals/host-contract.md) directly.
+The AppKit host shows your application on macOS with the Mac's own controls.
+The head that starts it is `Platforms/AppKit`, which `stateui new` makes.
 
-It presents StateUI's controls, arrangements and pages over the runtime every
-host shares - the [platform contract](../platform-contract.md#control-creation) says
-which, member by member - and shows any other control's name in red where the
-control belongs, so a gap is visible rather than silent.
+| You want to | Write |
+| --- | --- |
+| see what this Mac lacks | `stateui doctor --host appkit` |
+| run the application | `stateui run --project apps/Notes --host appkit` |
+| debug it | choose **AppKit** in VS Code's status bar and press **F5** |
+| build it to give to others | `stateui package --project apps/Notes --host appkit` |
 
-```text
-lib/StateUI/StateUI.AppKit/
-  Sources/    StateUIAppKit: the runtime, windows, sessions and the registry
-  Tests/      the host's suite
-apps/<App>/Platforms/AppKit/
-  main.swift                   the application's AppKit head
-  Info.plist                   the application's own bundle keys, where it has any
-  Host/                        what this host answers for the application
-```
+The other commands are [the same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
-The host builds on macOS 26.4 or newer, with Xcode 27 or newer and its Swift
-6.4. macOS 26.4 is the floor of the host's package and of the library, which an
-application's manifest cannot go below
-([the floor](../design/core/concurrency.md#the-floor)). A Debug launch runs
-Xcode's `lldb-dap`. The application's icon is drawn by `resvg` 0.50.0
-(`brew install resvg`; [pictures](../design/tooling/pictures.md#the-renderer)).
-Nothing else is installed: the `Map` and the `WebView` stand on MapKit and
-WebKit, which macOS ships. [Tested setups](../tested-setups.md)
-names the versions the host's suite passes on.
+- macOS 26.4 or newer, which is also the oldest system your application runs
+  on;
+- Xcode 27, with its Swift 6.4;
+- `resvg` 0.50.0, which draws the icon: `brew install resvg`.
+
+Nothing more is needed for a [Map](../controls/Map.md) or a
+[WebView](../controls/WebView.md): they are the Mac's own MapKit and WebKit.
+`stateui doctor --host appkit` says what of this the machine has.
 
 ## The head
 
-An application's AppKit head is a package of its own, `Platforms/AppKit`, its
-program `Platforms/AppKit/main.swift`. It registers the
-application, says what this host answers for it, then starts the host - here
-the Gallery's:
+A head is two statements. HelloWorld's, whole:
+
+```swift quote
+import HelloWorldUI
+import StateUI
+import StateUIAppKit
+
+HelloWorldApp.register()
+AppKitHost.run()
+```
+
+`register` names the application to the host; `run` starts it and never
+returns. The pictures and the icon are found by themselves.
+`AppKitHost.run(resourceDirectory:applicationIcon:)` names other places for
+them.
+
+What the application adds to the host stands between the two. The Gallery's
+head registers its own [controls, acts and
+events](#controls-acts-and-events-registered-in-swift):
 
 ```swift listing appkit.md.head
 // Platforms/AppKit/main.swift
@@ -56,67 +63,216 @@ GalleryEventSources.start()
 AppKitHost.run()
 ```
 
-`run` shows the artwork the program carries - the `Images` in its bundle, or
-in the `Resources` beside it, with the icon there - and ends the process as
-the application ends. The `stateui` tool builds every application as a
-bundle carrying its `Resources/Images` and its icon, so a head runs the same
-whether a debugger, a task or a terminal starts it; a head run as its bare
-program finds them in the `Resources` beside it, and
-`run(resourceDirectory:applicationIcon:)` names other places. The icon a head hands the host is
-`Resources/AppIcon/appicon_macos.svg`, drawn on macOS's icon grid: a
-1024-point canvas whose body is an 824-point rounded square 100 points in.
-Artwork drawn edge to edge stands larger in the Dock than every icon beside
-it.
+## Running
 
-Every AppKit build of an application defines the `APPKIT` compilation
-condition; Swift written for this host alone stands under `#if APPKIT`. See
-[Project structure and development](../development.md).
+```bash
+stateui run --project apps/HelloWorld --host appkit
+```
+
+The tool builds the head as an application bundle, `<Name>AppKit.app`, and
+runs it from the terminal: what the application prints shows there. The
+bundle stands in the application's `.build/stateui/artifacts/`, with its
+pictures, its icon and an `Info.plist`.
+
+## Debugging
+
+In VS Code, choose **AppKit** and press **F5**. A breakpoint in your code, in
+StateUI or in the host holds from the first line.
+
+From a terminal, build the head and start the program the build names under
+LLDB. `--debugger` does nothing here, since LLDB can start the program itself:
+
+```bash
+stateui build --project apps/Notes --host appkit
+lldb apps/Notes/.build/stateui/artifacts/<the build>/NotesAppKit.app/Contents/MacOS/NotesAppKit
+```
+
+## Packaging
+
+```bash
+stateui package --project apps/Notes --host appkit
+```
+
+lays `NotesAppKit.app`, built for release, in `artifacts/Notes/AppKit`. It
+runs on this Mac as it is. It is **not ready** for:
+
+| For | What is left to do |
+| --- | --- |
+| another person's Mac | the bundle is signed ad hoc, which macOS refuses in a downloaded application: sign it with your Developer ID (`codesign`) and have Apple notarize it (`xcrun notarytool`) |
+| the Mac App Store | the tool gives no sandbox entitlements and makes no store package |
+| a Mac of the other architecture | build it again with `--architecture x86_64` or `arm64` |
+
+## What is the Mac's own
+
+**Windows.** `openWindow` opens a window beside the others, and *File ▸ New
+Window* one more of the group with no kind. The application goes on when its
+last window closes, as a Mac's does; *File ▸ New Window* opens the next.
+
+**The bar and the menus.** The page's title, its way back and its actions
+stand in the window's toolbar, tabs in a row beneath it. The menu bar has the
+application's own menu, File, Edit and Window from the start, and a page's
+[`.menuBar`](../interface/toolbars-and-menus.md) joins them.
+
+**A link of your own scheme**, `notes://note/7`, is declared in the head's
+`Platforms/AppKit/Info.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.example.notes</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>notes</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+Add the file to the head's `exclude` ([Where each thing
+goes](README.md#where-each-thing-goes)). The page hears the link with
+[`.onLinkOpened`](../interface/application-and-sessions.md#links-into-the-application).
+
+**A permission** is asked in words from the same file: a map that shows where
+the user is needs `NSLocationUsageDescription`, and without it the position
+is never drawn. The file's keys are laid over the bundle's own. The name, the
+identifier, the version and the build are `stateui.json`'s alone, and a build
+refuses them here.
+
+**The icon** is `Resources/AppIcon/appicon_macos.svg`, drawn on macOS's grid:
+a rounded square of 824 points on a canvas of 1024. Artwork drawn to the edge
+stands larger in the Dock than every icon beside it. Pictures are used as they
+are, SVG included.
+
+**Swift for this host alone** stands under `#if APPKIT`.
 
 ## Controls, acts, and events registered in Swift
 
-An application extends the host from its AppKit head. Registrations run before
-`AppKitHost.run`, on the main thread. Registering a contract or an act again
-replaces the earlier registration.
-
-**A host in the same process registers BY TYPE.** Every registration is written
-against the same `ElementContract` the application's own views are written
-against, so the compiler refuses a property of the wrong type and a performer
-whose arguments are not the act's. A property or an event of a contract the
-element does not wear compiles; the registration refuses it and says so once.
-
-Because the registration names the contract's types, the application's
-contracts are `public`: the host lives in a module of its own and must see
-them. The Swift half itself is the same for every host - one contract, one
-`View`. The AppKit halves are in `apps/Gallery/Platforms/AppKit/Host/`.
+Write the element's contract and view first, with [Extending
+StateUI](../interface/extending.md#an-element-of-your-own); the words used
+below are explained [once for all hosts](README.md#a-control-an-act-and-an-event-of-your-own).
+The Gallery's native halves are in `apps/Gallery/Platforms/AppKit/Host/`.
 
 ### A control
 
-`StateUIControls.add` says what an application's own element IS on screen:
+On this host a control is an `NSView` of your own. The host sizes it by
+what AppKit says fits it, so give it an `intrinsicContentSize` or constraints. The Gallery's traffic light, whole - the view, then
+its registration:
 
-```swift quote
-public static func add<Realized: ElementContract, Made: NSView>(
-    _ contract: Realized.Type,
-    create: @escaping @MainActor (ControlReports<Realized>) -> Made,
-    members: @MainActor (AppKitRegistration<Realized, Made>) -> Void = { _ in })
-```
-
-- **`create`** makes the view once per element, and wires what the view
-  reports: `reports.raise(Contract.member, values)` for an event of the
-  element's own or of a tier it wears, and `reports.report(property, value, as: event)` for a value
-  the USER changed - which lands on the state the value is carried in and
-  raises the event with it.
-- **`members`** registers what the view takes: `property(_:_:)` hands a value
-  over as the type its contract declares, `nil` where it is no longer
-  described, and `declares(_:)` records an event the view raises.
-
-Name the view's own class where the closure makes it - `create: { reports ->
-TrafficLightView in … }` - so every applier is handed that class rather than a
-bare `NSView`. Write a control's registration beside the view it registers: a
-`static func register()` in an extension at the end of the view's own file, as
-the Gallery's traffic light does:
-
-```swift listing appkit.md.control
+```swift listing InteropControlSample.AppKit.swift
 // Platforms/AppKit/Host/TrafficLightView.swift
+/// Three lamps in a housing, one lit at a time - an ordinary `NSView` that
+/// knows nothing of StateUI.
+///
+/// `register()`, at the end of this file, adds it for `TrafficLightContract`,
+/// and that registration is the whole bridge. The Swift half is
+/// Sources/Samples/Interop/TrafficLight.swift.
+final class TrafficLightView: NSView {
+    /// A lamp was tapped; the argument is its index, top to bottom.
+    ///
+    /// The control does not switch itself: it reports, and whoever owns the
+    /// state decides.
+    var onLampTapped: ((Int) -> Void)?
+
+    /// Which lamp is lit, as the member number the Swift side sends: stop 0,
+    /// caution 1, go 2. Anything else - the initial -1 included - lights
+    /// nothing.
+    var signal: Int32 = -1 {
+        didSet { if signal != oldValue { repaint() } }
+    }
+
+    private static let lampColors = [
+        NSColor(srgbRed: 0.898, green: 0.282, blue: 0.302, alpha: 1),
+        NSColor(srgbRed: 0.961, green: 0.710, blue: 0.275, alpha: 1),
+        NSColor(srgbRed: 0.275, green: 0.706, blue: 0.373, alpha: 1),
+    ]
+
+    private static let lampSide: CGFloat = 44
+    private static let spacing: CGFloat = 10
+    private static let padding: CGFloat = 12
+
+    private var lamps: [NSView] = []
+
+    override var isFlipped: Bool { true }
+
+    /// The housing and its three lamps, wired once.
+    init() {
+        super.init(frame: .zero)
+
+        wantsLayer = true
+        layer?.backgroundColor = NSColor(srgbRed: 0.102, green: 0.090, blue: 0.145, alpha: 1).cgColor
+        layer?.cornerRadius = 18
+
+        for _ in 0..<3 {
+            let lamp = NSView()
+            lamp.wantsLayer = true
+            lamp.layer?.cornerRadius = Self.lampSide / 2
+            addSubview(lamp)
+            lamps.append(lamp)
+        }
+
+        // ONE recognizer on the housing, the lamp read from the click's
+        // position - nothing to keep in step with the layout.
+        let click = NSClickGestureRecognizer(target: self, action: #selector(clicked(_:)))
+        addGestureRecognizer(click)
+        repaint()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("TrafficLightView is created in code")
+    }
+
+    /// As tall as its three lamps and their padding, and as wide as one.
+    override var intrinsicContentSize: NSSize {
+        NSSize(
+            width: Self.padding * 2 + Self.lampSide,
+            height: Self.padding * 2 + Self.lampSide * 3 + Self.spacing * 2)
+    }
+
+    override func layout() {
+        super.layout()
+
+        for (index, lamp) in lamps.enumerated() {
+            lamp.frame = NSRect(
+                x: (bounds.width - Self.lampSide) / 2,
+                y: Self.padding + CGFloat(index) * (Self.lampSide + Self.spacing),
+                width: Self.lampSide,
+                height: Self.lampSide)
+        }
+    }
+
+    /// Which lamp the click landed on, reported - the state decides what is
+    /// lit next.
+    @objc private func clicked(_ recognizer: NSClickGestureRecognizer) {
+        let at = recognizer.location(in: self)
+
+        for (index, lamp) in lamps.enumerated() where lamp.frame.contains(at) {
+            onLampTapped?(index)
+            return
+        }
+    }
+
+    /// The lit lamp at full color, the others dimmed to embers.
+    private func repaint() {
+        for (index, lamp) in lamps.enumerated() {
+            let color = Self.lampColors[index]
+            lamp.layer?.backgroundColor = Int32(index) == signal
+                ? color.cgColor
+                : color.withAlphaComponent(0.18).cgColor
+        }
+    }
+}
+
+// MARK: - Registration
+
 extension TrafficLightView {
     /// Adds the light for `TrafficLightContract`: `create` makes the view once
     /// per element and wires the tap it reports, and `property` puts the
@@ -139,77 +295,19 @@ extension TrafficLightView {
 }
 ```
 
-Everything about the control - the view, what it reports, what it takes and
-the acts on it - is then read in one place, and the application's list
-of its controls is only a list:
+Give the closure's result its class - `{ reports -> TrafficLightView in` - so
+that `property` hands you that view and not a plain `NSView`. The head calls
+`TrafficLightView.register()` before `AppKitHost.run()`.
 
-```swift listing appkit.md.controls
-// Platforms/AppKit/Host/GalleryControls.swift
-/// The gallery's own controls, as this host realizes them.
-///
-/// The contracts and the Swift halves are shared by every host - see
-/// Sources/Samples/Interop. What each control IS on screen is its view's, and
-/// so is its registration: `register()` at the end of the view's own file.
-/// This is the list of them, and nothing else.
-enum GalleryControls {
-    /// Registers every control this host realizes. Said once, before the
-    /// application runs.
-    @MainActor
-    static func register() {
-        TrafficLightView.register()
-        RatingBarView.register()
-        MetalCube3DView.register()
-    }
-}
-```
-
-The host keeps a registered view between renders by identity, and applies the
-shared view properties around it: margins, alignment, opacity, sizing,
-gestures, focus, and frame reports. A node type with no registration draws the
-unsupported-control marker.
-
-A Swift `Style` can target the control once its Swift struct conforms to
-`StyleTarget`. Styles resolve on the Swift side, so the control arrives with
-the style's values already among its own; the registration needs nothing for
-it. A value handed over as a state - `.rating($stars)` over
-`setValue(_:on:as:)` - reaches the same applier on the host's own
-frames; see [Motion and channels](../concepts/motion-and-channels.md). A state
-the host cannot carry, or one the control translates - an enumeration, a choice
-by its place - is read by the element as it is described: `.signal($signal)`
-over `setValue(_:whenDescribed:)`, and the body that handed it over is not its
-reader.
-
-**A registered view draws however it likes, the GPU included.** An `MTKView` is
-an `NSView`, so its registration says no more than any other one: the Gallery's
-`Cube3D`, drawn here with Metal, takes a size, a color and whether it turns, and the corners, the
-matrix and the frames stay the host's. Two things belong to a view that runs a
-loop of its own. It stops that loop when the tree drops it - the Gallery's
-pauses in `viewDidMoveToWindow`, so nothing turns behind a page the user has
-left. And a stopped loop still owes one frame to a value that changed, or a
-size moved while it is paused arrives only when the user starts it again.
-
-An element only some hosts can honestly realize is declared only for them.
-`Cube3D`'s contract and its `View` stand under
-`#if APPKIT || UIKIT || ANDROID || WINUI || GTK || WEB` - one declaration,
-drawn with Metal here and on UIKit, with OpenGL ES on Android, Direct3D on
-WinUI, OpenGL on GTK and WebGL 2 on the Web - so a test reading an
-application's elements against another host's registrations never demands of
-that host a control it cannot draw.
-
-**A registered control has no slot on this host.** This host arranges
-children by the container classes it makes itself, so a registered view is
-handed none - a registered element's children reach nothing. An application's
-own element is a leaf here: it draws the children of a contract it names
-itself, as the next section says, and no other child is shown.
+A view that draws with the GPU is registered the same way: the Gallery's
+`Cube3D` is an `MTKView`, which pauses in `viewDidMoveToWindow` once no window
+shows it.
 
 ### Properties taken together
 
-A view that must take properties together - a rating bar its stars and its
-rating, a web view its agent before its page - names them with `applies`, and
-is handed them whole whenever any of them changes: each as the type its
-contract declares, and whether it changed (`ControlValues`). Each `property`
-alone comes in no promised order. The Gallery's rating bar also reports the
-rating the user taps, with `reports.report`:
+A rating stands within the bar's stars, whichever of the two changed, so the
+Gallery's rating bar takes both at once. It also reports the rating the user
+taps:
 
 ```swift listing appkit.md.applies
 // Platforms/AppKit/Host/RatingBarView.swift
@@ -239,32 +337,16 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView i
 
 ### Children a control draws
 
-A view may draw the children of one contract itself - a map draws its markers.
-`children` names their contract and what of each the view realizes, and hands
-it every such child, in the tree's order, whenever the element's children
-change: one added, moved, taken away, or given another value. A child is an
-`ControlChild` - its values read as the types its contract declares, and its own
-`reports` to raise its events on it - and stays the same child for as long as
-it lives, so the view keeps what it drew for one by it. Such a child has no
-view of its own. The Gallery's [Web](web.md#children-a-control-draws) and
-[Android](android.md#children-a-control-draws) heads register a map this way.
-
-This host draws a `Map` with MapKit itself. A library element a host does
-not realize - a `Map` on a platform with no map of its own - is registered
-the same way, with the provider and the key it needs.
+`children` hands a control the children it draws itself, as a map draws its
+markers. The Gallery registers a map this way on
+[Android](android.md#children-a-control-draws) and on
+[the Web](web.md#children-a-control-draws); on a Mac the map is MapKit's
+already.
 
 ### An act
 
-`StateUIActs.add` registers a function the application calls by its act:
-
-```swift quote
-public static func add<
-    Owner: ApplicationTier, each Argument: HostRepresentable, each Answer: HostRepresentable
->(
-    _ act: ElementAct<Owner, (repeat each Argument), (repeat each Answer)>,
-    _ perform: @escaping @MainActor (repeat each Argument) async throws -> (repeat each Answer)
-)
-```
+A performer is handed what the act's contract declares and answers what it
+declares. It runs on the main thread and may await:
 
 ```swift listing appkit.md.acts
 // Platforms/AppKit/Host/GalleryActs.swift
@@ -279,9 +361,7 @@ StateUIActs.add(GalleryContract.batteryLevel) {
 }
 ```
 
-An act ON one of the application's own elements takes the view instead:
-its handle puts the element's place in argument 0, and this host turns it back
-into the view its registration made.
+An act on one control is handed that control's view:
 
 ```swift listing appkit.md.controlAct
 // Platforms/AppKit/Host/RatingBarView.swift
@@ -292,143 +372,76 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
 }
 ```
 
-- **Where it runs.** A performer runs on the main thread, where AppKit draws,
-  and may await: the call is answered once it returns.
-- **Its values.** The arguments and the answer are the act's own types. A call
-  carrying anything else fails with the reason rather than running on a guess.
-- **Failure.** A thrown error fails the act: the awaiting Swift handler throws
-  `StateUIError.notPerformed` with the reason. An act naming no element, or one no longer
-  on screen, fails the same way.
-- **Scope.** An act nobody registered fails with that reason, named.
-
-The Swift half is under
-[Host-extension actions](../interface/interaction-and-actions.md#host-extension-actions).
+The application calls both as [Extending
+StateUI](../interface/extending.md#host-extension-actions) shows. What a
+performer throws, the call throws, as `StateUIError.notPerformed` with the
+reason.
 
 ### An event without a control
 
-`StateUIEvents.raise` pushes an event of the application's that belongs to no
-element, such as a power or network change - here the Gallery's battery:
+Declare the event where its source is wired, and raise it as the platform
+reports:
 
-```swift quote
-public nonisolated static func raise<Owner: ApplicationTier, each Value: HostRepresentable>(
-    _ event: ElementEvent<Owner, (repeat each Value)>,
-    _ value: repeat each Value)
-```
-
-```swift listing appkit.md.event
+```swift listing InteropEventsSample.AppKit.swift
 // Platforms/AppKit/Host/GalleryEventSources.swift
-let notify: IOPowerSourceCallbackType = { _ in
-    MainActor.assumeIsolated { GalleryEventSources.report() }
+/// The gallery's own pushes: what this host reports without being asked.
+///
+/// `GalleryContract` declares each event with what it carries, and every
+/// `HostEvents.on` subscription hears it. A raise nobody hears is an ordinary
+/// answer, so the sources are wired unconditionally.
+///
+/// THE SPLIT IS THE PLATFORM'S: a desktop with no battery reports nothing at
+/// all, and the sample's own words say so. What is watched here is the power
+/// source, which macOS reports through a run-loop source of its own.
+@MainActor
+enum GalleryEventSources {
+    /// What was last said, so an unchanged reading raises nothing - a power
+    /// source notifies on far more than a level change.
+    private static var lastSaid: (level: Double, charging: Bool)?
+
+    /// Declares what the gallery raises and starts watching. Said once,
+    /// before the application runs.
+    static func start() {
+        // Declared where the source is wired: a handler listening for an
+        // event nothing declared is told, once, that it will not hear it.
+        StateUIEvents.declares(GalleryContract.batteryChanged)
+
+        // Named in full: a C function pointer carries no context at all, and
+        // an unqualified call to a static method captures the type implicitly.
+        // The source stands on the main run loop, so the call comes on the
+        // main thread.
+        let notify: IOPowerSourceCallbackType = { _ in
+            MainActor.assumeIsolated { GalleryEventSources.report() }
+        }
+
+        guard let source = IOPSNotificationCreateRunLoopSource(notify, nil)?.takeRetainedValue()
+        else { return }
+
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
+        report()
+    }
+
+    /// Raises the battery's reading, where it has changed and there is one.
+    private static func report() {
+        let (level, charging) = GalleryActs.battery()
+
+        guard level > 0 else { return }
+        guard lastSaid?.level != level || lastSaid?.charging != charging else { return }
+
+        lastSaid = (level, charging)
+        StateUIEvents.raise(GalleryContract.batteryChanged, level, charging)
+    }
 }
 
-guard let source = IOPSNotificationCreateRunLoopSource(notify, nil)?.takeRetainedValue()
-else { return }
-
-CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
-
-/// Raises the battery's reading, where it has changed and there is one.
-private static func report() {
-    let (level, charging) = GalleryActs.battery()
-
-    guard level > 0 else { return }
-    guard lastSaid?.level != level || lastSaid?.charging != charging else { return }
-
-    lastSaid = (level, charging)
-    StateUIEvents.raise(GalleryContract.batteryChanged, level, charging)
-}
+// Platforms/AppKit/main.swift
+// What this host answers for the application, said before it runs: the
+// controls it realizes, the acts it performs, and the pushes it reports. Each
+// lives in Host/ beside this file.
+GalleryControls.register()
+GalleryActs.register()
+GalleryEventSources.start()
 ```
 
-`raise` is one door in from any thread, as a post is: a source calls it where
-the platform reports, and the subscriptions hear it on the UI thread soon
-after, in the order raised. A raise nobody hears is an ordinary one rather
-than a failure, so an application wires its sources unconditionally. The Swift side subscribes with `HostEvents.on`; see
-[Host-extension events](../interface/interaction-and-actions.md#host-extension-events).
-
-The head declares each event it raises where it wires the source, before
-`AppKitHost.run(resourceDirectory:applicationIcon:)`:
-
-```swift listing appkit.md.declares
-// Platforms/AppKit/Host/GalleryEventSources.swift
-// Declared where the source is wired: a handler listening for an
-// event nothing declared is told, once, that it will not hear it.
-StateUIEvents.declares(GalleryContract.batteryChanged)
-```
-
-The host tells the core what it realizes when it starts: every element of the
-library's it shows, the controls the application added, and the events
-declared. A `HostEvents.on` for an event nothing declared is then said once -
-*the host raises no `Gallery.batteryChanged`: the handler will not hear it* -
-with the declared names nearest to it; so is an element the host shows none
-of, the first time it is described.
-
-## Running
-
-```bash
-stateui run --project apps/HelloWorld --host appkit
-stateui build --project apps/Gallery --host appkit --configuration release
-```
-
-`stateui build` builds an application's head, debug unless told otherwise,
-as an application bundle - `<Name>AppKit.app`: the head, the StateUI
-libraries it links, the application's pictures, its icon drawn from
-`Resources/AppIcon/appicon_macos.svg`, an `Info.plist` and an ad-hoc
-signature - and says where it published it, in the application's
-`.build/stateui/artifacts/`. The bundle's identifier, version and build are
-the application's `stateui.json`'s; its own `Platforms/AppKit/Info.plist`
-lays its other keys over the host's - the Gallery's names it "StateUI
-Gallery", opens its `stateui-gallery://` links and says why it asks where
-you are. A build that fails publishes nothing, so nothing older ever runs in
-its place. `stateui run` builds it, then runs it in the foreground until it
-ends or Ctrl+C stops it.
-
-In VS Code, choose **AppKit** as the host and press **F5**. **StateUI: Debug**
-has the tool build the bundle, its progress in a notification that cancels
-it, and starts its program under `lldb-dap`, so a breakpoint in the
-application, in StateUI or in the host holds from the first line.
-**StateUI: Release** builds and starts the optimized head the same way.
-
-## Packaging
-
-```bash
-stateui package --project apps/Gallery --host appkit
-```
-
-`stateui package` builds an application's head for release and lays its
-bundle, made anew, in `artifacts/<application>/AppKit` of the application's
-workspace - the folder of the stateui-workspace.json listing it, a checkout's
-or a project group's - or in the `--output` folder named. **StateUI: Package**
-in the editor does the same for the application chosen.
-
-## Testing
-
-```bash
-stateui repo test --suite host:appkit
-stateui repo test --suite host:appkit --filter AppKitConformanceTests/testButton
-```
-
-`stateui repo test --suite host:appkit` tests the package in `lib/StateUI/StateUI.AppKit`, then
-holds the host's facade and `StateUITesting` to their API records, each a
-phase of what it answers. The suite is XCTest. It runs the conformance families too,
-one test a family - `AppKitConformanceTests/testButton` - and the longest in
-parts, each a test of its own.
-
-A run holds what it says to `lib/StateUI/exports/`: what the host declares to
-`appkit.txt`, and each family's verdicts to `marks/appkit/<Family>.txt` - a
-family run in parts to `marks/appkit/<Family>-<part>.txt`, one file a part;
-a run that says otherwise fails. `stateui repo conformance run --host appkit --record` writes them instead
-- `--all` every family and what the host declares, `--changed` the families
-whose verdicts stand at another revision or at none, `--family <name>` the
-ones named - each verdict file under the revision its family stands at in
-`lib/StateUI/StateUI.Conformance/revisions.txt`, then renders the
-[platform contract](../platform-contract.md#reading-the-matrix) and
-[the control dictionary](../controls/README.md) from them;
-`stateui repo conformance status --host appkit` says where they stand, and
-`stateui repo api record --host appkit` writes the API records:
-
-```bash
-stateui repo conformance run --host appkit --all --record
-stateui repo conformance run --host appkit --changed --record
-```
-
-In the editor, with AppKit chosen, **StateUI: Conformance - Rebuild all**
-and **Rebuild changed** run the same.
+A raise nobody listens to is nothing wrong, so wire the source always. The
+application hears it with `.onHostEvent`
+([Host-extension events](../interface/extending.md#host-extension-events)).
