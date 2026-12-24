@@ -1532,6 +1532,18 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **VoiceOver meets a button as a button on iPhone and iPad.** A `Button`, a `Link`, a checkbox, a `Picker`, a `Slider` and a
+  `TextEditor` with no `.accessibilityLabel` of their own were read as bare words or not at all, and a `Stepper` or a row of
+  choices given a label lost its parts.
+- **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
+  tabs away whole. Android's Back does so from a page hiding its bar in a sheet, too, instead of closing the sheet.
+- **A tab that comes later no longer opens by itself** in a `TabView` with no `.selection(_:)` whose selected tab went.
+- **Return on the Web presses the button holding the focus,** not the page's main action; an open menu and a question keep
+  their keys, Escape among them.
+- **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works.
+- **A toolbar in content with a context menu runs its own actions on Android** after the menu was open.
+- **An iPad's application survives its scene coming back with a popover open,** and the question it asked is answered.
+- **A tab opened from the More list on a phone is heard** after the tabs were few and grew many again.
 - **A `DatePicker` and a `TimePicker` stand in a row on iOS.** Beside anything in an `HStack` each asked for an endless
   width and stood past the screen; each asks for its own, and for another as its value changes: a day no longer turns
   into `10/11/2027`, nor the time beside it into a second line.

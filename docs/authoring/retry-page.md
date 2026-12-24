@@ -64,7 +64,8 @@ struct RetryPage: View {
 | no `revision` | Ready turns into an old answer a moment after Reset. The test says *expected Optional("Ready"), got Optional("X")* |
 | `revision` raised by Reset alone | the first load, slow and failing, replaces what Retry brought. The test says *expected Optional("OK"), got Optional("Failed")* |
 
-Both compile, and neither shows with a fast server.
+All three compile, and a quick look shows none of them: hold a request open in the test, as below, to see what a second
+press does and which answer the page keeps.
 
 ## The test
 
