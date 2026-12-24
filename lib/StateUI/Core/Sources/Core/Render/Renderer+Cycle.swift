@@ -137,7 +137,7 @@ extension Renderer {
         // Design: docs/design/core/channels.md#the-sample
         board.frame(at: time)
         let said = ChannelSample(value: reported.value, destination: reported.destination, velocity: reported.velocity)
-        let (before, echoes) = (storage.sample, origin != .user && !storage.writers.isEmpty)
+        let (before, echoes) = (storage.sample, !origin.isTheUsers && !storage.writers.isEmpty)
         let stamps = echoes ? (storage.watches?() ?? []).map { (watch: $0.watch, axes: $0.axes, stamp: $0.watch.stamp) } : []
         storage.took(said)
         // The answer to an engine's own write is the sample that engine made.

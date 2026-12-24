@@ -137,7 +137,7 @@ final class Conversion {
         // Design: docs/design/core/channels.md#the-way-back
         if candidates.contains(where: { $0.part?.pastAnObject == true }) {
             let sources = candidates.filter { $0.storage.conversion == nil }
-            if origin == .user || origin == .choice, sources.count == 1 {
+            if origin.isTheUsers, sources.count == 1 {
                 // A place its list no longer has takes nothing, as from any control.
                 if let why = sources[0].refusal() { return .refused(why) }
                 sources[0].commit(origin)
@@ -248,6 +248,11 @@ final class Conversion {
     case conversion
 }
 
+extension WriteOrigin {
+    /// Whether the user wrote it, moving a value or choosing one: what a way back takes as theirs.
+    var isTheUsers: Bool { self == .user || self == .choice }
+}
+
 /// The destinations a way back proposes, while it asks whether they may stand together: what a state's refusal
 /// reads of the other states of the same write, where it reads them anywhere but their storages.
 /// Design: docs/design/core/channels.md#the-way-back
@@ -301,7 +306,8 @@ struct BackCandidate {
     /// Lays it silently, for the others to be asked against.
     let stage: () -> Void
 
-    /// Writes it for good: where the user put it, at once and still; where the program did, a destination.
+    /// Writes it for good: where the user moved it, at once and still; where they chose it or the program wrote it, a
+    /// destination.
     let commit: (WriteOrigin) -> Void
 
     /// Where the state is the source of one part of another: how its destination goes into that owner's record.

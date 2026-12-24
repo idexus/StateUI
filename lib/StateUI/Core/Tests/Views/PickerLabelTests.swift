@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -299,4 +300,32 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertEqual(lanes.destination, 300)
         XCTAssertEqual(lanes.value, 100, "the width jumped, its law passed over")
     }
+
+    /// A way back takes a choice as the user's: into the one property of a model, and where the round trip is not exact.
+    func testAWayBackTakesAChoiceAsTheUsers() throws {
+        let track = State(wrappedValue: Track())
+        let held = State(wrappedValue: 1.0)
+        let selections = [
+            track.projectedValue.speed.convert { Int($0) } back: { Double($0) },
+            held.projectedValue.convert { Int($0) } back: { Double(min($0, 2)) },
+        ]
+        for selection in selections {
+            var heard = 0
+            let renders = Renders()
+            let patch = renders.render(VStack {
+                Picker([1, 2, 3], selection: selection) { "\($0)" }.onSelectionChanged { heard += 1 }.id("choice")
+            }.node)
+            let picker = try XCTUnwrap(patch.subtree.first { $0.id == .named("choice") })
+            XCTAssertTrue(renders.fire(try XCTUnwrap(picker.events?[.selectedIndexChanged]), with: [.number(2)]))
+            XCTAssertEqual(heard, 1, "the choice landed")
+        }
+        XCTAssertEqual(track.wrappedValue.speed, 3, "through the model's setter")
+        XCTAssertEqual(held.wrappedValue, 2, "at what the way back makes of it")
+    }
+}
+
+/// A model of somebody else's.
+@MainActor @Observable
+private final class Track {
+    var speed = 1.0
 }

@@ -845,7 +845,8 @@ chain in one pass. A body reading the last reads every link's sources.
 
 `back:` says what a derived value goes back to, in each source's own type. It
 runs for a write into the result and for nothing else: the user's report on a
-control, or the program's write to the derived binding. A frame of animation,
+control, their choice among the values it offers, or the program's write to the
+derived binding. A frame of animation,
 a measured frame, a result published from its sources and a patch applied
 again never run it. Who made a report is said, not worked out:
 `HostBoundary.report` carries a `WriteOrigin`.
@@ -863,9 +864,10 @@ again never run it. Who made a report is said, not worked out:
   canonical    the chain worked out over the staged sources; a program's value
                must be exactly that - `forward(back(value)) == value`
   taken back   everything staged, whatever the answer
-  committed    every source written together: where the user put it, at once
-               and still; where the program did, a destination under its own
-               motion; then the chain worked out for good
+  committed    every source written together: where the user moved it, at once
+               and still; where they chose it, or the program wrote it, a
+               destination under its own motion; then the chain worked out for
+               good
 ```
 
 A source that is one part of a state hands its destination to the part's

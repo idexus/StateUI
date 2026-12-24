@@ -802,9 +802,9 @@ extension State.Storage where Value: CarriedValue {
     func reportedToConversion(_ value: Value, over stood: Value, by origin: WriteOrigin, on image: CarriedImage) -> Bool {
         guard let conversion else { return false }
 
-        var landed = origin != .user
-        if origin == .user {
-            switch conversion.writeBack(value, origin: .user) {
+        var landed = !origin.isTheUsers
+        if origin.isTheUsers {
+            switch conversion.writeBack(value, origin: origin) {
             case .landed:
                 keep?(value)
                 landed = true
