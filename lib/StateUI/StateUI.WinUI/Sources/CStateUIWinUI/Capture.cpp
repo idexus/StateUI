@@ -15,10 +15,11 @@ using namespace stateui;
 using winrt::Windows::Foundation::AsyncStatus;
 
 namespace {
-    /// Runs the thread's messages until `operation` ends, or five seconds pass; whether it completed.
+    /// Runs the thread's messages until `operation` ends, or thirty seconds pass - a busy machine renders late; whether
+    /// it completed.
     template <typename Operation>
     bool wait(Operation const &operation) {
-        auto until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
         MSG message;
         while (operation.Status() == AsyncStatus::Started && std::chrono::steady_clock::now() < until) {
             while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {

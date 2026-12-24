@@ -541,10 +541,10 @@ extern "C" void stateui_winui_items_stand_still(StateUIObjectRef handle) {
         cells->bringingAsked = false;
         cells->waiting.clear();
         cells->bringing = nullptr;
-        // A scroll asked where the list stands ends the glide under way.
+        // A scroll by nothing ends the glide under way where the screen shows it: the offsets here are the last heard,
+        // behind the glide wherever the thread was busy.
         if (auto scroller = list.ScrollView()) {
-            scroller.ScrollTo(scroller.HorizontalOffset(), scroller.VerticalOffset(),
-                              controls::ScrollingScrollOptions(controls::ScrollingAnimationMode::Disabled));
+            scroller.ScrollBy(0, 0, controls::ScrollingScrollOptions(controls::ScrollingAnimationMode::Disabled));
         }
     } catch (...) {
         report("stopping an ItemsView");

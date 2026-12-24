@@ -166,6 +166,36 @@ final class WinUIItemsViewTests: XCTestCase {
         }
     }
 
+    /// The screen runs ahead of what the program heard: a list leaving in a glide as the thread was busy stands where
+    /// the glide had brought it, not back where its last report said.
+    func testAListLeavingInAGlideStandsWhereTheScreenShowsIt() throws {
+        try onUIThread {
+            let shown = State(wrappedValue: true)
+            let host = WinUIRuntime.running {
+                VStack {
+                    if shown.wrappedValue {
+                        VStack { ItemsView(0..<200) { Text("Row \($0)").height(40) }.width(300).height(400) }
+                            .transition(Transition(enter: .identity, exit: .opacity))
+                            .motionLaw(.eased(.milliseconds(900), curve: .linear))
+                    }
+                }
+            }
+            let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
+            host.settle { list.standing.reach.y > 0 && stateui_winui_is_loaded(list.list.handle) }
+            for _ in 0..<20 { host.step() }
+            list.scroll(to: try XCTUnwrap(list.holders.entries.sections.first?.items[14]), alignment: .start, answering: nil)
+            host.settle { list.standing.offset.y > 1 }
+            let heard = list.standing.offset.y
+            Thread.sleep(forTimeInterval: 0.1)
+
+            shown.wrappedValue = false
+            host.runtime.pump.turn()
+            for _ in 0..<20 { host.step() }
+            XCTAssertGreaterThan(list.standing.offset.y, heard + 5, "where the glide brought it")
+            XCTAssertLessThan(list.standing.offset.y, 559, "on its way still")
+        }
+    }
+
     /// A list that comes back into the window - its tab selected again - hears its scroller once: its handlers hang on
     /// a scroller once, however often WinUI loads the list.
     func testAListHearsItsScrollerOnceHoweverOftenItComesBack() throws {
