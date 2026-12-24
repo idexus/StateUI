@@ -1,5 +1,82 @@
 # Localization
 
+| You want | Write |
+| --- | --- |
+| words in the user's language | [a catalog, and a part for each screen](#the-first-screen) |
+| "1 file", "2 files", and what Polish does with them | [a `Message`, `context.plural`](#messages-and-plural-forms) |
+| numbers, days and lists as the user writes them | [`localization.number(_:)`, `.date(_:)`](#formats) |
+| the user to choose the language | [a `Picker` of `localization.$language`](#changing-the-language) |
+| the choice kept until the next launch | [a persistent key](#a-language-kept-between-launches) |
+| a page in another language than the rest | [a localization of its own](#a-document-in-its-own-language) |
+| the whole of it, file by file | [An application in two languages](localized-application.md) |
+
+## The first screen
+
+```swift
+enum AppLanguage: LanguageTag, CaseIterable {
+    case english = "en", polish = "pl"
+}
+
+enum AppCatalog: LanguageCatalog {
+    static let defaultLanguage = AppLanguage.english
+}
+
+struct InboxResources: LocalizedResources {
+    typealias Catalog = AppCatalog
+    let title: String
+    let letters: Message<Int>
+
+    static func resources(for language: AppLanguage) -> InboxResources {
+        switch language {
+        case .english: .english
+        case .polish: .polish
+        }
+    }
+}
+
+extension InboxResources {
+    static let english = InboxResources(
+        title: "Inbox",
+        letters: Message { count, context in context.plural(count, one: "\(count) letter", other: "\(count) letters") })
+    static let polish = InboxResources(
+        title: "Odebrane",
+        letters: Message { count, context in
+            context.plural(count, one: "\(count) list", few: "\(count) listy", many: "\(count) listów", other: "\(count) listu")
+        })
+}
+
+struct InboxPage: View {
+    @Environment private var res: InboxResources
+    @Environment private var localization: Localization<AppCatalog>
+    @State private var count = 3
+
+    var body: some View {
+        VStack {
+            Text(res.title)
+            Text(localization.text(res.letters, count))
+            Button("+") { count += 1 }
+            Picker([nil] + AppLanguage.allCases.map(Optional.some), selection: localization.$language) { language in
+                language.map { $0 == .polish ? "Polski" : "English" } ?? "As the system"
+            }
+        }
+    }
+}
+
+struct Root: View {
+    @State private var localization = Localization(AppCatalog.self)
+
+    var body: some View {
+        InboxPage().environment(localization)
+    }
+}
+```
+
+Pick *Polski* and both lines turn, the count kept. Forget a word in one language, or
+a language in one part, and it does not compile. Forget `.environment(localization)`
+and the page stops at once, naming what nobody gave.
+
+## What it chooses
+
 Localization chooses the values that depend on the user's language and
 region. A value can be a word, a message with arguments, a typeface, a
 picture, or anything else a part of the application shows - localization is
@@ -40,381 +117,10 @@ StateUI writes (`"en-GB"`, `"pl-PL"`), write days with `.short`, which names
 no month, and choose the plural form in the message with a `switch` of your
 own.
 
-## A complete example
-
-"Files" shows a folder: its title, a search field, how many files it holds, a
-language setting, and a folder report - a document written in its recipient's
-language, whatever the interface speaks. It speaks English and Polish. Each
-part of the application has its own resources beside its views, and each
-language of a part is a file of its own:
-
-```text
-Files/
-  FilesApp.swift
-  AppLanguage.swift         the languages, and the catalog
-  TextStyleSpec.swift
-  FileItem.swift
-  Files/
-    FilesResources.swift    the part, and its switch over the languages
-    FilesEnglish.swift
-    FilesPolish.swift
-    FilesRoot.swift
-    FilesPage.swift
-  Settings/
-    SettingsResources.swift
-    SettingsEnglish.swift
-    SettingsPolish.swift
-    LanguageSettings.swift
-  Report/
-    ReportResources.swift
-    ReportEnglish.swift
-    ReportPolish.swift
-    ReportPage.swift
-    ReportView.swift
-```
-
-The whole application, file after file:
-
-```swift
-// FilesApp.swift
-
-struct FilesApp: Application {
-    var body: some Scene {
-        WindowGroup { FilesRoot() }
-    }
-}
-
-// AppLanguage.swift
-
-/// The languages Files speaks, in its interface and in its documents.
-enum AppLanguage: LanguageTag, CaseIterable {
-    case english = "en"
-    case polish = "pl"
-
-    /// The language's own name, the same in every language.
-    var ownName: String {
-        switch self {
-        case .english: "English"
-        case .polish: "Polski"
-        }
-    }
-}
-
-/// Files' languages, and the one it falls back to.
-enum AppCatalog: LanguageCatalog {
-    static let defaultLanguage = AppLanguage.english
-}
-
-// TextStyleSpec.swift
-
-/// A base typeface; the user's text size still scales it.
-struct TextStyleSpec {
-    let size: Double
-    let lineHeight: Double
-}
-
-// FileItem.swift
-
-/// A file the folder holds: data, so it reads the same in every language.
-struct FileItem: Hashable {
-    let name: String
-    let modified: LocalDate
-}
-
-// Files/FilesResources.swift
-
-/// What the file list shows.
-struct FilesResources: LocalizedResources {
-    typealias Catalog = AppCatalog
-
-    let title: String
-    let searchPlaceholder: String
-    let fileCount: Message<Int>
-    let showReport: String
-    let reportLanguage: String
-    let heading: TextStyleSpec
-    let emptyState: ImageSource
-
-    static func resources(for language: AppLanguage) -> FilesResources {
-        switch language {
-        case .english: .english
-        case .polish: .polish
-        }
-    }
-}
-
-// Files/FilesEnglish.swift
-
-extension FilesResources {
-    static let english = FilesResources(
-        title: "Files",
-        searchPlaceholder: "Search files",
-        fileCount: Message { count, context in
-            let number = context.number(count)
-            return context.plural(count, one: "\(number) file", other: "\(number) files")
-        },
-        showReport: "Folder report",
-        reportLanguage: "Report language",
-        heading: TextStyleSpec(size: 24, lineHeight: 1.15),
-        emptyState: "files_empty.png")
-}
-
-// Files/FilesPolish.swift
-
-extension FilesResources {
-    static let polish = FilesResources(
-        title: "Pliki",
-        searchPlaceholder: "Szukaj plików",
-        fileCount: Message { count, context in
-            let number = context.number(count)
-            return context.plural(
-                count,
-                one: "\(number) plik",
-                few: "\(number) pliki",
-                many: "\(number) plików",
-                other: "\(number) pliku")
-        },
-        showReport: "Raport folderu",
-        reportLanguage: "Język raportu",
-        heading: TextStyleSpec(size: 24, lineHeight: 1.15),
-        emptyState: "files_empty.png")
-}
-
-// Files/FilesRoot.swift
-
-/// The window's view: it owns the interface's localization and gives it to the page.
-struct FilesRoot: View {
-    @State private var localization = Localization(AppCatalog.self)
-
-    var body: some View {
-        FilesPage()
-            .environment(localization)
-    }
-}
-
-// Files/FilesPage.swift
-
-struct FilesPage: View {
-    @Environment private var res: FilesResources
-    @Environment private var localization: Localization<AppCatalog>
-    @State private var query = ""
-    @State private var showsReport = false
-    private let files = [
-        FileItem(name: "Plan.pdf", modified: LocalDate(year: 2026, month: 9, day: 30)),
-        FileItem(name: "Budżet.xlsx", modified: LocalDate(year: 2026, month: 10, day: 2)),
-        FileItem(name: "Notes.txt", modified: LocalDate(year: 2026, month: 10, day: 9)),
-    ]
-
-    var body: some View {
-        VStack {
-            Text(res.title)
-                .font(.size(res.heading.size))
-                .lineHeight(res.heading.lineHeight)
-
-            SearchField($query)
-                .placeholder(res.searchPlaceholder)
-
-            Text(localization.text(res.fileCount, files.count))
-
-            if files.isEmpty {
-                Image(res.emptyState)
-                    .accessibilityPresence(.hidden)
-            }
-
-            Button(res.showReport) { showsReport.toggle() }
-
-            if showsReport {
-                ReportPage(files: files)
-            }
-
-            LanguageSettings()
-        }
-        .spacing(12)
-        .pageTitle(res.title)
-    }
-}
-
-// Settings/SettingsResources.swift
-
-/// What the language setting shows.
-struct SettingsResources: LocalizedResources {
-    typealias Catalog = AppCatalog
-
-    let interfaceLanguage: String
-    let sameAsSystem: String
-
-    static func resources(for language: AppLanguage) -> SettingsResources {
-        switch language {
-        case .english: .english
-        case .polish: .polish
-        }
-    }
-}
-
-// Settings/SettingsEnglish.swift
-
-extension SettingsResources {
-    static let english = SettingsResources(interfaceLanguage: "Interface language", sameAsSystem: "Same as system")
-}
-
-// Settings/SettingsPolish.swift
-
-extension SettingsResources {
-    static let polish = SettingsResources(interfaceLanguage: "Język interfejsu", sameAsSystem: "Jak w systemie")
-}
-
-// Settings/LanguageSettings.swift
-
-/// The interface's language: the system's, or one Files speaks. A language's name is its own, in every language.
-struct LanguageSettings: View {
-    @Environment private var res: SettingsResources
-    @Environment private var localization: Localization<AppCatalog>
-
-    var body: some View {
-        VStack {
-            Text(res.interfaceLanguage)
-            Picker([nil] + AppLanguage.allCases.map(Optional.some), selection: localization.$language) { language in
-                language?.ownName ?? res.sameAsSystem
-            }
-        }
-    }
-}
-
-// Report/ReportResources.swift
-
-/// What the folder report says: the document's own words.
-struct ReportResources: LocalizedResources {
-    typealias Catalog = AppCatalog
-
-    let heading: String
-    let prepared: Message<LocalDate>
-    let fileCount: Message<Int>
-    let modifiedColumn: String
-    let footer: String
-
-    static func resources(for language: AppLanguage) -> ReportResources {
-        switch language {
-        case .english: .english
-        case .polish: .polish
-        }
-    }
-}
-
-// Report/ReportEnglish.swift
-
-extension ReportResources {
-    static let english = ReportResources(
-        heading: "Folder report",
-        prepared: Message { day, context in
-            "Prepared on \(context.date(day, format: .long))"
-        },
-        fileCount: Message { count, context in
-            let number = context.number(count)
-            return context.plural(
-                count, one: "The folder holds \(number) file.", other: "The folder holds \(number) files.")
-        },
-        modifiedColumn: "Modified",
-        footer: "Generated by Files")
-}
-
-// Report/ReportPolish.swift
-
-extension ReportResources {
-    static let polish = ReportResources(
-        heading: "Raport folderu",
-        prepared: Message { day, context in
-            "Sporządzono \(context.date(day, format: .long))"
-        },
-        fileCount: Message { count, context in
-            let number = context.number(count)
-            return context.plural(
-                count,
-                one: "Folder zawiera \(number) plik.",
-                few: "Folder zawiera \(number) pliki.",
-                many: "Folder zawiera \(number) plików.",
-                other: "Folder zawiera \(number) pliku.")
-        },
-        modifiedColumn: "Zmieniono",
-        footer: "Wygenerowano w aplikacji Pliki")
-}
-
-// Report/ReportPage.swift
-
-/// The report's page: its buttons speak the interface's language, the document its own.
-struct ReportPage: View {
-    @Environment private var res: FilesResources
-    @State private var report = Localization(AppCatalog.self, language: .polish, formatLocale: "pl-PL")
-    let files: [FileItem]
-
-    var body: some View {
-        VStack {
-            Text(res.reportLanguage)
-            HStack {
-                Button("English") {
-                    report.language = .english
-                    report.formatLocale = "en-US"
-                }
-                Button("Polski") {
-                    report.language = .polish
-                    report.formatLocale = "pl-PL"
-                }
-            }
-
-            ReportView(files: files, prepared: LocalDate(year: 2026, month: 10, day: 11))
-                .environment(report)
-
-            Grid {
-                ReportView(files: files, prepared: LocalDate(year: 2026, month: 10, day: 11))
-                    .environment(report.speaking(.english))
-                ReportView(files: files, prepared: LocalDate(year: 2026, month: 10, day: 11))
-                    .environment(report.speaking(.polish))
-                    .gridColumn(1)
-            }
-            .columns(.fill, .fill)
-        }
-    }
-}
-
-// Report/ReportView.swift
-
-/// The document: every word and every date in it follows the nearest localization - the report's.
-struct ReportView: View {
-    @Environment private var res: ReportResources
-    @Environment private var localization: Localization<AppCatalog>
-    let files: [FileItem]
-    let prepared: LocalDate
-
-    var body: some View {
-        VStack {
-            Text(res.heading)
-            Text(localization.text(res.prepared, prepared))
-            Text(localization.text(res.fileCount, files.count))
-            Text(res.modifiedColumn)
-            ForEach(files) { file in
-                HStack {
-                    Text(file.name)
-                    Text(localization.date(file.modified, format: .medium))
-                }
-            }
-            Text(res.footer)
-        }
-        .spacing(6)
-    }
-}
-```
-
-What it shows, with the interface in English and the report in Polish, and
-the other way round:
-
-| Interface | Report | The interface says | The report says |
-| --- | --- | --- | --- |
-| English | Polish | Files · 3 files · Report language | Raport folderu · Sporządzono 11 października 2026 · Folder zawiera 3 pliki. · 30 wrz 2026 |
-| Polish | English | Pliki · 3 pliki · Język raportu | Folder report · Prepared on October 11, 2026 · The folder holds 3 files. · Sep 30, 2026 |
-
-A file's name is data, so `Budżet.xlsx` reads the same in both. The sections
-below take the example apart.
-
 ## The catalog and its parts
+
+The names in the rest of this chapter are those of
+[the whole application](localized-application.md), *Files*.
 
 `AppCatalog` holds the languages and `defaultLanguage`. The raw value of each
 language is its tag - `"en"`, `"pl"`, or `"sr-Latn"` where a script tells two
@@ -492,6 +198,46 @@ Keep values, not finished text, in state. `@State var message = res.title`
 keeps the old language after a change; keep the count, the day or a
 `KeyPath<FilesResources, String>`, and turn it into text in the body.
 
+### A language kept between launches
+
+A `Localization` made at launch follows the system again. Keep the tag of the
+user's choice under a key of your own, with an empty string for *as the system*,
+and hand it over at the start and at each change:
+
+```swift
+enum AppLanguage: LanguageTag, CaseIterable {
+    case english = "en", polish = "pl"
+}
+
+enum AppCatalog: LanguageCatalog {
+    static let defaultLanguage = AppLanguage.english
+}
+
+extension PersistentKey where Value == String {
+    static let language = PersistentKey("com.example.notes.language")
+}
+
+struct RootPage: View {
+    @State(persistentKey: .language) private var kept = ""
+    @State private var localization = Localization(AppCatalog.self)
+
+    var body: some View {
+        Picker([nil] + AppLanguage.allCases.map(Optional.some), selection: localization.$language) { language in
+            language.map { $0 == .polish ? "Polski" : "English" } ?? "As the system"
+        }
+        .onCreated { localization.language = AppLanguage(rawValue: LanguageTag(kept)) }
+        .onChanged(localization.language) { _, chosen in kept = chosen?.rawValue.identifier ?? "" }
+        .environment(localization)
+    }
+}
+```
+
+A tag your catalog no longer has reads as nil, the system's choice. Keep one
+`Localization` and write its `language`: a new one, or a new `.id` on the page,
+would throw away what the user typed. The language chooses the plural and
+`formatLocale` how the digits are written; look at 1, 2, 5, 12, 22 and 112 in
+Polish.
+
 ## A document in its own language
 
 `ReportPage` owns a second `Localization` for the report, fixed to the
@@ -520,8 +266,8 @@ report above in Polish while it reads the page around it in the interface's
 language, and the words are set by the language's rules - where a line
 breaks, how a word hyphenates, the typeface a script falls back to. A change
 of language reaches the views that hold it, not the body that gives the
-localization. Where no localization stands, the platform's own language
-stands. How far each platform carries it - every view on iOS, the Web and
+localization. Where there is no localization, the platform's own language
+holds. How far each platform carries it - every view on iOS, the Web and
 Windows, a text's words on the Mac, Android and GTK - the
 [LanguageElement](../controls/tiers/LanguageElement.md) page says.
 
@@ -608,6 +354,11 @@ settings page above does:
   `application.clock.utcOffset(of: localization.resolvedTimeZone)`.
   `clock.now()`, `clock.today()` and the pickers of a `Date` stay in the
   device's zone.
+
+A tag that comes from outside, kept or imported, is read with `LanguageTag(text)`,
+which takes any text: ask `isValid` before you trust it. Its `script` is the one
+written in it, `likelyScript` the usual one where none is, and `writingDirection`
+follows that script.
 
 A user who prefers `de-CH`, then `pl-PL`, then `en-US` sees Files in Polish.
 Every part on the screen comes whole from that one language, so a word and its

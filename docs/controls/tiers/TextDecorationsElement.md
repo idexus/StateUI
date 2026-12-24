@@ -38,8 +38,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextDecorationsElementCon
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `textDecorations` | `.textDecorations(_:)` | `TextDecorations` | Whether the text is underlined, struck through, or both. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

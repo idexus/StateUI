@@ -19,7 +19,7 @@ Text(saved ? "Saved" : "Not saved")
 ## A page's menus
 
 `.menuBar` on a page's view declares the menus standing while that page is shown. On the window's page, or on an
-arrangement, they stand over every page in it:
+arrangement, they are over every page in it:
 
 ```swift
 struct Editor: View {
@@ -44,7 +44,7 @@ struct Editor: View {
 ```
 
 On a Mac and an iPad `.joins(.file)` puts the entries into the platform's own File menu, whatever yours is called; so do
-`.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it stands as a menu of yours. An Edit menu keeps Undo, Cut, Copy and
+`.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it is a menu like any of yours. An Edit menu keeps Undo, Cut, Copy and
 Paste everywhere, working in the field being typed into.
 
 A menu with the `.id` of one declared further out joins it, and an entry with the `.id` of one there takes its place while
@@ -57,7 +57,7 @@ its bar.
 
 - A phone has no menu bar. Android shows a page's menus behind its bar's overflow, and nowhere where the
   page has no bar: in no stack, with no action or search. An iPhone shows none.
-- On Windows the bar stands in the window, on GNOME the menus are in the header bar's main menu, both only while a page
+- On Windows the bar is in the window, on GNOME the menus are in the header bar's main menu, both only while a page
   declares one.
 
 ## On each host
@@ -96,11 +96,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/MenuBarContract.s
 
 ## MenuBar's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `order` |  | `Int` | Where the declaration's menus and sections stand among the others: lower earlier. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

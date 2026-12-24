@@ -154,11 +154,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/NavigationSt
 
 ## NavigationStack's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `popped` | the path's binding | `Int` | The user went back natively, leaving this many pages above the root. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

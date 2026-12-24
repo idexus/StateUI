@@ -1,6 +1,6 @@
 # Layout
 
-Choose the container by how its views stand to one another. Its page has its
+Choose the container by how its views relate to one another. Its page has its
 forms and examples; this chapter has what containers share: how a view gets
 its size, what happens when the room runs out, and how one arrangement follows
 a room that changes.
@@ -8,7 +8,7 @@ a room that changes.
 | You want | Write |
 | --- | --- |
 | views side by side, or one under another | [`HStack`, `VStack`](../controls/Stack.md) |
-| a row that goes on in the next line | `.wraps(true)` on the [stack](../controls/Stack.md#onto-the-next-line) |
+| a row that goes on in the next line | `.wraps(true)` on the [stack](../controls/Stack.md#onto-the-next-line), and `.layoutBodies(.followsLayout())` for its cards to spring to their new lines as the window is resized |
 | labels and fields that line up; a bar, content and a footer | [`Grid`](../controls/Grid.md) |
 | a view over another: a badge, a shade | [`ZStack`](../controls/ZStack.md) |
 | content longer than the screen | [`ScrollView`](../controls/ScrollView.md); [`ItemsView`](../controls/ItemsView.md) for rows of data |
@@ -25,7 +25,7 @@ a room that changes.
 A container gives each of its views a slot: a stack its whole breadth, a grid
 the cell, a `ZStack` all of its room. **A view fills its slot unless it says
 otherwise.** So a button in a `VStack` is as wide as the column. Aligned, it
-takes its own size and stands where you say:
+takes its own size and goes where you say:
 
 ```swift
 @State var count = 0
@@ -45,7 +45,7 @@ VStack {
 
 | Modifier | Says | Unless said |
 | --- | --- | --- |
-| `.alignment(horizontal:)` | across the slot: `.start`, `.center`, `.end`, at the view's own width, or `.fill` | `.fill`; a `Link` stands at its words, at the start |
+| `.alignment(horizontal:)` | across the slot: `.start`, `.center`, `.end`, at the view's own width, or `.fill` | `.fill`; a `Link` is at its words, at the start |
 | `.alignment(vertical:)` | down the slot: `.top`, `.center`, `.bottom`, `.firstBaseline` in a row, or `.fill` | `.fill` |
 | `.width`, `.height` | exactly that much, within the bounds below and the slot | what the content needs, or the slot |
 | `.minimumWidth`, `.maximumWidth`, `.minimumHeight`, `.maximumHeight` | the bounds; where they contradict, the least wins | none |
@@ -56,9 +56,9 @@ VStack {
 Three rules decide what the table leaves open:
 
 - **A stated size beats filling.** A view with a `.width` keeps it in a wider
-  slot and stands in the middle, unless it says `.alignment(horizontal:)` too.
+  slot and is in the middle, unless it says `.alignment(horizontal:)` too.
 - **Along a stack nothing fills but a `Spacer`.** Each child has the length it
-  needs. A row or a column that should take what is left stands in a `.fill`
+  needs. A row or a column that should take what is left goes in a `.fill`
   row or column of a [`Grid`](../controls/Grid.md).
 - **Margin or padding.** Padding is inside the background and takes the user's
   tap; margin is outside both.
@@ -77,7 +77,7 @@ VStack {
 .onTapped { opened += 1 }
 ```
 
-On the Web a view stands no shorter than its padding, so a padded view with
+On the Web a view is no shorter than its padding, so a padded view with
 `.height(0)` still shows.
 
 ## When it does not look as you meant
@@ -89,14 +89,14 @@ On the Web a view stands no shorter than its padding, so a padded view with
 | a list that is not there, and `[EMPTY_VIEWPORT]` in the log | a list has no height of its own | the same |
 | a `Rectangle` or a `Surface` that is not there | it has no length of its own along a stack | `.height` in a column, `.width` in a row |
 | a `Spacer` that pushes nothing | its row is only as wide as its children, because the row is aligned | leave the row filling, or give it a `.width` |
-| two children of a `Grid` one on the other | a child that names no cell stands in the first | `.gridRow`, `.gridColumn` |
+| two children of a `Grid` one on the other | a child that names no cell goes in the first | `.gridRow`, `.gridColumn` |
 | a `Grid` whose rows share its height | a row nobody defines is a `.fill` | `.rows(.automatic(count: 2))` |
-| a view with a `.width` in the middle of its column | a stated size stops short of the slot, and stands in its middle | `.alignment(horizontal: .start)` |
-| a strip of another color above a header, behind the status bar | content stands clear of what covers the page: [the safe area](#a-pages-safe-area) | `.pageBackground`, or `.ignoresSafeArea(.top)` |
+| a view with a `.width` in the middle of its column | a stated size stops short of the slot, and is in its middle | `.alignment(horizontal: .start)` |
+| a strip of another color above a header, behind the status bar | content is clear of what covers the page: [the safe area](#a-pages-safe-area) | `.pageBackground`, or `.ignoresSafeArea(.top)` |
 
 To see the slots, give the container and its children a `.background` of
 different colors. In a test, [`frame()`](testing.md#test-a-measured-page)
-answers where a view stands in a stack, a `ZStack` or a `Layout`; of a grid's
+answers where a view is in a stack, a `ZStack` or a `Layout`; of a grid's
 child ask the cell, `try field.expect(ViewContract.gridRow, 1)`.
 
 ## A row with too little room
@@ -184,7 +184,7 @@ struct Broken: View {
 | how many buttons fit in a row | `.wraps(true)`: nothing to read |
 | a long form or a short one of the same control | [a `Layout` that shows one of its children](custom-layout.md#show-one-of-several-forms) |
 | a rule worked out from what the views measure | [a `Layout` that measures](custom-layout.md#a-layout-that-measures) |
-| the parent a view stands in | [an identity scope](#identity-across-layouts) |
+| the parent a view is in | [an identity scope](#identity-across-layouts) |
 
 Read the room, not the device: a tablet's window can be as narrow as a phone's.
 Read it from a view whose width does not depend on the answer, or the two
@@ -194,7 +194,7 @@ arrangements take turns. [Frame readings](frame-readings.md) says the rest.
 
 When you change what a stack, a grid or a `ZStack` holds - a row added, a size
 written anew - its children travel to their new places under the container's
-`.motionLaw(_:)`. When the room itself changes - a window resized - they stand
+`.motionLaw(_:)`. When the room itself changes - a window resized - they are
 in their new places at once, so nothing trails the user's hand.
 
 `.layoutBodies(_:)` gives every child a spring of its own instead, and
@@ -227,11 +227,11 @@ struct Rows: View {
 | --- | --- |
 | `.onChange(response:damping:)` | springs onto its new place when you change the layout |
 | `.followsLayout(response:damping:)` | does that, and also lags behind a place that keeps moving, as a neighbor grows |
-| `.none` | stands in its new place at once |
+| `.none` | takes its new place at once |
 
 Both springs take 300 milliseconds and never pass the place unless you say
 otherwise; a `damping` under 1 passes it and comes back. Where the user asks
-for less motion, every child stands in its place. How a child fades in as it
+for less motion, every child takes its place at once. How a child fades in as it
 joins, and out as it goes, is its
 [transition](../concepts/motion-and-channels.md#a-view-that-comes-and-goes).
 
@@ -244,7 +244,7 @@ joins, and out as it goes, is its
 | cards, one in front | [`CarouselView`](../controls/CarouselView.md) |
 | cards along a path of your own | a [`Layout`](custom-layout.md#let-the-hand-move-it) moved by the hand |
 
-A scroller may stand in another when they move different ways. The hand's first
+A scroller may go in another when they move different ways. The hand's first
 direction decides: across, the inner row moves; down, the page does.
 
 ```swift
@@ -268,13 +268,13 @@ ScrollView {
 ```
 
 Two scrollers that move the same way fight for the hand. Give the inner one a
-`.height` if it must stand there, or make both one list with
+`.height` if it must be there, or make both one list with
 [sections](../controls/ItemsView.md#sections-a-header-nothing-to-show).
 
 ## A page's safe area
 
 A page has a safe area: the part no bar, notch, keyboard or home indicator
-covers. A page's content stands in it by itself. What the user sees runs from
+covers. A page's content is in it by itself. What the user sees runs from
 the window's edge inward in this order:
 
 ```text
@@ -320,7 +320,7 @@ desktop window with nothing over its content is safe to its edges, so there
 
 ## Insets and scroll edges
 
-An inset stands a view along an edge of another, which keeps clear of it. The
+An inset puts a view along an edge of another, which keeps clear of it. The
 field at a page's foot, over the keyboard, is on
 [SafeAreaInset](../controls/SafeAreaInset.md), and how rows look as they pass
 under a bar or an inset on [ScrollEdge](../controls/ScrollEdge.md). What they
@@ -372,8 +372,8 @@ struct Channel: View {
 | a row of a `Grid` | a footer nothing scrolls under |
 | an [`Overlay`](../controls/Overlay.md) | what stays over every page of the window |
 
-Written on the page, an inset stands on that page. Written on the
-`NavigationStack` or the `TabView`, it stands around all of its pages and stays
+Written on the page, an inset belongs to that page. Written on the
+`NavigationStack` or the `TabView`, it goes around all of its pages and stays
 as they change.
 
 ## Right to left
@@ -409,7 +409,7 @@ its ID on an ancestor of both with `.identityScope(keeping:)`:
 
 ## Frame readings
 
-`.samples(\.layoutFrame, into: $room)` reads where a view stands into a state,
+`.samples(\.layoutFrame, into: $room)` writes where a view is into a state,
 and `GeometryReader` builds its content from its own size.
 [Frame readings](frame-readings.md) covers both.
 

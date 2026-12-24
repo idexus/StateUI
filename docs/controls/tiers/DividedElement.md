@@ -42,7 +42,7 @@ VStack {
 Each lights in the accent under the pointer and while it is dragged. Dots and a capsule show only then, so where the
 split is not plain to see keep the line. A finger needs more than a mouse: 10 or more on a phone or a tablet.
 
-A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it stands over the style.
+A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it wins over the style.
 
 ## Its members
 
@@ -52,9 +52,9 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/DividedElementContract.sw
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `dividerThickness` | `.dividerThickness(_:)` | `Double` | The room each divider takes between neighboring panels, in logical units; the element's own default unless set. |
 | `dividerStyle` | `.dividerStyle(_:)` | `SplitDividerStyle`: `.capsule`, `.dots`, `.line` | The standard look drawn inside each divider where the element gives no drawing of its own; the platform's line unless set. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

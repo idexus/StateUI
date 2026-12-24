@@ -19,6 +19,10 @@ and an answer to an older one is dropped. The error is caught where the user
 reads it ([concurrency](../interface/concurrency.md),
 [requests](../interface/asking-the-platform.md#requests-to-a-server)).
 
+A page that also loads as it appears calls the same `load` from `.onCreated`. That
+is a second source of the same work, with a run of its own: keep a `Gate` for the
+button, and let the `revision` decide whose answer, error and spinner count.
+
 ## The code
 
 [RetryPage.swift](../../lib/StateUI/StateUI.Testing/Tests/Recipes/RetryPage.swift):
@@ -83,16 +87,17 @@ import XCTest
         try window.element("result").expect(TextElementContract.text, "Failed")
         try await retry.perform(.activate)
         try window.element("result").expect(TextElementContract.text, "OK")
-        try retry.send(.activate)
-        try retry.send(.activate)
+        let first = Task { try await retry.perform(.activate) }
         for _ in 0..<30 {
             guard pending == nil else { break }
             try await window.flush()
         }
         let reply = try XCTUnwrap(pending)
+        try retry.send(.activate)
+        try await window.flush()
         try await window.element("reset").perform(.activate)
         reply.resume(returning: HTTPResponse(status: 200, body: [88]))
-        for _ in 0..<3 { try await window.flush() }
+        try await first.value
         try window.element("result").expect(TextElementContract.text, "Ready")
         try await window.close()
     }
@@ -100,8 +105,10 @@ import XCTest
 ```
 
 Three answers are given in order: a failure, a success, and one the test holds
-back until after Reset. `send(.activate)` twice is two presses with no wait
-between, and `flush()` runs what is ready.
+back until after Reset. `perform(.activate)` ends once its handler has, so the
+test waits for `first` before it reads the page: read sooner, *Ready* would pass
+whether or not the late answer was refused. `send(.activate)` is a press nobody
+waits for, here the second one, and a second request would fail the test by itself.
 
 ## Run it
 
@@ -111,7 +118,7 @@ Copy both files into the application's `Tests/`, then, in its folder:
 stateui test run --suite Notes --filter RetryPageTests
 ```
 
-In a StateUI checkout the test stands already:
+In a StateUI checkout the test is there already:
 
 ```sh
 stateui repo test --suite testing --filter RetryPageTests

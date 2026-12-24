@@ -23,7 +23,7 @@ page: a [Sheet](../controls/Sheet.md) or a [Popover](../controls/Popover.md).
 ## Dialogs
 
 Dialogs are sequential host actions rather than tree nodes, asked of the window
-a view stands in - the session it reads with `@Environment(\.window)`:
+a view is in - the session it reads with `@Environment(\.window)`:
 
 ```swift
 @Environment(\.window) private var window
@@ -92,6 +92,10 @@ struct RenameDraft: View {
 }
 ```
 
+A prompt opens with the words of `initialValue:`, or shows `placeholder:` while
+it is empty. `maximumLength:` limits the characters, `inputPurpose:` asks for the
+fitting keyboard. Check the answer yourself: the user may still paste anything.
+
 The host presents a dialog over the window that asked, on the page it shows,
 including the top modal page; a view outside every window asks in the window
 the user is in. Dialogs show one at a time, in the order asked; one asked while
@@ -141,7 +145,7 @@ says, answering the file saved or `nil`. Its name gains the first kind's
 extension where it ends in none of theirs. A browser with no save dialog
 downloads the file instead, and the call answers it at once.
 
-A `ChosenFile` shows only its `name`. Where it stands belongs to the platform -
+A `ChosenFile` shows only its `name`. Where it is belongs to the platform -
 a path, a document's address, a browser's file - so the application reads it
 with `read()` and hands it to the system with `launch()`, which opens it in
 the application the system gives its kind. `application.launch` does the same for an
@@ -185,22 +189,20 @@ struct Draft: View {
     @State private var text = ""
     @State private var revision = 0
     @State private var savedRevision: Int?
-    @State private var writing = false
+    @State private var writing = Gate(.ignoreWhileRunning)
     @Environment(\.window) private var window
 
     var body: some View {
         VStack {
             TextEditor($text).onTextChanged { _ in revision += 1 }
-            Button("Save as", policy: .ignoreWhileRunning, action: saveAs)
-                .isEnabled(!writing)
-            Button("Save", policy: .ignoreWhileRunning, action: save)
-                .isEnabled(!writing && document != nil && revision != savedRevision)
+            Button("Save as", policy: .through(writing), action: saveAs)
+                .isEnabled(!writing.isBusy)
+            Button("Save", policy: .through(writing), action: save)
+                .isEnabled(!writing.isBusy && document != nil && revision != savedRevision)
         }
     }
 
     private func saveAs() async throws {
-        writing = true
-        defer { writing = false }
         let edit = revision
         if let file = try await window.saveFile(Array(text.utf8), name: "Draft.txt") {
             document = file
@@ -210,8 +212,6 @@ struct Draft: View {
 
     private func save() async throws {
         guard let file = document else { return }
-        writing = true
-        defer { writing = false }
         let edit = revision
         do {
             try await file.replaceContents(Array(text.utf8))
@@ -237,8 +237,10 @@ a destination.
 The `conflict` check covers `replaceContents` calls in the current session: a
 write whose caller stopped waiting - its window closed - still runs to the
 provider's answer, and the file takes no other `replaceContents` until then. A
-save dialog's write is not checked against them, so the example keeps both
-saves behind one gate (`writing`). Nothing detects edits made by another
+save dialog's write is not checked against them, so both buttons of the example
+pass through one [`Gate`](concurrency.md#one-gate-for-several), whose
+`isBusy` dims them too: a Boolean of your own dims them, and stops no press
+already on its way. Nothing detects edits made by another
 application. A file chosen in an earlier run of the application is not held:
 its write fails with `accessLost` until the user chooses it again.
 
@@ -341,7 +343,7 @@ it: under `.cancelPrevious` the next tap stops the one under way, and a page
 left stops its own
 ([Concurrency](concurrency.md#when-the-event-comes-again)).
 
-An address names its scheme. On the Web an address with none stands on the
+An address names its scheme. On the Web an address with none is on the
 page's own, and the browser's rules for another site's answers hold. An
 Android application declares
 `<uses-permission android:name="android.permission.INTERNET" />` in its

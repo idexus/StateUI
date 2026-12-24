@@ -53,12 +53,12 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ChoiceElementContract.swi
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `icons` | `Picker(_:selection:label:)` | `[ImageSource?]` | The picture each option shows with its words, in the options' order, nothing for one of words alone; none where every one is. |
+| `optionNumbers` |  | `[Int]` | A number for each option's value: its own while it is among the options, wherever it stands and whatever its caption says. A row shown for a number chooses its value where that stands now, and nothing once it is gone. |
 | `options` | `Picker(_:selection:label:)` | `[String]` | The list to choose from, in the order it is offered. |
-| `optionsVersion` |  | `Int` | A number raised each time the values behind the options move, whatever their captions say: a row made under another number stands for nothing. |
 | `selectedIndex` | `Picker(_:selection:label:)` | `Int` | Which item is selected, counted from zero; -1 for none. |
 | `selectedIndexChanged` | `.onSelectionChanged` | `Int` | The user changed the selection, to the index it carries. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

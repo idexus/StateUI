@@ -82,6 +82,16 @@ A platform's column says what the tests found when they ran on it, so a mark is 
 
 The same member can do more on one element than on another, a blur behind a layout and a plain color behind a button. So look at the element's own page and not at the capability's.
 
+### Reading a member's table
+
+| Column | Says |
+| --- | --- |
+| Member | the name in the element's contract, which `device.honors`, a test's `value(_:)` and a control of your own ask by |
+| Written | the modifier, the handler or the argument you write |
+| Contract value | what StateUI and the platform hand each other for it |
+
+**The contract value is not always your type.** An `ItemsView` of an array of `Int` tells the platform its rows by strings, so the table says `String` at `itemActivated`, while your `.onItemActivated` is given the `Int`. `application.clock.utcOffset` answers a `Duration`, and its row says `Int`. For the types you write, read the example above the table, or ask `stateui explain ItemsView.onItemActivated`.
+
 ## Controls
 
 The elements a layout positions - every one wears [View](tiers/View.md).
@@ -104,7 +114,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Line](Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 2 ☑️ · 32 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [Path](Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Picker](Picker.md) | 107 | 54 ✅ · 4 ☑️ · 41 ✓ · 3 – · 2 ❌ | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 4 ☑️ · 30 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
+| [Picker](Picker.md) | 107 | 55 ✅ · 4 ☑️ · 42 ✓ · 3 – | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 4 ☑️ · 30 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
 | [Polygon](Polygon.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Polyline](Polyline.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -128,12 +138,12 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Toolbar](Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1837 | 1824 | 2569 | 1969 | 2187 | 2406 |
-| ✓ |  | 1457 | 1431 | 401 | 1095 | 857 | 794 |
+| ✅ |  | 1838 | 1824 | 2569 | 1969 | 2187 | 2406 |
+| ✓ |  | 1458 | 1431 | 401 | 1095 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3541 | **3390** | **3392** | **3200** | **3310** | **3314** | **3345** |
+| **Met** | 3541 | **3392** | **3392** | **3200** | **3310** | **3314** | **3345** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
-| ❌ |  | 2 | 0 | 0 | 0 | 0 | 0 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- controls:end -->
 
 ## Application structure

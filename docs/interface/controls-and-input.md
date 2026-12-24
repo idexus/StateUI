@@ -36,7 +36,7 @@ What many controls can do is on a page of its own too: a
 
 ## How a control is written
 
-What a control cannot be without stands in its initializer: its words, its
+What a control cannot be without goes into its initializer: its words, its
 value, what pressing it does. Everything else is a modifier after it, and may
 be left out:
 
@@ -66,7 +66,7 @@ struct Profile: View {
 }
 ```
 
-- An action of one line stands in the button, `Button("Clear") { name = "" }`.
+- An action of one line goes into the button, `Button("Clear") { name = "" }`.
   A longer one, with modifiers after it, reads better as a function, as `save`
   does: then the modifiers are plainly the button's.
 - An action that awaits says what a second press does meanwhile,
@@ -75,7 +75,7 @@ struct Profile: View {
   again](concurrency.md#when-the-event-comes-again)).
 - A modifier a control cannot honor is not offered on it. When the compiler
   finds no `.padding` on a `Slider`, put the slider in a stack that has one.
-- Of two modifiers saying the same thing the later stands.
+- Of two modifiers saying the same thing the later wins.
 
 A look used more than once is a [style](styles-and-drawing.md#style-sheets),
 not a row of modifiers copied from control to control.
@@ -128,13 +128,13 @@ the value goes. Writing it yourself moves nothing:
 | `.isFocused(into: $focused)` | whether the control has the keyboard |
 | `.canGoBack(into: $back)` | whether a web view has a page behind |
 | `.sidebarOverlays(into: $over)` | whether the sidebar lies over the page |
-| `.samples(\.layoutFrame, into: $frame)` | [where a view came to stand](frame-readings.md) |
+| `.samples(\.layoutFrame, into: $frame)` | [where a view ended up](frame-readings.md) |
 
 ## Who hears a change
 
 The state is written first, then the handler runs, so the handler finds the new
-value in the state. It hears the user alone: a write of your own changes the
-control and calls nobody.
+value in the state. An event of what the user does - `.onToggled`, `.onTextChanged` -
+hears the user alone: a write of your own changes the control and calls none.
 
 ```swift
 struct Sync: View {
@@ -155,8 +155,12 @@ struct Sync: View {
 
 Press the button and the toggle turns, while the words stay as they were.
 Write a handler for what else the change means, never to copy the value into
-the state: that is done. To follow every change, yours too, write
-[`.onChanged(enabled)`](composition-and-identity.md#reacting-to-a-changed-value).
+the state: that is done. To follow changes of your own too, write
+[`.onChanged(enabled)`](composition-and-identity.md#reacting-to-a-changed-value). It
+compares the value with the one of the build before, so two writes in one turn are
+one change, and a value that came back is none: count what the user does at its
+event. A few events tell a result and hear both, such as a carousel's
+`.onPositionChanged`; their pages say so.
 
 | Control | Hears the user by | The handler is given |
 | --- | --- | --- |
@@ -190,7 +194,9 @@ and read what the page shows then ([acting](testing.md#acting)).
 
 `.isEnabled(false)` on a layout turns off all that is in it, the bar's actions
 and the menu entries declared there included
-([EnabledElement](../controls/tiers/EnabledElement.md)). A page that seems dead
+([EnabledElement](../controls/tiers/EnabledElement.md)). On Android write
+`.ignoresInput(true)` on a layout, a `ZStack` around the decoration: a shape or a
+text alone does not pass the touch on. A page that seems dead
 under a message is a layer with neither `.ignoresInput` nor `.letsInputThrough`
 ([LayoutElement](../controls/tiers/LayoutElement.md#over-a-page)).
 
@@ -204,7 +210,7 @@ something else:
 | Selects | a value of yours | one of its pages |
 | Shows pages | none: the page around it reads the state | one for each tab, each kept as it was left |
 | Holds navigation | none | a stack and a path in each tab |
-| Stands | in any layout, at any size | as a page, or as the whole window |
+| Goes | in any layout, at any size | as a page, or as the whole window |
 
 Filter or switch what one page shows with a [picker](../controls/Picker.md).
 Give the parts of an application a [`TabView`](../controls/TabView.md).

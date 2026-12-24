@@ -501,11 +501,10 @@ described, and a choice landing on the selection before the picker's own
 handlers hear it. The hosts make a row of each option and check the selected
 one; two pickers are two groups, a `Separator` between them where the author
 wants a line, and a submenu holding a choice is a `Menu` holding the picker.
-The group hands the hosts its options' version too, as the picker itself does
-(`ChoiceElementContract.optionsVersion`), the
-number its values raise as they move whatever their captions say ([a number
-raised as a value moves](../core/identity-and-diffing.md#a-number-raised-as-a-value-moves)):
-a row chosen from a menu made under another version stands for nothing. The
+The group hands the hosts its values' numbers too, as the picker itself does
+(`ChoiceElementContract.optionNumbers`, [a number for each
+value](../core/identity-and-diffing.md#a-number-for-each-value)): a row of a menu
+still open chooses the value it was shown for. The
 picker's look, its placeholder and its form are left out by name; a handle,
 the list's being open or a handler of an event the group does not raise keeps
 it out of the menu, said by name.
@@ -539,7 +538,9 @@ too, as a text on a bar reads its own - so a write describes the entry alone aga
 writes the state before the toggle's own handlers hear it - once, where the
 state takes it ([an event that changes
 nothing](../core/runs.md#an-event-that-changes-nothing)) - and the
-application's write is heard by nobody.
+application's write is heard by nobody. A choice refused describes the entry again
+(`reportedBy`), so what refused it - a model another took the place of - is read
+anew and the next choice lands.
 
 ## A link in a menu or on a bar
 

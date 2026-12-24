@@ -87,7 +87,7 @@ Copy both files into the application's `Tests/`, then, in its folder:
 stateui test run --suite Notes --filter ValidatedFormTests
 ```
 
-In a StateUI checkout the test stands already:
+In a StateUI checkout the test is there already:
 
 ```sh
 stateui repo test --suite testing --filter ValidatedFormTests

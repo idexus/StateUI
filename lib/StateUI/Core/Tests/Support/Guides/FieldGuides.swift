@@ -191,7 +191,7 @@ extension ControlDictionary {
 
             ## On a bar
 
-            Written in `.toolbar(.searchEdge)` it stands where the platform searches a page from: at an iPhone's foot, at the top
+            Written in `.toolbar(.searchEdge)` it is where the platform searches a page from: at an iPhone's foot, at the top
             elsewhere. `.collapses(.always)` keeps it a magnifier until it is pressed:
 
             ```swift

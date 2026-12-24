@@ -52,8 +52,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/FilledShapeContract.swift`
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `fill` | `.fill(_:)` | `Material` | What the inside of the shape is made of: a color, a gradient, a blur of what lies behind it, or the platform's glass. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

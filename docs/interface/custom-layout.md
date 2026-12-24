@@ -65,13 +65,13 @@ size of its own until you say one ([below](#give-it-a-size)).
 | the first closure | the view of one item. It fills the rectangle you give it |
 | `context.bounds` | the room, from the layout's own top left: its `x` and `y` are 0 |
 | `context.subviews` | the views in the items' order, `context.subviews[0]` or `context.subviews[id: 7]`, for [measuring](#measuring-a-view) |
-| the answer | an array with one `Placement` for every item, **in the items' order**, wherever they stand on the screen |
+| the answer | an array with one `Placement` for every item, **in the items' order**, wherever they are on the screen |
 
 A `Placement` is a rectangle, and what else you want of the view there:
 
 | Part | Unless said | What it does |
 | --- | --- | --- |
-| `Placement(rect)` | | where the view stands, and how large it is |
+| `Placement(rect)` | | where the view is, and how large it is |
 | `transform:` | none | moves, turns and sizes the drawing about the view's middle: `.rotate(8).scale(0.9)` |
 | `opacity:` | 1 | lets it through |
 | `zIndex:` | 0 | a higher one is drawn over a lower one, equal ones in the items' order |
@@ -82,7 +82,7 @@ The closure is arithmetic, not a body. It is asked again when the room
 changes, when a view measures otherwise, when the layout is built again, and
 on every frame while its [parameters](#move-it-with-a-state) move. So it
 answers from what it is handed: it writes no state and keeps nothing between
-two calls. A view may stand outside the room and is drawn there;
+two calls. A view may be outside the room and is drawn there;
 `.clipsContent(true)` cuts it at the edge.
 
 ### When the answer is wrong
@@ -90,9 +90,9 @@ two calls. A view may stand outside the room and is drawn there;
 | You see | Because | The log says | Write |
 | --- | --- | --- | --- |
 | nothing at all | the layout has no height, as in a `VStack`, or no width, as in a row | nothing | `.height`, a `.fill` row of a `Grid`, or [`.measure`](#a-layout-that-measures) |
-| the last views gone: they stand at the top left with no size | fewer placements than items | `A Layout's placements answered 2 placements for 3 views.` | one for each item; `.measureOnly` for one you leave out |
+| the last views gone: they are at the top left with no size | fewer placements than items | `A Layout's placements answered 2 placements for 3 views.` | one for each item; `.measureOnly` for one you leave out |
 | a placement of yours that no view takes | more placements than items: the extra ones go | the same words | one for each item |
-| a view stuck to the left or the top edge, or with no size | a number that is none, from a division by nothing, stands as 0 | `A Layout's placements answered a number that is not finite` | a guard for no items, and for a room of nothing |
+| a view stuck to the left or the top edge, or with no size | a number that is none, from a division by nothing, is taken as 0 | `A Layout's placements answered a number that is not finite` | a guard for no items, and for a room of nothing |
 | a state changes and nothing moves | the state is read in the closure alone | nothing | read it in the body, or name it in [`.following`](#follow-another-state) |
 | a view jumps to another's place | the items' order is not the placements' | nothing | map the items themselves, as above |
 
@@ -105,7 +105,7 @@ is - say it with `.measure`.
 
 ### A layout that measures
 
-Two fields stand side by side while each gets 140 points, and one under the
+Two fields are side by side while each gets 140 points, and one under the
 other in less. How tall that is depends on the fields, so the layout measures
 them. One function works out both answers, and they cannot disagree:
 
@@ -249,7 +249,7 @@ struct Dock: View {
 ```
 
 The closure is handed the state's value, which is where the state is going.
-For where it stands on its way, let
+For where it is on its way, let
 [an engine that samples](../concepts/motion-and-channels.md#an-engine-that-samples)
 write a state of its own, and follow that one.
 
@@ -302,7 +302,7 @@ struct Fan: View {
 
 `parameters:` takes a binding to a `Double`, or to
 [several numbers](#several-numbers-at-once). The closure is handed where the
-number stands this frame, after the context; `.measure` is handed it too.
+number is on this frame, after the context; `.measure` is handed it too.
 Writing the state says where it goes, and
 `try await $open.motionChannel?.move(to: 1).result()` waits until it is there.
 
@@ -680,15 +680,15 @@ struct Planets: View {
 The slider's thumb goes with the zoom under *Nearer*, and the turn goes on as
 it was. `try $orbit.zoom.motionChannel?.move(to: 2)` moves the zoom alone, and
 `.motionLaw(_:for: $orbit.zoom)` gives it a law of its own. A number worked
-out of the others is a computed property, and stands in no list.
+out of the others is a computed property, and is in no list.
 
 `Interaction.simultaneous(_:)` lets one gesture move several numbers, each its
-own way. One `.interaction` says all of it: written twice, the second stands.
+own way. One `.interaction` says all of it: written twice, the second wins.
 
 ### Two fingers
 
 `.magnification` multiplies a number by how far two fingers spread, so its
-range stands above 0. `.rotation(degreesPerUnit:)` moves one a unit for so many
+range is above 0. `.rotation(degreesPerUnit:)` moves one a unit for so many
 degrees:
 
 ```swift
@@ -848,15 +848,37 @@ struct Arrangements: View {
 
 - Name every snap among the keyframes, so the run rests on an arrangement of
   yours and not on a blend.
-- The arrangements stand in a line: from the row to the pile the views pass
+- The arrangements follow one another: from the row to the pile the views pass
   the column.
 - An arc between two keyframes is drawn as a straight line. Add keyframes on
   the way, or leave them out and let the arithmetic run every frame.
 - Blend a `.scale` rather than a width where the views hold much: a size lays
   their content out on each frame.
 
-Without the `.interaction` the buttons alone move it. The curves are each a
-`LayoutCurve`; one of your own is a type conforming to `LayoutInterpolation`.
+Without the `.interaction` the buttons alone move it.
+
+The three above are each a `LayoutCurve`. **A curve of your own** is a type
+conforming to `LayoutInterpolation`, and is asked for one number at a time. `segment` is the keyframe before the place, `knots` where
+the keyframes are, `values` the number at each. `reach` says how many keyframes
+beyond the two around the place it reads; there are fewer at an end, so ask the
+arrays how long they are:
+
+```swift
+struct SmoothStep: LayoutInterpolation {
+    let reach = 0
+
+    func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double {
+        let (from, to) = (knots[segment], knots[segment + 1])
+        guard to > from else { return values[segment] }
+        let along = (place - from) / (to - from)
+        let weight = along * along * (3 - 2 * along)
+        return values[segment] + (values[segment + 1] - values[segment]) * weight
+    }
+}
+```
+
+Write `.interpolation(SmoothStep())`. At a keyframe the views are where your
+arithmetic put them, whatever the curve.
 
 ## Right to left
 
@@ -925,7 +947,7 @@ application switcher, a deck that changes, a light table, two fingers.
 
 ## Names in the compiler's messages
 
-You rarely write these. They stand in an error, or after the dot:
+You rarely write these. You meet them in an error, or after the dot:
 
 | Name | What it is |
 | --- | --- |

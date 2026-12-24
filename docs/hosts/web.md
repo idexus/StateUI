@@ -14,7 +14,8 @@ the host together.
 | debug it | choose **Web** and a browser in VS Code's status bar and press **F5** |
 | build the page to publish | `stateui package --project apps/Notes --host web` |
 
-The other commands are [the same on every host](README.md#the-commands-on-every-host).
+In the application's own folder leave `--project` out. The other commands are [the
+same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -47,7 +48,7 @@ WebHost.run()
 **returns**: from then on the browser calls the application, as the user acts
 and as the display draws.
 
-What the application adds to the host stands between the two. The Gallery's
+What the application adds to the host goes between the two. The Gallery's
 head registers its own [controls, acts and
 events](#controls-acts-and-events-registered-in-swift):
 
@@ -137,10 +138,10 @@ serves the folder as it is, at the root of a site or in a folder of one. It is
 **Windows.** The application has one window, the browser's page: `openWindow`
 throws `WindowError.unsupported`.
 
-**The bar and the menus.** The page's title, its way back and its actions stand
+**The bar and the menus.** The page's title, its way back and its actions are
 in a bar at the top of the page, a sidebar beside the detail from 900 points of
 width and over it below. The browser's Back button goes back in a stack. A
-page's `.menuBar` stands behind the bar's *More* button.
+page's `.menuBar` is behind the bar's *More* button.
 
 **A link** is the page's address with a fragment, `#note/7`, as the page opens
 and as the fragment changes. Nothing is declared, and the page hears it with
@@ -155,13 +156,13 @@ another site is answered only where that site allows it
 
 **Pictures** are used as they are, SVG included.
 
-**Swift for this host alone** stands under `#if WEB`. A page has one thread:
+**Swift for this host alone** goes under `#if WEB`. A page has one thread:
 code that blocks it freezes the page.
 
 ### The page
 
 What the page says of itself to a search engine, and what a link to it shows,
-stands in the head's `Platforms/Web/Page/head.html`, written into the page's
+is in the head's `Platforms/Web/Page/head.html`, written into the page's
 head as it is:
 
 ```html
@@ -178,7 +179,7 @@ head as it is:
   shows. Without one the page has the application's name.
 - `application-name` is the name the page says while it loads. Once the
   application runs, the tab reads the page's title beside it: *Home - Notes*.
-- The icon is a file of `Resources/Images`, which stands beside the page.
+- The icon is a file of `Resources/Images`, which are served beside the page.
 - Every script in the `Page` folder is loaded before the application starts.
 
 Add the folder to the head's `exclude` ([Where each thing
@@ -287,7 +288,7 @@ with WebGL is registered the same way: the Gallery's `Cube3D`, in
 
 ### Properties taken together
 
-A rating stands within the bar's stars, whichever of the two changed, so the
+A rating stays within the bar's stars, whichever of the two changed, so the
 Gallery's rating bar takes both at once. It also reports the rating the user
 taps:
 
@@ -314,7 +315,7 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarElemen
 ### Children a control draws
 
 A browser has no map of its own, so a [Map](../controls/Map.md) is the
-application's: until the head registers one, the map's name stands in red. The
+application's: until the head registers one, the map's name is in red. The
 Gallery registers Google's, and draws the markers, the map's children, itself:
 
 ```swift listing web.md.children

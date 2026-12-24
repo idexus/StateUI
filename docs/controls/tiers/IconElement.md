@@ -51,13 +51,13 @@ struct Note: View {
 }
 ```
 
-The words are said even where the picture stands alone, by [`.shows(.iconOnly)`](TextAndIconElement.md): a screen
+The words are said even where the picture is alone, by [`.shows(.iconOnly)`](TextAndIconElement.md): a screen
 reader reads them, and a menu shows them.
 
 ## Where platforms differ
 
 - Android's and GNOME's menus show words alone.
-- A switch and a check box show no picture on any platform: a toggle's stands on its button, in a menu and on a bar.
+- A switch and a check box show no picture on any platform: a toggle's is on its button, in a menu and on a bar.
 
 ## Its members
 
@@ -67,8 +67,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/IconElementContract.swift
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `icon` | `.icon(_:)` `.offIcon(_:)` `.pageIcon(_:)` | `ImageSource` | The picture beside its words, or for them. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

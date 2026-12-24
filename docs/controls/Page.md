@@ -48,7 +48,7 @@ struct NotePage: View {
 | `.showsCloseButton(false)` | takes the close button off the bar of a sheet's stack; Escape and a swipe still close the sheet |
 | `.pageTitlePosition(.start)` | the title right after the way back |
 
-`.toolbar`, `.menuBar`, `.overlays` and `.sheet` may stand on any view of the page, beside the state they follow. The
+`.toolbar`, `.menuBar`, `.overlays` and `.sheet` may be on any view of the page, beside the state they follow. The
 others are heard from the view the page shows or from its `body`; written further in they say nothing, and the log says so.
 
 ## Coming and going
@@ -116,7 +116,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/PageContract.
 
 ## Page's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `appearing` | `.onAppearing` |  | The page is coming on screen. |
 | `backButtonTitle` | `.backButtonTitle(_:)` | `String` | What the back affordance says on the page pushed above this one. |
@@ -129,7 +129,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/PageContract.
 | `navigatedFrom` | `.onNavigatedFrom` |  | The user has left the page for another. |
 | `navigatedTo` | `.onNavigatedTo` |  | The user has arrived at the page. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

@@ -50,8 +50,8 @@ extension ControlDictionary {
             | --- | --- | --- |
             | role | `.title`, or `.role(_:)` with a `TextRole` | the step of the platform's type ramp |
             | family | `.system`, `.monospaced`, `.family("Georgia")` | the platform's own font, its font of letters one width, or one by its name |
-            | size | `.size(13)` | how tall, in points; stands over the role's |
-            | weight | `.weight(.semibold)` | `.regular`, `.medium`, `.semibold` or `.bold`; stands over the role's |
+            | size | `.size(13)` | how tall, in points; wins over the role's |
+            | weight | `.weight(.semibold)` | `.regular`, `.medium`, `.semibold` or `.bold`; wins over the role's |
             | attributes | `.attributes(.italic)` | `.italic`, `.monospacedDigits` - a countdown keeps its width - both, or `.none` |
 
             Keep a font the application uses in more than one place as a value of its own:
@@ -74,7 +74,7 @@ extension ControlDictionary {
             ## What stands over what
 
             Each part is decided by itself: a style's, then the element's own, then that of the [control
-            state](../../interface/styles-and-drawing.md#control-states) it is in. In a text, a run's part stands over the
+            state](../../interface/styles-and-drawing.md#control-states) it is in. In a text, a run's part wins over the
             text's. `.system` gives the platform's font back under a style or a text that names another:
 
             ```swift
@@ -147,7 +147,7 @@ extension ControlDictionary {
             on a dark page nothing is seen.
 
             From a state, `.textColor($color)`, the color animates to each new value. A platform's icon beside the words takes
-            their color; a picture of yours keeps its own. On a button the color stands in place of the one its
+            their color; a picture of yours keeps its own. On a button the color replaces the one its
             [role](../../interface/keyboard.md#a-buttons-role) gives.
 
             ## Where platforms differ
@@ -190,7 +190,7 @@ extension ControlDictionary {
             ## Room between lines
 
             The number is a multiple of the font's own line, not points: `1.4` suits a page of reading, and `.lineHeight(20)`
-            sets each line twenty lines apart. Unsaid, the font's own height stands.
+            sets each line twenty lines apart. Unsaid, the font's own height is used.
 
             ```swift
             @State var height = 1.4

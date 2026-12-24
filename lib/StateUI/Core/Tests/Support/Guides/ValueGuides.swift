@@ -173,7 +173,7 @@ extension ControlDictionary {
             }
             ```
 
-            A value past either end stands at that end. The user changes nothing here, so nothing is reported.
+            A value past either end is shown at that end. The user changes nothing here, so nothing is reported.
 
             Work whose length nobody knows is a [Spinner](Spinner.md); a place in a short sequence is `PositionDots(count:position:)`.
 
@@ -322,7 +322,7 @@ extension ControlDictionary {
             - A Mac and a browser open the calendar at the user's press alone and say nothing of it.
             - A Mac writes the day in the user's own way, whatever form is asked. GTK and Windows write `.medium` as `.short`.
             - An iPhone and an iPad draw the words in their own font and color.
-            - GTK's calendar offers every day; one chosen past the range stands at its end.
+            - GTK's calendar offers every day; one chosen past the range becomes its end.
             """#),
 
         (TimePickerContract.self, #"""
@@ -430,7 +430,8 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - Android has no color picker, so nothing shows there. Offer named colors instead, on Android or everywhere:
+            - Android has no color picker: a `ColorPicker` shows *Android: unsupported ColorPicker* in red there. Offer named
+              colors instead, on Android or everywhere:
 
             ```swift
             enum Ink: String, CaseIterable {

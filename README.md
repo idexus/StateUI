@@ -76,8 +76,9 @@ Windows.
 | [Linux](docs/hosts/gtk.md) with GTK 4.20 or newer | GTK 4 and libadwaita | Linux, or [a Mac](docs/hosts/every-host-from-a-mac.md) |
 | [a browser](docs/hosts/web.md) | the browser's own elements | a Mac or Linux |
 
-What each platform does with every control, property and event is proved by
-tests and written down: [the platforms side by side](docs/platform-contract.md).
+What each platform does with every control, property and event, where it differs
+and what the tests found is written down: [the platforms side by
+side](docs/platform-contract.md).
 
 ## Your first application
 

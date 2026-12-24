@@ -18,7 +18,7 @@ it the same one tomorrow.
 
 ## A view of your own
 
-A `View` says what it is made of in its `body`. What it is for stands in its
+A `View` says what it is made of in its `body`. What it is for goes into its
 initializer; what may be left out is a modifier that answers a changed copy:
 
 ```swift
@@ -93,7 +93,7 @@ Card("Account") {
 ```
 
 A view of your own adds nothing to the screen: only what its `body` holds
-stands there. So split a long `body` freely.
+is there. So split a long `body` freely.
 
 ## What is built again
 
@@ -214,7 +214,7 @@ struct Tracks: View {
 ```
 
 Items that are `Hashable` and never alike need no `id:`. An index as the
-identity, `id: \.offset`, gives a row the state of whichever item stands there
+identity, `id: \.offset`, gives a row the state of whichever item is there
 now.
 
 `AnyView` holds a view of any type, for a program that chooses among several
@@ -232,7 +232,7 @@ VStack {
 ```
 
 Where an `if` or a `switch` can say it, write that: the compiler then knows what
-stands there.
+is there.
 
 ### State follows identity
 
@@ -280,7 +280,7 @@ struct MovingCounter: View {
 Press the counter, then move it: the count goes with it, and so do focus and
 selection. Without the scope it starts from zero on the other side.
 
-- The scope stands on one view that stays, around both places, and inside a
+- The scope is on one view that stays, around both places, and inside a
   page. On a `NavigationStack`, a `TabView` or a `SidebarView` it is left out,
   which the log says.
 - Show an id in one place at a time. The second is left out, and the log says
@@ -329,7 +329,7 @@ them by itself.
 
 ## Element lifetime
 
-`.onCreated` runs once as the view first stands on the page, `.onDestroying`
+`.onCreated` runs once as the view first comes to the page, `.onDestroying`
 once as it leaves for good:
 
 ```swift
@@ -468,6 +468,9 @@ struct EditorScene: Scene {
 }
 ```
 
+`window.debugInspector` places it: `.bottom`, `.side`, or `.window`, the scene's
+own window where the platform opens one, and nil hides it.
+
 `stateui run` hands every `STATEUI_` variable of the shell to the application,
 on a device too:
 
@@ -484,7 +487,7 @@ moment after its transition, so read the line of the change after it.
 
 What the library was handed and cannot use, it says once and goes on: a carousel's
 fade of 1.4, two views with one identity, a write by a run no longer wanted. The
-words stand in the platform's log, or on the standard output, and in the
+words are in the platform's log, or on the standard output, and in the
 inspector. Read them while you build: the mistake that does nothing is said
 there. Only what no value can mend stops the application, such as one
 [persistent key](../concepts/state-and-reactivity.md#persistent-state) with two
@@ -496,11 +499,16 @@ stays the same from version to version, and the words may be mended.
 | Code | It says | Do |
 | --- | --- | --- |
 | `REPEATED_IDENTITY` | two views side by side have one identity | give each its own, with `id:` or `.id` |
-| `EMPTY_VIEWPORT` | a list with rows stands with no room to show one | give it a height, or put it in a `Grid` that fills its room ([ItemsView](../controls/ItemsView.md)) |
+| `EMPTY_VIEWPORT` | a list with rows has no room to show one | give it a height, or put it in a `Grid` that fills its room ([ItemsView](../controls/ItemsView.md)) |
 | `UNSUPPORTED_CONTEXT` | something is written where it cannot be shown: a context menu on a `Menu`, `.collapses(_:)` on a search field off a bar, a view no bar shows in a `.toolbar` | the words name what was left out, and where it belongs |
 | `SUPERSEDED_RUN` | a write came from a [run no longer wanted](concurrency.md#a-run-no-longer-wanted) | give work that must outlive its view a task of its own |
 | `ELEMENT_GONE` | `$rows[3]` names a row the list no longer has | hand on the row's own state, or find it by its identity ([editing a record](../concepts/state-and-reactivity.md#editing-a-record-three-ways)) |
 | `HANDLER_FAILED` | in a test, a handler threw and nobody caught it | [read the window's complaints](testing.md#what-the-page-says-by-itself) |
+
+One mistake is said, and then stops the page from being built again:
+`A view writes state while it is being built`. Look for an assignment in a `body`,
+or in a function it calls, and move it to a handler. After several builds in a row
+the error `StateUIError.writesWhileBuilding` is reported and the change dropped.
 
 An application can send them to a log or a crash reporter of its own:
 

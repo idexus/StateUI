@@ -1,15 +1,16 @@
 # Frame readings
 
-A view can say where it stands and how large it is. Read as little as the
+A view can say where it is and how large it is. Read as little as the
 question needs: one number is told only when that number changes.
 
 | You want | Write |
 | --- | --- |
 | an arrangement that follows the width | `.samples(\.layoutFrame.width) { width in … }` |
 | another view as wide as this one | `.samples(\.layoutFrame.width, into: $width)`, and `.width($width)` there |
-| content worked out from the room it stands in | [`GeometryReader`](#content-built-from-its-own-size) |
-| where a view stands in the window | `.samples(\.layoutFrame[in: .global], into: $place)` |
+| content worked out from the room it is in | [`GeometryReader`](#content-built-from-its-own-size) |
+| where a view is in the window | `.samples(\.layoutFrame[in: .global], into: $place)` |
 | where a view is drawn on its way | `.samples(\.presentationFrame, into: $drawn)` |
+| where several views are, in one system of coordinates | [`.frameKey(_:)` and `.onFramesChanged`](#several-views-together) |
 | the same once, in an action | [`presentationSample()`](#once-in-an-action) on its handle |
 | to load something for a new size | read it, then `.onChanged(width, policy: .cancelPrevious) { … }` |
 | rows of data in as many columns as fit | nothing to read: `.layout(.grid(minimumItemWidth: 160))` on an [`ItemsView`](../controls/ItemsView.md#down-across-in-columns) |
@@ -112,11 +113,11 @@ struct Share: View {
 | `frame(in:)` | its rectangle in a [space](#which-rectangle-and-where-it-is-counted-from): `.parent`, `.global`, `.safeArea` |
 
 - Its content is built again when a fact it reads changes: content that reads
-  the size stands still while a scroll moves the reader.
+  the size stays still while a scroll moves the reader.
 - It holds nothing until its first layout, so a test or an animation that
   looks at the very first frame finds it empty.
 - In a column it is as tall as its content, so give it a `.height`.
-- Several views in it stand over one another, as in a `Grid` with no cells.
+- Several views in it are over one another, as in a `Grid` with no cells.
 
 Choose it where the content alone needs the size. Where the answer changes the
 view around it, or a view beside it, read the frame.
@@ -172,7 +173,7 @@ A scroll moves a view in the window and not in its parent, so a reading in
 
 ## Once, in an action
 
-A handle answers how its view stands at that moment, a movement on its way
+A handle answers where its view is at that moment, a movement on its way
 included:
 
 ```swift
@@ -184,6 +185,7 @@ struct Card: View {
     var body: some View {
         VStack {
             Rectangle()
+                .fill(.steelBlue)
                 .width(120)
                 .height(80)
                 .scale(lifted ? 1.2 : 1)
@@ -207,6 +209,51 @@ A `PresentationSample` has `layoutFrame` and `presentationFrame`, and
 drawn. It is one answer. What must follow a view as it moves reads its frame,
 or the state that moves it. A view that is not on the page
 [throws](handles.md), as any call through a handle does.
+
+## Several views together
+
+Give each view a key, and a view around them hands you all their places at once,
+in its own coordinates:
+
+```swift
+struct Words: View {
+    @State private var frames: FrameSet<Int>? = nil
+    @State private var said = "Press a word"
+    private let words = ["one", "two", "three"]
+
+    var body: some View {
+        VStack {
+            HStack {
+                ForEach(0..<3) { index in
+                    Text(words[index]).padding(12).frameKey(index)
+                }
+            }
+            Text(said)
+        }
+        .onFramesChanged(for: Int.self) { frames = $0 }
+        .onPointerPressed { at in
+            let hit = words.indices.first { frames?.contains(at, in: $0) == true }
+            said = hit.map { words[$0] } ?? "Between the words"
+        }
+    }
+}
+```
+
+| A `FrameSet` answers | With |
+| --- | --- |
+| `frames[key]` | the view's rectangle; nil for a key no view has |
+| `frames.visible(key)` | the part of it in sight, after what clips it |
+| `frames.contains(point, in: key)` | whether the point falls in that part |
+| `frames.revision` | a number that grows with each change, to compare |
+
+- The nearest `.onFramesChanged(for:)` of the key's type takes the frames, so a
+  type of your own keeps two sets apart.
+- A key on two views is left out: neither would be the answer.
+- A key is no identity. Two views may keep their `.id` and swap keys.
+
+[A value dragged within the
+application](gestures.md#a-value-dragged-within-the-application) finds its target
+so.
 
 ## A measurement that feeds itself
 
@@ -237,6 +284,5 @@ A test window measures nothing by itself. Give it a size, and the sizes of the
 views that matter, and `frame()` answers in the window's coordinates:
 [Test a measured page](testing.md#test-a-measured-page). A reading is told
 there as on a platform, so resize the window to either side of the width where
-your page changes, and ask what changed: a word, or a grid's child for its
-cell, `ViewContract.gridColumn`. The window does not place a grid's children,
-so their frames say nothing.
+your page changes, and ask what changed: a word, a view's `frame()`, or a grid's
+child for its cell, `ViewContract.gridColumn`.

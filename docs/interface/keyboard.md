@@ -11,6 +11,12 @@ field hears while the user types.
 | Return going on to the next field | [`.submitLabel(.next)`](../controls/tiers/SubmitElement.md) |
 | the keyboard put on a field | [the field's handle](handles.md), `focus()` |
 
+A field has the keyboard while the user types in it, and a list, a button or a
+toggle where the platform gives it one ([who can have it](../controls/tiers/FocusElement.md)).
+A `Text`, a shape, a `Canvas` and a layout never do, so they hear no keys. Give what
+is drawn a control of its own to work it by, a `Slider` or two `Button`s with
+shortcuts, or [a native control](extending.md) that takes the keyboard.
+
 ## A shortcut
 
 A button presses from the keyboard while its window is in front:
@@ -136,9 +142,9 @@ struct Rename: View {
 platform's plain button, with no key of its own - so `.role(main ? .primary :
 .normal)` changes what the button stands for in one spelling. `.primary` is
 the window's main action: filled in the platform's accent and pressed by
-Return. `.cancel` is the way out, pressed by Escape, and stands as
+Return. `.cancel` is the way out, pressed by Escape, and is as
 the platform's plain button. `.destructive` marks an action that destroys
-something: its words stand in the platform's color for one - the red its
+something: its words are in the platform's color for one - the red its
 alerts and menus give such an action. A fill or a color of words the button
 is given, by a style or itself, takes the place of its role's, and
 `Style<Button>(role:)` styles a role in an application's own look. A
@@ -202,5 +208,5 @@ field hears none of them, and a shortcut acts only held with the platform's
 own key - Command on a Mac, an iPhone, an iPad and an Apple device's browser,
 Control elsewhere - or Alt (Option). A search field
 on a page's bar is the bar's own and takes no keys: written with
-`.onKeyPressed`, it stands on no bar, which is said in debug - a field that
-takes keys stands in the page.
+`.onKeyPressed`, it is on no bar, which is said in debug - a field that
+takes keys is in the page.

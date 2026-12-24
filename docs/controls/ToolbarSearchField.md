@@ -15,7 +15,7 @@ Text("Results for \(query)")
 
 ## A search on the bar
 
-A `SearchField` in a page's toolbar stands where the platform searches: under the title, in the title bar, or as a
+A `SearchField` in a page's toolbar is where the platform searches: under the title, in the title bar, or as a
 magnifier that opens. `.toolbar(.searchEdge)` chooses the bar for it, an iPhone's foot and the top elsewhere:
 
 ```swift
@@ -81,11 +81,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSearchFiel
 
 ## ToolbarSearchField's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `collapses` | `.collapses(_:)` | `SearchCollapse`: `.always`, `.automatic` | When it stands as its magnifier alone. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

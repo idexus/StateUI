@@ -53,7 +53,8 @@ VStack {
 
 ## Where platforms differ
 
-- Android has no color picker, so nothing shows there. Offer named colors instead, on Android or everywhere:
+- Android has no color picker: a `ColorPicker` shows *Android: unsupported ColorPicker* in red there. Offer named
+  colors instead, on Android or everywhere:
 
 ```swift
 enum Ink: String, CaseIterable {
@@ -116,13 +117,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ColorPickerCon
 
 ## ColorPicker's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `choosesOpacity` | `.choosesOpacity(_:)` | `Bool` | Whether the user chooses the color's opacity too; an opaque color only where false, the default. |
 | `color` | in the initializer | `Color` | The color the well shows. |
 | `colorChanged` | `.onColorChanged` | `Color` | The user chose another color, which it carries. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

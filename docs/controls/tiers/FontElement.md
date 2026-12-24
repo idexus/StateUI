@@ -51,8 +51,8 @@ VStack {
 | --- | --- | --- |
 | role | `.title`, or `.role(_:)` with a `TextRole` | the step of the platform's type ramp |
 | family | `.system`, `.monospaced`, `.family("Georgia")` | the platform's own font, its font of letters one width, or one by its name |
-| size | `.size(13)` | how tall, in points; stands over the role's |
-| weight | `.weight(.semibold)` | `.regular`, `.medium`, `.semibold` or `.bold`; stands over the role's |
+| size | `.size(13)` | how tall, in points; wins over the role's |
+| weight | `.weight(.semibold)` | `.regular`, `.medium`, `.semibold` or `.bold`; wins over the role's |
 | attributes | `.attributes(.italic)` | `.italic`, `.monospacedDigits` - a countdown keeps its width - both, or `.none` |
 
 Keep a font the application uses in more than one place as a value of its own:
@@ -75,7 +75,7 @@ VStack {
 ## What stands over what
 
 Each part is decided by itself: a style's, then the element's own, then that of the [control
-state](../../interface/styles-and-drawing.md#control-states) it is in. In a text, a run's part stands over the
+state](../../interface/styles-and-drawing.md#control-states) it is in. In a text, a run's part wins over the
 text's. `.system` gives the platform's font back under a style or a text that names another:
 
 ```swift
@@ -132,7 +132,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/FontElementContract.swift
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `fontAttributes` | `.font(_:)` | `FontAttributes` | Whether the text is italic, and whether its digits are of one width. |
 | `fontWeight` | `.font(_:)` | `FontWeight`: `.bold`, `.medium`, `.regular`, `.semibold` | How heavy the text's strokes are, over its role's weight. |
@@ -141,4 +141,4 @@ How each of them realizes these members is on its own page.
 | `fontFamily` | `.font(_:)` | `FontFamily` | The font family: one by its name, the platform's own, or its family of letters one width. |
 | `fontSize` | `.font(_:)` | `Double` | The font size, in device units. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

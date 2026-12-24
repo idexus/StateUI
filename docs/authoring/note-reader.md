@@ -51,7 +51,7 @@ struct NoteReader: View {
 
 Written after the stack's last brace, the heading belongs to the stack. It
 compiles, the first page looks right, and nothing is said. Open the note, and
-Inbox still stands above it.
+Inbox is still above it.
 
 ## The test
 
@@ -95,7 +95,7 @@ Copy both files into the application's `Tests/`, then, in its folder:
 stateui test run --suite Notes --filter NoteReaderTests
 ```
 
-In a StateUI checkout the test stands already:
+In a StateUI checkout the test is there already:
 
 ```sh
 stateui repo test --suite testing --filter NoteReaderTests/testOpenAndReturn

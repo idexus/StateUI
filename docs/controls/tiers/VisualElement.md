@@ -139,7 +139,7 @@ VStack {
 | `.skew(20, 0)` | slants it; a view leaves the slant out, and a shape's `.geometryTransform` draws it |
 
 It stands for `.translationX`, `.translationY`, `.rotation`, `.scaleX` and `.scaleY`, so write the one or the
-others. A transform written after one of them stands in its place, and the log says so.
+others. A transform written after one of them takes its place, and the log says so.
 
 ## For who cannot see it
 
@@ -196,7 +196,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/VisualElementContract.swif
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `accessibilityActionPerformed` | `.accessibilityAction(_:_:)` | `String` | A screen reader performed one of the element's actions (`accessibilityActions`), named by its words. |
 | `accessibilityActions` | `.accessibilityAction(_:_:)` | `[String]` | The words of the actions a screen reader offers on the element, in the order it offers them. |
@@ -230,4 +230,4 @@ How each of them realizes these members is on its own page.
 | `width` | `.width(_:)` | `Double` | The width the element asks for. |
 | `zIndex` | `.zIndex(_:)` | `Int` | Which of its overlapping siblings in a grid or a ZStack the element is drawn over. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

@@ -1,6 +1,6 @@
 # Platform contract
 
-What each platform does with everything StateUI offers, proved by tests: AppKit
+What each platform does with everything StateUI offers, as its tests found it: AppKit
 on macOS, UIKit on iOS and iPadOS, Android Views, WinUI 3 on Windows, GTK 4 on
 Linux, and the Web. Look here before you rely on something on a platform you
 have not tried.
@@ -258,8 +258,10 @@ technology. How to write each is on [View](controls/tiers/View.md),
 view's own page, since one view may have what another lacks.
 
 These every view has too, on every platform alike, with no mark: `id`,
-`control`, `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine`,
-`motionLaw` and `isFocused`.
+`control`, `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine` and
+`motionLaw`. The keyboard's focus is not one of them: the controls that can have it
+are on [FocusElement](controls/tiers/FocusElement.md), and those that hear keys on
+[KeyboardElement](controls/tiers/KeyboardElement.md).
 
 <!-- shared:begin -->
 | Member | Tier | Kind |
@@ -365,7 +367,7 @@ leads to the element's page.
 | [Line](controls/Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 2 ☑️ · 32 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [Path](controls/Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Picker](controls/Picker.md) | 107 | 54 ✅ · 4 ☑️ · 41 ✓ · 3 – · 2 ❌ | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 4 ☑️ · 30 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
+| [Picker](controls/Picker.md) | 107 | 55 ✅ · 4 ☑️ · 42 ✓ · 3 – | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 4 ☑️ · 30 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
 | [Polygon](controls/Polygon.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Polyline](controls/Polyline.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](controls/ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -389,12 +391,12 @@ leads to the element's page.
 | [Toolbar](controls/Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1837 | 1824 | 2569 | 1969 | 2187 | 2406 |
-| ✓ |  | 1457 | 1431 | 401 | 1095 | 857 | 794 |
+| ✅ |  | 1838 | 1824 | 2569 | 1969 | 2187 | 2406 |
+| ✓ |  | 1458 | 1431 | 401 | 1095 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3541 | **3390** | **3392** | **3200** | **3310** | **3314** | **3345** |
+| **Met** | 3541 | **3392** | **3392** | **3200** | **3310** | **3314** | **3345** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
-| ❌ |  | 2 | 0 | 0 | 0 | 0 | 0 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Application structure
 
@@ -482,7 +484,7 @@ each element's page. Acts are under [Host acts](#host-acts).
 | [PresentedElement](controls/tiers/PresentedElement.md) | `isPresented`, `isPresentedChanged` | 2 |
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
 | [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`), `offIcon` | 3 |
-| [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `options`, `optionsVersion`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 5 |
+| [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `optionNumbers`, `options`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 5 |
 | [TextColorElement](controls/tiers/TextColorElement.md) | `textColor` | 1 |
 | [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textRole`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
 | [TextAlignmentElement](controls/tiers/TextAlignmentElement.md) | `horizontalTextAlignment` | 1 |
@@ -527,7 +529,7 @@ each element's page. Acts are under [Host acts](#host-acts).
 | [NavigationStack](controls/NavigationStack.md) | `popped` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
 | [Page](controls/Page.md) | `onAppearing` (`appearing`), `backButtonTitle`, `onDisappearing` (`disappearing`), `showsBackButton`, `showsCloseButton`, `showsNavigationBar`, `showsTitle`, `titlePosition`, `onNavigatedFrom` (`navigatedFrom`), `onNavigatedTo` (`navigatedTo`) | 10 | 8 ✅ | 10 ✅ | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ |
 | [Path](controls/Path.md) | `data` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [Picker](controls/Picker.md) | `iconSides`, `kind` | 2 | 1 ☑️ · 1 ❌ | 2 ☑️ | 1 ✅ · 1 ☑️ | 1 ✅ · 1 ☑️ | 2 ✅ | 1 ✅ · 1 ☑️ |
+| [Picker](controls/Picker.md) | `iconSides`, `kind` | 2 | 1 ✅ · 1 ☑️ | 2 ☑️ | 1 ✅ · 1 ☑️ | 1 ✅ · 1 ☑️ | 2 ✅ | 1 ✅ · 1 ☑️ |
 | [ProgressBar](controls/ProgressBar.md) | `progress` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SafeAreaInset](controls/SafeAreaInset.md) | `edge`, `spacing` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -554,105 +556,3 @@ each element's page. Acts are under [Host acts](#host-acts).
 | [Window](controls/Window.md) | `closeRequested`, `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 19 | 15 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 9 – | 3 ✅ · 2 ✓ · 12 – | 16 ✅ · 2 ✓ · 1 – | 9 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 15 – |
 | [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated`, `localDropRefused` | 3 | 3 ✓ | 3 ✓ | 2 ✓ · 1 – | 3 ✓ | 3 ✓ | 3 ✓ |
 <!-- members:end -->
-
-## Complete host vocabulary
-
-Every name a contract declares, so that a change shows as a line added or
-gone.
-
-<!-- vocabulary:begin -->
-### Controls and structural nodes
-
-`Anchor`, `Application`, `Button`, `ButtonMenu`, `Canvas`, `Capsule`,
-`ColorPicker`, `ContextMenu`, `ControlContent`, `DatePicker`, `Ellipse`, `Grid`,
-`Image`, `ItemsView`, `Layout`, `Line`, `Map`, `MapMarker`, `Menu`, `MenuBar`,
-`MenuHeading`, `MenuItem`, `MenuPicker`, `MenuSeparator`, `MenuToggle`,
-`NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`,
-`Popover`, `ProgressBar`, `Rectangle`, `SafeAreaInset`, `Scene`, `ScrollEdge`,
-`ScrollView`, `SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`,
-`Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `Stack`, `Stepper`, `Surface`,
-`TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
-`TimePicker`, `Toggle`, `Toolbar`, `ToolbarButton`, `ToolbarGroup`,
-`ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`, `ToolbarToggle`,
-`WebView`, `Window`, `ZStack`.
-
-### Properties
-
-`accessibilityActions`, `accessibilityHeading`, `accessibilityHint`,
-`accessibilityIdentifier`, `accessibilityLabel`, `accessibilityPresence`,
-`accessibilityRole`, `accessibilityValue`, `address`, `adjustments`, `after`,
-`allowsDrop`, `area`, `backButtonTitle`, `background`, `barBackground`,
-`barButtonStyle`, `barEdge`, `barForegroundColor`, `barGroupSpacing`,
-`choosesOpacity`, `clipsContent`, `collapses`, `color`, `columns`,
-`columnSpacing`, `contentMode`, `cornerRadius`, `dash`, `dashPhase`, `data`,
-`date`, `dividerStyle`, `dividerThickness`, `dragText`, `drawing`,
-`droppedFileTypes`, `edge`, `edges`, `endReachedWithin`, `fill`, `fillRule`,
-`floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`,
-`format`, `from`, `geometryTransform`, `gridColumn`, `gridColumnSpan`,
-`gridRow`, `gridRowSpan`, `growsWithText`, `height`, `hidesWhenInactive`,
-`hidesWithSidebar`, `horizontalAlignment`, `horizontalScrollIndicator`,
-`horizontalTextAlignment`, `icon`, `icons`, `iconSide`, `iconSides`, `iconSize`,
-`iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `imagery`, `inputPurpose`,
-`isAnimating`, `isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`,
-`isMaximizable`, `isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`,
-`isReadOnly`, `isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`,
-`isSelectable`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`,
-`isZoomEnabled`, `items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`,
-`kind`, `language`, `layoutBodies`, `layoutBody`, `layoutDirection`,
-`layoutFrame`, `letsInputThrough`, `letterSpacing`, `lineAlignment`,
-`lineBreak`, `lineCap`, `lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`,
-`localDragScope`, `localDropRefused`, `localDropScope`, `location`,
-`longPressDuration`, `margin`, `maximum`, `maximumHeight`, `maximumLength`,
-`maximumLines`, `maximumWidth`, `meaning`, `menuOpening`, `minimum`,
-`minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`,
-`opacity`, `options`, `optionsVersion`, `order`, `orientation`, `orientations`,
-`padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`,
-`placeholder`, `placeholderColor`, `points`, `position`, `preferredHeight`,
-`preferredWidth`, `presentationFrame`, `progress`, `region`, `role`, `rotation`,
-`rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
-`scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`, `selection`,
-`selectionMode`, `shape`, `shows`, `showsBackButton`, `showsClearButton`,
-`showsCloseButton`, `showsContent`, `showsMenuArrow`, `showsNavigationBar`,
-`showsSidebar`, `showsSidebarToggle`, `showsTitle`, `showsTraffic`,
-`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
-`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
-`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
-`swipeThreshold`, `takesOneTapPerRun`, `tapCount`, `text`, `textCase`,
-`textColor`, `textDecorations`, `textRole`, `time`, `tint`, `title`,
-`titlePosition`, `to`, `tooltip`, `transition`, `transitionID`,
-`transitionScope`, `translationX`, `translationY`, `treatment`, `userAgent`,
-`value`, `verticalAlignment`, `verticalScrollIndicator`,
-`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
-`y`, `zIndex`.
-
-### Events
-
-`accessibilityActionPerformed`, `accessibilityAdjusted`, `activated`,
-`appearing`, `canGoBackChanged`, `canGoForwardChanged`, `clicked`, `closed`,
-`closeRequested`, `colorChanged`, `contextChanged`, `created`, `dateChanged`,
-`deactivated`, `destroying`, `detailsClicked`, `disappearing`, `dismissed`,
-`dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `endReached`,
-`filesDropped`, `focusWithinChanged`, `heldChanged`, `isFocusedChanged`,
-`isPresentedChanged`, `itemActivated`, `itemDismissed`, `itemDragUpdated`,
-`itemsReachChanged`, `keyboardVisibilityChanged`, `keyPressed`, `linkOpened`,
-`localDropUpdated`, `locationClicked`, `longPressed`, `navigated`,
-`navigatedFrom`, `navigatedTo`, `navigating`, `opened`, `panUpdated`,
-`pinchUpdated`, `pointerEntered`, `pointerExited`, `pointerMoved`,
-`pointerPressed`, `pointerReleased`, `popped`, `pressed`, `processTerminated`,
-`refreshRequested`, `released`, `resized`, `rotationUpdated`, `scrollStopped`,
-`selected`, `selectedIndexChanged`, `selectedItemsChanged`,
-`selectedTabChanged`, `selectionChanged`, `settled`, `showsSidebarChanged`,
-`stopped`, `submitted`, `swiped`, `tabShownInstead`, `tapped`, `textChanged`,
-`textDropped`, `timeChanged`, `toggled`, `valueChanged`, `windowClosed`,
-`windowCloseRequested`.
-
-### Acts
-
-`alert`, `announce`, `cancelCall`, `chooseAction`, `confirm`, `currentTime`,
-`evaluateJavaScript`, `focus`, `goBack`, `goForward`, `handlerFailed`,
-`hideOnScreenKeyboard`, `launchAddress`, `launchFile`, `moveToRegion`,
-`openFiles`, `persistSceneValue`, `persistValue`, `presentationSample`,
-`prompt`, `readClipboard`, `readFile`, `reload`, `replaceFile`, `saveFile`,
-`scrollTo`, `sendRequest`, `share`, `unfocus`, `useAccentColor`, `useTheme`,
-`utcOffset`, `writeClipboard`.
-<!-- vocabulary:end -->

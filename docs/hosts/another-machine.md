@@ -93,9 +93,10 @@ through the same service: no other port is opened.
 
 ## A device of another machine
 
-A machine paired offers what is attached to it: a Mac its iPhones, iPads and
-simulators, any machine its Android devices and its browsers. `--machine` names
-the machine, `--device` what is on it:
+A machine paired offers what it can build for: a Mac its iPhones, iPads,
+simulators, Android devices, emulators and browsers, and a Linux machine its
+browsers. A Windows machine offers its own desktop alone. `--machine` names the
+machine, `--device` what is on it:
 
 ```bash
 stateui devices --host uikit

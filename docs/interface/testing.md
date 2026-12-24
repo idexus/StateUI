@@ -12,7 +12,7 @@ simulator and no screen, and takes milliseconds.
 | that a mistake in a form puts the keyboard on its field | [`try element.hasFocus()`](#reading) |
 | an answer to a question, a file, a request | [`TestResponses`](#answering-a-question-a-file-a-request) |
 | what a second click does while the first still works | [`send(.activate)` twice](#acting) |
-| where a movement stands halfway, a drag, a throw | [a `TestClock`](#time-wound-by-hand) |
+| where a movement is halfway, a drag, a throw | [a `TestClock`](#time-wound-by-hand) |
 | sizes and places | [a `TestLayout`](#test-a-measured-page) |
 | two windows of one scene | [`TestApplication`](#test-a-scene-with-two-windows) |
 | that the page itself complained of nothing | [`window.complaints`](#what-the-page-says-by-itself) |
@@ -79,7 +79,8 @@ platform's own automation, and no user meets it.
 
 An element is looked for again at each use, so keep it and go on using it while
 the page changes. A page covered by another is still found: count with
-`activeOnly: true` to ask what is in sight.
+`activeOnly: true` to ask how many the user can touch now: a disabled one is left
+out too, though it shows.
 
 ## Acting
 
@@ -163,7 +164,7 @@ try await window.close()
 | `try element.expect(TextElementContract.text, "Saved")` | nothing, or fails with both values |
 | `try element.value(ToggleElementContract.isOn)` | the value, `nil` where the view holds none |
 | `try element.hasFocus()` | whether the keyboard is on this very view |
-| `try element.presentation()` | how it stands on the page: its opacity, where it moved, whether it takes input |
+| `try element.presentation()` | how it shows on the page: its opacity, where it moved, whether it takes input |
 
 A member is named by the contract that declares it: `TextElementContract.text`,
 `EnabledElementContract.isEnabled`, `TextInputContract.selection`,
@@ -183,8 +184,8 @@ yourself and hide that the form does not
 
 ### What a failure means
 
-Each failure is a `TestFailure`. Its `code` says which kind, and its words name
-the view:
+Each failure is a `TestFailure`. Its words name the view, and its `code`, where it
+has one, says which kind:
 
 | Code | Look for |
 | --- | --- |
@@ -240,6 +241,10 @@ try await window.close()
 | `window.openFile`, `openFiles` | `replies.openFiles { _ in [TestResponses.file(named: "a.txt")] }` |
 | `window.saveFile` | `replies.saveFile { _ in nil }` |
 | `application.send` | `replies.send { _ in HTTPResponse(status: 500) }` |
+
+`TestResponses.file(named:)` is a chosen file's name alone: nothing can be read
+from it, replaced or launched. A page that reads its file is tested on a
+platform, or with the reading behind a function of your own.
 
 Throw in an answer to play a failure. A question out of order fails the act, and
 an answer nobody asked for fails `close()`. An `alert`, a `prompt`, a `share`
@@ -344,7 +349,8 @@ each told once; call it after `close()` to hear what leaving threw.
 
 No platform measures in a test window, so a test that needs sizes says them.
 `TestLayout` gives the window's room and the size of each view that has one of
-its own; stacks, grids and layers place them as every platform does:
+its own. Stacks, wrapping ones too, grids, `ZStack`s and a `Layout` of your own
+place them by the same arithmetic as on every platform:
 
 ```swift
 import StateUI
@@ -370,7 +376,8 @@ try await window.close()
 ```
 
 `frame()` is in the window's coordinates. A view with no size given has no frame,
-and asking says so. `generation` is the same number while a view goes on, so two
+and asking says so; so does one in a list's row nothing measures. A split's
+division of its room is a platform's: test it there. `generation` is the same number while a view goes on, so two
 equal readings prove it was not made anew.
 
 A list needs room of its own, a height or a bounded parent, and its rows a
@@ -383,7 +390,7 @@ What the drop did, read from the page.
 
 ## Time wound by hand
 
-A window given a `TestClock` stands still until the test moves the time, so a
+A window given a `TestClock` stays still until the test moves the time, so a
 test can stop halfway through a movement, look, and interrupt it:
 
 ```swift
@@ -397,6 +404,8 @@ struct PanelPage: View {
     var body: some View {
         VStack {
             Rectangle()
+                .fill(.steelBlue)
+                .height(64)
                 .translationY($lift)
                 .accessibilityIdentifier("panel")
             Text(said)
@@ -438,7 +447,7 @@ try await window.close()
 
 `perform(_:)` waits by letting time pass, so in such a window it fails and names
 `send(_:)`. The state holds where it is going all the while; `presentation()`
-answers where the view stands now, a `TestPresentation`: `opacity`,
+answers where the view is now, a `TestPresentation`: `opacity`,
 `translation`, `scaleX`, `scaleY`, `rotation`, `takesInput`. Keep its `id`, a
 `TestViewID`, to ask later with `window.presentation(id)`, which is `nil` once
 the view is gone.
@@ -529,7 +538,7 @@ stateui preview --scenario main.click --format json > before.json
 stateui preview --scenario main.click --compare before.json
 ```
 
-An application has no such file until it registers one. Once it stands beside
+An application has no such file until it registers one. Once it is beside
 `Package.swift`, `stateui test list` finds the suites it names and no others, so
 name the application's own as well:
 
@@ -560,4 +569,4 @@ keyboard and a finger, and for what the platform itself does. What each platform
 does with a member is proved by the library's own tests, on its
 [control's page](../controls/README.md).
 
-A test window's device stands in UTC, wherever the test runs.
+A test window's device is set to UTC, wherever the test runs.

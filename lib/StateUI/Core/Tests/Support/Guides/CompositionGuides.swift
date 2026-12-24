@@ -19,7 +19,7 @@ extension ControlDictionary {
 
             ## Words, and always a picture
 
-            Both stand in the initializer. The words are a `String` or a state. The picture is one of the platform's icons,
+            Both go into the initializer. The words are a `String` or a state. The picture is one of the platform's icons,
             `.home`, or a file of yours, `"inbox.png"` ([Image](Image.md)). It is always said, and `nil` is a label without one,
             which suits a model where not every item has a picture:
 
@@ -63,7 +63,7 @@ extension ControlDictionary {
             ## In a control
 
             A button, a toggle, a link and a picker take a label and show its words and its picture as the platform's own. The
-            same control then stands on a page, in a menu and on a bar:
+            same control then goes on a page, in a menu and on a bar:
 
             ```swift
             struct Actions: View {
@@ -96,7 +96,7 @@ extension ControlDictionary {
             ```
 
             There the label is no view of its own. Its words, their font and color, the picture and its place become the
-            control's, and what is written on the control stands over them. A padding, a background or a gesture belongs on the
+            control's, and what is written on the control wins over them. A padding, a background or a gesture belongs on the
             control. Written on the label it is left out, and the log says so: `A Button's label is its words, their look and
             its picture: padding written on it was left out. Write it on the Button`.
 

@@ -1,6 +1,6 @@
 # Toolbars and menus
 
-A command is written once, as a `Button`, and stands wherever it is needed: on
+A command is written once, as a `Button`, and used wherever it is needed: on
 the page's bar, in the menu bar, in a context menu, on a button that opens
 others.
 
@@ -19,7 +19,7 @@ others.
 | a bar in the application's colors | [`.barBackground`, `.barForegroundColor`](#the-bars-look) |
 
 Nobody sees a context menu before asking for it, and a phone has no menu bar.
-So a command that matters stands on the page or on its bar, and is repeated in
+So a command that matters goes on the page or on its bar, and is repeated in
 the menus.
 
 ## One command, three places
@@ -74,7 +74,7 @@ left out`.
 
 | Written on the `Button` | Among views | On a bar | In a menu |
 | --- | --- | --- | --- |
-| words | shown | shown where there is no picture, else its name and its tip | shown; with none it stands in no menu |
+| words | shown | shown where there is no picture, else its name and its tip | shown; with none it is in no menu |
 | a picture | beside the words | alone | beside the words, where the platform's menus draw pictures |
 | `.shows(.textAndIcon)`, `.shows(.textOnly)` | yes | yes | no |
 | `.isEnabled`, `.isVisible`, `.id`, `.keyboardShortcut` | yes | yes | yes |
@@ -138,16 +138,16 @@ struct DrawingPanel: View {
 | `@ToolbarBuilder` | `ToolbarContent` | a bar's items and groups |
 
 An `if` works in each, and so does an array, `files.map { … }`; a `for` does
-not. Give an `.id` to what stands beside an `if` and to each of an array that
+not. Give an `.id` to what is beside an `if` and to each of an array that
 changes.
 
 ## Toolbars
 
 [Toolbar](../controls/Toolbar.md) shows the items a bar takes and where each
-stands. An ordinary view does not compile there. Which bar an item stands on
+is. An ordinary view does not compile there. Which bar an item is on
 follows from where `.toolbar` is written:
 
-| `.toolbar { }` on | Its items stand |
+| `.toolbar { }` on | Its items are |
 | --- | --- |
 | any view of a page | on that page's bar, while the page is shown |
 | a `NavigationStack` or a `TabView` | on the bar of every page it shows, beside the page's own |
@@ -157,9 +157,9 @@ A page pushed onto a stack shows its own items and none of the page's beneath.
 The items are built with the body that declares them, so Save enables itself as
 the state it reads changes. On a disabled view they are disabled with it.
 
-Whether the page has a bar follows from where it stands:
+Whether the page has a bar follows from where it is:
 
-| The page stands | A bar at its top | A bar at its foot |
+| The page is | A bar at its top | A bar at its foot |
 | --- | --- | --- |
 | in a `NavigationStack` | the stack's, with the title and the way back | with `.toolbar(.bottom)` |
 | in a sidebar view's half | that half's | with `.toolbar(.bottom)` |
@@ -167,13 +167,13 @@ Whether the page has a bar follows from where it stands:
 | alone in a sheet | none | with `.toolbar(.bottom)` |
 
 Only a stack brings a sheet a bar at its top. Without one, an action declared
-for it stands nowhere, its shortcut does nothing, and the log says `A sheet has
-no bar of its own: the toolbar of a page in it stands nowhere until the sheet
+for it shows nowhere, its shortcut does nothing, and the log says `A sheet has
+no bar of its own: the toolbar of a page in it shows nowhere until the sheet
 holds a NavigationStack`. `.showsNavigationBar(false)` on a page hides the bar
 at its top with its items, and leaves the one at its foot.
 
 Items at one edge stand by their `order:`, lower first. At the same order, what
-an arrangement declares stands at the edge, and what the page declares nearer
+an arrangement declares is at the edge, and what the page declares nearer
 the title.
 
 ### A bar with no room
@@ -222,7 +222,7 @@ struct Shop: View {
 
 Unsaid, the bar keeps the platform's own material, which follows the system's
 theme and its next look: leave it so unless the bar carries a brand. With a
-background and no foreground color, words stand light on a dark background and
+background and no foreground color, words are light on a dark background and
 dark on a light one. [BarElement](../controls/tiers/BarElement.md) lists the
 values, and each arrangement's page what every platform does with them. In full
 screen a Mac draws the bar itself, and none of them reaches it.
@@ -266,7 +266,7 @@ enum BarStyles {
 | `Label` | `Style<Label>(.toolbarLabel)` | `Style<Label>(.toolbarLabel(.bottom))` |
 
 A page's own `Style<Button>()` never reaches a bar. An item asking for a style by
-its key wears that one, and what is written on the item stands over both.
+its key wears that one, and what is written on the item is over both.
 `.barButtonStyle` - `.glass`, `.plain` or `.rounded`; `.plain` on the Web unless
 said - gives all the buttons a look at once, and `.barGroupSpacing` the room
 between groups. A [`Toolbar`](../controls/Toolbar.md) on an iPhone or an iPad
@@ -274,7 +274,7 @@ takes a button style too.
 
 ## A search on a bar
 
-A [`SearchField`](../controls/ToolbarSearchField.md) stands on the bar it is
+A [`SearchField`](../controls/ToolbarSearchField.md) is on the bar it is
 written on. How, is the platform's:
 
 | Platform | On the top bar | At the page's foot, and in a `Toolbar` |
@@ -288,7 +288,7 @@ written on. How, is the platform's:
 | Web | a field at the bar's end, else a magnifier | a field in the free room, else a magnifier |
 
 A field in the free room parts the items as they are written: those before it
-stand before it, those after it after. A magnifier opens the field across the
+are before it, those after it after. A magnifier opens the field across the
 whole bar, until the field gives up the keyboard holding no words.
 
 `.toolbar(.searchEdge)` chooses the edge by the device, never by the window's
@@ -304,7 +304,7 @@ A page has its bars; a panel, an editor or a card inside it can have a
 
 | | `.toolbar { }` | `Toolbar { }` |
 | --- | --- | --- |
-| Stands | on the page's bar, the platform's place for it | where it is written, as wide as its room |
+| Goes | on the page's bar, the platform's place for it | where it is written, as wide as its room |
 | Holds | what the page, its views and the arrangements around it declare | what its own closure says |
 | Has a title and a way back | in a stack | never |
 | Takes its look from | the arrangement around the page | itself, or `Style<Toolbar>` |
@@ -367,7 +367,7 @@ struct Drafts: View {
 ```
 
 While the draft shows, File holds "Add a draft" and the draft's own Save; back at
-the list, the dimmed one returns. The page's other entries stand after the
+the list, the dimmed one returns. The page's other entries are after the
 arrangement's, behind a line. `.menuBar(order:)` moves a declaration's menus and
 sections among the others, lower earlier.
 

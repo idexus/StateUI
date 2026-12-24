@@ -64,7 +64,6 @@ final class TrafficLightWidget: GTKControl {
             GConnectFlags(rawValue: 0))
         gtk_widget_add_controller(widget, click)
     }
-    // listing: end
 
     isolated deinit {
         gtk_drawing_area_set_draw_func(UnsafeMutablePointer<GtkDrawingArea>(OpaquePointer(widget)), nil, nil, nil)
@@ -112,7 +111,7 @@ final class TrafficLightWidget: GTKControl {
 
 // MARK: - Registration
 
-// listing: InteropControlSample.GTK.swift, gtk.md.control
+// listing: gtk.md.control
 extension TrafficLightWidget {
     /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
     /// reports, and `property` puts the described signal on it. Said once, before the application runs.
@@ -131,4 +130,5 @@ extension TrafficLightWidget {
         }
     }
 }
+// listing: end
 // listing: end

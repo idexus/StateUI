@@ -16,7 +16,7 @@ Grid { ScrollView { Text("Messages") } }
 
 ## A view along an edge
 
-An inset stands a view along an edge of another, and the content keeps clear of it. The one everybody needs is a field at
+An inset puts a view along an edge of another, and the content keeps clear of it. The one everybody needs is a field at
 a page's foot, over the keyboard:
 
 ```swift
@@ -68,7 +68,7 @@ ScrollView {
 
 `spacing: 8` leaves a gap between the inset and the content.
 
-| Written on | It stands |
+| Written on | It is |
 | --- | --- |
 | a page's content | within the page's bars, over the keyboard at the foot |
 | a view inside a page | along that view's own edge |
@@ -113,12 +113,12 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SafeAreaInsetCo
 
 ## SafeAreaInset's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `edge` | `.safeAreaInset(edge:spacing:_:)` | `SafeAreaEdge`: `.bottom`, `.end`, `.start`, `.top` | The edge the view stands along. |
 | `spacing` | read as `\.spacing` | `Double` | How far what it leaves stands from it - less than nothing overlaps it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

@@ -12,7 +12,7 @@ its event comes again meanwhile.
 | two buttons that never work at once | [one `Gate`](#one-gate-for-several) |
 | work a model starts: an autosave | [`Task(gate:)`](#work-started-from-code) |
 | work that goes on after its page closed | [`Task.detached`](#work-that-outlives-its-element) |
-| arithmetic long enough to stop the screen | [`Task.detached { … }.value`](#work-off-the-ui-thread) |
+| arithmetic long enough to stop the screen | [`Task.detached { … }.value`](#work-off-the-ui-thread), on every host but the Web |
 | a state written by another thread | [`$state.post(…)`](../concepts/state-and-reactivity.md#writes-from-other-threads) |
 | a pause; something every second | [`Task.sleep`; a `Ticker`](#sleeping-and-ticking) |
 
@@ -108,15 +108,16 @@ struct Search: View {
 Each letter cancels the run of the one before it, so a search starts only after
 a quarter of a second with no typing.
 
-`.onCreated` and `.onDestroying` come once and take no policy, even when they
-await.
+Three events take no policy, even when they await: `.onCreated` and
+`.onDestroying`, which come once, and `.onWindowCloseRequested`, whose second
+question waits for the first one's answer.
 
 ### A run no longer wanted
 
-A run ends when a later event cancels it or its view leaves the page. From then
-on it changes nothing: its writes, movements and questions are refused, so a
-slow old answer never covers a new one and a page already left never navigates.
-What it awaits from the platform throws `CancellationError` at once, and a
+A run is over when a later event cancels it under `.cancelPrevious`, or when the
+view that owns the handler leaves the page. From then on its writes to a state, its
+movements and its questions are refused, so a slow old answer never covers a new
+one. What it awaits from the platform throws `CancellationError` at once, and a
 request is cancelled. The log says each refusal once:
 
 ```text
@@ -126,6 +127,18 @@ task's cancellation or its element leaving superseded; it was refused. …
 
 A `Task { }` the run started is refused with it. One started with `Task(gate:)`
 or `Task.detached` is not.
+
+Everything else goes on, and is yours to check:
+
+- **A page under a sheet or another page has not left.** Its handlers run on.
+- **Another control's handler is another run**, unless both pass through [one
+  gate](#one-gate-for-several).
+- **A write to a plain property**, one that is no `@State`, is not refused.
+- **A server may have done its work** before the request was cancelled.
+
+Where an answer may no longer belong - after a reset, for another document - keep
+a revision or an identity from before the `await` and compare it after:
+[Retry a failed request once](../authoring/retry-page.md).
 
 ### A value read before an `await`
 
@@ -255,8 +268,9 @@ leaves, the write to `saved` is refused, and the log says `SUPERSEDED_RUN`.
 
 ## Work off the UI thread
 
-While a handler works, nothing else on screen does. Work that takes longer than
-a frame goes to another thread, and its answer comes back to the handler:
+While a handler works, nothing else on screen does. On every host but the Web,
+work that takes longer than a frame goes to another thread, and its answer comes
+back to the handler:
 
 ```swift
 struct Primes: View {
@@ -278,6 +292,10 @@ struct Primes: View {
     }
 }
 ```
+
+A browser's page has one thread, and every Swift task of it runs there: detached
+work stops the page as any other. Do it in short pieces with
+`try await Task.sleep(for: .milliseconds(1))` between them, or on a server.
 
 Reading or writing a state on another thread does not compile. Work that says
 how far it has come posts to a state instead: `$done.post { $0 + 1 }`
@@ -381,14 +399,18 @@ struct ServiceStatus: View {
                 }
                 poll.start()
             }
-            .onDestroying { poll.stop() }
+            .onDestroying {
+                poll.stop()
+                poll.onTick = nil
+            }
     }
 }
 ```
 
 A ticker ends when nobody holds it, so one that only counts stops with its view.
-One whose `onTick` reaches the view's states holds that view's states itself:
-stop it in `.onDestroying`, as here.
+One whose `onTick` reaches the view's states holds those states, and among them
+itself: stop it and take the closure away in `.onDestroying`, as here. Without
+that each visit to the page leaves one behind.
 
 ## See that it works
 

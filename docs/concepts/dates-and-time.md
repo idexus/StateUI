@@ -171,12 +171,75 @@ Where clocks are turned, a time of day may not exist, or may come twice:
 
 | Picked | What happens |
 | --- | --- |
-| a time the clock skips that day - 02:30 in Warsaw on 29 March 2026 | refused: the moment stands, the picker goes back to what it showed, no event is called, and the log says why |
+| a time the clock skips that day - 02:30 in Warsaw on 29 March 2026 | refused: the moment stays as it was, the picker goes back to what it showed, no event is called, and the log says why |
 | a time it shows twice - 02:30 there on 25 October 2026 | the one at the same distance from UTC as the moment had; where neither is, the earlier |
 | the day or the time it already shows | nothing moves, in a repeated hour either |
 
 So the moment you hold is always a real one. `.minimum` and `.maximum` take a
 `LocalDate` on a picker of a `Date` too.
+
+### Editing in another zone than the device's
+
+Both pickers of a `Date` use the device's zone, and setting
+`Localization.timeZone` does not change them. To edit an appointment in Tokyo
+from Warsaw, keep the moment and the zone's name, hand the pickers a
+`LocalDateTime`, and go between the two with Foundation's `Calendar` in that
+zone:
+
+```swift
+import Foundation
+import StateUI
+
+struct ZonedEditor: View {
+    @State private var startsAt = Date()
+    @State private var draft = LocalDateTime(
+        date: LocalDate(year: 2026, month: 12, day: 24), time: LocalTime(hour: 9, minute: 0))
+    @State private var problem = ""
+    private let zone = TimeZone(identifier: "Asia/Tokyo")
+
+    var body: some View {
+        VStack {
+            DatePicker($draft.date)
+            TimePicker($draft.time)
+            Button("Save", action: save)
+            Text(problem)
+        }
+        .onCreated { show(startsAt) }
+    }
+
+    private var calendar: Calendar? {
+        guard let zone else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar
+    }
+
+    private func show(_ moment: Date) {
+        guard let calendar else { return problem = "This device does not know the zone." }
+        let read = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: moment)
+        draft = LocalDateTime(
+            date: LocalDate(year: read.year ?? 1970, month: read.month ?? 1, day: read.day ?? 1),
+            time: LocalTime(hour: read.hour ?? 0, minute: read.minute ?? 0))
+    }
+
+    private func save() {
+        guard let calendar else { return }
+        let asked = DateComponents(
+            year: draft.date.year, month: draft.date.month, day: draft.date.day,
+            hour: draft.time.hour, minute: draft.time.minute)
+        // A time the clock skips that day is no moment: the calendar would move it.
+        guard let moment = calendar.date(from: asked),
+              calendar.dateComponents([.hour, .minute], from: moment)
+                == DateComponents(hour: asked.hour, minute: asked.minute) else {
+            return problem = "The clock skips that time there."
+        }
+        (startsAt, problem) = (moment, "")
+    }
+}
+```
+
+Test the two days the zone turns its clocks. A time that comes twice is one of
+two moments: say which one you mean, or keep the distance from UTC it had.
 
 ## Host clock and time zones
 
@@ -208,11 +271,10 @@ struct WorldClock: View {
 }
 ```
 
-`utcOffset(of:on:)` returns a Swift `Duration`, negative west of UTC; omit the
-zone for the user's own and omit the day for the offset in effect now.
-Supplying a day makes daylight-saving differences explicit. Offset transport
-uses signed minutes, so half-hour and quarter-hour zones need no special
-representation.
+`utcOffset(of:on:)` returns a `Duration`, negative west of UTC. With a day it is
+the offset at noon there on that day, with none the offset now; with no zone it
+is the user's own. Do not convert a time of day by it: on a day the clocks turn,
+01:30 and noon have different offsets.
 
 `now()` and `today()` are two readings, so around midnight they may fall on two
 days. A view that shows both asks for the day again after the hour, as above.

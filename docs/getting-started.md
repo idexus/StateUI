@@ -49,27 +49,37 @@ $bin = swift build -c release --package-path tools\StateUI.CLI --show-bin-path
 $env:Path += ";$bin"
 ```
 
-Then ask what the machine still lacks for the platform you want. It changes
-nothing, and says what to install:
+Then ask what the machine still lacks for its own platform, the easiest to begin
+with. The answer changes nothing, and says what to install:
 
-```bash
-stateui doctor --host appkit
-```
+| On | Write |
+| --- | --- |
+| a Mac | `stateui doctor --host appkit` |
+| Windows | `stateui doctor --host winui` |
+| Linux | `stateui doctor --host gtk` |
 
-A platform is `appkit`, `uikit`, `android`, `winui`, `gtk` or `web`. After a
-newer StateUI is pulled, the `swift build` line alone renews the tool.
+The others are `uikit`, `android` and `web`. After a newer StateUI is pulled, the
+`swift build` line alone renews the tool.
 
 ## 2. Make an application
 
-In any folder, not inside the checkout:
+In any folder, not inside the checkout. On a Mac and on Linux:
 
 ```bash
 stateui new Notes --directory ~/Projects --checkout ~/StateUI
 cd ~/Projects/Notes
 ```
 
-A name is letters and digits, starting with a letter. The new folder is a whole
-application, ready for a Git repository of its own:
+On Windows:
+
+```powershell
+stateui new Notes --directory $HOME\Projects --checkout $HOME\StateUI
+cd $HOME\Projects\Notes
+```
+
+A name is English letters and digits, starting with a letter; `StateUI` itself is
+taken. The new folder is a whole application, ready for a Git repository of its
+own:
 
 | In `Notes/` | Is |
 | --- | --- |
@@ -87,9 +97,13 @@ Every platform's part is made. `--platforms appkit,web` makes those alone.
 
 ## 3. Run it
 
-```bash
-stateui run --host appkit
-```
+In the application's folder:
+
+| On | Write |
+| --- | --- |
+| a Mac | `stateui run --host appkit` |
+| Windows | `stateui run --host winui` |
+| Linux | `stateui run --host gtk` |
 
 The first build is the long one, as it builds StateUI too. A window opens with a
 field and a button; Ctrl+C in the terminal ends it. On a phone or a simulator,

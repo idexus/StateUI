@@ -49,7 +49,7 @@ struct Editor: View {
 | Of the window | Is |
 | --- | --- |
 | `title` | its name while the page shown has none |
-| `x`, `y`, `width`, `height` | where it stands and how large; nil leaves it to the user and the platform |
+| `x`, `y`, `width`, `height` | where it is and how large; nil leaves it to the user and the platform |
 | `minimumWidth` … `maximumHeight` | how far the user may size it |
 | `background` | what it is made of behind its pages: a color, a blur of the desktop |
 | `phase` | `.active` in use, `.inactive` in sight, `.background` out of sight: save there |
@@ -131,7 +131,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/WindowContrac
 
 ## Window's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `closeRequested` | `.onWindowCloseRequested(_:)` on a view of its page |  | The window's user asks to close it - its close button, the system's Back - while a page of it is asked first: the window stays, and closes once its pages agree. |
 | `created` |  |  | The platform made the window. |
@@ -153,7 +153,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/WindowContrac
 | `x` | `window.x` | `Double` | Where the window stands across the screen, in device units. |
 | `y` | `window.y` | `Double` | Where the window stands down the screen, in device units. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

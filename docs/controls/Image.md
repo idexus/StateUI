@@ -29,7 +29,11 @@ HStack {
 
 A vector picture is asked for as a PNG: `logo.svg` in the folder is `Image("logo.png")`.
 
-The icons are a closed set, so each platform draws its own: `.add`, `.back`, `.calendar`, `.checkmark`, `.clock`, `.close`, `.copy`, `.delete`, `.down`, `.download`, `.edit`, `.forward`, `.heart`, `.home`, `.info`, `.link`, `.lock`, `.mail`, `.maximize`, `.menu`, `.more`, `.move`, `.newWindow`, `.pause`, `.person`, `.play`, `.preview`, `.refresh`, `.remove`, `.restore`, `.save`, `.search`, `.settings`, `.share`, `.splitDown`, `.splitRight`, `.star`, `.unlock`, `.up`, `.upload`, `.warning`.
+The icons are a closed set, so each platform draws its own: `.add`, `.back`, `.calendar`, `.checkmark`, `.clock`, `.close`, `.copy`, `.delete`, `.down`, `.download`, `.edit`, `.forward`, `.heart`, `.home`, `.info`, `.link`, `.lock`, `.mail`, `.maximize`, `.menu`, `.more`, `.move`, `.newWindow`, `.pause`, `.person`, `.play`, `.preview`, `.refresh`, `.remove`, `.restore`, `.save`, `.search`, `.settings`, `.share`, `.splitDown`, `.splitRight`, `.star`, `.unlock`, `.up`, `.upload`, `.warning`. `ImageSource.platformIcons` is all of them
+in one array, for a page that lets the user choose one.
+
+`source.isEmpty` says that a file name or the bytes are empty, for a picture that may not be there yet. It does not
+say whether a named file exists.
 
 ## In its room
 
@@ -145,12 +149,12 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ImageContract.
 
 ## Image's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `isAnimating` | `.isAnimating(_:)` | `Bool` | Whether an animated picture runs its frames; unwritten, it runs. |
 | `source` | in the initializer | `ImageSource` | The picture shown. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

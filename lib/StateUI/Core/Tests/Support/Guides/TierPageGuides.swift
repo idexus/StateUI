@@ -4,14 +4,14 @@
 @_spi(Host) @testable import StateUI
 
 extension ControlDictionary {
-    /// The guides of what pages, their bars, their windows and what stands over them share.
+    /// The guides of what pages, their bars, their windows and what is over them share.
     /// Design: docs/design/contracts/dictionary.md#guides
     static let tierPageGuides: [Guide] = [
         (PageElementContract.self, #"""
             ## A page and its name
 
             A page says a title, a picture and a ground of its own, by modifiers on the view it shows. A
-            [NavigationStack](../NavigationStack.md) or a [TabView](../TabView.md) that stands in a tab says a title and a
+            [NavigationStack](../NavigationStack.md) or a [TabView](../TabView.md) that is in a tab says a title and a
             picture too, for that tab:
 
             ```swift
@@ -47,8 +47,8 @@ extension ControlDictionary {
 
             | Written | On a page it is | On an arrangement it is |
             | --- | --- | --- |
-            | `.pageTitle` | the bar's title, a tab's words, the window's name | the words of the tab it stands in |
-            | `.pageIcon` | a tab's picture | the picture of the tab it stands in |
+            | `.pageTitle` | the bar's title, a tab's words, the window's name | the words of the tab it is in |
+            | `.pageIcon` | a tab's picture | the picture of the tab it is in |
             | `.pageBackground` | what the whole page is made of, bars included | the ground of each of its pages that says none |
 
             ## What goes wrong
@@ -56,7 +56,7 @@ extension ControlDictionary {
             | You see | Because |
             | --- | --- |
             | a tab with no words or picture | the stack in it says none: the titles of its pages are for its bar |
-            | no title on a phone | the page stands in no stack, so it has no bar to show one on |
+            | no title on a phone | the page is in no stack, so it has no bar to show one on |
             | nothing at all, and `says something of a page, written on a view no page shows` in the log | it is written on a view inside the page: write it on the outermost |
             | a strip of another color round the content | `.background` on the content, where `.pageBackground` was meant |
 
@@ -68,7 +68,7 @@ extension ControlDictionary {
         (BarElementContract.self, #"""
             ## The look of a bar
 
-            What stands on a bar, each page says ([Toolbar](../Toolbar.md)). How the bar looks is said once, on what holds the
+            What goes on a bar, each page says ([Toolbar](../Toolbar.md)). How the bar looks is said once, on what holds the
             pages - a stack, tabs, a sidebar view - so it is the same on all of them:
 
             ```swift
@@ -101,7 +101,7 @@ extension ControlDictionary {
             | `.barGroupSpacing` | the room between groups of buttons | the platform's |
 
             Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next
-            look. A color of yours stands in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
+            look. A color of yours stays the same in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
             give both a dark half.
 
             Written on a page's content it does not compile: a page has no bar's look of its own. The nearest arrangement around
@@ -113,7 +113,7 @@ extension ControlDictionary {
             | Modifier | Is followed |
             | --- | --- |
             | `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
-            | `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions stand dark or light by it |
+            | `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
             | `.barButtonStyle` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
             | `.barGroupSpacing` | on the Web |
             """#),

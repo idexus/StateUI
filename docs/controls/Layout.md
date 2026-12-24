@@ -24,7 +24,7 @@ Layout(["Mural", "Nebula", "Ridge"], parameters: $turn) { name in
 ## When to write one
 
 For an arrangement no stack or grid makes: a circle, a wheel of cards, a timeline. A `Layout` takes your items, a view for
-each, and a closure answering where each stands:
+each, and a closure answering where each is:
 
 ```swift
 import StateUI
@@ -147,7 +147,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/LayoutContract.
 
 ## Layout's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `itemDismissed` | `.onItemDismissed` | `(Int, ScreenDirection, Point)` | One of the layout's views was thrown away and has left the layout's room: which view - its place among the layout's views - the way it went, and how fast the hand let it go, in points a second. |
 | `itemDragUpdated` | `.onItemDragUpdated` | `(GesturePhase, Point, Point, Double, Int)` | The hand holding one view by itself: its phase, where it is in the element, how fast it was going as it lets go, per second, how long it has stood still, in milliseconds, and which view - its place among the layout's views. |
@@ -156,7 +156,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/LayoutContract.
 | `parameters` | read as `\.parameters` | `[Double]` | Where the parameters rest or are going, one number an axis: the element wears the state of the layout's parameters, so the host moves them on that state's channel, under the law declared for its binding, and says where they stand every frame. |
 | `settled` | `.onSettled` | `[Double]` | The layout came to rest - no hand on its parameters, the parameters where they are going, every view at its place: the parameters' numbers, in their axes' order. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

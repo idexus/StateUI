@@ -82,7 +82,7 @@ away too.
 
 When a layout changes, its children travel to their new places. `.layoutBodies(.onChange(response:
 .milliseconds(320), damping: 0.8))` has them arrive on a spring, `.followsLayout()` lag behind a neighbor that
-grows, and `.none` stand there at once; one child says its own by `.layoutBody(_:)` ([how children come onto their
+grows, and `.none` puts them there at once; one child says its own by `.layoutBody(_:)` ([how children come onto their
 places](../../interface/layout.md#how-children-come-onto-their-places)).
 
 ## Its members
@@ -95,11 +95,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/LayoutElementContract.swif
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `clipsContent` | `.clipsContent(_:)` | `Bool` | Whether children are cut off at the layout's edges. |
 | `letsInputThrough` | `.letsInputThrough(_:)` | `Bool` | Whether input on the layout's own empty space passes to what is under it. |
 | `layoutBodies` | `.layoutBodies(_:)` | `LayoutBody` | How each child comes onto the place the layout gives it, unless the child says its own (`ViewContract.layoutBody`); where the layout says none, under the layout's motion. |
 | `focusWithinChanged` | `.onFocusWithinChanged` | `Bool` | The keyboard focus entered or left this layout, including any view inside it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

@@ -12,7 +12,8 @@ makes.
 | debug it | choose **UIKit** and a device in VS Code's status bar and press **F5** |
 | build it for a device | `stateui package --project apps/Notes --host uikit --device "My iPhone"` |
 
-The other commands are [the same on every host](README.md#the-commands-on-every-host).
+In the application's own folder leave `--project` out. The other commands are [the
+same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -48,7 +49,7 @@ UIKitHost.run()
 `register` names the application to the host; `run` starts it and never
 returns.
 
-What the application adds to the host stands between the two. The Gallery's
+What the application adds to the host goes between the two. The Gallery's
 head registers its own [controls, acts and
 events](#controls-acts-and-events-registered-in-swift):
 
@@ -120,14 +121,14 @@ simulator. It is **not ready** for:
 
 ## What is iOS's own
 
-**Windows.** On an iPad each window stands in a window scene of its own:
+**Windows.** On an iPad each window is in a window scene of its own:
 `openWindow` opens one beside the others, and the user moves between them and
 closes them. On an iPhone the application has one window, and `openWindow`
 throws `WindowError.unsupported`. Ask before you offer it:
 [Opening and closing](../interface/application-and-sessions.md#opening-and-closing).
 
 **The bar and the menus.** Each page has a navigation bar of its own, and
-tabs stand in iOS's tab bar. A sheet goes away when the user pulls it down. A
+tabs are in iOS's tab bar. A sheet goes away when the user pulls it down. A
 page's `.menuBar` shows in the iPad's menu bar; an iPhone shows none, so give
 its commands another place too.
 
@@ -176,7 +177,7 @@ whole square, `appicon_mark.svg` in its middle. iOS rounds it. **An SVG
 picture** is drawn as a PNG, three sizes over, so ask for `logo.svg` as
 `Image("logo.png")`.
 
-**Swift for this host alone** stands under `#if UIKIT`.
+**Swift for this host alone** goes under `#if UIKIT`.
 
 ## Controls, acts, and events registered in Swift
 
@@ -285,7 +286,7 @@ shows it.
 
 ### Properties taken together
 
-A rating stands within the bar's stars, whichever of the two changed, so the
+A rating stays within the bar's stars, whichever of the two changed, so the
 Gallery's rating bar takes both at once. It also reports the rating the user
 taps:
 

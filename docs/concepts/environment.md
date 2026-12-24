@@ -66,9 +66,9 @@ provide `Account`, the nearest one wins for its branch.
 `@Environment` is resolved for the place the view stands in. One view value
 placed under two providers of its type would read one of them from both
 places, so it shows at the first place alone, and StateUI says so once; make a
-value for each place. The first place in the tree is the one that stands,
+value for each place. The first place in the tree is the one that counts,
 whichever render moved a provider, and the second shows again once the two
-agree or the first leaves. Under one provider the same value may stand twice
+agree or the first leaves. Under one provider the same value may appear twice
 ([state](state-and-reactivity.md#owning-a-value-with-state)).
 
 The provider passes a reference without reading its properties. A write to
@@ -103,9 +103,10 @@ controlled subtree can provide a nearer device:
 ```swift
 struct SavePanel: View {
     @Environment(\.device) private var device
+    @State private var saved = 0
 
     var body: some View {
-        Button("Save") {}
+        Button("Save, \(saved) so far") { saved += 1 }
             .isEnabled(device.connectivity.networkAccess != .none)
     }
 }
@@ -135,8 +136,8 @@ public value subscribes to that fact rather than to the whole object.
 | Name | Type | What it holds |
 | --- | --- | --- |
 | `\.application` | `ApplicationSession` | the application's facts (`info`), its `phase` and open `scenes`; its `theme`, `accentColor`, `styles` and `motionLaw`, which it writes; its `clock` and `clipboard`; opening windows, `launch`, `send` and `announce` |
-| `\.scene` | `SceneSession` | the scene the view stands in |
-| `\.window` | `WindowSession` | the window the view stands in |
+| `\.scene` | `SceneSession` | the scene the view is in |
+| `\.window` | `WindowSession` | the window the view is in |
 | `\.device` | `Device` | what the device is (`info`), its `display`, `battery`, `connectivity` and the user's `accessibility` settings |
 | `\.locale` | `UserLocale` | the user's language, region, zone and conventions |
 
@@ -145,7 +146,7 @@ contract:
 
 | Read as - type | Properties | Meaning and initial fallback |
 | --- | --- | --- |
-| `device.battery` - `Battery` | `chargeLevel`, `state`, `powerSource`, `energySaver` | charge and power state; the level is nil until reported and where no battery stands, enums are `.unknown` until reported |
+| `device.battery` - `Battery` | `chargeLevel`, `state`, `powerSource`, `energySaver` | charge and power state; the level is nil until reported and where no battery is, enums are `.unknown` until reported |
 | `device.accessibility` - `AccessibilitySettings` | `reducesMotion`, `prefersHigherContrast`, `isScreenReaderOn`, `textScale` | what the user asked of the system - less motion, more contrast, a screen reader, larger words; `false` and a scale of `1` until reported, and where a platform cannot tell |
 | `device.connectivity` - `Connectivity` | `networkAccess`, `transports` | reachability and every transport in use; `.unknown` and `[]` until reported |
 | `device.display` - `DeviceDisplay` | `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate` | main display pixels, pixels per layout point, orientation, rotation, and rate; numbers are nil and enums `.unknown` until reported, the rate nil where the platform does not say |
@@ -260,11 +261,11 @@ struct SizeChooser: View {
 }
 ```
 
-The answer is the host's own judgment, the one the
-[platform contract](../platform-contract.md) shows: in full or in part is
-honored, never or not realized is not. A property, an event and an act are
+The answer is what the running host says it realizes, in full or in part; never
+or not realized is false. The [platform contract](../platform-contract.md) says
+the rest: what works in part lacks, and what the tests found. A property, an event and an act are
 asked alike - `device.honors(MapContract.moveToRegion)`. A tier's member may
-stand on one element and not another - a picker's list opens where a date's
+work on one element and not another - a picker's list opens where a date's
 does not - so it is asked of the element, `on: PickerContract.self`; asked
 alone, it is honored where any element wearing the tier honors it.
 

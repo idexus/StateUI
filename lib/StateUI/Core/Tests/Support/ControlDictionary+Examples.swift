@@ -296,10 +296,11 @@ extension ControlDictionary {
 
         (MenuHeadingContract.self, #"""
             @State var size = "M"
+            @State var count = 1
 
-            Text("Draft")
+            Text("Shirts: \(count), size \(size)")
                 .contextMenu {
-                    Button("Copy") {}
+                    Button("One more") { count += 1 }
                     Text("Size")
                     Picker(["S", "M", "L"], selection: $size)
                 }
@@ -333,11 +334,13 @@ extension ControlDictionary {
             """#),
 
         (ToolbarSpacerContract.self, #"""
-            Text("Draft")
+            @State var page = 1
+
+            Text("Page \(page)")
                 .toolbar(.bottom) {
-                    Button("Undo") {}
+                    Button("Back") { page -= 1 }
                     Spacer()
-                    Button("Send") {}
+                    Button("Next") { page += 1 }
                 }
             """#),
 

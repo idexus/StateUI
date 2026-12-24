@@ -201,7 +201,7 @@ extension ControlDictionary {
         (ToggleContract.self, #"""
             ## The setting
 
-            A toggle turns a `Bool` over. The words stand first and are the control's: a press on them turns it, and a screen reader
+            A toggle turns a `Bool` over. The words come first and are the control's: a press on them turns it, and a screen reader
             says them:
 
             ```swift
@@ -409,7 +409,7 @@ extension ControlDictionary {
         (ControlContentContract.self, #"""
             ## When to write it
 
-            `content:` stands views of your own in a button, a toggle or a link in place of its words: a card, a row with two lines,
+            `content:` is views of your own in a button, a toggle or a link in place of its words: a card, a row with two lines,
             a preview. The control stays one control, with its action, its press and its name.
 
             ```swift
@@ -460,7 +460,7 @@ extension ControlDictionary {
             | a `Toggle` | `.on`, `.off`, `.hovered`, `.disabled`; never a press, which no platform reports of a toggle |
 
             - A button's first closure is always its action: views written there show nothing.
-            - Words from a state stand in a text of the same state: `Button($title, action: open) { Text($title) }`.
+            - Words from a state go into a text of the same state: `Button($title, action: open) { Text($title) }`.
             - A toggle made without words takes no content. A link's color and underline are its content's own.
 
             For words with a picture beside them write a [Label](Label.md) in `label:` instead: every platform then places it its own way, in a

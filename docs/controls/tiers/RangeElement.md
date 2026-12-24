@@ -33,8 +33,9 @@ VStack {
 A slider ends at 1 unless told otherwise and a stepper at 100, so a slider of a percentage that never leaves its end
 is missing `.maximum(100)`. An end may come from a state, `.maximum($seats)`.
 
-`.onValueChanged` hears each step of the user's hand, after the state is written. Heavy work waits for a slider's
-`.onReleased` ([PressElement](PressElement.md)).
+`.onValueChanged` hears each step of the user's hand, after the state is written. Heavy work waits for the hand to
+rest: `.onChanged(volume, policy: .cancelPrevious)` with a `Task.sleep` first works everywhere, while a slider's
+`.onReleased` is not told on Windows and GNOME ([PressElement](PressElement.md)).
 
 ## Its members
 
@@ -44,11 +45,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/RangeElementContract.swif
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `value` | read as `\.value` | `Double` | Where it stands, between the minimum and the maximum. |
 | `valueChanged` | `.onValueChanged` | `Double` | The user changed it, to the value it carries. |
 | `minimum` | `.minimum(_:)` | `Double` | The least value it takes. |
 | `maximum` | `.maximum(_:)` | `Double` | The greatest value it takes. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

@@ -116,13 +116,14 @@ final class ControlDictionaryTests: XCTestCase {
         }
     }
 
-    /// The index and the platform contract carry the rendered tables, each
+    /// The index, the platform contract and the hosts' vocabulary carry the rendered tables, each
     /// between its markers.
     func testTheIndexAndThePlatformContractCarryTheRenderedTables() throws {
         let dictionary = try ControlDictionary()
 
         for (path, blocks) in [("docs/controls/README.md", dictionary.indexBlocks()),
-                               ("docs/platform-contract.md", dictionary.contractBlocks())] {
+                               ("docs/platform-contract.md", dictionary.contractBlocks()),
+                               ("docs/internals/host-vocabulary.md", dictionary.vocabularyBlocks())] {
             let url = SourceTree.repository.appendingPathComponent(path)
             let written = try String(contentsOf: url, encoding: .utf8)
             var rendered = written

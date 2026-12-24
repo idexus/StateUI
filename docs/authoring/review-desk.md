@@ -56,7 +56,7 @@ struct ReviewDesk: View {
 
 | Written instead | What one sees |
 | --- | --- |
-| `.onChanged(selection) { userChanges += 1 }` | the button counts too: after **Go to end** the label says `changes 2`. `.onChanged` hears every write, whoever made it |
+| `.onChanged(selection) { userChanges += 1 }` | the button counts too: after **Go to end** the label says `changes 2`. `.onChanged` hears a change whoever made it |
 | `.onSelectionChanged` with no `.selection($selection)` | the count goes up while the label stays at `Selected 0`, and the button moves nothing |
 
 Both compile.
@@ -106,7 +106,7 @@ Copy both files into the application's `Tests/`, then, in its folder:
 stateui test run --suite Notes --filter ReviewTests
 ```
 
-In a StateUI checkout the test stands already:
+In a StateUI checkout the test is there already:
 
 ```sh
 stateui repo test --suite testing --filter ReviewTests/testSelection

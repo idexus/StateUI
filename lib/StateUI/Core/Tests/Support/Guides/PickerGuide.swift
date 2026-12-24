@@ -59,7 +59,7 @@ extension ControlDictionary {
             ```
 
             `.shows(_:)` asks for the picture or the words alone; words out of sight still name the value to a screen reader, and a
-            value with no picture shows its words. The picture stands where the platform's control puts it, or on the side
+            value with no picture shows its words. The picture is where the platform's control puts it, or on the side
             `.iconSide(.end)` on the label asks for. Words from a state, `Label($name, icon: .person)`, follow it. A font or a color
             written on the label is left out: the picker dresses its words itself.
 
@@ -144,7 +144,7 @@ extension ControlDictionary {
 
             A menu's list opens by the user's press. `.isOpen(_:)` opens it from the application and follows the user closing it;
             `.onOpened` and `.onClosed` hear the user alone. Not every platform lets an application open the list, so a button
-            that does stands only where it can:
+            that does goes only where it can:
 
             ```swift
             struct SizeField: View {
@@ -167,7 +167,7 @@ extension ControlDictionary {
 
             ## In a menu and on a bar
 
-            The same `Picker` stands in a menu, where its values are a group of entries with the selected one checked, and on a
+            The same `Picker` is in a menu, where its values are a group of entries with the selected one checked, and on a
             bar, where it is a button showing the selected value and opening the list. Its form and its look are the menu's and
             the bar's there:
 
@@ -224,7 +224,7 @@ extension ControlDictionary {
             - An iPhone's and an iPad's segment holds words or a picture, never both: asked for both, it shows the words. They
               have no radio button, so `.radio` is a column of marked rows, and an application cannot open the list.
             - The control places the picture itself, whatever side the label asks for, in a segment and a tab of Apple's and of
-              Windows'. A Mac's field is one line tall, so a picture asked over its words or under them stands before them.
+              Windows'. A Mac's field is one line tall, so a picture asked over its words or under them comes before them.
             - Android has no segmented control: `.segmented` is a row of radio buttons, one under another where the row does not
               fit. An application can open the list there and only the user closes it.
             - Android's and GNOME's menus show words alone. GTK's field has no words for nothing selected, takes no tint, and says

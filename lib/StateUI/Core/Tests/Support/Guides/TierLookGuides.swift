@@ -169,7 +169,7 @@ extension ControlDictionary {
             | `.padding(horizontal: 16, vertical: 8)` | the same at the start and the end, and above and below |
             | `.padding(start: 16, top: 8, end: 0, bottom: 8)` | each side its own; the start is where words begin |
 
-            Written twice, the later stands and nothing is added up. From a state it is an `Insets`, `.padding($room)`, which
+            Written twice, the later wins and nothing is added up. From a state it is an `Insets`, `.padding($room)`, which
             animates; one side of it is the state's field, `$room.top`.
 
             A picture, a shape and a slider take none, which does not compile: put them in a stack that does.
@@ -221,7 +221,7 @@ extension ControlDictionary {
             | `.fit`, unless said | shows all of it, with room left on two sides |
             | `.fill` | covers the room and is cut where it is too long |
             | `.stretch` | covers the room and changes its proportions |
-            | `.center` | stands in the middle at its own size |
+            | `.center` | sits in the middle at its own size |
 
             ```swift
             @State var mode = ContentMode.fit
@@ -288,19 +288,19 @@ extension ControlDictionary {
             }
             ```
 
-            The words are said even where the picture stands alone, by [`.shows(.iconOnly)`](TextAndIconElement.md): a screen
+            The words are said even where the picture is alone, by [`.shows(.iconOnly)`](TextAndIconElement.md): a screen
             reader reads them, and a menu shows them.
 
             ## Where platforms differ
 
             - Android's and GNOME's menus show words alone.
-            - A switch and a check box show no picture on any platform: a toggle's stands on its button, in a menu and on a bar.
+            - A switch and a check box show no picture on any platform: a toggle's is on its button, in a menu and on a bar.
             """#),
 
         (IconPlacementElementContract.self, #"""
             ## Where the picture stands
 
-            A button's, a toggle's and a link's [Label](../Label.md) says on which side of the words its picture stands, how far
+            A button's, a toggle's and a link's [Label](../Label.md) says on which side of the words its picture is, how far
             from them and how large. A style, [installed](../../interface/styles-and-drawing.md#style-sheets) once, says it for
             all of them:
 
@@ -338,7 +338,7 @@ extension ControlDictionary {
             ```
 
             Sides are `.start` and `.end`, which follow the writing direction, `.top` and `.bottom`; `.automatic`, unless said,
-            is before the words. `.iconSize(18)` stands the picture in a square of 18 points. Say it for a row of tools: unsaid,
+            is before the words. `.iconSize(18)` puts the picture in a square of 18 points. Say it for a row of tools: unsaid,
             each platform sizes the picture by itself.
 
             A menu and a bar place the picture their own way, whatever is said here.
@@ -496,7 +496,7 @@ extension ControlDictionary {
         (PointsShapeContract.self, #"""
             ## An outline that crosses itself
 
-            The points stand in the initializer. Where the lines between them cross, `.fillRule` says what is inside:
+            The points go into the initializer. Where the lines between them cross, `.fillRule` says what is inside:
 
             ```swift
             let star = [

@@ -150,7 +150,7 @@ extension ControlDictionary {
             }
             ```
 
-            `.placement(.sidebar)` stands it over the sidebar, and `.hidesWithSidebar(true)` takes it away with it; without that it
+            `.placement(.sidebar)` puts it over the sidebar, and `.hidesWithSidebar(true)` takes it away with it; without that it
             moves over the detail.
             """#),
 
@@ -205,7 +205,7 @@ extension ControlDictionary {
             }
             ```
 
-            Give items an `.id` where they come and go. Where each stands, and what sits behind More, is on [Toolbar](Toolbar.md).
+            Give items an `.id` where they come and go. Where each is, and what sits behind More, is on [Toolbar](Toolbar.md).
 
             ## Where platforms differ
 
@@ -239,7 +239,7 @@ extension ControlDictionary {
             ```
 
             `.offIcon(.play)` says the picture for off, `.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it
-            stands checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
+            is checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
 
             ## Where platforms differ
 
@@ -274,7 +274,7 @@ extension ControlDictionary {
         (ToolbarSearchFieldContract.self, #"""
             ## A search on the bar
 
-            A `SearchField` in a page's toolbar stands where the platform searches: under the title, in the title bar, or as a
+            A `SearchField` in a page's toolbar is where the platform searches: under the title, in the title bar, or as a
             magnifier that opens. `.toolbar(.searchEdge)` chooses the bar for it, an iPhone's foot and the top elsewhere:
 
             ```swift
@@ -329,7 +329,7 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - A Mac's bars and the bar at the foot on an iPhone, an iPad and the Web keep room. The others stand their items at the
+            - A Mac's bars and the bar at the foot on an iPhone, an iPad and the Web keep room. The others put their items at the
               edges, so say where an item belongs with `.placement(at: .start)`.
             """#),
     ]

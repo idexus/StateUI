@@ -58,7 +58,7 @@ extension ControlDictionary {
             ## A page's menus
 
             `.menuBar` on a page's view declares the menus standing while that page is shown. On the window's page, or on an
-            arrangement, they stand over every page in it:
+            arrangement, they are over every page in it:
 
             ```swift
             struct Editor: View {
@@ -83,7 +83,7 @@ extension ControlDictionary {
             ```
 
             On a Mac and an iPad `.joins(.file)` puts the entries into the platform's own File menu, whatever yours is called; so do
-            `.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it stands as a menu of yours. An Edit menu keeps Undo, Cut, Copy and
+            `.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it is a menu like any of yours. An Edit menu keeps Undo, Cut, Copy and
             Paste everywhere, working in the field being typed into.
 
             A menu with the `.id` of one declared further out joins it, and an entry with the `.id` of one there takes its place while
@@ -96,7 +96,7 @@ extension ControlDictionary {
 
             - A phone has no menu bar. Android shows a page's menus behind its bar's overflow, and nowhere where the
               page has no bar: in no stack, with no action or search. An iPhone shows none.
-            - On Windows the bar stands in the window, on GNOME the menus are in the header bar's main menu, both only while a page
+            - On Windows the bar is in the window, on GNOME the menus are in the header bar's main menu, both only while a page
               declares one.
             """#),
 
@@ -138,7 +138,6 @@ extension ControlDictionary {
                                 Button("Archive") { messages.removeAll { $0 == sender } }
                             }
                     }
-                    .onItemActivated { _ in }
                 }
             }
             ```

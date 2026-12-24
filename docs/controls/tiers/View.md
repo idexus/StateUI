@@ -57,7 +57,7 @@ Some places belong to the layout around the view, and say nothing in any other:
 | [ZStack](../ZStack.md) | `.area(.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)))`, or `.absolute` in points |
 | [SplitView](../SplitView.md) | `.splitLength(.fixed(240))`, `.proportional(2)` or `.automatic` |
 
-Two children of a grid that name no cell both stand in its first, one over the other: that is what a missing
+Two children of a grid that name no cell are both in its first, one over the other: that is what a missing
 `.gridRow` looks like.
 
 ## The user's hand
@@ -91,7 +91,7 @@ struct Photo: View {
 | a drag, two fingers spread or turned | `.onPanUpdated`, `.onPinchUpdated`, `.onRotationUpdated` |
 | a mouse or a pen | `.onPointerEntered`, `.onPointerExited`, `.onPointerMoved`, `.onPointerPressed`, `.onPointerReleased` |
 
-One view hears taps of one count: with two written the last stands, and the log says so. A command is better a
+One view hears taps of one count: with two written the last one counts, and the log says so. A command is better a
 [Button](../Button.md), which has a look, a key and a focus of its own.
 
 To have the hand move the view, write no handler: `.interaction(.value($x, gesture: .translation(.horizontal)))`
@@ -193,7 +193,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/ViewContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `allowsDrop` | `.onDropped(_:)` `.onDropped(policy:_:)` | `Bool` | Whether the view accepts what is dropped on it. |
 | `area` | `.area(_:)` | `Area`: `.absolute(_:)`, `.proportional(_:)` | The part of the enclosing ZStack's room the view stands in. |
@@ -241,4 +241,4 @@ How each of them realizes these members is on its own page.
 | `transitionScope` | `.transitionScope(_:)` | `Int` | Where the view's transition id meets another: the number its `transitionScope(_:)` crosses as; none, its whole page. |
 | `verticalAlignment` | `.alignment(vertical:)` `.alignment(horizontal:vertical:)` | `VerticalAlignment`: `.bottom`, `.center`, `.fill`, `.firstBaseline`, `.top` | How the view uses the height its layout offers. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

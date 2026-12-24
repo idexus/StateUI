@@ -13,7 +13,8 @@ APK. An ordinary application writes no Java.
 | debug it | choose **Android** and a device in VS Code's status bar and press **F5** |
 | build an APK for release | `stateui package --project apps/Notes --host android` |
 
-The other commands are [the same on every host](README.md#the-commands-on-every-host).
+In the application's own folder leave `--project` out. The other commands are [the
+same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -26,7 +27,7 @@ The host builds on macOS. The application runs on Android 9 (API 28) or newer.
   [`swift sdk install`](https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html);
 - the Android SDK with platform 36 and its build tools, in `ANDROID_HOME` or
   `~/Library/Android/sdk`;
-- the Android NDK r30 or newer; one that stands elsewhere is named by
+- the Android NDK r30 or newer; one that is elsewhere is named by
   `ANDROID_NDK_ROOT` or `ANDROID_NDK_HOME`;
 - JDK 21, for Gradle, which the tool fetches itself;
 - `resvg` 0.50.0, which draws the pictures and the icon: `brew install resvg`.
@@ -79,7 +80,7 @@ public func JNI_OnLoad(_ machine: UnsafeMutableRawPointer?, _ reserved: UnsafeMu
 }
 ```
 
-Three files stand beside it:
+Three files are beside it:
 
 | File | What it says |
 | --- | --- |
@@ -90,7 +91,7 @@ Three files stand beside it:
 An SDK that asks for an activity of its own gets one: subclass
 `StateUIActivity` in a folder `Java/` beside these files, call `super` where you
 override, and name it in the manifest. The head's build compiles the folder as
-soon as it stands there.
+soon as there is one.
 
 ## Running
 
@@ -153,7 +154,7 @@ lays `Notes.apk`, built for release for that device's processor, in
 throws `WindowError.unsupported`.
 
 **The bar and the menus.** A page's bar is Android's `Toolbar`. What does not
-fit it, and a page's `.menuBar`, stand behind its overflow. The system's Back
+fit it, and a page's `.menuBar`, are behind its overflow. The system's Back
 goes back in a stack and closes a sheet
 ([Navigation](../interface/navigation-and-presentation.md)).
 
@@ -204,7 +205,7 @@ The page hears it with
 is drawn as a PNG, three sizes over, so ask for `logo.svg` as
 `Image("logo.png")`.
 
-**Swift for this host alone** stands under `#if ANDROID`.
+**Swift for this host alone** goes under `#if ANDROID`.
 
 ## Controls, acts, and events registered in Swift
 
@@ -342,11 +343,11 @@ Swift reaches Java through `Java`, the host's own calls:
 
 A view that draws with the GPU is registered the same way: the Gallery's
 `Cube3D` is a `TextureView` drawn with OpenGL ES, which follows the display
-only while it spins and stands in a window.
+only while it spins and is in a window.
 
 ### Properties taken together
 
-A rating stands within the bar's stars, whichever of the two changed, so the
+A rating stays within the bar's stars, whichever of the two changed, so the
 Gallery's rating bar takes both at once. It also reports the rating the user
 taps:
 
@@ -372,7 +373,7 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView i
 
 Android has no map of its own that needs no key, so a
 [Map](../controls/Map.md) is the application's: until the head registers one,
-the map's name stands in red. The Gallery registers Google's, and draws the
+the map's name is in red. The Gallery registers Google's, and draws the
 markers, the map's children, itself:
 
 ```swift listing android.md.children

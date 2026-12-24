@@ -36,8 +36,11 @@ alone. A sentence and a link serve every other case.
 
 ## A page an author can work from
 
-A page is done when somebody who reads that page alone - a person in a hurry, or an agent with nothing else in its
-context - writes code that compiles and does what they meant. So each page:
+A page is done when somebody who arrives at it - a person in a hurry, or an agent with little else in its context -
+chooses the right name, uses it in its ordinary form, and knows the limits that matter. A rule that many pages need is
+explained once; a page repeats its **consequence** where missing it would make the example there wrong, and links to the
+rule. An overview helps to choose, a control's page explains the control, a chapter how several work together, and a recipe
+proves one behavior whole. So each page:
 
 1. **says what to choose first.** A table of *you want → write* comes before how it works.
 2. **shows the ordinary case first,** then what is rare. Every example is whole, compiles, and does something a reader
@@ -53,8 +56,12 @@ It is as long as its subject needs. A small element has a short page.
 
 - Plain words and short sentences, in the present tense. A table or six lines of code before a paragraph of ten facts.
 - The names of the public API as they are spelled: `.font(size:)`, never "the font size modifier".
-- Neither history nor a comparison with another framework, and no word of the library's inside - the differ, the
-  patch, a host's class - on a page for the author.
+- Neither history nor a comparison with another framework. A word of the library's inside - the differ, the patch, a
+  host's class - stands on an author's page only where the author acts on it, as in registering a native control.
+- What a word does, said by its plain name: a control *shows* and *appears*, a handler *is called* or *is given*, a
+  function *returns*, a type *conforms*, a pointer *presses*. "Stands", "says", "hears" and "wears" are the library's own
+  shorthand.
+- A guarantee with its edge: what the library refuses, and what stays the author's to check.
 - An example's button whose action runs past one line is a named function passed as `action:`. A view with two
   closures has each on lines of its own.
 - A page of `controls/` is rendered: its words stand in `lib/StateUI/Core/Tests/Support/Guides`, its members, their

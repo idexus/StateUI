@@ -14,6 +14,7 @@ an application, start from the [handbook](../README.md).
 | change the core | [StateUI core](core.md), folder by folder |
 | change what every host shares | [Host layer](host-layer.md), module by module |
 | write or change a host | [Host contract](host-contract.md): the patch, its order, who owns what |
+| see what a change of a contract moved | [Host vocabulary](host-vocabulary.md), every name a contract declares |
 | know on which systems and devices the suites pass | [Tested setups](tested-setups.md) |
 | know why the code is as it is | [Design notes](../design/README.md), one a subject |
 | look up a word of the library's own | [Glossary](../design/glossary.md) |

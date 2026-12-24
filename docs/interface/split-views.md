@@ -16,7 +16,7 @@ a panel is hidden. This page is about a whole window made of them.
 
 ## A window of panels
 
-A split stands in a panel of another. Each has a state of its own for its
+A split may go in a panel of another. Each has a state of its own for its
 sizes, and each panel an `.id` to be known by:
 
 ```swift
@@ -232,7 +232,7 @@ and text that is no layout gives the declared lengths.
 | sizes that go to the wrong panel when one is added | panels without an `.id` are known by their place | an `.id` on each |
 | a size set in code that does not show | `declared:` is not the panel's `.splitLength` | the same length in both |
 | a split one line tall | in a `VStack` it is as tall as its panels' content | a `.height`, a `.fill` row of a `Grid`, or the page itself |
-| a split that scrolls sideways | the least sizes need more than the window has | smaller ones, or a [least size for the window](application-and-sessions.md#window-policy) |
+| a split that scrolls sideways | the least sizes need more than the window has | smaller ones, or on a desktop a least width, [`window.minimumWidth`](../controls/Window.md#the-window-a-view-is-in) |
 | the platform's line where you drew nothing | an empty `.divider { }` is no drawing | a clear `Surface()` in it |
 
 A [test window](testing.md) does not divide a split's room, so test what is

@@ -69,7 +69,7 @@ stateui explain Picker.kind --host uikit
 | Written | It prints |
 | --- | --- |
 | a type | every member it has, by the protocol that gives it |
-| a type and a member | each way to write it, an example that compiles, and a test |
+| a type and a member | each way to write it, and, where there is one, an example that compiles and a test |
 | `--full` | also what it does, every platform, the example whole, and the sources |
 | `--host uikit` | what that platform does with it |
 | `--format json` | the same, for a program |
@@ -122,9 +122,16 @@ stateui test run --suite Notes --filter SearchTests
 stateui test run --suite Notes
 ```
 
-Read the line of each test, `passed` or `FAILED`, and that the names are the ones
-you meant. The command's exit status is zero only when all passed. A program
-asks for `--format json` and compares `selected` with the entries of `phases`.
+Check that the tests you meant did run. An exit status of zero says that nothing
+failed, and a test that was skipped proves nothing.
+
+- `stateui test list --suite Notes` names every test.
+- A run of chosen tests, with `--filter` or `--test-id`, prints a line for each,
+  `passed` or `FAILED`. A program asks for `--format json`, looks for its tests in
+  `selected`, and for `passed` at each of them in `phases`.
+- A run of the whole suite may answer with one line for all of it. It shows that
+  the rest still works; the run of the chosen tests is the proof of the change.
+
 Lines in brackets, such as `[SUPERSEDED_RUN]`, are
 [the library's complaints](../interface/composition-and-identity.md#complaints):
 each is a slip, even where every test passes.
@@ -170,7 +177,7 @@ deleting"*, goes into its `AGENTS.md`, so that nobody has to say it twice.
 
 `stateui new` and `stateui workspace create` write a section between
 `<!-- stateui:begin -->` and `<!-- stateui:end -->`: which StateUI the
-application builds with, where this page stands, and how to run a test. The tool
+application builds with, where this page is, and how to run a test. The tool
 renews that section when the library changes and touches nothing else, so write
 the application's own words, rules and decisions outside it.
 

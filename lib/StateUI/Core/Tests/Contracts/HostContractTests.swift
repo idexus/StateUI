@@ -64,7 +64,6 @@ final class HostContractTests: XCTestCase {
             contentsOf: SourceTree.repository.appendingPathComponent("docs/platform-contract.md"),
             encoding: .utf8)
         let statusRows = document
-            .components(separatedBy: "## Complete host vocabulary")[0]
             .split(separator: "\n")
             .filter { $0.hasPrefix("| ") }
             .joined(separator: "\n")

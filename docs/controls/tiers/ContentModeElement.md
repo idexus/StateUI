@@ -25,7 +25,7 @@ When a picture and the room it is given have different shapes, something gives w
 | `.fit`, unless said | shows all of it, with room left on two sides |
 | `.fill` | covers the room and is cut where it is too long |
 | `.stretch` | covers the room and changes its proportions |
-| `.center` | stands in the middle at its own size |
+| `.center` | sits in the middle at its own size |
 
 ```swift
 @State var mode = ContentMode.fit
@@ -61,8 +61,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ContentModeElementContrac
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `contentMode` | `.contentMode(_:)` | `ContentMode`: `.center`, `.fill`, `.fit`, `.stretch` | How the drawing fills its room when the two are not the same shape. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

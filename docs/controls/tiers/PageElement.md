@@ -19,7 +19,7 @@ NavigationStack($path) {
 ## A page and its name
 
 A page says a title, a picture and a ground of its own, by modifiers on the view it shows. A
-[NavigationStack](../NavigationStack.md) or a [TabView](../TabView.md) that stands in a tab says a title and a
+[NavigationStack](../NavigationStack.md) or a [TabView](../TabView.md) that is in a tab says a title and a
 picture too, for that tab:
 
 ```swift
@@ -55,8 +55,8 @@ struct Main: View {
 
 | Written | On a page it is | On an arrangement it is |
 | --- | --- | --- |
-| `.pageTitle` | the bar's title, a tab's words, the window's name | the words of the tab it stands in |
-| `.pageIcon` | a tab's picture | the picture of the tab it stands in |
+| `.pageTitle` | the bar's title, a tab's words, the window's name | the words of the tab it is in |
+| `.pageIcon` | a tab's picture | the picture of the tab it is in |
 | `.pageBackground` | what the whole page is made of, bars included | the ground of each of its pages that says none |
 
 ## What goes wrong
@@ -64,7 +64,7 @@ struct Main: View {
 | You see | Because |
 | --- | --- |
 | a tab with no words or picture | the stack in it says none: the titles of its pages are for its bar |
-| no title on a phone | the page stands in no stack, so it has no bar to show one on |
+| no title on a phone | the page is in no stack, so it has no bar to show one on |
 | nothing at all, and `says something of a page, written on a view no page shows` in the log | it is written on a view inside the page: write it on the outermost |
 | a strip of another color round the content | `.background` on the content, where `.pageBackground` was meant |
 
@@ -82,8 +82,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PageElementContract.swift
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `title` | `.pageTitle(_:)` | `String` | The title. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

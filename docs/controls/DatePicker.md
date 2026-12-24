@@ -107,7 +107,7 @@ struct DueDay: View {
 - A Mac and a browser open the calendar at the user's press alone and say nothing of it.
 - A Mac writes the day in the user's own way, whatever form is asked. GTK and Windows write `.medium` as `.short`.
 - An iPhone and an iPad draw the words in their own font and color.
-- GTK's calendar offers every day; one chosen past the range stands at its end.
+- GTK's calendar offers every day; one chosen past the range becomes its end.
 
 ## On each host
 
@@ -145,7 +145,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/DatePickerCont
 
 ## DatePicker's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `date` | in the initializer | `LocalDate` | The day the field shows. |
 | `dateChanged` | `.onDateChanged` | `LocalDate` | A day was chosen. |
@@ -153,7 +153,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/DatePickerCont
 | `maximum` | `.maximum(_:)` | `LocalDate` | The latest day the calendar offers. |
 | `minimum` | `.minimum(_:)` | `LocalDate` | The earliest day the calendar offers. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

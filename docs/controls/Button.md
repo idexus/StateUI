@@ -235,13 +235,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ButtonContract
 
 ## Button's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `role` | `.role(_:)` | `ButtonRole`: `.cancel`, `.destructive`, `.normal`, `.primary` | What the button stands for in its window - its main action, the way out, or one destroying something - drawn as each platform draws it; Return presses the main action and Escape the way out. |
 | `kind` |  | `ButtonKind` | The form it takes - the platform's button or its link - which makes another native control: a button saying none is the platform's button, and one opening a menu the platform's menu button in either form. |
 | `address` | in the initializer | `String` | The address it opens as it is chosen, handed to the system as `application.launch` hands one, before its click is heard: what a `Link` holds. A host knows it, so a page's link is one the browser opens in a new tab. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

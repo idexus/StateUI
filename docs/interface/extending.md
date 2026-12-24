@@ -16,7 +16,7 @@ application runs, and a half for each platform, in that platform's head.
 | a value of your own that a state animates | [a value](#a-value-of-your-own) |
 
 The library's own controls are written with what this page shows, so an
-element of yours stands beside them as an equal.
+element of yours is beside them as an equal.
 
 ## An element of your own
 
@@ -120,7 +120,7 @@ arrange views, compose a `View` or write a [`Layout`](custom-layout.md).
 
 ### See that it works
 
-On a host with no registration for it, the element's name stands in red where
+On a host with no registration for it, the element's name is in red where
 the view belongs, and the log says once *the host realizes no
 `Gallery.TrafficLight`*. In a [test window](testing.md), read what the view was
 given. Here is the smallest element whole, with its test:
@@ -180,8 +180,8 @@ A modifier of your element takes a state in one of two ways:
 | Passage | The platform | Takes |
 | --- | --- | --- |
 | `.animated` | moves the property on the state's channel, and reports what the user moves | a value with a half way: a `ChannelValue` |
-| `.twoWay` | shows the value as it stands, and reports what the user chose | any value a state carries |
-| `.oneWay` | shows the value as it stands | any value a state carries |
+| `.twoWay` | shows the value as it is, and reports what the user chose | any value a state carries |
+| `.oneWay` | shows the value as it is | any value a state carries |
 | `.feed` | writes the state, which the application only reads: a measurement | numbers: a `LaneValue` |
 
 A passage the value cannot take does not compile, such as a flag `.animated`. The
@@ -219,7 +219,7 @@ animate*. Declare a second state for what is animated, and write it in
 
 ### Properties a style wears too
 
-A style can dress your element once its setters stand on a protocol of their
+A style can dress your element once its setters are in a protocol of their
 own, which the control and its style both wear. `Style<RatingBar>()` then
 offers the same setters as `RatingBar()`, each written once:
 
@@ -256,7 +256,7 @@ user's value, an event.
 
 ### A property read by its key
 
-A property that travels can be read as it stands on screen, by
+A property that travels can be read as it is on screen, by
 [`.samples`](../concepts/state-and-reactivity.md#the-channel-and-sampled-readings).
 Name its key in an extension of `SampleKeys` for your element:
 
@@ -390,7 +390,7 @@ performer threw. An answer of another shape throws `.unreadableAnswer`. A
 
 What the platform reports with no view behind it - the battery, the network, an
 import that ended - is an `ElementEvent` of the same kind of contract. A view
-hears it with `.onHostEvent` for as long as the view stands:
+hears it with `.onHostEvent` for as long as the view is on the page:
 
 ```swift
 public enum ImportContract: ApplicationTier {
@@ -483,11 +483,11 @@ The compiler names these in its messages. An application rarely writes them.
 | `TextSpanBuilder`, `MapMarkerBuilder`, `MenuBarBuilder` | the braces of `Text { … }`, of `.markers { … }` and of `.menuBar { … }` |
 | `Arrangement` | what a `NavigationStack`, a `TabView` and a `SidebarView` are: views that arrange pages |
 
-**On a bar and in a menu** write a `Button`, a `Toggle`, a `Text`: they stand
+**On a bar and in a menu** write a `Button`, a `Toggle`, a `Text`: they are
 there as they are. Items used twice are a function under `@ToolbarBuilder`
 ([toolbars](toolbars-and-menus.md)). A type of your own is a `ToolbarItem` only
 where its node is made from a bar's own contract: `ToolbarButtonContract`,
-`ToolbarToggleContract` or `ToolbarLabelContract`. Any other stands on no bar,
+`ToolbarToggleContract` or `ToolbarLabelContract`. Any other is on no bar,
 and the log says so.
 
 | Protocol | What it gives an item |
@@ -497,7 +497,7 @@ and the log says so.
 | `BarItemElement` | `.background` and a look for `.hovered`, on a bar the host draws itself |
 | `BarButtonElement` | the same, and a look for `.pressed` |
 
-**What a control and its style share** stands on a `…Properties` protocol. Each
+**What a control and its style share** goes on a `…Properties` protocol. Each
 one's members are on the page of its control or of its
 [tier](../controls/README.md):
 
@@ -515,6 +515,6 @@ func trackPanel(_ panel: some LayoutElement, active: Binding<Bool>) -> some View
 }
 ```
 
-Every public name stands in one of two lists: what an application writes in
+Every public name is in one of two lists: what an application writes in
 `lib/StateUI/exports/api/StateUI.txt`, and what this page is about in
 `StateUI.extending.txt` beside it.

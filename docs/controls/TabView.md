@@ -84,7 +84,7 @@ A bar of tabs that only switches what one page shows is a [Picker](Picker.md) of
 ## Where platforms differ
 
 - A Mac shows the tabs in a row under the window's toolbar, an iPad at the top, a phone at the foot.
-- An iPhone shows five tabs; from the sixth on they stand in the system's More list.
+- An iPhone shows five tabs; from the sixth on they are in the system's More list.
 
 ## On each host
 
@@ -122,13 +122,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/TabViewContr
 
 ## TabView's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `selectedTab` | `.selection(_:)` | `Int` | Which tab is showing, counted from zero; -1 where the selection names a tab that is not there. |
 | `selectedTabChanged` | `.onSelectionChanged` | `Int` | The user selected another tab, the one it carries. |
 | `tabShownInstead` |  | `Int` | The tab the view shows instead of the one the selection named, which is not there: the selection follows it, and the user chose nothing. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

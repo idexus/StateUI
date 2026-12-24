@@ -146,7 +146,7 @@ extension ControlDictionary {
             ## Its width
 
             A field in a row is at least as wide as twenty digits, and as its placeholder, in its own font. A `.width`, a
-            `.fill` column of a [Grid](../Grid.md) or a room given by the layout stands instead.
+            `.fill` column of a [Grid](../Grid.md) or a room given by the layout takes their place.
 
             ## Where platforms differ
 
@@ -223,7 +223,8 @@ extension ControlDictionary {
             ```
 
             Next goes to the field the page reads next: in the order it is written, across a row and then down, past a field
-            hidden or disabled. After the last one it stays. No handler and no handle is needed for it.
+            hidden or disabled. A field is a `TextField`, a `SearchField` or a `TextEditor`: a date picker, a toggle and a button
+            are passed over. After the last one it stays. No handler and no handle is needed for it.
 
             A [TextEditor](../TextEditor.md) has no submission: Return is a new line there. While a field is being typed into,
             Return is the field's, so the window's [main button](../../interface/keyboard.md#a-buttons-role) does not take it:
@@ -284,7 +285,7 @@ extension ControlDictionary {
             | each change of the words | `.onTextChanged`: a phone's keyboard on the screen has few such keys |
 
             Say `.isTextPredictionEnabled(false)` beside the arrows and Escape, as above: a word the platform suggests in the
-            field takes them first. A `SearchField` written with `.onKeyPressed` stands in the page alone and on no bar. [A
+            field takes them first. A `SearchField` written with `.onKeyPressed` is in the page alone and on no bar. [A
             field's keys](../../interface/keyboard.md#a-fields-keys) has the rest: what a Japanese or a Chinese input method
             takes, and what an on-screen keyboard sends.
             """#),
@@ -384,14 +385,15 @@ extension ControlDictionary {
             A slider ends at 1 unless told otherwise and a stepper at 100, so a slider of a percentage that never leaves its end
             is missing `.maximum(100)`. An end may come from a state, `.maximum($seats)`.
 
-            `.onValueChanged` hears each step of the user's hand, after the state is written. Heavy work waits for a slider's
-            `.onReleased` ([PressElement](PressElement.md)).
+            `.onValueChanged` hears each step of the user's hand, after the state is written. Heavy work waits for the hand to
+            rest: `.onChanged(volume, policy: .cancelPrevious)` with a `Task.sleep` first works everywhere, while a slider's
+            `.onReleased` is not told on Windows and GNOME ([PressElement](PressElement.md)).
             """#),
 
         (ToggleElementContract.self, #"""
             ## On and off
 
-            What a [Toggle](../Toggle.md) shares wherever it stands: on a page, in a [menu](../MenuToggle.md), on a
+            What a [Toggle](../Toggle.md) shares wherever it is: on a page, in a [menu](../MenuToggle.md), on a
             [bar](../ToolbarToggle.md). Its position is the state it is given, and `.onToggled` hears the user turn it:
 
             ```swift

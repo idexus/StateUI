@@ -43,7 +43,7 @@ width. A list with items and no room for them is not seen, and the log says `EMP
 ## What an item is
 
 An item is known by its value, or by the key you named, and not by the words it shows. The key stays the same while it is
-the same item, and stands once in the whole list, whatever section it is in. An item moved to another section is still
+the same item, and may be once in the whole list, whatever section it is in. An item moved to another section is still
 that item. Where one thing shows twice - a favorite, and again among all the contacts - give each row a key of its own,
 made of the section's and the thing's.
 
@@ -132,6 +132,11 @@ struct Mail: View {
 With `@State var chosen: Set<Int> = []` the same `.selection($chosen)` selects many, and a click opens nothing. The
 selection is a value of yours: writing it selects, and `.onSelectionChanged` hears the user alone.
 
+**A search hides rows, not the selection.** An item that a filter takes off the list stays in your `Set`, and the
+next selection the user makes writes the set anew with the items on the list alone. Decide which you mean: clear
+the selection as the search changes, or keep what is hidden apart and put it back,
+`kept = chosen.subtracting(shown)`.
+
 An item's `.contextMenu { }` is its actions, offered as swipe actions too on an iPhone and an iPad.
 
 ## Sections, a header, nothing to show
@@ -151,7 +156,7 @@ struct Phonebook: View {
 }
 ```
 
-`.header` and `.footer` on the list stand before and after everything.
+`.header` and `.footer` on the list come before and after everything.
 
 ## More as the user nears the end
 
@@ -230,7 +235,8 @@ struct Log: View {
 ## Where platforms differ
 
 - The pull to refresh is a phone's and a tablet's. A Mac, Windows, GNOME and a browser have none on a list: offer a button.
-- On an iPad's and a desktop's keyboard the arrows move the selection and Return opens the item.
+- On an iPad's and a desktop's keyboard, while the list has it, the up and down arrows move a selection of one in a
+  list laid out in one column, and Return opens the item selected. With several selected, or in a grid, they do not.
 - Beside a window's main button, `.role(.primary)`, a Mac gives Return to the button, the others to the list.
 
 ## On each host
@@ -269,7 +275,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Collections/ItemsViewCo
 
 ## ItemsView's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `items` | in the initializer | `ItemsEntries` | Every item, header and footer it shows, by identity, in order. |
 | `itemsLayout` | `.layout(_:)` | `ItemsLayout`: `.grid(minimumItemWidth:spacing:)`, `.list(spacing:)`, `.row(spacing:)` | Down, across, or in columns. |
@@ -282,7 +288,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Collections/ItemsViewCo
 | `itemsReachChanged` |  | `[String]` | The identities the host now holds in its cells, whose subtrees it needs built. |
 | `scrollTo` | `handle.scroll(to:alignment:)` | `(String, ScrollAlignment) -> Void` | Scrolls until the item of an identity stands where the alignment says, as the platform scrolls; answered once it stands there, its row built. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

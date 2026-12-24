@@ -139,13 +139,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/TextContract.swift
 
 ## Text's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `maximumLines` | `.maximumLines(_:)` | `Int` | How many lines show before the text is cut; -1 for no limit. |
 | `verticalTextAlignment` | `.textAlignment(vertical:)` `.textAlignment(horizontal:vertical:)` | `VerticalTextAlignment`: `.bottom`, `.center`, `.top` | Where the text sits down its element - a field's or a picker's text sits where its control puts it. |
 | `isSelectable` | `.isSelectable(_:)` | `Bool` | Whether the user can select the words and copy them. Another value makes the text anew: a toolkit may show selectable words in another control. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

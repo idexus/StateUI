@@ -21,7 +21,7 @@ struct MainPage: View {
 
 ## Two pages
 
-A list of places beside the page they open. In a wide window both stand side by side; in a narrow one, and on a phone, the
+A list of places beside the page they open. In a wide window both are side by side; in a narrow one, and on a phone, the
 sidebar slides over the detail.
 
 ```swift
@@ -85,12 +85,12 @@ struct Library: View {
 }
 ```
 
-It stands as the root of a window or of a sheet, nowhere further in. Its pages name themselves: a title written on the
+It is the root of a window or of a sheet, and goes nowhere further in. Its pages name themselves: a title written on the
 `SidebarView` says nothing.
 
 ## Its bar and its ground
 
-An item of `.toolbar` stands over the detail, or over the sidebar with `.placement(.sidebar)`; `.hidesWithSidebar(true)`
+An item of `.toolbar` is over the detail, or over the sidebar with `.placement(.sidebar)`; `.hidesWithSidebar(true)`
 takes it away with the sidebar. `.showsSidebarToggle(false)` removes the platform's button: the sidebar then shows and
 hides by its state, and by an edge swipe on an iPhone and an iPad, and `.showsSidebarToggle(path.isEmpty)` keeps the
 button to the first page of the detail's stack. `.sidebarBackground` and
@@ -139,7 +139,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/SidebarViewC
 
 ## SidebarView's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `showsSidebar` | `.showsSidebar(_:)` | `Bool` | Whether the sidebar is showing. |
 | `showsSidebarToggle` | `.showsSidebarToggle(_:)` | `Bool` | Whether the sidebar view's bar offers the user its toggle, showing and hiding the sidebar; offered where unwritten. |
@@ -148,7 +148,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/SidebarViewC
 | `sidebarOverlayBackground` | `.sidebarOverlayBackground(_:)` | `Material` | What the sidebar stands on while it slides over the detail; unwritten, the window's background laid over the platform's own surface there. |
 | `sidebarOverlays` | `.sidebarOverlays(into:)` | `Bool` | Whether the sidebar lies over the detail rather than beside it, as the platform places it for the room: the host writes it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

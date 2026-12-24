@@ -37,7 +37,7 @@ struct Editor: View {
 ```
 
 `.offIcon(.play)` says the picture for off, `.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it
-stands checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
+is checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
 
 ## Where platforms differ
 

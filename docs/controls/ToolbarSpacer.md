@@ -5,11 +5,13 @@
 Room on a bar: the bar's own flexible space, sharing the bar's free room as the bar shares it, or given a width, the bar's fixed space of that width.
 
 ```swift
-Text("Draft")
+@State var page = 1
+
+Text("Page \(page)")
     .toolbar(.bottom) {
-        Button("Undo") {}
+        Button("Back") { page -= 1 }
         Spacer()
-        Button("Send") {}
+        Button("Next") { page += 1 }
     }
 ```
 
@@ -36,7 +38,7 @@ struct Player: View {
 
 ## Where platforms differ
 
-- A Mac's bars and the bar at the foot on an iPhone, an iPad and the Web keep room. The others stand their items at the
+- A Mac's bars and the bar at the foot on an iPhone, an iPad and the Web keep room. The others put their items at the
   edges, so say where an item belongs with `.placement(at: .start)`.
 
 ## On each host
@@ -78,11 +80,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSpacerCont
 
 ## ToolbarSpacer's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `width` | read as `\.width` | `Double` | The width of a fixed space; unsaid, the space is flexible. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

@@ -103,7 +103,7 @@ extension ControlDictionary {
         (TextSpanContract.self, #"""
             ## A run
 
-            A span is one run of a [Text](Text.md) with a look of its own. It is no view: it stands in a text's closure and nowhere
+            A span is one run of a [Text](Text.md) with a look of its own. It is no view: it is in a text's closure and nowhere
             else, and takes a font, a color, a ground, `letterSpacing` and `textDecorations`.
 
             ```swift
@@ -114,7 +114,7 @@ extension ControlDictionary {
             }
             ```
 
-            What the text says applies to every run, and a run's own word stands over it:
+            What the text says applies to every run, and a run's own word wins over it:
 
             ```swift
             Text {
@@ -174,7 +174,11 @@ extension ControlDictionary {
 
             A vector picture is asked for as a PNG: `logo.svg` in the folder is `Image("logo.png")`.
 
-            The icons are a closed set, so each platform draws its own: \#(iconNames).
+            The icons are a closed set, so each platform draws its own: \#(iconNames). `ImageSource.platformIcons` is all of them
+            in one array, for a page that lets the user choose one.
+
+            `source.isEmpty` says that a file name or the bytes are empty, for a picture that may not be there yet. It does not
+            say whether a named file exists.
 
             ## In its room
 
@@ -304,9 +308,19 @@ extension ControlDictionary {
 
             ## Following it, and asking it
 
-            `.onNavigating` is given a `WebNavigation`: the `address` it goes to and why, its `kind` - a new page, back, forward, the
-            page again. `.onNavigated` is given a `WebNavigationEnd` with the `result` as well: `.success` is a page on screen,
-            anything else is not. `.onProcessTerminated` says that the page's process died, which `reload()` brings back. A script answers as text - words as they are, a number as it is written, anything else
+            `.onNavigating` is given a `WebNavigation`: the `address` it goes to and its `kind`, `.newPage`, `.back`, `.forward`,
+            `.reload`, or `.unknown` where the engine does not say. `.onNavigated` is given a `WebNavigationEnd`, the same two and
+            the `result`:
+
+            | Result | The page |
+            | --- | --- |
+            | `.success` | is on screen |
+            | `.cancelled` | was called off, by another address or by the user |
+            | `.timeout` | did not come in time |
+            | `.failure` | could not be fetched: no network, no such server |
+            | `.unknown` | the engine did not say |
+
+            `.onProcessTerminated` says that the page's process died, which `reload()` brings back. A script answers as text - words as they are, a number as it is written, anything else
             as JSON, and an empty string for no value:
 
             ```swift
@@ -350,7 +364,7 @@ extension ControlDictionary {
             | Windows | the package `StateUIWebViewWinUI`, and `WinUIWebViewBackend.register()` before the host runs ([WinUI](../hosts/winui.md#a-web-view)) |
             | GNOME | the package `StateUIWebViewGTK`, and `GTKWebViewBackend.register()` before the host runs ([GTK](../hosts/gtk.md#a-web-view)) |
 
-            Without the package the view's name stands in red in its place, and the log says the host realizes no `WebView`. Without
+            Without the package the view's name is in red in its place, and the log says the host realizes no `WebView`. Without
             the permission the view stays empty.
 
             ## Where platforms differ
@@ -400,7 +414,7 @@ extension ControlDictionary {
             }
             ```
 
-            Give each marker an `.id`, so that one added before it leaves the others where they stand.
+            Give each marker an `.id`, so that one added before it leaves the others where they are.
             `.onLocationClicked { place in … }` hears a tap on the map itself.
 
             ## Moving it
@@ -439,13 +453,13 @@ extension ControlDictionary {
 
             - macOS, iOS and iPadOS have a map of their own. Android, Windows, Linux and the Web have none: the application
               registers the one it chooses with the host, with the provider and the key that map needs. Until it does the map's name
-              stands in red.
+              is in red.
             """#),
 
         (MapMarkerContract.self, #"""
             ## A marker
 
-            A marker stands at a place, with a name and a line under it. It is written in a [Map](Map.md)'s `.markers`:
+            A marker marks a place, with a name and a line under it. It is written in a [Map](Map.md)'s `.markers`:
 
             ```swift
             @State var opened = ""

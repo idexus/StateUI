@@ -46,7 +46,8 @@ struct Address: View {
 ```
 
 Next goes to the field the page reads next: in the order it is written, across a row and then down, past a field
-hidden or disabled. After the last one it stays. No handler and no handle is needed for it.
+hidden or disabled. A field is a `TextField`, a `SearchField` or a `TextEditor`: a date picker, a toggle and a button
+are passed over. After the last one it stays. No handler and no handle is needed for it.
 
 A [TextEditor](../TextEditor.md) has no submission: Return is a new line there. While a field is being typed into,
 Return is the field's, so the window's [main button](../../interface/keyboard.md#a-buttons-role) does not take it:
@@ -65,9 +66,9 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/SubmitElementContract.swi
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `submitted` | `.onSubmitted` |  | The user submitted it - the return key, the search key. |
 | `submitLabel` | `.submitLabel(_:)` | `SubmitLabel`: `.automatic`, `.done`, `.go`, `.next`, `.search`, `.send` | What the keyboard's return key is captioned; Next hands the keyboard on to the next field as it submits. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

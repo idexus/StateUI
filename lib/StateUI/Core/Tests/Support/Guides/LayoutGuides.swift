@@ -33,8 +33,8 @@ extension ControlDictionary {
 
             ## Where a child stands
 
-            Along the axis children stand one after another; a [Spacer](Spacer.md) takes what is left. Across it each fills the
-            stack, unless it says where to stand:
+            Along the axis children follow one another; a [Spacer](Spacer.md) takes what is left. Across it each fills the
+            stack, unless it says its place:
 
             ```swift
             VStack {
@@ -220,7 +220,7 @@ extension ControlDictionary {
         (ZStackContract.self, #"""
             ## One over another
 
-            Each child stands in the whole room by its own alignment; a later one lies over an earlier one:
+            Each child is placed in the whole room by its own alignment; a later one lies over an earlier one:
 
             ```swift
             @State var unread = 3
@@ -289,7 +289,7 @@ extension ControlDictionary {
             ## When to write one
 
             For an arrangement no stack or grid makes: a circle, a wheel of cards, a timeline. A `Layout` takes your items, a view for
-            each, and a closure answering where each stands:
+            each, and a closure answering where each is:
 
             ```swift
             import StateUI
@@ -380,7 +380,7 @@ extension ControlDictionary {
         (SplitViewContract.self, #"""
             ## Panels the user resizes
 
-            Panels stand side by side, or one over another, with a divider between neighbors. `.splitLength` says how much each
+            Panels are side by side, or one over another, with a divider between neighbors. `.splitLength` says how much each
             starts with, `.minimumWidth` how far it may shrink:
 
             ```swift
@@ -403,7 +403,7 @@ extension ControlDictionary {
             | `.fixed(240)` | 240 units, and keeps them: its divider does not move |
             | `.automatic` | what its content asks |
 
-            A split can stand in a panel of another. The keyboard reaches a divider: the arrows move it, Escape takes a drag back.
+            A split can be in a panel of another. The keyboard reaches a divider: the arrows move it, Escape takes a drag back.
 
             ## Keeping the sizes
 

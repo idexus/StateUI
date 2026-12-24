@@ -77,7 +77,7 @@ struct Mail: View {
 }
 ```
 
-`.placement(.sidebar)` stands it over the sidebar, and `.hidesWithSidebar(true)` takes it away with it; without that it
+`.placement(.sidebar)` puts it over the sidebar, and `.hidesWithSidebar(true)` takes it away with it; without that it
 moves over the detail.
 
 ## On each host
@@ -116,7 +116,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarGroupContr
 
 ## ToolbarGroup's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `barEdge` | `.toolbar(_:_:)` | `ToolbarEdge`: `.bottom`, `.top` | The edge of the page whose bar it stands on: the top's, unsaid, or a bar at the page's foot. On the other bar it is another group, its items made anew in what that bar holds them in. |
 | `hidesWithSidebar` | `.hidesWithSidebar(_:)` | `Bool` | Whether it hides with its sidebar view's sidebar rather than move over the detail while the sidebar is not shown. |
@@ -126,7 +126,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarGroupContr
 | `spacing` | `.spacing(_:)` | `Double` | The room between its items, where its host draws the bar itself. |
 | `standsAlone` |  | `Bool` | Whether it is the group of its own a lone item stands in, not one its author declared: written by StateUI alone, read by a host drawing a group a background, which draws none behind a lone item. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

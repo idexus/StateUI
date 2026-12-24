@@ -17,7 +17,7 @@ Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155)
 
 ## A marker
 
-A marker stands at a place, with a name and a line under it. It is written in a [Map](Map.md)'s `.markers`:
+A marker marks a place, with a name and a line under it. It is written in a [Map](Map.md)'s `.markers`:
 
 ```swift
 @State var opened = ""
@@ -79,7 +79,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapMarkerContr
 
 ## MapMarker's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `detailsClicked` | `.onDetailsClicked` |  | The callout above the marker - its details - was tapped. |
 | `location` | in the initializer | `MapLocation` | Where it stands. |
@@ -87,7 +87,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapMarkerContr
 | `selected` | `.onSelected` |  | The marker was tapped. |
 | `subtitle` | `.subtitle(_:)` | `String` | The line under the title in the callout. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

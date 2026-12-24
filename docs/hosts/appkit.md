@@ -10,7 +10,8 @@ The head that starts it is `Platforms/AppKit`, which `stateui new` makes.
 | debug it | choose **AppKit** in VS Code's status bar and press **F5** |
 | build it to give to others | `stateui package --project apps/Notes --host appkit` |
 
-The other commands are [the same on every host](README.md#the-commands-on-every-host).
+In the application's own folder leave `--project` out. The other commands are [the
+same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -41,7 +42,7 @@ returns. The pictures and the icon are found by themselves.
 `AppKitHost.run(resourceDirectory:applicationIcon:)` names other places for
 them.
 
-What the application adds to the host stands between the two. The Gallery's
+What the application adds to the host goes between the two. The Gallery's
 head registers its own [controls, acts and
 events](#controls-acts-and-events-registered-in-swift):
 
@@ -71,7 +72,7 @@ stateui run --project apps/HelloWorld --host appkit
 
 The tool builds the head as an application bundle, `<Name>AppKit.app`, and
 runs it from the terminal: what the application prints shows there. The
-bundle stands in the application's `.build/stateui/artifacts/`, with its
+bundle is in the application's `.build/stateui/artifacts/`, with its
 pictures, its icon and an `Info.plist`.
 
 ## Debugging
@@ -109,7 +110,7 @@ Window* one more of the group with no kind. The application goes on when its
 last window closes, as a Mac's does; *File ▸ New Window* opens the next.
 
 **The bar and the menus.** The page's title, its way back and its actions
-stand in the window's toolbar, tabs in a row beneath it. The menu bar has the
+are in the window's toolbar, tabs in a row beneath it. The menu bar has the
 application's own menu, File, Edit and Window from the start, and a page's
 [`.menuBar`](../interface/toolbars-and-menus.md) joins them.
 
@@ -148,10 +149,10 @@ refuses them here.
 
 **The icon** is `Resources/AppIcon/appicon_macos.svg`, drawn on macOS's grid:
 a rounded square of 824 points on a canvas of 1024. Artwork drawn to the edge
-stands larger in the Dock than every icon beside it. Pictures are used as they
+is larger in the Dock than every icon beside it. Pictures are used as they
 are, SVG included.
 
-**Swift for this host alone** stands under `#if APPKIT`.
+**Swift for this host alone** goes under `#if APPKIT`.
 
 ## Controls, acts, and events registered in Swift
 
@@ -305,7 +306,7 @@ shows it.
 
 ### Properties taken together
 
-A rating stands within the bar's stars, whichever of the two changed, so the
+A rating stays within the bar's stars, whichever of the two changed, so the
 Gallery's rating bar takes both at once. It also reports the rating the user
 taps:
 

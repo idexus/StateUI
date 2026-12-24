@@ -295,10 +295,10 @@ extension ControlDictionary {
             | Commands | Draw |
             | --- | --- |
             | `fillRectangle`, `fillRoundedRectangle`, `fillEllipse`, `fillArc`, `fillPath` | a figure in the fill's color |
-            | `strokeLine`, `strokeRectangle`, `strokeEllipse`, `strokeArc`, `strokePath` | an outline |
+            | `strokeLine`, `strokeRectangle`, `strokeRoundedRectangle`, `strokeEllipse`, `strokeArc`, `strokePath` | an outline |
             | `text(_:x:y:width:height:…)` | words in a box |
             | `fillColor`, `strokeColor`, `textColor`, `lineWidth`, `fontSize`, `opacity` | how what comes after is drawn |
-            | `translate`, `rotate`, `scale` | where what comes after stands |
+            | `translate`, `rotate`, `scale`, `scaleX`, `scaleY` | where what comes after is, and how large |
             | `saveGraphics`, `restoreGraphics` | the bounds of such a change |
 
             ```swift
@@ -317,7 +317,7 @@ extension ControlDictionary {
             }
             .width(100)
             .height(100)
-            .accessibilityLabel("70 % done")
+            .accessibilityLabel("\(Int(share * 100)) % done")
             ```
 
             Angles are in degrees from the right, growing clockwise: -90 is the top, 90 the bottom.
@@ -339,8 +339,14 @@ extension ControlDictionary {
             .onPointerPressed { point in trail.append(point) }
             ```
 
-            A drawing is a picture: nothing in it is focused, read by a screen reader or animated by itself. Give it an
-            `.accessibilityLabel`, use controls for what the user operates, and [shapes](Rectangle.md) for what should travel.
+            A drawing is one picture: nothing in it is focused, read by a screen reader or animated by itself. Give it an
+            `.accessibilityLabel` that says its value now, use controls for what the user operates, and
+            [shapes](Rectangle.md) for what should travel.
+
+            **A canvas has no keyboard.** It takes neither the focus nor `.onKeyPressed`. For a chart worked by keys keep the
+            selected bar in a state, draw by it, and put a control beside it that moves it, a `Stepper` or two buttons with a
+            `.keyboardShortcut`. A drawing that must have the arrows while it is focused is [a native control of your
+            own](../interface/extending.md).
             """#),
 
         (SurfaceContract.self, #"""

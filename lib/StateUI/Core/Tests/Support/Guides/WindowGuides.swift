@@ -96,7 +96,7 @@ extension ControlDictionary {
             }
 
             final class Notebook {
-                @State var titles = ["Groceries", "Trip"]
+                @State var titles = [10: "Groceries", 20: "Trip"]
             }
 
             struct NotesScene: Scene {
@@ -118,8 +118,8 @@ extension ControlDictionary {
 
                 var body: some View {
                     VStack {
-                        ForEach(0..<notebook.titles.count) { number in
-                            Button(notebook.titles[number], policy: .ignoreWhileRunning) {
+                        ForEach(notebook.titles.keys.sorted()) { number in
+                            Button(notebook.titles[number] ?? "", policy: .ignoreWhileRunning) {
                                 try await application.openWindow(.note, value: number)
                             }
                         }
@@ -132,10 +132,14 @@ extension ControlDictionary {
                 @Environment private var notebook: Notebook
 
                 var body: some View {
-                    Text(notebook.titles[number]).pageTitle(notebook.titles[number])
+                    Text(notebook.titles[number] ?? "This note is gone.")
+                        .pageTitle(notebook.titles[number] ?? "")
                 }
             }
             ```
+
+            A window comes back at the next launch by its value, so the value names the note itself, 10 or 20, and never its place
+            in a list ([restoration](../interface/application-and-sessions.md#restoration)).
 
             | Written | Makes |
             | --- | --- |
@@ -190,7 +194,7 @@ extension ControlDictionary {
             | Of the window | Is |
             | --- | --- |
             | `title` | its name while the page shown has none |
-            | `x`, `y`, `width`, `height` | where it stands and how large; nil leaves it to the user and the platform |
+            | `x`, `y`, `width`, `height` | where it is and how large; nil leaves it to the user and the platform |
             | `minimumWidth` … `maximumHeight` | how far the user may size it |
             | `background` | what it is made of behind its pages: a color, a blur of the desktop |
             | `phase` | `.active` in use, `.inactive` in sight, `.background` out of sight: save there |

@@ -14,7 +14,7 @@ SplitView(.horizontal) {
 
 ## Panels the user resizes
 
-Panels stand side by side, or one over another, with a divider between neighbors. `.splitLength` says how much each
+Panels are side by side, or one over another, with a divider between neighbors. `.splitLength` says how much each
 starts with, `.minimumWidth` how far it may shrink:
 
 ```swift
@@ -37,7 +37,7 @@ SplitView(.horizontal) {
 | `.fixed(240)` | 240 units, and keeps them: its divider does not move |
 | `.automatic` | what its content asks |
 
-A split can stand in a panel of another. The keyboard reaches a divider: the arrows move it, Escape takes a drag back.
+A split can be in a panel of another. The keyboard reaches a divider: the arrows move it, Escape takes a drag back.
 
 ## Keeping the sizes
 
@@ -135,13 +135,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SplitViewContra
 
 ## SplitView's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `adjustments` | `SplitView(_:layout:content:)` | `[SplitAdjustment]` | The committed sizing for each axis of this split. |
 | `orientation` | in the initializer | `Orientation`: `.horizontal`, `.vertical` | The axis along which the panels are arranged. |
 | `resized` | `SplitView(_:layout:content:)` | `SplitViewAdjustment` | The user completed an adjustment along one axis. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

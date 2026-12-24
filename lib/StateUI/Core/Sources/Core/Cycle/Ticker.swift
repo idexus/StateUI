@@ -58,6 +58,9 @@ public final class Ticker {
     ///
     /// A `Tick` does not throw, so anything that can has to be handled inside
     /// it - `try?`, or a `do`/`catch` that writes the failure into state.
+    ///
+    /// A closure reaching the view's state holds it, this ticker among it: set
+    /// it to nil beside `stop()` in the view's `.onDestroying`.
     public var onTick: Tick? {
         get { storedTick }
         set { storedTick = newValue }

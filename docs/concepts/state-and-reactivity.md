@@ -12,7 +12,7 @@ write the state, and what shows it follows.
 | a child that edits its parent's value | [`@Binding var name: String`](#borrowing-with-binding), handed `$name` |
 | a form over one record | [the record's fields](#editing-a-record-three-ways), `TextField($draft.title)` |
 | a model several views share | [a class of `@State` properties](#state-in-a-class), given with [`.environment(model)`](environment.md#providing-an-application-object) |
-| a setting kept until the next launch | [`@State(persistentKey: .theme)`](#persistent-state) |
+| a setting kept until the next launch, a theme or a language among them | [`@State(persistentKey: .appearance)`](#persistent-state), under a key you declare |
 | a value worked out of others | [`$celsius.convert { … }`](#conversions) for a control, a computed property for a body |
 | code run when a value changes | [`.onChanged(value) { old, new in … }`](../interface/composition-and-identity.md#reacting-to-a-changed-value) |
 
@@ -71,7 +71,7 @@ One view value placed in two places shares its `@State` between them: the
 boxes are what the value holds, so both places keep the one storage, and a
 write in either shows in both. Make a value for each place where each is to
 count on its own. An `@Environment` of such a value is resolved per place, so
-the value may stand twice only under one provider
+the value may appear twice only under one provider
 ([environment](environment.md#providing-an-application-object)).
 
 The expression beside a state declaration is evaluated lazily. A newly built
@@ -140,7 +140,7 @@ by field is written one of three ways.
 
 **A value and its fields.** A record kept as a value lends each control one
 field of itself: `$draft.title` is a `Binding<String>` to that field. The
-control writes the field into the record as it stands - its other fields
+control writes the field into the record as it is - its other fields
 kept - and no body is built for it.
 
 ```swift
@@ -246,7 +246,7 @@ struct Checklist: View {
 ```
 
 **A list's row and its event.** A row of a list that reorders or loses rows
-while it is edited is found by its identity, not by where it stands: each
+while it is edited is found by its identity, not by where it is: each
 control is handed its value, and the control's event writes the user's
 change into the row of that identity:
 
@@ -280,12 +280,12 @@ struct Chores: View {
 ```
 
 Each change writes the whole array, so the body that read it is built again
-and describes the new values; the write stands where it can be seen, and finds
+and describes the new values; the write stays in the handler, where it can be seen, and finds
 its row by identity, not by place.
 
 | | A value and its fields | A class of states | A list's row and its event |
 | --- | --- | --- | --- |
-| The record | a value: `Codable` and `Equatable` come with it | a class: shared, never copied | a value, found by its identity |
+| The record | a value, `Codable` and `Equatable` once you say so and its fields are | a class: shared, never copied | a value, found by its identity |
 | One keystroke | writes the record once; a body is built only where it read the record or that field | writes that field's state; a body is built only where it read that field | writes the whole list, builds its readers |
 | The control's value | carried by the host | carried by the host | described by the body |
 | A channel, an animation, an engine on a field | yes | yes | no |
@@ -310,12 +310,12 @@ conversion, an engine.
   a reader of that field: it is built again when the title changes and not
   when the progress does. `draft.title`, read off the `@State`, is a read of
   the whole record. Handing `$draft.title` on reads nothing.
-- **Every write goes through the owner.** The record is read as it stands, the
+- **Every write goes through the owner.** The record is read as it is, the
   field written, and the record put back once. Two controls editing two
   fields keep each other's edits, and what the owner does with a value it
   takes - refusing it, keeping it - it does with the whole record: a record
   refused leaves every field, and every control, where it stood.
-- **A position is a place, not a row.** `$rows[1]` is whatever stands second:
+- **A position is a place, not a row.** `$rows[1]` is whatever is second:
   after the list reorders it is another row. A write or a post to a position
   its collection no longer has is dropped and said once, and a read answers
   the element as it stood last. A list that reorders while a row is edited
@@ -472,7 +472,7 @@ edits a value or a model.
   program's write does. A reader of the title is built again when the title
   changes and not when the progress does. Nothing is heard for a property
   nothing shows.
-- **A control's report runs the setter once,** and the control then stands at
+- **A control's report runs the setter once,** and the control then shows
   what the model kept: a setter that rounds 0.56 to 0.6 leaves the slider at
   0.6. A property the setter changed besides tells its own receivers.
 - **Read it through the binding to be told.** `Text($player.title)` and a
@@ -480,7 +480,7 @@ edits a value or a model.
   read off the `@State`, is a read of which model the state holds, and is
   built again only when that model is replaced.
 - **Another model is another model.** After `player = ExternalPlayer()` the
-  same bindings edit the new model, the controls stand where it stands at
+  same bindings edit the new model, the controls show what it holds at
   once, and nothing the old model says afterwards reaches them. A movement
   under way ends `.detached`, and a hand that held the old model's value
   lets go.
@@ -550,26 +550,39 @@ store is read as the first state under the key is made, so the kept value is
 there for the state's first description, and every change is written back.
 
 ```swift
-enum Appearance: String, PersistentValue {
-    case light
-    case dark
-    case system
+enum Appearance: String, PersistentValue, CaseIterable {
+    case system = "As the system", light = "Light", dark = "Dark"
+
+    var theme: Theme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 extension PersistentKey where Value == Appearance {
     static let appearance = PersistentKey("com.example.notes.appearance")
 }
 
-struct SettingsPage: View {
+struct RootPage: View {
     @State(persistentKey: .appearance) private var appearance = Appearance.system
+    @Environment(\.application) private var application
 
     var body: some View {
-        Button("Appearance: \(appearance.rawValue)") {
-            appearance = appearance == .system ? .dark : .system
-        }
+        Picker(Appearance.allCases, selection: $appearance) { $0.rawValue }
+            .onCreated { application.theme = appearance.theme }
+            .onChanged(appearance) { _, chosen in application.theme = chosen.theme }
     }
 }
 ```
+
+**Keeping a choice does not apply it.** The store gives the value back, and your
+code hands it to what it changes: here at the start, `.onCreated`, and at each
+change, `.onChanged`. Both are on the view every launch shows, not on a settings
+page the user may never open. A language is kept the same way:
+[A language kept between launches](localization.md#a-language-kept-between-launches).
 
 The declared value is the default when the store has no entry. Nothing lists
 the keys in advance: a key is claimed by the first state that uses it, typed
@@ -677,7 +690,7 @@ Writing both sources in one handler works the result out once, from both, and
 the rectangle makes one movement to it. The sources stay plain data: showing
 the result opens no channel for them. What a conversion does not promise is
 `result(t) == f(source(t))` frame by frame - it never reads where a source
-stands on a frame. A value that must follow the presentation is an
+is on a frame. A value that must follow the presentation is an
 [engine sampling it](#the-channel-and-sampled-readings).
 
 `back` says how a write into the result lands on the source, in the source's
@@ -685,7 +698,7 @@ own type: a way back that answers anything else does not compile. It runs for
 a write into the result alone - the user's on a control, or the program's
 through the derived binding - and never for a frame of animation or a result
 published from its sources. The sources take what a value goes back to whole
-or not at all, and the control then stands at what its sources make of it.
+or not at all, and the control then shows what its sources make of it.
 The program's write must be exactly that - `forward(back(value)) == value` -
 or it is refused. Without `back` the result is read-only.
 
@@ -719,10 +732,10 @@ writes the record once.
 
 A state whose value conforms to `ChannelValue` is shown by the host on a channel
 while something shows it. The state itself remains discrete and immediately
-holds the destination; where the value stands is the channel's:
+holds the destination; where the value is now is the channel's:
 
 `$x.motionChannel` sends it somewhere and stops it, an engine sampling it is
-handed where it stands, and a view's key reads what that view shows -
+handed where it is, and a view's key reads what that view shows -
 [which road answers which question](motion-and-channels.md#which-road-answers-which-question).
 
 Two roads read it, and the question decides:
@@ -839,7 +852,7 @@ is shown, never ahead of it, and before whoever awaited the movement goes on -
 so after `try await run.result()` the target already holds the last value. A
 reading that waits for its cadence asks for no frames meanwhile: with nothing
 else moving the display rests until the window ends, and one frame then
-delivers what stands.
+delivers what is there.
 
 ## Custom engines
 

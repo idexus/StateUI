@@ -67,8 +67,10 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - GNOME and Windows do not tell that a slider is held: save in `.onValueChanged`, or follow the state there.
-            - A button on a page's bar tells of its press on the Web alone.
+            - GNOME and Windows do not tell that a slider is held: save in `.onValueChanged`, or a moment after the last
+              change, `.onChanged(level, policy: .cancelPrevious)` with a `Task.sleep` first.
+            - On a bar or in a menu a button has its action alone: with either of these two written on it, it is left out of the
+              bar, and the log says so. `.controlState(.pressed)` still says how it looks while held.
             """#),
 
         (HoverElementContract.self, #"""
@@ -302,13 +304,14 @@ extension ControlDictionary {
             struct Inbox: View {
                 @State private var mail = ["Welcome"]
                 @State private var refreshing = false
+                @State private var fetching = Gate(.ignoreWhileRunning)
 
                 var body: some View {
                     ItemsView(mail) { Text($0).padding(12) }
                         .isRefreshing($refreshing)
-                        .onRefreshRequested(policy: .ignoreWhileRunning, refresh)
+                        .onRefreshRequested(policy: .through(fetching), refresh)
                         .toolbar {
-                            Button("Refresh", policy: .ignoreWhileRunning, action: refresh)
+                            Button("Refresh", policy: .through(fetching), action: refresh)
                         }
                 }
 
@@ -323,6 +326,8 @@ extension ControlDictionary {
 
             - Without `.isRefreshing` the spinner goes at once, before the work is done. Without the write of false it never
               goes: `defer` writes it on every way out, an error's too.
+            - The pull and the button pass through one [`Gate`](../../interface/concurrency.md#one-gate-for-several). With a
+              policy each, both could fetch at once, and the first to end would take the other's spinner away.
             - Writing true yourself shows a refresh you began and runs no handler, so the button above calls the work itself.
             - `.isRefreshEnabled(false)` withholds the pull while there is nothing to refresh.
             - An empty list keeps its pull, over its `.emptyView` too.
@@ -355,7 +360,7 @@ extension ControlDictionary {
             ```
 
             A test then writes `window.element("counter.add")` ([finding a view](../../interface/testing.md#finding-a-view)).
-            One name stands on one element of a window: a test that finds two fails and names it. In a list give each row its
+            A name belongs to one element of a window: a test that finds two fails and names it. In a list give each row its
             own, `"mail.\(message.id)"`.
 
             It is not `.id`, which says which view goes on when the views around it change

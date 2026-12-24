@@ -11,7 +11,8 @@ The head that starts it is `Platforms/WinUI`, which `stateui new` makes.
 | build a folder to give to others | `stateui package --project apps\Notes --host winui` |
 | do it from a Mac | add `--device "Windows 11"`, a guest's name ([Every host from one Mac](every-host-from-a-mac.md)) |
 
-The other commands are [the same on every host](README.md#the-commands-on-every-host).
+In the application's own folder leave `--project` out. The other commands are [the
+same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -49,7 +50,7 @@ WinUIHost.run()
 never returns: the process ends when the last window closes. The program opens
 no console of its own, and started from a terminal it writes there.
 
-What the application adds to the host stands between the two. The Gallery's
+What the application adds to the host goes between the two. The Gallery's
 head registers its own [controls, acts and
 events](#controls-acts-and-events-registered-in-swift), the web view, and the
 scheme of its links:
@@ -78,19 +79,27 @@ WinUIHost.run(linkSchemes: ["stateui-gallery"])
 ### A web view
 
 WinUI ships no web engine of its own, so the web view is a package apart, a
-backend. An application that shows one adds it to the head's
-`Platforms/WinUI/Package.swift` and calls `WinUIWebViewBackend.register()`
-before `run`; the paths are the Gallery's:
+backend. An application that shows one adds three things to its head:
 
-```swift quote
-.package(name: "StateUIWebViewWinUI", path: "../../../../lib/Backends/WebView.WinUI"),
-```
+1. in `Platforms/WinUI/Package.swift`, the package among `dependencies`. Its path
+   is the one the manifest has for `StateUIRoot`, with
+   `/lib/Backends/WebView.WinUI` after it; for the folders of
+   [Getting started](../getting-started.md):
 
-```swift quote
-.product(name: "StateUIWebViewWinUI", package: "StateUIWebViewWinUI"), "CGalleryWinUI",
-```
+   ```swift quote
+   .package(name: "StateUIWebViewWinUI", path: "../../../../StateUI/lib/Backends/WebView.WinUI"),
+   ```
 
-Without it the web view's name stands in red.
+2. in the same file, its product among the executable target's dependencies:
+
+   ```swift quote
+   .product(name: "StateUIWebViewWinUI", package: "StateUIWebViewWinUI"),
+   ```
+
+3. in `main.swift`, `import StateUIWebViewWinUI`, and
+   `WinUIWebViewBackend.register()` before `WinUIHost.run()`.
+
+Without it the web view's name is in red.
 
 ## Running
 
@@ -135,16 +144,16 @@ for:
 | --- | --- |
 | a user expecting an installer | the tool makes a folder: no installer, no MSIX, no entry in the Start menu |
 | a machine that trusts signed programs alone | nothing in the folder is signed by you: sign it with your certificate |
-| a web view on Windows 10 | the WebView2 runtime has to stand on that machine |
+| a web view on Windows 10 | the WebView2 runtime has to be on that machine |
 
 ## What is Windows' own
 
 **Windows.** `openWindow` opens a window beside the others. The application
 ends with its last window.
 
-**The bar and the menus.** A window stands under WinUI's `TitleBar`, over
+**The bar and the menus.** A window is under WinUI's `TitleBar`, over
 Mica: the page's title, the way back, the sidebar's toggle and the page's
-actions are in it, and tabs stand beneath it. A sidebar stands beside the
+actions are in it, and tabs are beneath it. A sidebar is beside the
 detail in a window at least 1008 points wide, and slides over it in a
 narrower one. A page's `.menuBar` is a menu bar in the window
 ([Toolbars and menus](../interface/toolbars-and-menus.md)).
@@ -163,9 +172,9 @@ to the first. The page hears it with
 **Permissions**: a program outside a package declares none.
 
 **Pictures** are used as they are, SVG included. **The icon**: the tool gives
-the program none, so it stands with Windows' own.
+the program none, so it shows Windows' own.
 
-**Swift for this host alone** stands under `#if WINUI`.
+**Swift for this host alone** goes under `#if WINUI`.
 
 ## Controls, acts, and events registered in Swift
 
@@ -299,7 +308,7 @@ An element that draws with the GPU is registered the same way: the Gallery's
 
 ### Properties taken together
 
-A rating stands within the bar's stars, whichever of the two changed, so the
+A rating stays within the bar's stars, whichever of the two changed, so the
 Gallery's rating bar takes both at once. It also reports the rating the user
 taps:
 
@@ -326,7 +335,7 @@ StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarContro
 `children` hands a control the children it draws itself, as a map draws its
 markers. Windows has no map of its own that needs no key, so a
 [Map](../controls/Map.md) is the application's here: until the head registers
-one, the map's name stands in red. The Gallery registers a map on
+one, the map's name is in red. The Gallery registers a map on
 [Android](android.md#children-a-control-draws) and on
 [the Web](web.md#children-a-control-draws); on Windows it is registered the
 same way.

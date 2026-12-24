@@ -105,12 +105,13 @@ extension ControlDictionary {
         ])
     }()
 
-    /// A contract's members, each as an application writes it, with the values it takes and what it is.
-    func writtenTable(of contract: any Contract.Type) throws -> [String] {
+    /// A contract's members, each as an application writes it, with the value it crosses as and what it is; `home` leads from
+    /// the page to the dictionary's own.
+    func writtenTable(of contract: any Contract.Type, home: String = "") throws -> [String] {
         let words = try Self.memberWords.get()
         let docs = try Self.memberDocumentation(of: contract)
         let type = String(describing: contract)
-        var lines = ["| Member | Written | Value | What it is |", "| --- | --- | --- | --- |"]
+        var lines = ["| Member | Written | Contract value | What it is |", "| --- | --- | --- | --- |"]
         for member in contract.members {
             let described = describe(member), key = "\(type).\(member.name)"
             let isEvent = (member as? any DeclaredMember)?.facts.kind == .event
@@ -124,7 +125,10 @@ extension ControlDictionary {
                 docs[member.name] ?? "",
             ]))
         }
-        return lines + ["", "A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it."]
+        return lines + ["", "*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, "
+            + "which may be another type than your modifier takes or your handler is given ([reading the "
+            + "table](\(home)README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer "
+            + "writes the member."]
     }
 
     /// The cases `value` - a type in backticks - offers, where it is a closed vocabulary: `: .start, .center, .end`.

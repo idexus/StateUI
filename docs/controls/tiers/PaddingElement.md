@@ -33,7 +33,7 @@ VStack {
 | `.padding(horizontal: 16, vertical: 8)` | the same at the start and the end, and above and below |
 | `.padding(start: 16, top: 8, end: 0, bottom: 8)` | each side its own; the start is where words begin |
 
-Written twice, the later stands and nothing is added up. From a state it is an `Insets`, `.padding($room)`, which
+Written twice, the later wins and nothing is added up. From a state it is an `Insets`, `.padding($room)`, which
 animates; one side of it is the state's field, `$room.top`.
 
 A picture, a shape and a slider take none, which does not compile: put them in a stack that does.
@@ -51,8 +51,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PaddingElementContract.sw
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `padding` | `.padding(_:)` | `Insets` | The space inside the element, between its edges and what it holds. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

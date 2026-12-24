@@ -91,10 +91,10 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/FocusElementContract.swif
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `focus` | `handle.focus()` | `() -> Bool` | Gives the element the keyboard focus in its own window, answering whether it took it; whether a window standing behind comes to the front with it is the platform's. |
 | `isFocusedChanged` | `.isFocused(into:)` | `Bool` | The platform moved the focus onto the element, or off it. |
 | `unfocus` | `handle.unfocus()` | `() -> Void` | Takes the keyboard focus off the element. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

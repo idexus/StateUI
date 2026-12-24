@@ -125,7 +125,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/ApplicationCo
 
 ## Application's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `alert` | `window.alert(_:message:accept:)` | `(Name, Name, String, String, String) -> Void` | Tells the user something over a window, with one button that dismisses it: the window, as its scene's key and its own - both empty for the window the user is in - the title, the message and the button's caption. |
 | `announce` | `application.announce(_:)` | `(String) -> Void` | Has the platform's screen reader say a text. |
@@ -152,7 +152,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/ApplicationCo
 | `utcOffset` | `application.clock.utcOffset(of:on:)` | `(String?, LocalDate?) -> Int` | How far a zone is from UTC on a day, in minutes: the zone's identifier, the local one where there is none, and the day, now where there is none. |
 | `writeClipboard` | `application.clipboard.write(_:)` | `(String) -> Void` | Puts words on the system's clipboard, in place of whatever it held. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

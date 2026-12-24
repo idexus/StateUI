@@ -97,12 +97,13 @@ rests on it:
 @State var files = ["Plan", "Notes"]
 
 Button {
-    files.removeLast()
+    _ = files.popLast()
 } label: {
-    Label("Delete", icon: "trash.png")
+    Label("Delete", icon: .delete)
 }
 .shows(.iconOnly)
-.tooltip("Moves the file to the bin")
+.isEnabled(!files.isEmpty)
+.tooltip("Moves the last file to the bin")
 ```
 
 The Mac, Windows, Linux and the Web show it after their own delay, and Android

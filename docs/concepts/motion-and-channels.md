@@ -12,6 +12,7 @@ struct MovingPanel: View {
             Rectangle()
                 .fill(.cornflowerBlue)
                 .width(expanded ? 280 : 120)
+                .height(64)
                 .cornerRadius(expanded ? 28 : 8)
                 .motionLaw(.spring(response: .milliseconds(280)))
 
@@ -40,13 +41,13 @@ you start, stop, await, follow or work out yourself.
 | a view that comes and goes with a movement | `.transition(…)` | [a view that comes and goes](#a-view-that-comes-and-goes) |
 | one thing going from here to there: a thumbnail and its picture | `.transitionID(…)` | [a shared presentation](#a-shared-presentation) |
 | the hand to move it, throw it, catch it | `.interaction(.value($x, gesture: …))` | [the hand moving a state](../interface/gestures.md#the-hand-moving-a-state) |
-| a caption saying where it stands now | `.samples(\.width) { … }` on the view that shows it | [sampled readings](state-and-reactivity.md#the-channel-and-sampled-readings) |
+| a caption saying where it is now | `.samples(\.width) { … }` on the view that shows it | [sampled readings](state-and-reactivity.md#the-channel-and-sampled-readings) |
 | another value worked out of it on the same frame | `.engine(sampling: $width) { cycle, width in … }` | [an engine that samples](#an-engine-that-samples) |
 | a movement of your own arithmetic | `.engine(animating: $offset) { cycle, motion in … }` | [an engine that animates](#an-engine-that-animates) |
 
 | A mistake | What you see | Write instead |
 | --- | --- | --- |
-| reading the state to know where the view stands | it says the destination, at once | a reading, `.samples(\.width)` |
+| reading the state to know where the view is | it says the destination, at once | a reading, `.samples(\.width)` |
 | `motionChannel?.move(to:)` on a state nothing shows | nothing happens: the channel is nil | write the state, `width = 200` |
 | a size worked out of a measurement, left to travel | the layout crawls after every change | `.motionLaw(.none)` on the view it sizes |
 | a loop of small writes to animate | jerks, and a build for each | one write under a law, or an engine |
@@ -67,7 +68,7 @@ the hand* (the hand's interaction).
 `MotionLaw` has three destination-seeking laws:
 
 - `.eased(length, curve: curve)` takes the stated `Duration` - `.milliseconds(300)` -
-  and lands on the destination exactly;
+  and lands on the destination exactly, along the [curve](#curves) you name;
 - `.spring(response:damping:)` takes how quickly the spring answers and how it is
   damped - `.spring(response: .milliseconds(260), damping: 0.8)`, 300 milliseconds
   and never past the destination where neither is said - keeps standing velocity
@@ -89,6 +90,18 @@ is mounted, `.engine(animating:)`, not by a motion
 
 `MotionLaw.standard` is a 200-millisecond cubic-out movement. Reduced-motion input
 may shorten or remove an animation, but never changes its destination.
+
+### Curves
+
+The `curve:` of `.eased` says how the time is spent. Left out, it is `.cubicOut`.
+
+| Curve | The movement |
+| --- | --- |
+| `.linear` | one speed all the way: a turning wheel, a bar of progress |
+| `.sineIn`, `.sineOut`, `.sineInOut` | sets out gently, arrives gently, both |
+| `.cubicIn`, `.cubicOut`, `.cubicInOut` | the same, more strongly |
+| `.backIn`, `.backOut` | draws back before it sets out; goes past the end and returns |
+| `.bounceIn`, `.bounceOut` | bounces at its start; at its end |
 
 ## Described property motion
 
@@ -215,7 +228,7 @@ library's controls do
 
 A `@State` whose value conforms to `ChannelValue` is shown by the host on a channel
 while something shows it. The state itself remains discrete: reading it
-returns the destination immediately. Where the value stands between two
+returns the destination immediately. Where the value is between two
 destinations is the channel's: `$x.motionChannel` is `nil` while nothing shows
 the state, and taking it starts nothing. A movement under `.none` hands the
 host the destination under the law that does not move, and the host puts the
@@ -275,11 +288,15 @@ Every movement ends exactly once:
 
 | Result | Meaning |
 | --- | --- |
-| `.reached` | the value stands at its destination: it traveled there, or was put there at once - it stood there already, its motion does not animate, or the user asks for less motion |
+| `.reached` | the value is at its destination: it traveled there, or was put there at once - it stood there already, its motion does not animate, or the user asks for less motion |
 | `.superseded` | a newer destination, a movement under `.none`, the user's hand, an engine taking the state over - a movement waiting for the hand included - or what the views declare for the state coming to disagree took the value |
 | `.stopped` | `stop()` ended it |
 | `.detached` | nothing carries the movement any more: the state's last consumer left, or the animator that had it left or was replaced |
 | `.notStarted(reason)` | no movement was made |
+
+`run.resultSoFar` is the same without waiting, nil while the movement goes on. A
+body that reads it is not built again as the movement ends: await `result()` for
+that.
 
 `.notStarted(.noConsumer)` is the answer of a channel kept past its last
 consumer: nothing is written. The other reasons say a refusal:
@@ -334,8 +351,8 @@ states for independent animations.
 ## One binding, one movement
 
 A state shown in several places moves as one: the thumb and the bar below are
-handed the same binding, so they stand at the same value on every frame. How
-that value travels is said once, for the binding, on any view that stands
+handed the same binding, so they show the same value on every frame. How
+that value travels is said once, for the binding, on any view that stays on the page
 while it should hold:
 
 ```swift
@@ -358,7 +375,7 @@ struct SharedWidth: View {
 
 `width = 260` is a plain write, and it travels under the law. The switch
 changes the law of the next movement; one under way keeps the motion it set
-out under. A bar that joins half way stands where the others do, and the
+out under. A bar that joins half way is where the others do, and the
 slider taken away leaves the bar traveling: the channel is the state's, not
 a view's.
 
@@ -439,7 +456,7 @@ parameters of a `Layout`, sent whole in the layout's own type -
 | the handle was kept past its channel | `.notStarted(.noConsumer)` |
 
 A movement that did not start wrote nothing: the state and every view of it
-stand as they did. A state the host shows as it stands - a material, a
+stay as they were. A state the host shows as it is - a material, a
 choice, a text - has no `motionChannel`: it is assigned.
 
 Commands sent one after another before a frame has passed are heard in
@@ -450,7 +467,7 @@ the slower is on its way, and a later movement of a number ends the earlier
 one of that number `.superseded`. So it is under a hand that waits for the
 program: let go, each movement sets out under the motion it was sent with.
 
-A view that sets the state as it stands opens no channel: beside the bar,
+A view that shows the state's value as it is opens no channel: beside the bar,
 `Slider(0.5).maximum($width)` shows where the width is going at once while
 the bar travels there, and with the bar gone `$width.motionChannel` is nil
 again, the slider still mounted.
@@ -469,7 +486,7 @@ nothing written, `stop` throws - and the channel the state has once it is
 consumed again is asked for again. So it is
 with a field of a model once the model was exchanged for another, though the
 first came back, and with a position of a list once the list lost it: what
-moved there ended `.detached`, and what stands there now has a channel of its
+moved there ended `.detached`, and what is there now has a channel of its
 own. Taking one
 in a body reads nothing, so the body is not rebuilt as the channel comes and
 goes.
@@ -480,13 +497,13 @@ goes.
 last stood, and the state holds that value as the call returns. A value put
 there at once - a measurement or a report observed rather than chosen - is a
 movement under `.none`; on a state nothing shows, an assignment is the whole of
-it. A stop throws where the state will not stand there:
+it. A stop throws where the state will not take that place:
 
 | Where | `stop` |
 | --- | --- |
-| the state moves | every view of it stands where it stood, the state holds that value, and the movement ends `.stopped` |
+| the state moves | every view of it is where it stood, the state holds that value, and the movement ends `.stopped` |
 | the state is at rest | nothing is written |
-| the state refuses the value it stands at | throws, and the movement goes on |
+| the state refuses the value it is at | throws, and the movement goes on |
 | the state is a conversion's result | its sources take what the stopped value makes of them by `back:`; with none it throws, and the movement goes on |
 | a movement was sent just before it, in the same turn | that movement never begins, and ends `.stopped` |
 | a movement is sent just after it, in the same turn | it sets out from where the views stood, and ends as it arrives |
@@ -528,7 +545,7 @@ the motion lands. Showing starts from the hidden presentation and enters. The
 first description has no before-state to cross, and `.motionLaw(.none)` makes
 visibility an immediate flag.
 
-Where a layout puts its children travels too: they move from where they stand
+Where a layout puts its children travels too: they move from where they are
 to where the new arrangement puts them, and laws naming `.place`, `.width` and
 `.height` decide which of these travel.
 
@@ -594,7 +611,7 @@ to; `symmetric(_:)` is one effect for both.
 | --- | --- |
 | it joins a layout already standing | enters from its entry's effect, in place of the fade a joining view comes with |
 | it appears with what holds it - a page shown, a window opened | is simply there; with `.initialAppearance(true)` it enters |
-| a transition is given to it as it stands | nothing moves |
+| a transition is given to it as it is | nothing moves |
 | the tree drops it | it is the application's no more at once, and drawn until it has gone to its exit's effect |
 | it comes back, under the same `.id(_:)`, while it is still leaving | a new view goes on from where the leaving one is drawn, at its speed |
 
@@ -608,7 +625,7 @@ A view that comes back is another view: its state starts anew and its
 handlers are its own. What goes on is the drawing alone, and only for a view
 an author identified - `.id("details")`, `.id(item.id)`, or a `ForEach`
 item under its own id - so a line toggled off and on again, or a row removed
-and put back, neither stands twice nor jumps.
+and put back, neither shows twice nor jumps.
 
 A view that has left hears nothing and tells nothing while its exit is
 drawn: its handlers, its bindings and its place in the layout ended as the
@@ -686,7 +703,7 @@ struct CardTitle: View {
 }
 ```
 
-One view leaves and one comes: where a transition id stands on more than one
+One view leaves and one comes: where a transition id is on more than one
 view of the page, in its scope, as the change runs - two leaving, two coming,
 or another one staying - none takes over from another. Each comes by its own
 transition, and StateUI says once which id it was - where
@@ -702,7 +719,7 @@ smaller of the two, and a rounded corner goes from the one's to the other's;
 only the one in front, the larger, fades, so the two never let through what
 lies under them. What goes along is the view with the transition id, with
 what it holds; anything else that left with it - a caption under a picture -
-stands where it is drawn and fades out there, so a view meant to travel
+is where it is drawn and fades out there, so a view meant to travel
 whole, an app with its words, has the id itself. Elsewhere the leaving one goes at once.
 Going back during the movement sets out from where the picture is drawn at
 that moment. On its way the entering view is drawn in front of what it passes
@@ -807,7 +824,7 @@ host took them and answers whether anything shows the handle's view;
 | Answer | Meaning |
 | --- | --- |
 | `applied()` is `true` | the host took the writes |
-| `applied()` is `false`, `settled()` is `.notPresented` | nothing shows the handle's view; the writes stand |
+| `applied()` is `false`, `settled()` is `.notPresented` | nothing shows the handle's view; the writes stay |
 | `settled()` is `.notPresented` after `applied()` was `true` | the application ended before the movements did |
 | `settled()` is `.settled` | every movement came to rest where the change sent it, or it started none |
 | `settled()` is `.interrupted` | at least one movement ended otherwise |
@@ -835,7 +852,7 @@ several, throws before the writes are run.
 ## An engine that samples
 
 `.engine(sampling: $x) { cycle, x in … }` is arithmetic the host runs before
-it shows a frame, handed where the state stands on that frame: a
+it shows a frame, handed where the state is on that frame: a
 `MotionSample` with its `value`, the `destination` the host is taking it to,
 its `velocity` and the frame's `time`. What the engine writes is shown on the
 same frame, so a number worked out of a movement keeps up with it - under the
@@ -879,7 +896,7 @@ one changes: a value, a destination or a speed. It answers `.wait` until
 then, or `.again` to run on the next frame whatever happens; time passing
 alone wakes it not, nor does what it writes itself. One going on with
 `.again` runs once a frame: what another engine writes on a frame it has
-already run on, it reads on the next. While its view stands it
+already run on, it reads on the next. While its view is on the page it
 is a consumer of each state's channel, though no property shows the state. A
 field that is an axis of its state, `$table.zoom`, is sampled as that
 state's own number.
@@ -897,10 +914,10 @@ shown, while an engine works the frame out.
 ## An engine that animates
 
 An `.engine(animating:)` mounted for a plain state is what moves it while its
-view stands: the host animates nothing of it, and the state takes no motion.
+view is on the page: the host animates nothing of it, and the state takes no motion.
 On each frame the engine is handed an `EngineMotion`: it reads the
 destination, where it last put the value and at what speed, and says where
-the value stands now with `update(value:velocity:)`, or `finish()` once it is
+the value is now with `update(value:velocity:)`, or `finish()` once it is
 there.
 
 ```swift

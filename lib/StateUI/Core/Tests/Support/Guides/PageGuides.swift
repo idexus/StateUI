@@ -42,7 +42,7 @@ extension ControlDictionary {
             | `.showsCloseButton(false)` | takes the close button off the bar of a sheet's stack; Escape and a swipe still close the sheet |
             | `.pageTitlePosition(.start)` | the title right after the way back |
 
-            `.toolbar`, `.menuBar`, `.overlays` and `.sheet` may stand on any view of the page, beside the state they follow. The
+            `.toolbar`, `.menuBar`, `.overlays` and `.sheet` may be on any view of the page, beside the state they follow. The
             others are heard from the view the page shows or from its `body`; written further in they say nothing, and the log says so.
 
             ## Coming and going
@@ -244,13 +244,13 @@ extension ControlDictionary {
             ## Where platforms differ
 
             - A Mac shows the tabs in a row under the window's toolbar, an iPad at the top, a phone at the foot.
-            - An iPhone shows five tabs; from the sixth on they stand in the system's More list.
+            - An iPhone shows five tabs; from the sixth on they are in the system's More list.
             """#),
 
         (SidebarViewContract.self, #"""
             ## Two pages
 
-            A list of places beside the page they open. In a wide window both stand side by side; in a narrow one, and on a phone, the
+            A list of places beside the page they open. In a wide window both are side by side; in a narrow one, and on a phone, the
             sidebar slides over the detail.
 
             ```swift
@@ -314,12 +314,12 @@ extension ControlDictionary {
             }
             ```
 
-            It stands as the root of a window or of a sheet, nowhere further in. Its pages name themselves: a title written on the
+            It is the root of a window or of a sheet, and goes nowhere further in. Its pages name themselves: a title written on the
             `SidebarView` says nothing.
 
             ## Its bar and its ground
 
-            An item of `.toolbar` stands over the detail, or over the sidebar with `.placement(.sidebar)`; `.hidesWithSidebar(true)`
+            An item of `.toolbar` is over the detail, or over the sidebar with `.placement(.sidebar)`; `.hidesWithSidebar(true)`
             takes it away with the sidebar. `.showsSidebarToggle(false)` removes the platform's button: the sidebar then shows and
             hides by its state, and by an edge swipe on an iPhone and an iPad, and `.showsSidebarToggle(path.isEmpty)` keeps the
             button to the first page of the detail's stack. `.sidebarBackground` and

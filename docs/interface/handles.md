@@ -24,7 +24,7 @@ struct NameForm: View {
 }
 ```
 
-The state keeps the handle while the view stands, so every build pins the same one. A child is handed it as a plain
+The state keeps the handle while the view is on the page, so every build pins the same one. A child is handed it as a plain
 property and calls through it; a model may keep one beside its state:
 
 ```swift
@@ -43,7 +43,7 @@ The type parameter is the control's, so a handle offers only what that control c
 handle of a control that takes the keyboard - a field, a button, a list - never on a text or a stack. It answers
 `true` when the control took the focus and `false` when it refused; a refusal is an answer, not an error. The focus
 is put in the control's own window; whether a window standing behind comes to the front with it is the platform's -
-Windows brings it forward, macOS, iPadOS and GNOME leave it where it stands, its field holding the keyboard for when
+Windows brings it forward, macOS, iPadOS and GNOME leave it where it is, its field holding the keyboard for when
 the user turns to it.
 
 | A handle on | Offers |
@@ -75,7 +75,7 @@ struct NumberList: View {
 ```
 
 The item is looked for in the list standing now; one it does not hold throws `StateUIError.noItem`. The call
-returns once the item stands where it was asked, its row built, so the handler's next line finds it - a field in it
+returns once the item is where it was asked, its row built, so the handler's next line finds it - a field in it
 takes `focus()` at once. A later scroll, the user moving the list, or the item or the list leaving ends it first, and
 the call throws `CancellationError`, which ends the handler quietly. Every one of
 these goes through `call(_:_:)`, which takes an act of the control's contract and its arguments and answers as the

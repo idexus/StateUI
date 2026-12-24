@@ -103,7 +103,7 @@ and any state, `$x`; the compiler offers nothing else after the dot. `if`,
 | `Style<Button>(.quiet)` | the buttons that say `.style(.quiet)` |
 
 **Two styles that share a part.** Give the part a key and start both from it,
-wherever in the sheet it stands. `.basedOn` takes a key, so a style with a key
+wherever in the sheet it is. `.basedOn` takes a key, so a style with a key
 cannot start from the one without:
 
 ```swift
@@ -196,7 +196,7 @@ struct BrandAccent: View {
 ```
 
 It shows on the Web, on iOS and iPadOS, and on GNOME before 47. On macOS, on
-Windows, on Android and on GNOME from 47 the user's own accent stands, so look
+Windows, on Android and on GNOME from 47 the user's own accent is used, so look
 at your pages in another color than yours.
 
 To see the other theme while you work, write `application.theme = .dark`
@@ -282,7 +282,7 @@ VStack {
 | --- | --- | --- |
 | `.disabled` | it is off by `.isEnabled(false)`, its own or that of a view holding it | every view |
 | `.dragging` | the hand has it by its own [drag](gestures.md#the-hand-on-a-view-itself) | every view |
-| `.pressed` | a button is held down, or a press stands over a view that hears taps | every view |
+| `.pressed` | a button is held down, or a press is over a view that hears taps | every view |
 | `.hovered` | a pointer is over it: a mouse, a trackpad's, a pen, never a finger alone | every view |
 | `.focused` | it has the keyboard | what takes the keyboard |
 | `.on`, `.off` | its state says so | a `Toggle` |
@@ -295,7 +295,7 @@ A state the control never enters does not compile.
 - **A state lies over everything else**, a value written on the control and one
   it takes from a state of yours included. `.scale($zoom)` with
   `.controlState(.pressed) { $0.scale(0.94) }` shows 0.94 while held, and
-  `$zoom` where it stands once let go.
+  `$zoom` where it is once let go.
 - **On the control and in its style** the same state's values add up, the
   control's winning one by one. You need not repeat the style's.
 - **It travels** under the control's `.motionLaw`, there and back.

@@ -71,7 +71,7 @@ struct Report: View {
 }
 ```
 
-Give items an `.id` where they come and go. Where each stands, and what sits behind More, is on [Toolbar](Toolbar.md).
+Give items an `.id` where they come and go. Where each is, and what sits behind More, is on [Toolbar](Toolbar.md).
 
 ## Where platforms differ
 

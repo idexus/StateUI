@@ -6,10 +6,11 @@ Words heading the section of a menu they start - a `Text` written in a menu: nob
 
 ```swift
 @State var size = "M"
+@State var count = 1
 
-Text("Draft")
+Text("Shirts: \(count), size \(size)")
     .contextMenu {
-        Button("Copy") {}
+        Button("One more") { count += 1 }
         Text("Size")
         Picker(["S", "M", "L"], selection: $size)
     }

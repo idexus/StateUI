@@ -31,7 +31,7 @@ ScrollView {
 }
 ```
 
-It needs less room than its content: a page, a `.fill` row of a [Grid](Grid.md), a `.height`. In a `VStack` it stands as
+It needs less room than its content: a page, a `.fill` row of a [Grid](Grid.md), a `.height`. In a `VStack` it is as
 tall as its content, so nothing scrolls. `.orientations(.horizontal)` scrolls across, `.all` each way, and
 `.scrollIndicator(vertical: .never)` hides the bar.
 
@@ -59,7 +59,7 @@ struct Terms: View {
 }
 ```
 
-To follow it frame by frame - a header that shrinks - read where it stands: `.samples(\.scrollOffset) { … }`.
+To follow it frame by frame - a header that shrinks - read where it is: `.samples(\.scrollOffset) { … }`.
 `.onScrollStopped` runs once a movement of the user's has ended, never after the application's own write: the moment to
 snap to a page of yours:
 
@@ -152,7 +152,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/ScrollViewContr
 
 ## ScrollView's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `orientations` | `.orientations(_:)` | `Orientations` | Which ways it scrolls; down where it says none. |
 | `horizontalScrollIndicator` | `.scrollIndicator(horizontal:)` `.scrollIndicator(horizontal:vertical:)` | `ScrollIndicatorVisibility`: `.automatic`, `.never`, `.visible` | Whether the bar along the bottom is drawn. |
@@ -160,7 +160,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/ScrollViewContr
 | `scrollStopped` | `.onScrollStopped` |  | The scroller came to rest. |
 | `verticalScrollIndicator` | `.scrollIndicator(vertical:)` `.scrollIndicator(horizontal:vertical:)` | `ScrollIndicatorVisibility`: `.automatic`, `.never`, `.visible` | Whether the bar down the side is drawn. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

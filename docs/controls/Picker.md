@@ -63,7 +63,7 @@ Picker(Place.allCases, selection: $place) { place in
 ```
 
 `.shows(_:)` asks for the picture or the words alone; words out of sight still name the value to a screen reader, and a
-value with no picture shows its words. The picture stands where the platform's control puts it, or on the side
+value with no picture shows its words. The picture is where the platform's control puts it, or on the side
 `.iconSide(.end)` on the label asks for. Words from a state, `Label($name, icon: .person)`, follow it. A font or a color
 written on the label is left out: the picker dresses its words itself.
 
@@ -148,7 +148,7 @@ other says nothing.
 
 A menu's list opens by the user's press. `.isOpen(_:)` opens it from the application and follows the user closing it;
 `.onOpened` and `.onClosed` hear the user alone. Not every platform lets an application open the list, so a button
-that does stands only where it can:
+that does goes only where it can:
 
 ```swift
 struct SizeField: View {
@@ -171,7 +171,7 @@ struct SizeField: View {
 
 ## In a menu and on a bar
 
-The same `Picker` stands in a menu, where its values are a group of entries with the selected one checked, and on a
+The same `Picker` is in a menu, where its values are a group of entries with the selected one checked, and on a
 bar, where it is a button showing the selected value and opening the list. Its form and its look are the menu's and
 the bar's there:
 
@@ -228,7 +228,7 @@ HStack {
 - An iPhone's and an iPad's segment holds words or a picture, never both: asked for both, it shows the words. They
   have no radio button, so `.radio` is a column of marked rows, and an application cannot open the list.
 - The control places the picture itself, whatever side the label asks for, in a segment and a tab of Apple's and of
-  Windows'. A Mac's field is one line tall, so a picture asked over its words or under them stands before them.
+  Windows'. A Mac's field is one line tall, so a picture asked over its words or under them comes before them.
 - Android has no segmented control: `.segmented` is a row of radio buttons, one under another where the row does not
   fit. An application can open the list there and only the user closes it.
 - Android's and GNOME's menus show words alone. GTK's field has no words for nothing selected, takes no tint, and says
@@ -259,7 +259,7 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (107)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 4 ☑️ · 41 ✓ · 3 – · 2 ❌</td><td><code>NSPopUpButton</code>; <code>.segmented</code> and <code>.tabBar</code>, <code>NSSegmentedControl</code>; <code>.radio</code>, <code>NSButton</code> radio buttons</td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>55 ✅ · 4 ☑️ · 42 ✓ · 3 –</td><td><code>NSPopUpButton</code>; <code>.segmented</code> and <code>.tabBar</code>, <code>NSSegmentedControl</code>; <code>.radio</code>, <code>NSButton</code> radio buttons</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>48 ✅ · 6 ☑️ · 44 ✓ · 6 –</td><td>pop-up <code>UIButton</code> menu; <code>.segmented</code>, <code>UISegmentedControl</code>; <code>.radio</code>, a column of <code>UIButton</code>s; <code>.tabBar</code>, <code>UITabBar</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>79 ✅ · 6 ☑️ · 11 ✓ · 6 –</td><td><code>android.widget.Spinner</code>; <code>.segmented</code> and <code>.radio</code>, <code>RadioGroup</code>; <code>.tabBar</code>, custom <code>LinearLayout</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>67 ✅ · 4 ☑️ · 30 ✓ · 6 –</td><td><code>ComboBox</code>; <code>.segmented</code> and <code>.tabBar</code>, <code>SelectorBar</code>; <code>.radio</code>, <code>RadioButtons</code></td></tr></tbody>
@@ -271,12 +271,12 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/PickerContract
 
 ## Picker's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `iconSides` |  | `[IconSide]`: `.automatic`, `.bottom`, `.end`, `.start`, `.top` | The side of its words each option's picture stands on, in the options' order; none where the platform puts every one where its control does. |
 | `kind` | `.kind(_:)` | `PickerKind`: `.menu`, `.radio`, `.segmented`, `.tabBar` | How the values are offered: a menu, segments, radio buttons or a bar of tabs. Another value makes the picker anew - each is another control. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 
@@ -284,8 +284,8 @@ How far each platform takes them:
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>iconSides</code></td><td>property</td><td><code>[IconSide]</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td></tr>
 <tr><td colspan="9">AppKit: Over a field's words and under them: AppKit's pop-up button is one line tall. AppKit's segmented control stands a segment's picture before its words.<br>UIKit: UIKit's segment draws words or a picture, never both. UIKit's tab bar places a tab's picture itself: over its words, and before them where the bar is wide.<br>WinUI 3: WinUI's <code>SelectorBar</code> stands an item's icon before its words.<br>Web: The browser's <code>&lt;select&gt;</code> holds words alone, in its field and in its list.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>kind</code></td><td>property</td><td><code>PickerKind</code></td><td>native</td><td align="center">❌</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: what the case waited for never came<br>UIKit: UIKit has no radio buttons: <code>.radio</code> is a column of its buttons, each marked by a filled or an empty circle.<br>Android Views: Android has no segmented control: <code>.segmented</code> is a radio group in a row, one above another where the row does not fit.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>kind</code></td><td>property</td><td><code>PickerKind</code></td><td>native</td><td align="center">✅</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">UIKit: UIKit has no radio buttons: <code>.radio</code> is a column of its buttons, each marked by a filled or an empty circle.<br>Android Views: Android has no segmented control: <code>.segmented</code> is a radio group in a row, one above another where the row does not fit.</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
@@ -510,10 +510,10 @@ What one value chosen out of a list holds and reports: a picker's, and a picker'
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>icons</code></td><td>property</td><td><code>[ImageSource?]</code></td><td>adaptive</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: choose on Picker: the host's action called, not the pop-up's<br>UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action<br>Web: The browser's <code>&lt;select&gt;</code> holds words alone, in its field and in its list.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>optionNumbers</code></td><td>property</td><td><code>[Int]</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: choose on Picker: the host's action called, not the pop-up's<br>UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>options</code></td><td>property</td><td><code>[String]</code></td><td>structure</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">UIKit: only through the host's own: read options of Picker: the options the host wrote, not the menu's</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>optionsVersion</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">❌</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: what the case waited for never came<br>UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>selectedIndex</code></td><td>property</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">UIKit: only through the host's own: choose on Picker: the host's choice called, not the menu's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onSelectionChanged</code> (<code>selectedIndexChanged</code>)</td><td>event</td><td><code>Int</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>

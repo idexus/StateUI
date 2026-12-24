@@ -12,7 +12,7 @@ Text("A paragraph long enough to wrap onto several lines, read more easily with 
 ## Room between lines
 
 The number is a multiple of the font's own line, not points: `1.4` suits a page of reading, and `.lineHeight(20)`
-sets each line twenty lines apart. Unsaid, the font's own height stands.
+sets each line twenty lines apart. Unsaid, the font's own height is used.
 
 ```swift
 @State var height = 1.4
@@ -36,8 +36,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/LineHeightElementContract
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `lineHeight` | `.lineHeight(_:)` | `Double` | The height of one line, as a multiple of the font's own. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

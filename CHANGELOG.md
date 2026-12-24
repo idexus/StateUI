@@ -1556,8 +1556,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   nowhere.
   [Toolbars](docs/interface/toolbars-and-menus.md#toolbars)
 - **A choice made for one value never lands on another.** On Android a calendar or a clock left open as its picker came to
-  show another state's day, or another model's, closes; on an iPhone and an iPad a row of a picker's menu opened before its
-  options changed, or before it was disabled, chooses nothing. Two values of one name that change places are told apart - a
+  show another state's day, or another model's, closes. A row of an open menu chooses the value it was shown for, wherever
+  that stands once the options change, and nothing when it is gone or the picker was disabled. Two values of one name that change places are told apart - a
   picker's menu on a Mac showed the second of them alone - and a picker, tabs, a list and a menu's setting still showing one model never write a choice into the model that replaced it.
 - **A picker of days shows its state's day as its range moves.** Narrowed below the day and widened again, the range left
   the picker at its old end while the state held another day. On Android a calendar open as its range moves closes, where
@@ -1567,7 +1567,14 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **Tabs can always be reached on Linux.** Tabs in a tab show both rows, and a page saying `.showsNavigationBar(false)`
   keeps the tabs and the bar at its foot.
 - **A sheet follows its page's size.** One as large as its page kept its height as the page grew or shrank with nothing on
-  its bars changing: on a Mac, an iPad, Linux and a wide Android screen it stands as large as the page asks now.
+  its bars changing: on a Mac, an iPad, Linux and a wide Android screen it stands as large as the page asks now, a row that
+  faded out included.
+- **A setting on a bar shows what its state holds.** On a Mac at a page's foot, and on Linux and Windows, a `Toggle` on a
+  bar stood turned over after `.onToggled` took the turn back, or its state refused it.
+- **A list leaving in the middle of a glide stays where it is seen on Windows.** While the application was busy it jumped
+  back.
+- **In a browser a day typed past the limit chooses nothing** where the field stands at the limit already: the day its
+  state holds comes back as the limit lifts.
 - **An action no bar shows takes no shortcut.** One declared for the top bar of a sheet with no stack still ran by its key.
 - **On Android a scroll to an item follows it through a sort.** An item asked for far off and moved by the application
   before the list was laid out was never reached, and the call waited.
@@ -2170,6 +2177,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   went under the bar where it rose in the moment after the scroll.
 
 ### Tooling
+
+- **A test window places a grid and a wrapping stack.** Given a `TestLayout`, `frame()` answers for a grid's cell and for a
+  card on the second line as on a platform. [Test a measured page](docs/interface/testing.md#test-a-measured-page)
+
+- An application's Android head compiles the Java in its own `Java/` folder.
 
 - **The handbook is for whoever writes an application, a person or a coding agent.** Every page opens with *what you
   want* and *what to write*, names the likely mistake and what it looks like, and says a thing once: a control's page has

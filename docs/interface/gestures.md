@@ -11,11 +11,11 @@ one place to another. Choose by what should move:
 | a view that gives under the finger, or is dragged and thrown away | [`.interaction(.press(…))`, `.drag(…)`](#the-hand-on-a-view-itself) |
 | a gesture worked out by arithmetic of your own | [`.onPanUpdated`, `.onPinchUpdated`, `.onRotationUpdated`](#pan-pinch-and-rotation) |
 | a mouse passing over | [`.onPointerEntered`, `.onPointerMoved`](#pointer) |
-| words or files dragged in from outside, or out | [Drag and drop](#drag-and-drop) |
+| words dragged out, words or files dragged in | [Drag and drop](#drag-and-drop) |
 | cards moved within one surface | [a value dragged within the application](#a-value-dragged-within-the-application) |
 
 For an action with a name write a [Button](../controls/Button.md): the keyboard
-and a screen reader reach it by themselves. A gesture stands on any view, a
+and a screen reader reach it by themselves. A gesture goes on any view, a
 stack used as one row included.
 
 ## Tap and swipe
@@ -37,7 +37,7 @@ HStack {
 ```
 
 A single tap is pressed as a button is, on every platform: the view is
-pressed while the finger or the pointer stands over it - out as it leaves, in
+pressed while the finger or the pointer is over it - out as it leaves, in
 again as it comes back - and taps where it lets go over the view; let go
 away, or taken by a scroll around it or the view's own drag, it taps nothing.
 A style shows the press with `.controlState(.pressed)`:
@@ -52,10 +52,10 @@ platform's own run of taps. A swipe handler receives the one dominant
 `ScreenDirection`; the `ScreenDirections` on the modifier say which directions
 are recognized.
 
-A view hears taps of one count: `.onTapped` and `.onTapped(count: 2)` on the
-same view leave the last one, and the log says so. Put the other on a view
-inside or around it. A view also has one swipe threshold, one long-press time
-and one `.interaction(_:)`, where several stand together in
+A view hears taps of one count: with `.onTapped` and `.onTapped(count: 2)` on the
+same view both handlers run at the last count written, and the log says so. Put the
+other on a view inside or around it. A view also has one swipe threshold, one long-press time
+and one `.interaction(_:)`, where several go together in
 `.simultaneous(_:)`.
 
 A view that answers a tap is a button to assistive technology. The platform's
@@ -96,7 +96,7 @@ long press. The control dictionary says it member by member.
 
 ## Pan, pinch and rotation
 
-A continuous gesture reports where it stands since it began: `PanUpdate` its
+A continuous gesture reports where it is since it began: `PanUpdate` its
 phase and how far it has gone (`total`), `PinchUpdate.scale` how far the fingers have
 spread, and `RotationUpdate.angle` how far they have turned, in degrees
 clockwise. A handler keeps what it held when the gesture began and applies
@@ -128,6 +128,10 @@ Rectangle()
         angle = turned + update.angle
     }
 ```
+
+A pan of two fingers is `.onPanUpdated(touchCount: 2)`. A view asks for one count:
+with two of them the last wins, and the log says so. A platform that cannot tell
+the count does not hear it.
 
 A view drawn away from where it was laid out - moved, turned or sized - takes
 input where it is drawn, on every host: a tap on a turned card's corner is
@@ -176,13 +180,23 @@ struct Panel: View {
 }
 ```
 
+**A drawer** is the same with two stops, `.range(0...240)` and `.snaps(.endpoints)`.
+Leave a strip or a handle in sight while it is closed: a view wholly outside the
+window cannot be taken hold of. While the hand moves, the state holds the stop the
+drawer would rest at, not where it is. A shade that darkens with it on the same
+frame samples it with [an
+engine](../concepts/motion-and-channels.md#an-engine-that-samples), reading the
+sample's `value`, and shows its own state under `.motionLaw(.none, for: $shade)`.
+
 An `Interaction` names the number and the gesture - for a state of several
 numbers the number is its field (`.value($table.zoom, gesture: .magnification)`);
 `.range(_:)` says how far the hand may take it - less and less
 past an end - `.snaps(_:)` where it may rest, the ends of its range among
 them, and `.release(_:)` how it goes on let go: thrown on to the snap nearest
-where the throw would end (`.projected(_:)`), onto the nearest
-(`.nearest(_:)`), or left where the hand left it (`.stay`). A value grows as
+where the throw would end (`.projected(_:)`, and unsaid
+`.projected(.glide(longest: .milliseconds(800)))`), onto the nearest to where it was
+let go (`.nearest(_:)`), or at once onto the nearest place it may rest at, which
+without a range and snaps is where the hand left it (`.stay`). A value grows as
 the hand moves right or down, a point a point unless the gesture's `unit:` says
 otherwise. Two fingers move a value by `.magnification` or
 `.rotation(degreesPerUnit:)`, and several values moved at once are
@@ -204,7 +218,7 @@ is on it, and where its layout puts it again once the hand is gone.
 
 A press is watched, not taken - a tap, a scroll and a drag go on as they
 would. `.press(values:_:)` hands its effect a `PressUpdate` on every frame
-the press moved - where it stands in the view (`at`), where about the
+the press moved - where it is in the view (`at`), where about the
 view's middle from -1 to 1 (`normalizedLocation`), how far it has gone
 (`total`) and how fast (`velocity`) - and draws the view by the
 `PresentationOffset` the effect answers: moved, turned and scaled about its
@@ -247,13 +261,13 @@ when it lifts. A view that is a body of its layout -
 of its place: it lags behind the finger and springs back.
 
 `.drag(_:begins:)` gives the view to the hand: it stays under the hand along
-its `Orientations` - `.horizontal`, `.vertical` or `.all` - over what stands
+its `Orientations` - `.horizontal`, `.vertical` or `.all` - over what is
 beside it, and goes back to its place let go: as a body where it is one
 (`.layoutBody(_:)`, or its layout's `.layoutBodies(_:)`), at once where it
 is none. `begins:` is a `DragStart`:
 `.immediately` as soon as the press moves; `.longPress` once it has stood
 still a long press's time; `.directional` once its first move goes the
-drag's one axis - a first move across is left to whatever stands behind the
+drag's one axis - a first move across is left to whatever is behind the
 view, a scroller or a layout the hand moves. Once the drag has begun, the
 press is the drag's: let go - moved or not - the view taps nothing, so a card
 lifted by a long press and put down where it stood is not opened.
@@ -303,7 +317,7 @@ struct Reminders: View {
 }
 ```
 
-A press, a drag and values stand together in one
+A press, a drag and values go together in one
 `Interaction.simultaneous(_:)`. In a [custom `Layout`](custom-layout.md),
 `.onItemDragUpdated` reports a drag of an individual view and
 `.onItemDismissed` reports an item thrown out of the layout.
@@ -382,19 +396,19 @@ struct Item {
 let item = Item(id: "note-1", title: "Shopping")
 @State private var dragging: String? = nil
 @State private var highlighted = false
-func receive(_ text: String) {}
+@State private var received = ""
 
 Text(item.title)
     .dragText(item.id)
     .onDragEnded { dragging = nil }
 
-ZStack { Text("Drop here") }
+ZStack { Text(received.isEmpty ? "Drop here" : "Received \(received)") }
     .onDragEntered { highlighted = true }
     .onDragExited { highlighted = false }
     .onDropped { text in
         // A drop is no exit: the highlight goes here too.
         highlighted = false
-        receive(text)
+        received = text
     }
 ```
 
@@ -482,12 +496,10 @@ private func move(_ action: Move) {
 }
 ```
 
-The sample finds the label under the drag by `frameKey(_:)`, a name for a
-view's place. The nearest `.onFramesChanged(for:)` around the views hands on a
-`FrameSet` of every key of that type, in its own coordinates: `frames[key]` is
-a view's rectangle, `visible(_:)` the part in sight, `contains(_:in:)` whether
-a point falls in it. A key that is absent, or written on two views, is no
-target.
+The sample finds the label under the drag by `frameKey(_:)` and
+`.onFramesChanged(for:)`: [several views' frames
+together](frame-readings.md#several-views-together). A key that is absent, or
+written on two views, is no target.
 
 ### Files from the system
 

@@ -62,7 +62,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/ShapeContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `geometryTransform` | `.geometryTransform(_:)` | `ViewTransform` | A transform of the shape's drawing, which moves nothing around it. |
 | `stroke` | `.stroke(_:)` | `Brush` | What the outline is painted with. |
@@ -71,4 +71,4 @@ How each of them realizes these members is on its own page.
 | `lineCap` | `.lineCap(_:)` | `LineCap`: `.flat`, `.round`, `.square` | How the ends of an open outline are drawn. |
 | `lineWidth` | `.lineWidth(_:)` | `Double` | How thick the outline is. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

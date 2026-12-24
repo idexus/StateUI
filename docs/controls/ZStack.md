@@ -16,7 +16,7 @@ ZStack {
 
 ## One over another
 
-Each child stands in the whole room by its own alignment; a later one lies over an earlier one:
+Each child is placed in the whole room by its own alignment; a later one lies over an earlier one:
 
 ```swift
 @State var unread = 3
@@ -116,13 +116,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/ZStackContract.
 
 ## ZStack's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `localDropScope` | `.onLocalDropUpdated(in:_:)` | `Int` | The number of the private drag area this surface takes values from. |
 | `localDropUpdated` | `.onLocalDropUpdated` | `(GesturePhase, Point, LayoutDirection)` | A drag of the area's own value changed, in surface coordinates and its resolved reading direction. |
 | `localDropRefused` |  | `Bool` | Whether what the surface proposes refuses the value at the point it is dragged to now: a host shows its native refusal there. Absent, the surface takes it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

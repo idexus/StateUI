@@ -54,8 +54,8 @@ VStack {
 
 ## Where a child stands
 
-Along the axis children stand one after another; a [Spacer](Spacer.md) takes what is left. Across it each fills the
-stack, unless it says where to stand:
+Along the axis children follow one another; a [Spacer](Spacer.md) takes what is left. Across it each fills the
+stack, unless it says its place:
 
 ```swift
 VStack {
@@ -184,11 +184,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/StackContract.s
 
 ## Stack's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `orientation` | in the initializer | `Orientation`: `.horizontal`, `.vertical` | The axis along which consecutive children are placed. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

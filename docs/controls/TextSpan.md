@@ -15,7 +15,7 @@ Text {
 
 ## A run
 
-A span is one run of a [Text](Text.md) with a look of its own. It is no view: it stands in a text's closure and nowhere
+A span is one run of a [Text](Text.md) with a look of its own. It is no view: it is in a text's closure and nowhere
 else, and takes a font, a color, a ground, `letterSpacing` and `textDecorations`.
 
 ```swift
@@ -26,7 +26,7 @@ Text {
 }
 ```
 
-What the text says applies to every run, and a run's own word stands over it:
+What the text says applies to every run, and a run's own word wins over it:
 
 ```swift
 Text {

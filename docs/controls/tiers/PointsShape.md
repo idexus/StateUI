@@ -12,7 +12,7 @@ Polygon([Point(x: 20, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 15), Point(x: 4
 
 ## An outline that crosses itself
 
-The points stand in the initializer. Where the lines between them cross, `.fillRule` says what is inside:
+The points go into the initializer. Where the lines between them cross, `.fillRule` says what is inside:
 
 ```swift
 let star = [
@@ -40,9 +40,9 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PointsShapeContract.swift
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `points` | in the initializer | `[Point]` | The points, in order. |
 | `fillRule` | `.fillRule(_:)` | `FillRule`: `.evenOdd`, `.nonzero` | Which parts of a self-crossing outline count as inside it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

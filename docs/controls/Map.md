@@ -54,7 +54,7 @@ VStack {
 }
 ```
 
-Give each marker an `.id`, so that one added before it leaves the others where they stand.
+Give each marker an `.id`, so that one added before it leaves the others where they are.
 `.onLocationClicked { place in … }` hears a tap on the map itself.
 
 ## Moving it
@@ -93,7 +93,7 @@ Without the words nobody is asked, and the position is never drawn.
 
 - macOS, iOS and iPadOS have a map of their own. Android, Windows, Linux and the Web have none: the application
   registers the one it chooses with the host, with the provider and the key that map needs. Until it does the map's name
-  stands in red.
+  is in red.
 
 ## On each host
 
@@ -135,7 +135,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapContract.sw
 
 ## Map's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `isScrollEnabled` | `.isScrollEnabled(_:)` | `Bool` | Whether a drag pans it. |
 | `showsTraffic` | `.showsTraffic(_:)` | `Bool` | Whether the roads are colored by traffic. |
@@ -146,7 +146,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapContract.sw
 | `showsUserLocation` | `.showsUserLocation(_:)` | `Bool` | Whether the user's own position is drawn on it. |
 | `imagery` | `.imagery(_:)` | `MapImagery`: `.hybrid`, `.satellite`, `.standard` | How the world is drawn - streets, photography from above, or both. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

@@ -22,7 +22,7 @@ struct MainPage: View {
 
 ## The look of a bar
 
-What stands on a bar, each page says ([Toolbar](../Toolbar.md)). How the bar looks is said once, on what holds the
+What goes on a bar, each page says ([Toolbar](../Toolbar.md)). How the bar looks is said once, on what holds the
 pages - a stack, tabs, a sidebar view - so it is the same on all of them:
 
 ```swift
@@ -55,7 +55,7 @@ struct Shop: View {
 | `.barGroupSpacing` | the room between groups of buttons | the platform's |
 
 Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next
-look. A color of yours stands in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
+look. A color of yours stays the same in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
 give both a dark half.
 
 Written on a page's content it does not compile: a page has no bar's look of its own. The nearest arrangement around
@@ -67,7 +67,7 @@ the page that says a value gives it ([the bar's look](../../interface/toolbars-a
 | Modifier | Is followed |
 | --- | --- |
 | `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
-| `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions stand dark or light by it |
+| `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
 | `.barButtonStyle` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
 | `.barGroupSpacing` | on the Web |
 
@@ -79,11 +79,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/BarElementContract.swift`
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `barBackground` | `.barBackground(_:)` | `Material` | What the bar is made of - a color, a gradient, a blur or glass; unwritten, the platform's own material. |
 | `barForegroundColor` | `.barForegroundColor(_:)` | `Color` | The color of what stands on the bar: the title and the native affordances. |
 | `barButtonStyle` | `.barButtonStyle(_:)` | `BarButtonStyle`: `.automatic`, `.glass`, `.plain`, `.rounded` | How the bar's buttons stand, where the host draws them itself. |
 | `barGroupSpacing` | `.barGroupSpacing(_:)` | `Double` | The room between the bar's groups and its own buttons, where the host draws the bar itself. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

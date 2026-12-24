@@ -34,7 +34,7 @@ HStack {
 ## Its width
 
 A field in a row is at least as wide as twenty digits, and as its placeholder, in its own font. A `.width`, a
-`.fill` column of a [Grid](../Grid.md) or a room given by the layout stands instead.
+`.fill` column of a [Grid](../Grid.md) or a room given by the layout takes their place.
 
 ## Where platforms differ
 
@@ -54,8 +54,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextFieldElementContract.
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `showsClearButton` | `.showsClearButton(_:)` | `Bool` | Whether the field shows the native button that empties it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

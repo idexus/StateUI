@@ -116,8 +116,9 @@ struct SizeField: View {
 }
 ```
 
-The whole of it is Swift in your application's process, down to the platform's
-calls, so there is no bridge to cross and nothing is turned into text on the way.
+Your application and StateUI are Swift in one process, and the platform's own
+controls are called from there: no second runtime, and nothing turned into text on
+the way.
 
 *It costs* one look for all platforms: styles dress a control as far as the
 platform allows, and an identical figure is a shape or a
@@ -125,7 +126,7 @@ platform allows, and an identical figure is a shape or a
 
 ## A state is read, or handed over
 
-Every property takes a value or a state, in one modifier, and the difference is
+Most properties take a value or a state, in one modifier, and the difference is
 the most useful thing to know about speed:
 
 ```swift
@@ -150,7 +151,7 @@ struct Player: View {
 | `Text(name)` - you read it | the body that read it is built again, compared, and the difference reaches the screen |
 | `Text($name)` - you hand it over | the platform's control is given the new value; no body is built |
 
-Reading is right for anything that changes what stands on the page: an `if`, a
+Reading is right for anything that changes what is on the page: an `if`, a
 list, words worked out from several states. Handing over is right for what
 follows a finger or a clock. Both may be used for one state, as above.
 
@@ -181,7 +182,7 @@ struct Panel: View {
 
 So your logic never meets a number halfway, a test does not wait for an animation,
 and a user who asks for less motion gets the same application without it. Where the
-value stands now, how fast it moves and when it arrives belong to the state's
+value is now, how fast it moves and when it arrives belong to the state's
 channel, `$width.motionChannel`, for the few places that need to know.
 
 *It costs* one idea to learn. More:
@@ -224,7 +225,7 @@ The worst mistake is one that compiles, passes its tests and does nothing. Where
 type can tell it, the code does not compile: a style of another control, a write to
 a value only the platform reports, an awaiting handler that does not say what a
 second press does. Public API takes `some View`, so the compiler always knows what
-stands where.
+is where.
 
 What only running can tell, the library says once in the log, naming what and
 where, and goes on with what it can use: a list with no room to stand in, a repeated
@@ -258,9 +259,16 @@ struct Search: View {
 }
 ```
 
-A run that a newer one replaced, or whose view has gone, changes nothing from then
-on: its writes are refused, so an old answer never covers a new one and a page
-already left never navigates.
+A run that a newer one replaced under `.cancelPrevious`, or whose view has left the
+page, is over: StateUI refuses what it still writes to a state or asks of the
+platform, and cancels the request it waits for. So a slow old answer never covers a
+new one.
+
+Two things stay yours. A page under a sheet or another page has not left, and
+another button is another run: where an answer may no longer belong - after a reset,
+for another document - [compare what you started
+with](../authoring/retry-page.md). And nothing takes back what a server has
+already done.
 
 State lives on the UI thread, with no locks: between two `await`s nothing
 else touches it, and what you wrote is what you read next. Another thread hands
@@ -276,9 +284,9 @@ its value over with `$x.post(…)`.
 - **A test uses the application as its user does,** pressing a button by its words
   and reading what shows, with no simulator and no window:
   [Testing](../interface/testing.md).
-- **A platform's support is proven, not promised.** One suite of cases runs on every
-  platform, and its verdicts are the marks you read in the
-  [platform contract](../platform-contract.md).
+- **A platform's support is measured, not promised.** One suite of cases runs on
+  every platform, and what each case found - that a thing works, works in part or is
+  missing - is the mark you read in the [platform contract](../platform-contract.md).
 
 This is also what lets a person and an AI build together: whatever either of them
 writes is checked in the same way, and nothing has to be taken on trust. StateUI
@@ -300,10 +308,10 @@ Each of these was weighed and left out on purpose.
 | a ready workspace, a docking window | it is an application's own view, built of smaller blocks | [Studio](../../apps/Studio) shows how |
 | timers and run loops | nothing turns them on every platform | `Task.sleep`, `Ticker` |
 
-## Changing the library
+## What it means for you
 
-These decisions bind whoever changes StateUI as well. The rules that follow from
-them for its public API, with the shapes that were rejected, are in
-[The rules of the public API](../internals/api-rules.md); a proposal to change one
-starts as an issue that answers the reason given there
-([Contributing](../../CONTRIBUTING.md)).
+Say what the page is for each value of its states, and hand a state over where
+something follows it. Let the compiler and the log correct you, write the test for
+the one slip you fear, and look at the page on each platform you ship. The rest of
+the handbook is the detail of these five sentences:
+[State and reactivity](state-and-reactivity.md) is the one to read next.

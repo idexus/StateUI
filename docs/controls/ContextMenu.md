@@ -52,7 +52,6 @@ struct Inbox: View {
                     Button("Archive") { messages.removeAll { $0 == sender } }
                 }
         }
-        .onItemActivated { _ in }
     }
 }
 ```

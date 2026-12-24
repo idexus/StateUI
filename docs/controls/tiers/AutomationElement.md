@@ -32,7 +32,7 @@ struct Counter: View {
 ```
 
 A test then writes `window.element("counter.add")` ([finding a view](../../interface/testing.md#finding-a-view)).
-One name stands on one element of a window: a test that finds two fails and names it. In a list give each row its
+A name belongs to one element of a window: a test that finds two fails and names it. In a list give each row its
 own, `"mail.\(message.id)"`.
 
 It is not `.id`, which says which view goes on when the views around it change
@@ -54,8 +54,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/AutomationElementContract
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `accessibilityIdentifier` | `.accessibilityIdentifier(_:)` | `String` | A stable name automation finds the element by. Nothing shows it and no screen reader says it. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

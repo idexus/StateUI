@@ -64,11 +64,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/StackElementContract.swift
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `lineAlignment` | `.lineAlignment(_:)` | `TextAlignment`: `.center`, `.end`, `.start` | The alignment of each wrapped line along the stack's axis. |
 | `lineSpacing` | `.lineSpacing(_:)` | `Double` | The gap between wrapped lines when supplied explicitly. |
 | `spacing` | `.spacing(_:)` | `Double` | The space between adjacent children, also used between lines unless overridden. |
 | `wraps` | `.wraps(_:)` | `Bool` | Whether children continue on another line when the offered length runs out. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

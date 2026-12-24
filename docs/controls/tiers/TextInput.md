@@ -140,7 +140,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Tiers/TextInputContract.swift`.
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `inputPurpose` | `.inputPurpose(_:)` | `InputPurpose`: `.automatic`, `.chat`, `.email`, `.newPassword`, `.numeric`, `.oneTimeCode`, `.plain`, `.telephone`, `.text`, `.url`, `.username` | What the text is for, which picks the on-screen keyboard. |
 | `isReadOnly` | `.isReadOnly(_:)` | `Bool` | Whether the text can be selected and copied but not changed. |
@@ -152,4 +152,4 @@ How each of them realizes these members is on its own page.
 | `selectionChanged` | `.onSelectionChanged` | `TextSelection` | The user moved the selection, with the one the field holds. |
 | `textChanged` | `.onTextChanged` | `String` | The user changed the text, with the text the field holds. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

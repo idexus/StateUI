@@ -28,13 +28,14 @@ write false when what is shown is fresh.
 struct Inbox: View {
     @State private var mail = ["Welcome"]
     @State private var refreshing = false
+    @State private var fetching = Gate(.ignoreWhileRunning)
 
     var body: some View {
         ItemsView(mail) { Text($0).padding(12) }
             .isRefreshing($refreshing)
-            .onRefreshRequested(policy: .ignoreWhileRunning, refresh)
+            .onRefreshRequested(policy: .through(fetching), refresh)
             .toolbar {
-                Button("Refresh", policy: .ignoreWhileRunning, action: refresh)
+                Button("Refresh", policy: .through(fetching), action: refresh)
             }
     }
 
@@ -49,6 +50,8 @@ struct Inbox: View {
 
 - Without `.isRefreshing` the spinner goes at once, before the work is done. Without the write of false it never
   goes: `defer` writes it on every way out, an error's too.
+- The pull and the button pass through one [`Gate`](../../interface/concurrency.md#one-gate-for-several). With a
+  policy each, both could fetch at once, and the first to end would take the other's spinner away.
 - Writing true yourself shows a refresh you began and runs no handler, so the button above calls the work itself.
 - `.isRefreshEnabled(false)` withholds the pull while there is nothing to refresh.
 - An empty list keeps its pull, over its `.emptyView` too.
@@ -66,10 +69,10 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/RefreshElementContract.sw
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `isRefreshEnabled` | `.isRefreshEnabled(_:)` | `Bool` | Whether the user can pull to refresh. |
 | `isRefreshing` | `.isRefreshing(_:)` | `Bool` | Whether the refresh is under way - its spinner showing: the user's pull sets it, and the application ends it. |
 | `refreshRequested` | `.onRefreshRequested` |  | The user pulled to refresh. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

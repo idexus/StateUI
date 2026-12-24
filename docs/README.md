@@ -25,7 +25,7 @@ The first two are worth reading whole. The others can wait until you need them.
 | how a change travels, a movement you start, await and stop | [Motion and channels](concepts/motion-and-channels.md) |
 | an object for a whole branch of views; the device, the window, the language | [Environment](concepts/environment.md) |
 | a day, an hour, a moment, a time zone; which module to import | [Dates and time](concepts/dates-and-time.md) |
-| words in several languages, plurals, formats | [Localization](concepts/localization.md) |
+| words in several languages, plurals, formats | [Localization](concepts/localization.md), and [an application in two languages, whole](concepts/localized-application.md) |
 
 ## Building an interface
 

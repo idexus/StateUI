@@ -106,13 +106,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/TimePickerCont
 
 ## TimePicker's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `format` | `.format(_:)` | `TimeFormat`: `.medium`, `.short` | How much of the time is written out. |
 | `time` | in the initializer | `LocalTime` | The time the field shows, on a 24-hour clock. |
 | `timeChanged` | `.onTimeChanged` | `LocalTime` | A time was chosen. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

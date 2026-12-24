@@ -13,7 +13,7 @@ ScrollView {
 
 ## Under the bars
 
-Things stand over a page: a phone's clock and notch, the page's bars, the keyboard, an [inset](../SafeAreaInset.md)
+Some things lie over a page: a phone's clock and notch, the page's bars, the keyboard, an [inset](../SafeAreaInset.md)
 of yours. A page's content keeps clear of them by itself. `.ignoresSafeArea(_:)` names the edges where it runs under
 them:
 
@@ -21,7 +21,7 @@ them:
 | --- | --- |
 | nothing, or `[]` | keeps clear on every side |
 | `.all` | goes from edge to edge |
-| `.top`, `[.start, .top]` | runs under what stands on those sides |
+| `.top`, `[.start, .top]` | runs under what is on those sides |
 | `.vertical`, `.horizontal` | runs under both of them |
 
 A list or a scroller is the ordinary case. Its rows pass under the bars as they move, and its first and last still
@@ -44,7 +44,7 @@ struct Messages: View {
 
 For one color behind the whole page write no edge at all: `.pageBackground(.steelBlue)` is under the bars already,
 and the words stay where they were ([Page](../Page.md)). A colored header up to the top edge, and the order in which
-bars and insets stand, is [a page's safe area](../../interface/layout.md#a-pages-safe-area).
+bars and insets are, is [a page's safe area](../../interface/layout.md#a-pages-safe-area).
 
 ## What goes wrong
 
@@ -54,7 +54,7 @@ bars and insets stand, is [a page's safe area](../../interface/layout.md#a-pages
 - Words gone under the clock are a layout with `.all` and no padding.
 - A gap between the rows and the bar is a scroller that does not say `.ignoresSafeArea`.
 
-How rows look as they pass under a bar is a [ScrollEdge](../ScrollEdge.md). On a desktop little stands over a page,
+How rows look as they pass under a bar is a [ScrollEdge](../ScrollEdge.md). On a desktop little is over a page,
 so try it on a phone. From a state, `.ignoresSafeArea($edges)`, it changes with no view built again.
 
 ## Its members
@@ -65,8 +65,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/SafeAreaElementContract.s
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `ignoresSafeArea` | `.ignoresSafeArea(_:)` | `SafeAreaEdges` | The edges the element runs under what stands over its page on. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

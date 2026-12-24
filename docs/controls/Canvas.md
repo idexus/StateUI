@@ -47,10 +47,10 @@ struct Bars: View {
 | Commands | Draw |
 | --- | --- |
 | `fillRectangle`, `fillRoundedRectangle`, `fillEllipse`, `fillArc`, `fillPath` | a figure in the fill's color |
-| `strokeLine`, `strokeRectangle`, `strokeEllipse`, `strokeArc`, `strokePath` | an outline |
+| `strokeLine`, `strokeRectangle`, `strokeRoundedRectangle`, `strokeEllipse`, `strokeArc`, `strokePath` | an outline |
 | `text(_:x:y:width:height:…)` | words in a box |
 | `fillColor`, `strokeColor`, `textColor`, `lineWidth`, `fontSize`, `opacity` | how what comes after is drawn |
-| `translate`, `rotate`, `scale` | where what comes after stands |
+| `translate`, `rotate`, `scale`, `scaleX`, `scaleY` | where what comes after is, and how large |
 | `saveGraphics`, `restoreGraphics` | the bounds of such a change |
 
 ```swift
@@ -69,7 +69,7 @@ Canvas {
 }
 .width(100)
 .height(100)
-.accessibilityLabel("70 % done")
+.accessibilityLabel("\(Int(share * 100)) % done")
 ```
 
 Angles are in degrees from the right, growing clockwise: -90 is the top, 90 the bottom.
@@ -91,8 +91,14 @@ Canvas {
 .onPointerPressed { point in trail.append(point) }
 ```
 
-A drawing is a picture: nothing in it is focused, read by a screen reader or animated by itself. Give it an
-`.accessibilityLabel`, use controls for what the user operates, and [shapes](Rectangle.md) for what should travel.
+A drawing is one picture: nothing in it is focused, read by a screen reader or animated by itself. Give it an
+`.accessibilityLabel` that says its value now, use controls for what the user operates, and
+[shapes](Rectangle.md) for what should travel.
+
+**A canvas has no keyboard.** It takes neither the focus nor `.onKeyPressed`. For a chart worked by keys keep the
+selected bar in a state, draw by it, and put a control beside it that moves it, a `Stepper` or two buttons with a
+`.keyboardShortcut`. A drawing that must have the arrows while it is focused is [a native control of your
+own](../interface/extending.md).
 
 ## On each host
 
@@ -130,11 +136,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/CanvasContract.s
 
 ## Canvas's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `drawing` | in the initializer | `[DrawCommand]` | What the canvas draws: its instructions, in order. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

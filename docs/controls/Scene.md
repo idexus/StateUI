@@ -37,7 +37,7 @@ extension WindowKind where Value == Int {
 }
 
 final class Notebook {
-    @State var titles = ["Groceries", "Trip"]
+    @State var titles = [10: "Groceries", 20: "Trip"]
 }
 
 struct NotesScene: Scene {
@@ -59,8 +59,8 @@ struct NoteList: View {
 
     var body: some View {
         VStack {
-            ForEach(0..<notebook.titles.count) { number in
-                Button(notebook.titles[number], policy: .ignoreWhileRunning) {
+            ForEach(notebook.titles.keys.sorted()) { number in
+                Button(notebook.titles[number] ?? "", policy: .ignoreWhileRunning) {
                     try await application.openWindow(.note, value: number)
                 }
             }
@@ -73,10 +73,14 @@ struct NoteWindow: View {
     @Environment private var notebook: Notebook
 
     var body: some View {
-        Text(notebook.titles[number]).pageTitle(notebook.titles[number])
+        Text(notebook.titles[number] ?? "This note is gone.")
+            .pageTitle(notebook.titles[number] ?? "")
     }
 }
 ```
+
+A window comes back at the next launch by its value, so the value names the note itself, 10 or 20, and never its place
+in a list ([restoration](../interface/application-and-sessions.md#restoration)).
 
 | Written | Makes |
 | --- | --- |
@@ -138,11 +142,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/SceneContract
 
 ## Scene's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `windowClosed` |  | `String` | The user closed one of the scene's windows, which the key names. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

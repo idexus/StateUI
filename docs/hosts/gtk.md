@@ -13,7 +13,8 @@ which `stateui new` makes.
 | build a folder for release | `stateui package --project apps/Notes --host gtk` |
 | do it from a Mac | add `--device Ubuntu`, a guest's name ([Every host from one Mac](every-host-from-a-mac.md)) |
 
-The other commands are [the same on every host](README.md#the-commands-on-every-host).
+In the application's own folder leave `--project` out. The other commands are [the
+same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -60,7 +61,7 @@ GTKHost.run()
 `register` names the application to the host; `run` hands GTK the thread and
 never returns: the process ends when the last window closes.
 
-What the application adds to the host stands between the two. The Gallery's
+What the application adds to the host goes between the two. The Gallery's
 head registers its own [controls, acts and
 events](#controls-acts-and-events-registered-in-swift) and the web view:
 
@@ -86,20 +87,28 @@ GTKHost.run()
 
 ### A web view
 
-GTK ships no web engine, so the web view is a package apart, a backend. An
-application that shows one adds it to the head's `Platforms/GTK/Package.swift`
-and calls `GTKWebViewBackend.register()` before `run`; the paths are the
-Gallery's:
+GTK ships no web engine, so the web view is a package apart, a
+backend. An application that shows one adds three things to its head:
 
-```swift quote
-.package(name: "StateUIWebViewGTK", path: "../../../../lib/Backends/WebView.GTK"),
-```
+1. in `Platforms/GTK/Package.swift`, the package among `dependencies`. Its path
+   is the one the manifest has for `StateUIRoot`, with
+   `/lib/Backends/WebView.GTK` after it; for the folders of
+   [Getting started](../getting-started.md):
 
-```swift quote
-.product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK"), "CGalleryOpenGL",
-```
+   ```swift quote
+   .package(name: "StateUIWebViewGTK", path: "../../../../StateUI/lib/Backends/WebView.GTK"),
+   ```
 
-Without it the web view's name stands in red.
+2. in the same file, its product among the executable target's dependencies:
+
+   ```swift quote
+   .product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK"),
+   ```
+
+3. in `main.swift`, `import StateUIWebViewGTK`, and
+   `GTKWebViewBackend.register()` before `GTKHost.run()`.
+
+Without it the web view's name is in red.
 
 ## Running
 
@@ -141,7 +150,7 @@ ready** for:
 
 | For | What is left to do |
 | --- | --- |
-| a machine without the libraries | GTK, libadwaita, libsoup and WebKitGTK are the system's, and the Swift runtime is the toolchain's: the machine needs all of them |
+| a machine without the libraries | GTK, libadwaita, libsoup and, for an application with a web view, WebKitGTK are the system's, and the Swift runtime is the toolchain's: the machine needs all of them |
 | a user expecting an installer | the tool makes a folder: no `.deb`, no Flatpak |
 | GNOME's overview | the folder holds no desktop entry and no icon; your package installs them |
 
@@ -152,7 +161,7 @@ one instance: started again, it brings its window forward. It ends with its
 last window.
 
 **The bar and the menus.** Each page has a header bar of its own, which slides
-with it. Tabs stand in a bar beneath it, and a sidebar beside the detail or,
+with it. Tabs are in a bar beneath it, and a sidebar beside the detail or,
 in a narrow window, over it. A page's `.menuBar` is the header bar's main menu
 ([Toolbars and menus](../interface/toolbars-and-menus.md)).
 
@@ -175,7 +184,7 @@ identifier in `stateui.json`. Give the application an identifier of its own
 before you share it: two with one identifier are one application to GNOME.
 Pictures are used as they are, SVG included.
 
-**Swift for this host alone** stands under `#if GTK`.
+**Swift for this host alone** goes under `#if GTK`.
 
 ## Controls, acts, and events registered in Swift
 
@@ -203,7 +212,9 @@ public protocol GTKControl: AnyObject {
   the main actor in it with `MainActor.assumeIsolated`.
 - The host sizes the widget by GTK's own measure.
 
-The Gallery's traffic light - the object, then its registration:
+The Gallery's traffic light, whole: the object, then its registration. The file
+imports `CStateUIGTK`, `StateUI`, `StateUIGTK` and the application's own module,
+`NotesUI` in an application named Notes:
 
 ```swift listing InteropControlSample.GTK.swift
 // Platforms/GTK/Host/TrafficLightWidget.swift
@@ -265,37 +276,74 @@ final class TrafficLightWidget: GTKControl {
         gtk_widget_add_controller(widget, click)
     }
 
-    extension TrafficLightWidget {
-        /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
-        /// reports, and `property` puts the described signal on it. Said once, before the application runs.
-        @MainActor
-        static func register() {
-            StateUIControls.add(TrafficLightContract.self, create: { reports -> TrafficLightWidget in
-                let light = TrafficLightWidget()
-                light.onLampTapped = { index in reports.raise(TrafficLightContract.lampTapped, index) }
-                return light
-            }) { light in
-                // Handed back typed - a TrafficSignal, not its number.
-                light.property(TrafficLightContract.signal) { control, signal in
-                    control.signal = signal ?? .stop
-                }
-                light.declares(TrafficLightContract.lampTapped)
+    isolated deinit {
+        gtk_drawing_area_set_draw_func(UnsafeMutablePointer<GtkDrawingArea>(OpaquePointer(widget)), nil, nil, nil)
+        gtk_widget_remove_controller(widget, click)
+        g_object_unref(widget)
+    }
+
+    /// Where lamp `index` stands in a widget `width` wide.
+    private func lampCenter(_ index: Int, width: Double) -> (x: Double, y: Double) {
+        (width / 2, Self.padding + Self.lampSide / 2 + Double(index) * (Self.lampSide + Self.spacing))
+    }
+
+    /// The housing, the lit lamp at full color and the others dimmed to embers.
+    private func draw(_ cairo: OpaquePointer?, width: Double, height: Double) {
+        let radius = 18.0
+        cairo_new_sub_path(cairo)
+        cairo_arc(cairo, width - radius, radius, radius, -Double.pi / 2, 0)
+        cairo_arc(cairo, width - radius, height - radius, radius, 0, Double.pi / 2)
+        cairo_arc(cairo, radius, height - radius, radius, Double.pi / 2, Double.pi)
+        cairo_arc(cairo, radius, radius, radius, Double.pi, Double.pi * 3 / 2)
+        cairo_close_path(cairo)
+        cairo_set_source_rgb(cairo, 0.102, 0.090, 0.145)
+        cairo_fill(cairo)
+
+        for (index, color) in Self.lampColors.enumerated() {
+            let center = lampCenter(index, width: width)
+            cairo_arc(cairo, center.x, center.y, Self.lampSide / 2, 0, Double.pi * 2)
+            cairo_set_source_rgba(cairo, color.red, color.green, color.blue, Int32(index) == signal.rawValue ? 1 : 0.18)
+            cairo_fill(cairo)
+        }
+    }
+
+    /// Which lamp the click landed on, reported - the state decides what is lit next.
+    private func clicked(x: Double, y: Double) {
+        let width = Double(gtk_widget_get_width(widget))
+        for index in Self.lampColors.indices {
+            let center = lampCenter(index, width: width)
+            if abs(x - center.x) <= Self.lampSide / 2, abs(y - center.y) <= Self.lampSide / 2 {
+                onLampTapped?(index)
+                return
             }
         }
     }
-```
+}
 
-The listing leaves out the drawing, the click and the `deinit`; the whole file
-is `apps/Gallery/Platforms/GTK/Host/TrafficLightWidget.swift`. Its `deinit`
-reads:
+// MARK: - Registration
 
-```swift quote
-isolated deinit {
-    gtk_drawing_area_set_draw_func(UnsafeMutablePointer<GtkDrawingArea>(OpaquePointer(widget)), nil, nil, nil)
-    gtk_widget_remove_controller(widget, click)
-    g_object_unref(widget)
+extension TrafficLightWidget {
+    /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
+    /// reports, and `property` puts the described signal on it. Said once, before the application runs.
+    @MainActor
+    static func register() {
+        StateUIControls.add(TrafficLightContract.self, create: { reports -> TrafficLightWidget in
+            let light = TrafficLightWidget()
+            light.onLampTapped = { index in reports.raise(TrafficLightContract.lampTapped, index) }
+            return light
+        }) { light in
+            // Handed back typed - a TrafficSignal, not its number.
+            light.property(TrafficLightContract.signal) { control, signal in
+                control.signal = signal ?? .stop
+            }
+            light.declares(TrafficLightContract.lampTapped)
+        }
+    }
 }
 ```
+
+Its `deinit` takes back what was handed to C, which would otherwise call a control
+that is gone.
 
 A widget that draws with the GPU is registered the same way: the Gallery's
 `Cube3D` is a `GtkGLArea` turned by its tick callback, which GTK calls only
@@ -303,7 +351,7 @@ while the widget is on screen.
 
 ### Properties taken together
 
-A rating stands within the bar's stars, whichever of the two changed, so the
+A rating stays within the bar's stars, whichever of the two changed, so the
 Gallery's rating bar takes both at once. It also reports the rating the user
 taps:
 

@@ -31,7 +31,7 @@ VStack {
 on a dark page nothing is seen.
 
 From a state, `.textColor($color)`, the color animates to each new value. A platform's icon beside the words takes
-their color; a picture of yours keeps its own. On a button the color stands in place of the one its
+their color; a picture of yours keeps its own. On a button the color replaces the one its
 [role](../../interface/keyboard.md#a-buttons-role) gives.
 
 ## Where platforms differ
@@ -47,8 +47,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextColorElementContract.
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `textColor` | `.textColor(_:)` | `Color` | The color the text is drawn in. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

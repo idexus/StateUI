@@ -342,7 +342,7 @@ struct ControlDictionary {
             "Declared in `lib/StateUI/Core/Sources/\(declared[ObjectIdentifier(tier)] ?? "")`.", "",
             "How each of them realizes these members is on its own page.", "",
         ]
-        body += (try? writtenTable(of: tier)) ?? []
+        body += (try? writtenTable(of: tier, home: "../")) ?? []
 
         return Self.ending(body)
     }
@@ -436,9 +436,11 @@ struct ControlDictionary {
             "members": memberTable(),
             "shared": sharedTable(),
             "acts": actTable(),
-            "vocabulary": vocabulary(),
         ]
     }
+
+    /// Every name the contracts declare, by the block it stands in on the page for whoever changes one.
+    func vocabularyBlocks() -> [String: String] { ["vocabulary": vocabulary()] }
 
     /// A row per element, linked to its page: the layer that realizes it, and
     /// a ✅ for each host whose test proved it makes it.

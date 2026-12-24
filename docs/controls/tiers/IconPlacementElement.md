@@ -16,7 +16,7 @@ Button {
 
 ## Where the picture stands
 
-A button's, a toggle's and a link's [Label](../Label.md) says on which side of the words its picture stands, how far
+A button's, a toggle's and a link's [Label](../Label.md) says on which side of the words its picture is, how far
 from them and how large. A style, [installed](../../interface/styles-and-drawing.md#style-sheets) once, says it for
 all of them:
 
@@ -54,7 +54,7 @@ struct Bar: View {
 ```
 
 Sides are `.start` and `.end`, which follow the writing direction, `.top` and `.bottom`; `.automatic`, unless said,
-is before the words. `.iconSize(18)` stands the picture in a square of 18 points. Say it for a row of tools: unsaid,
+is before the words. `.iconSize(18)` puts the picture in a square of 18 points. Say it for a row of tools: unsaid,
 each platform sizes the picture by itself.
 
 A menu and a bar place the picture their own way, whatever is said here.
@@ -72,10 +72,10 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/IconPlacementElementContr
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `iconSide` | `.iconSide(_:)` | `IconSide`: `.automatic`, `.bottom`, `.end`, `.start`, `.top` | Which side of the words the picture stands on. |
 | `iconSpacing` | `.iconSpacing(_:)` | `Double` | The gap between the picture and the words, in device units. |
 | `iconSize` | `.iconSize(_:)` | `Double` | The side of the square the picture stands in, in points: a platform's glyph drawn to fit it, a picture fitted in it as its content mode says; the platform's own size unless set. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

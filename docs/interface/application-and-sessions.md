@@ -132,14 +132,14 @@ struct AboutPage: View {
 }
 ```
 
-- The inspector reads what the notes window chose, so both stand in one scene
+- The inspector reads what the notes window chose, so both are in one scene
   and share its `Library`.
 - About shares nothing with them. Written in the application's body, it is a
   scene of its own.
 - What every scene shares, `Account`, belongs to the application, and reaches a
   scene by `.environment(_:)` where the body names it.
 - No window is the main one. A scene opens with its first window and ends with
-  its last, and its state ends with it. It stands at most once.
+  its last, and its state ends with it. There is at most one of it.
 - What a window shows may change; which windows a scene declares may not.
 
 Launch opens a window of the `WindowGroup` with no kind, one in the application.
@@ -151,8 +151,9 @@ give it one of the application's own and do not change it between versions.
 ### A window for a value
 
 `WindowGroup(.note) { $number in … }` makes one window for each value, and the
-value is what the platform restores the window by, so it is `Codable` and
-`Hashable`. The compiler holds the two apart: a kind with a value opens only by
+value is what the platform restores the window by, so it is `Codable`,
+`Hashable` and one your store finds the document by at the next launch
+([Restoration](#restoration)). The compiler holds the two apart: a kind with a value opens only by
 `application.openWindow(.note, value: 7)`, a `WindowKind<Void>` only with none.
 
 The closure is handed a binding. Writing it makes the same window about another
@@ -162,7 +163,7 @@ says so.
 
 ### Window policy
 
-Two words say how a window stands beside the application's others. Both are false
+Two words say how a window behaves beside the application's others. Both are false
 unless said, and a changed value reaches the windows already open:
 
 | | Does | On |
@@ -260,33 +261,30 @@ Every way of closing asks the same pages:
   for the same answer.
 - **No answer keeps the window.** So does a handler that throws.
 - **A page does not close its window from inside its answer:** that call is
-  refused, and answering true is how it closes. To finish something first,
-  refuse, and close once it is done:
+  refused, and answering true is how it closes.
 
-  ```swift
-  struct SavingPage: View {
-      @Environment(\.window) private var window
-      @State private var text = ""
-      @State private var saved = ""
+To save before closing, await the save in the answer itself, and answer by what
+you sent: words the user typed while it was on its way are still unsaved, so the
+window stays. A save that throws keeps it open too.
 
-      var body: some View {
-          TextEditor($text)
-              .onWindowCloseRequested {
-                  guard text != saved else { return true }
-                  Task {
-                      try await save()
-                      try await window.close()
-                  }
-                  return false
-              }
-      }
+```swift
+struct SavingPage: View {
+    @Binding var text: String
+    @Binding var saved: String
+    let write: @MainActor (String) async throws -> Void
 
-      private func save() async throws {
-          try await Task.sleep(for: .milliseconds(200))
-          saved = text
-      }
-  }
-  ```
+    var body: some View {
+        TextEditor($text)
+            .onWindowCloseRequested {
+                let snapshot = text
+                guard snapshot != saved else { return true }
+                try await write(snapshot)
+                saved = snapshot
+                return text == snapshot
+            }
+    }
+}
+```
 
 An iPad's window swiped away, a browser's tab, an Android task removed and the
 application quitting ask nobody: keep what must survive them as it changes
@@ -295,7 +293,7 @@ application quitting ask nobody: keep what must survive them as it changes
 
 ## Phases
 
-The application, a scene and a window each stand in a `SessionPhase`:
+The application, a scene and a window each have a `SessionPhase`:
 
 | | Application | Scene | Window |
 | --- | --- | --- | --- |
@@ -380,9 +378,12 @@ Where a sign-in library asks for your own delegate or activity, subclass
 
 ## Restoration
 
-The windows open when the application ended come back at the next launch, each as
-its kind and for its value, in the scene declaring it. What else comes back is
-what you keep:
+A host can open the application's windows again at the next launch, each as its
+kind and for its value, in the scene declaring it. On a Mac the system decides
+which come back; Windows and GNOME keep the last scenes that had a window. Give
+the application a window that opens without a document too, such as a chooser:
+launch uses the `WindowGroup` with no kind. What else comes back is what you
+keep:
 
 | To bring back | Keep it in |
 | --- | --- |
@@ -398,3 +399,10 @@ values are there before the scene's first view is built.
 
 A window whose kind the application no longer declares, or whose value no longer
 reads as the kind's type, does not come back.
+
+**A document's window comes back by its value, not with its file.** Make the
+value an identifier your own store keeps: an index names another document once
+the list is reordered, and two files may have one name. Look the identifier up as
+the window is built; where the document is gone, say so and offer to find it
+again. A [`ChosenFile`](asking-the-platform.md#update-a-selected-document) is
+access for this run alone. Unsaved words are yours to keep apart.

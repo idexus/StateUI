@@ -46,7 +46,7 @@ struct Library: View {
 }
 ```
 
-| Declared on | It stands over |
+| Declared on | It is over |
 | --- | --- |
 | the window's page, or an arrangement there | every page, under the window's sheets |
 | a page of a stack | that page, while it is shown |

@@ -29,6 +29,12 @@ page here says that for one platform.
 One tool does the work, with the same words everywhere. `<host>` is `appkit`,
 `uikit`, `android`, `winui`, `gtk` or `web`.
 
+**`--project` names the application's folder, and is left out inside it.** These
+pages write `--project apps/Notes`, for an application of a [workspace](../editors/VSCode/README.md)
+that holds several under `apps/`. In the folder [Getting
+started](../getting-started.md) made, `stateui run --host <host>` is the whole
+command. `apps/HelloWorld` and `apps/Gallery` are in the StateUI checkout.
+
 | You want to | Write |
 | --- | --- |
 | see what the machine lacks | `stateui doctor --host <host>` |

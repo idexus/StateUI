@@ -13,7 +13,7 @@ Toggle("Wi-Fi", isOn: $wifi)
 
 ## On and off
 
-What a [Toggle](../Toggle.md) shares wherever it stands: on a page, in a [menu](../MenuToggle.md), on a
+What a [Toggle](../Toggle.md) shares wherever it is: on a page, in a [menu](../MenuToggle.md), on a
 [bar](../ToolbarToggle.md). Its position is the state it is given, and `.onToggled` hears the user turn it:
 
 ```swift
@@ -55,10 +55,10 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ToggleElementContract.swi
 
 How each of them realizes these members is on its own page.
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `isOn` | in the initializer | `Bool` | Whether it is on. |
 | `toggled` | `.onToggled` | `Bool` | The user turned it, to the position it carries. |
 | `offIcon` | `.offIcon(_:)` | `ImageSource` | The picture it shows while off, in place of its icon - the picture it shows while on; unwritten, its icon both ways. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.

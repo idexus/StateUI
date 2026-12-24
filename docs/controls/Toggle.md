@@ -15,7 +15,7 @@ Toggle("I agree to the terms", isOn: $agreed)
 
 ## The setting
 
-A toggle turns a `Bool` over. The words stand first and are the control's: a press on them turns it, and a screen reader
+A toggle turns a `Bool` over. The words come first and are the control's: a press on them turns it, and a screen reader
 says them:
 
 ```swift
@@ -188,11 +188,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ToggleContract
 
 ## Toggle's own members
 
-| Member | Written | Value | What it is |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `kind` | `.kind(_:)` | `ToggleKind`: `.automatic`, `.button`, `.checkbox`, `.switch` | Its form: the platform's own, a switch, a box that is ticked or a button that stays pressed while it is on. Another value makes the toggle anew - each is another control - keeping what it holds. |
 
-A member with nothing under *Written* is StateUI's own: another modifier or the initializer writes it.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
 
 How far each platform takes them:
 

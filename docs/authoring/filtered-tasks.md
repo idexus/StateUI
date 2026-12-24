@@ -11,10 +11,10 @@ Each task keeps its own mark through both.
 | Rows are edited, and | Keep each row as | Lend its control |
 | --- | --- | --- |
 | the list is filtered, sorted or cut meanwhile | a class with `@State` in it | `row.$done` |
-| the list stands still | a value in the array | `$rows[index].done` |
+| the list stays still | a value in the array | `$rows[index].done` |
 
 Here the list moves, so a task is a class: `row.$done` is that task's own
-state, wherever its row stands. `ItemsView` knows its rows by `id: \.id`. The
+state, wherever its row is. `ItemsView` knows its rows by `id: \.id`. The
 filter is worked out in the `body`, and the array holds every task all the
 while ([editing a
 record](../concepts/state-and-reactivity.md#editing-a-record-three-ways)).
@@ -90,7 +90,7 @@ import XCTest
 ```
 
 `count` is zero for a row filtered out; `element` would fail there, as it
-looks for one that stands. With Write marked and only the pending ones
+looks for one that is there. With Write marked and only the pending ones
 left, the switch of Read is the one the slip would show on.
 
 ## Run it
@@ -101,7 +101,7 @@ Copy both files into the application's `Tests/`, then, in its folder:
 stateui test run --suite Notes --filter FilteredTasksTests
 ```
 
-In a StateUI checkout the test stands already:
+In a StateUI checkout the test is there already:
 
 ```sh
 stateui repo test --suite testing --filter FilteredTasksTests

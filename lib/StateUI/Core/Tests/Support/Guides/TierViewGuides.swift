@@ -52,7 +52,7 @@ extension ControlDictionary {
             | [ZStack](../ZStack.md) | `.area(.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)))`, or `.absolute` in points |
             | [SplitView](../SplitView.md) | `.splitLength(.fixed(240))`, `.proportional(2)` or `.automatic` |
 
-            Two children of a grid that name no cell both stand in its first, one over the other: that is what a missing
+            Two children of a grid that name no cell are both in its first, one over the other: that is what a missing
             `.gridRow` looks like.
 
             ## The user's hand
@@ -86,7 +86,7 @@ extension ControlDictionary {
             | a drag, two fingers spread or turned | `.onPanUpdated`, `.onPinchUpdated`, `.onRotationUpdated` |
             | a mouse or a pen | `.onPointerEntered`, `.onPointerExited`, `.onPointerMoved`, `.onPointerPressed`, `.onPointerReleased` |
 
-            One view hears taps of one count: with two written the last stands, and the log says so. A command is better a
+            One view hears taps of one count: with two written the last one counts, and the log says so. A command is better a
             [Button](../Button.md), which has a look, a key and a focus of its own.
 
             To have the hand move the view, write no handler: `.interaction(.value($x, gesture: .translation(.horizontal)))`
@@ -305,7 +305,7 @@ extension ControlDictionary {
             | `.skew(20, 0)` | slants it; a view leaves the slant out, and a shape's `.geometryTransform` draws it |
 
             It stands for `.translationX`, `.translationY`, `.rotation`, `.scaleX` and `.scaleY`, so write the one or the
-            others. A transform written after one of them stands in its place, and the log says so.
+            others. A transform written after one of them takes its place, and the log says so.
 
             ## For who cannot see it
 
@@ -423,7 +423,7 @@ extension ControlDictionary {
 
             When a layout changes, its children travel to their new places. `.layoutBodies(.onChange(response:
             .milliseconds(320), damping: 0.8))` has them arrive on a spring, `.followsLayout()` lag behind a neighbor that
-            grows, and `.none` stand there at once; one child says its own by `.layoutBody(_:)` ([how children come onto their
+            grows, and `.none` puts them there at once; one child says its own by `.layoutBody(_:)` ([how children come onto their
             places](../../interface/layout.md#how-children-come-onto-their-places)).
             """#),
 
@@ -472,7 +472,7 @@ extension ControlDictionary {
         (SafeAreaElementContract.self, #"""
             ## Under the bars
 
-            Things stand over a page: a phone's clock and notch, the page's bars, the keyboard, an [inset](../SafeAreaInset.md)
+            Some things lie over a page: a phone's clock and notch, the page's bars, the keyboard, an [inset](../SafeAreaInset.md)
             of yours. A page's content keeps clear of them by itself. `.ignoresSafeArea(_:)` names the edges where it runs under
             them:
 
@@ -480,7 +480,7 @@ extension ControlDictionary {
             | --- | --- |
             | nothing, or `[]` | keeps clear on every side |
             | `.all` | goes from edge to edge |
-            | `.top`, `[.start, .top]` | runs under what stands on those sides |
+            | `.top`, `[.start, .top]` | runs under what is on those sides |
             | `.vertical`, `.horizontal` | runs under both of them |
 
             A list or a scroller is the ordinary case. Its rows pass under the bars as they move, and its first and last still
@@ -503,7 +503,7 @@ extension ControlDictionary {
 
             For one color behind the whole page write no edge at all: `.pageBackground(.steelBlue)` is under the bars already,
             and the words stay where they were ([Page](../Page.md)). A colored header up to the top edge, and the order in which
-            bars and insets stand, is [a page's safe area](../../interface/layout.md#a-pages-safe-area).
+            bars and insets are, is [a page's safe area](../../interface/layout.md#a-pages-safe-area).
 
             ## What goes wrong
 
@@ -513,7 +513,7 @@ extension ControlDictionary {
             - Words gone under the clock are a layout with `.all` and no padding.
             - A gap between the rows and the bar is a scroller that does not say `.ignoresSafeArea`.
 
-            How rows look as they pass under a bar is a [ScrollEdge](../ScrollEdge.md). On a desktop little stands over a page,
+            How rows look as they pass under a bar is a [ScrollEdge](../ScrollEdge.md). On a desktop little is over a page,
             so try it on a phone. From a state, `.ignoresSafeArea($edges)`, it changes with no view built again.
             """#),
 
@@ -548,7 +548,7 @@ extension ControlDictionary {
             Each lights in the accent under the pointer and while it is dragged. Dots and a capsule show only then, so where the
             split is not plain to see keep the line. A finger needs more than a mouse: 10 or more on a phone or a tablet.
 
-            A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it stands over the style.
+            A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it wins over the style.
             """#),
     ]
 }
