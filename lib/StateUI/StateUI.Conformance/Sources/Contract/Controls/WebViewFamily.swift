@@ -273,8 +273,9 @@
         ]
     }
 
-    /// How long a case waits for the web view's own process, in seconds: on a loaded machine one page takes seconds.
-    static let pageSeconds = 20
+    /// How long a case waits for the web view's own process, in seconds: a loaded machine takes twenty to start one, and a page
+    /// that comes costs no more than it takes.
+    static let pageSeconds = 90
 
     /// A page saying `words`.
     static func page(_ words: String) -> String {
