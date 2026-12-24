@@ -15,7 +15,8 @@ extension WebElement {
         // Its anchor is where the user meets it: on the page shown, and drawn - made and put in the page, its sheet's dialog
         // or the popover around it open. One already shown goes till it is again.
         guard presenter.standsInSight, WebRelay.isLaidOut(anchor.node) else {
-            popover.close()
+            // One the browser has closed already went by the user's press, still on its way to be heard.
+            if WebRelay.isLaidOut(popover.node) { popover.close() }
             return element.waitForItsWindow()
         }
         host?.popoverShows(self)

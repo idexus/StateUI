@@ -70,7 +70,8 @@ final class WebRuntime {
 
     /// Takes down each popover shown whose page is covered now, or whose tab is another: it waits to come back with it.
     private func hideCoveredPopovers() {
-        for (mount, shown) in shownPopovers.sorted(by: { $0.key < $1.key }) {
+        // The later made first: one in another goes before the browser takes it down with that one.
+        for (mount, shown) in shownPopovers.sorted(by: { $0.key > $1.key }) {
             guard let popover = shown.element else { shownPopovers[mount] = nil; continue }
             guard popover.popoverLostItsPage else { continue }
             shownPopovers[mount] = nil
@@ -287,10 +288,11 @@ extension WebRuntime: RuntimeToolkit {
     }
 
     func presentRendered(touchedChrome: Bool) {
+        // Before a sheet's dialog comes, which closes every popover itself.
+        if touchedChrome { hideCoveredPopovers() }
         if touchedChrome { showWindows() } else { roster.controllers.first?.adaptSidebar() }
         // What a render wrote may move a view without resizing it, which no observer of the page tells.
         runtime.frames.laidOut()
-        if touchedChrome { hideCoveredPopovers() }
         showWaitingPopovers()
         if let text = scenes.changed(root: runtime.tree.root) { WebKeptValues.writeScenes(text, application: keptUnder) }
     }

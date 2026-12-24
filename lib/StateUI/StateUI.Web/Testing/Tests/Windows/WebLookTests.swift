@@ -2293,6 +2293,66 @@ final class WebLookTests: XCTestCase {
         XCTAssertTrue(try WebBrowser.truth(open, on: 0))
     }
 
+    /// A press beside an open popover that opens a page too is the user's dismissal: the popover comes back with no page.
+    func testAPressThatLeavesThePageDismissesItsPopover() throws {
+        let (path, hint) = (State(wrappedValue: [Int]()), State(wrappedValue: true))
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                VStack {
+                    Button("Open") { path.wrappedValue = [1] }
+                    Text("Sort").popover(isPresented: hint.projectedValue) { Text("New") }
+                }
+            } destination: { _ in
+                Text("Message")
+            }
+        }
+        defer { host.finish() }
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let point = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(','))(e.getBoundingClientRect())", on: button.node))
+            .split(separator: ",").compactMap { Double($0) }
+        for kind in ["mousePressed", "mouseReleased"] {
+            WebBrowser.ask([("mouse", .words(kind)), ("x", .number(point[0])), ("y", .number(point[1]))])
+        }
+        host.settle { path.wrappedValue == [1] && !hint.wrappedValue }
+        XCTAssertEqual(path.wrappedValue, [1])
+        XCTAssertFalse(hint.wrappedValue, "the press beside it dismissed nothing")
+
+        path.wrappedValue = []
+        for _ in 0..<5 { host.step() }
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0), "the popover the user dismissed came back")
+    }
+
+    /// One coming with a sheet that rises stands by its anchor where the sheet comes to rest.
+    func testAPopoverStandsByItsAnchorAsItsSheetRises() throws {
+        let shown = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: false) {
+            Text("Under").sheet(isPresented: shown.projectedValue) {
+                Text("Draft").id("draft").popover(isPresented: State(wrappedValue: true).projectedValue) { Text("New") }
+            }
+        }
+        defer { host.finish() }
+        // The rise of a sheet on a page as narrow as a phone's, on this one.
+        try WebBrowser.run("""
+            const rise = document.head.appendChild(document.createElement('style'));
+            rise.id = 'rise';
+            rise.textContent = 'dialog.stateui-sheet[open] { animation: stateui-rise-whole 0.35s !important; }';
+            """)
+        defer { try? WebBrowser.run("document.getElementById('rise').remove()") }
+        shown.wrappedValue = true
+        let panel = "document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+        host.settle { (try? WebBrowser.truth("document.getAnimations().length === 0", on: 0)) == true }
+
+        let anchor = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("draft"))?.native as? WebElement)?.view)
+        let (top, under) = (
+            try XCTUnwrap(WebBrowser.number("\(panel).getBoundingClientRect().top", on: 0)),
+            try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().bottom + 6", on: anchor.node)))
+        XCTAssertEqual(top, under, accuracy: 2, "it stands where its anchor was as the sheet came")
+    }
+
     /// A popover coming with a page that slides in stands by its anchor where the slide ends.
     func testAPopoverStandsByItsAnchorAsItsPageArrives() throws {
         let path = State(wrappedValue: [Int]())

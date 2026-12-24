@@ -1541,10 +1541,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   sometimes never told, and an item scrolled to stood a few points off.
 - **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
   tabs away whole. Android's Back does so from a page hiding its bar in a sheet, too, instead of closing the sheet.
-- **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page has a
-  Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On Linux a
-  tab's page saying `.showsBackButton(false)` keeps the user from leaving, where the button and the gesture let them. Tabs with
-  none to show keep the bar they stand under - a stack's Back, a sidebar's button - and a plain page opened from an iPhone's More list has one Back, to the list.
+- **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page
+  has a Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On
+  Linux a tab's page saying `.showsBackButton(false)` keeps the user from leaving, where the button and the gesture let
+  them. Tabs with none to show keep the bar they stand under - a stack's Back, a sidebar's button - and a plain page
+  opened from an iPhone's More list has one Back, to the list.
 - **An iPhone's More list no longer offers to edit the order of the tabs,** which the next change of the page undid.
 - **A list on an iPhone taken to its top by a tap on the status bar stays there** as the keyboard shows or a bar changes.
 - **A closed popover takes no shortcut.** A button in one stating `.keyboardShortcut` ran while nothing of it was in sight.
