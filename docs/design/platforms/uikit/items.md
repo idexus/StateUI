@@ -157,7 +157,9 @@ time UIKit measures cells it makes ahead of the list's sight ([one cell an
 entry](#one-cell-an-entry)), above the item too, and what shows shifts by what they
 turn out to be. So the item stands again within each pass that lays the collection
 out (`standAgain`) - where the list stands as it was last stood: one anything else
-moved, the status bar's tap or the keyboard's focus, is left where it went.
+moved, the status bar's tap or the keyboard's focus, is left where it went; a
+drag and that tap give the item up whole (`userScrolled`), so a change of the
+list's room brings it back no more.
 
 The list a page scrolls by - its content, or the one its content holds alone
 - keeps the bars over it clear as a ScrollView does

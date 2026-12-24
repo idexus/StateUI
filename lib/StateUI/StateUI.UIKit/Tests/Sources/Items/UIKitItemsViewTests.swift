@@ -947,4 +947,31 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(list.contentOffset.y, 0, accuracy: 1,
                        "the user was reading the first row")
     }
+
+    /// A list the user took to its top by the status bar stays there as its room changes.
+    func testScrollingToTopGivesUpTheProgramsItemBeforeAnInsetChanges() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(0..<100) { Text("Item \($0)").height(40) }
+                .width(300).height(300)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        host.settle { !items.collection.visibleCells.isEmpty }
+        let id = try XCTUnwrap(items.holders.entries.sections.first?.items[50])
+        items.scroll(to: id, alignment: .start, answering: nil)
+        host.settle {
+            items.collection.contentOffset.y > 0
+                && items.holders.scrollTarget == nil
+        }
+        XCTAssertGreaterThan(items.collection.contentOffset.y, 0)
+
+        items.collection.contentOffset.y = 0
+        items.collection.delegate?.scrollViewDidScrollToTop?(items.collection)
+        items.collection.layoutIfNeeded()
+        items.applyClearance(Clearance(
+            top: 0, left: 0, bottom: 40, right: 0))
+
+        XCTAssertEqual(items.collection.contentOffset.y, 0, accuracy: 1,
+                       "the inset brought the old destination back")
+    }
 }

@@ -504,6 +504,15 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     private var glideOwed = false
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        userScrolled()
+    }
+
+    /// The user tapped the status bar.
+    func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        userScrolled()
+    }
+
+    private func userScrolled() {
         (gliding, glideOwed) = (false, false)
         holders.userScrolled()
     }
