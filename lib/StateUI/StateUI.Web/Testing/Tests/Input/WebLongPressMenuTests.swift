@@ -184,6 +184,59 @@ final class WebLongPressMenuTests: XCTestCase {
         }
     }
 
+    /// A list scrolled under a finger takes the press from the row's menu, as iOS's WebKit tells the page no cancel of it.
+    func testAScrollUnderAFingerOpensNoMenu() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            ScrollView {
+                VStack {
+                    Text("Row").width(200).height(40)
+                        .contextMenu { Button("Archive") {} }
+                    Spacer().height(2000)
+                }
+            }
+        }
+        defer { host.finish() }
+        host.step()
+        try WebBrowser.run("""
+            const row = document.querySelector('[data-holds-menu]'), box = row.getBoundingClientRect();
+            row.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 8, pointerType: 'touch', isPrimary: true,
+              button: 0, clientX: box.left + 20, clientY: box.top + 20, bubbles: true }));
+            let scroller = row.parentElement;
+            while (scroller && !(scroller.scrollHeight > scroller.clientHeight)) scroller = scroller.parentElement;
+            scroller.scrollTop = 50;
+            scroller.dispatchEvent(new Event('scroll'));
+            """)
+        settle(host) { menuShows }
+        XCTAssertFalse(menuShows, "the list scrolled under the finger, and the row's menu opened")
+    }
+
+    /// A button held by a finger, whose lift the browser follows with no click, hears the next click no pointer made.
+    func testAButtonHeldHearsTheKeyboardsClickAfter() throws {
+        var (pressed, held) = (0, 0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack { Button("Open") { pressed += 1 }.onLongPressed { held += 1 } }
+        }
+        defer { host.finish() }
+        host.step()
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        func finger(_ named: String) throws {
+            try WebBrowser.run("""
+                const box = e.getBoundingClientRect();
+                e.dispatchEvent(new PointerEvent('\(named)', { pointerId: 8, pointerType: 'touch', isPrimary: true,
+                  button: 0, clientX: box.left + 5, clientY: box.top + 5, bubbles: true }));
+                """, on: button.node)
+        }
+        try finger("pointerdown")
+        settle(host) { held > 0 }
+        try finger("pointerup")
+        XCTAssertEqual(held, 1)
+        XCTAssertEqual(pressed, 0)
+
+        try WebBrowser.run("e.click()", on: button.node)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(pressed, 1, "the long press took a click no pointer made")
+    }
+
     /// A row whose words hear a long press: a tap opens the row and is no long press after, and a finger held is heard once and
     /// opens nothing as it lifts, though the cell took it.
     func testARowsWordsHearALongPressAndItsTapIsNone() throws {

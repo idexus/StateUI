@@ -31,8 +31,8 @@ final class WebMenu {
     /// The menus open now, each held until it goes; a menu inside one is held by it.
     private static var open: [ObjectIdentifier: WebMenu] = [:]
 
-    /// The page its view stands on, or for a bar's the one in front as it opened. Never the view: one shown while it has the
-    /// focus or the pointer hides as its menu takes them.
+    /// The page its view or its bar stands on, or the one in front as it opened for one on no page of its own. Never the view:
+    /// one shown while it has the focus or the pointer hides as its menu takes them.
     private weak var page: MountedElement?
     private var stoodOnAPage = false
 
@@ -59,7 +59,8 @@ final class WebMenu {
 
     var isEmpty: Bool { placed == 0 }
 
-    /// Shows the menu of `source` under `anchor`'s view, or at `point` in the window; a bar's of no view of the tree's.
+    /// Shows the menu of `source` - a view, or the page or toolbar a bar's stands on - under `anchor`'s view, or at `point` in
+    /// the window.
     func show(under anchor: WebDOMView? = nil, at point: Point = Point(x: 0, y: 0), of source: MountedElement? = nil) {
         guard !isEmpty else { return }
         // One in a sheet, on no page of its own there, goes by the page in front: the page under the sheet is out of sight.
