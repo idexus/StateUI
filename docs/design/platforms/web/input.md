@@ -200,7 +200,9 @@ weighs them (`WebShortcuts.character`).
 A key taken before any shortcut never reaches one (`takenInFront`): the page's
 listener stands on `body`, where every key ends up. A question standing open
 takes every key and an open menu every key with no modifier held, wherever the
-focus stands, and an open popover Escape, which closes it. A strip of tabs
+focus stands, and an open popover Escape, which closes it. A field behind them
+hears none of these: a bare key meant for a menu submits no field that has the
+focus again, and Escape discards no edit under a popover. A strip of tabs
 holding the focus takes its arrows, Home and End, which move along it. Return
 presses the button or the link holding the focus, Space the button, or turns
 the box - the browser's own answer to the key going down, which taking the key

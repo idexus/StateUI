@@ -435,4 +435,159 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(selected.wrappedValue, 1)
         XCTAssertEqual(advanced, 0, "the tab arrow also advanced a record")
     }
+
+    /// Escape closes an open popover before a field behind it hears the key.
+    func testEscapeClosesThePopoverBeforeTheFieldBehindIt() throws {
+        let open = State(wrappedValue: false)
+        var discarded = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                TextField("")
+                    .onKeyPressed([.escape]) { _ in discarded += 1 }
+                Button("Options") { open.wrappedValue = true }
+                    .popover(isPresented: open.projectedValue) {
+                        Text("Options")
+                    }
+            }
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.focus()", on: field.node)
+        open.wrappedValue = true
+        let panel = "!!document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth(panel, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(panel, on: 0))
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === e", on: field.node))
+
+        press("Escape", host)
+        XCTAssertEqual(discarded, 0,
+                       "Escape discarded the edit behind the popover")
+        host.settle { !open.wrappedValue }
+        XCTAssertFalse(open.wrappedValue)
+    }
+
+    /// Of a view's context menu and one of what holds it, the nearest opens alone.
+    func testOnlyTheNearestContextMenuOpens() throws {
+        var heard: [String] = []
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Photo").contextMenu {
+                    Button("Delete photo") { heard.append("photo") }
+                }
+                Text("Other photo")
+            }
+            .contextMenu {
+                Button("Delete album") { heard.append("album") }
+            }
+        }
+        defer { host.finish() }
+
+        try WebBrowser.run("""
+            document.querySelector('[data-holds-menu] [data-holds-menu]')
+              .dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles: true, cancelable: true, clientX: 80, clientY: 80
+              }))
+            """)
+        for _ in 0..<3 { host.step() }
+
+        let menus = "document.querySelectorAll('.stateui-menu:popover-open')"
+        XCTAssertEqual(try WebBrowser.number("\(menus).length", on: 0), 1,
+                       "one press opened the photo's and the album's menus")
+        XCTAssertEqual(try WebBrowser.evaluate(
+            "document.activeElement.textContent.trim()", on: 0),
+            "Delete photo", "the album took the photo's menu")
+
+        press("Escape", host)
+        XCTAssertEqual(try WebBrowser.number("\(menus).length", on: 0), 0)
+        XCTAssertEqual(heard, [])
+    }
+
+    /// A view whose menu holds nothing leaves the asking to the view around it, and takes it again as the menu fills - the
+    /// mouse's asking and a finger's.
+    func testAnEmptyContextMenuLeavesTheAskingToTheViewAround() throws {
+        let own = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Photo").id("photo").contextMenu { if own.wrappedValue { Button("Delete photo") {} } }
+            }
+            .contextMenu { Button("Delete album") {} }
+        }
+        defer { host.finish() }
+        let photo = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("photo"))?.native as? WebElement)?.view)
+        let said = "[...document.querySelectorAll('.stateui-menu:popover-open')].map((m) => m.textContent.trim()).join('|')"
+        let touch = "bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 7"
+        for (holds, asking) in [
+            (true, "e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))"),
+            (false, "e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))"),
+            (true, "e.dispatchEvent(new PointerEvent('pointerdown', { \(touch) }))"),
+            (false, "e.dispatchEvent(new PointerEvent('pointerdown', { \(touch) }))"),
+        ] {
+            own.wrappedValue = holds
+            for _ in 0..<3 { host.step() }
+            try WebBrowser.run(asking, on: photo.node)
+            host.settle { (try? WebBrowser.evaluate(said, on: 0))?.isEmpty == false }
+            // A press both views hear asks twice at once: whatever opened stands by now.
+            for _ in 0..<3 { host.step() }
+            XCTAssertEqual(try WebBrowser.evaluate(said, on: 0), holds ? "Delete photo" : "Delete album")
+            try WebBrowser.run("e.dispatchEvent(new PointerEvent('pointerup', { \(touch) }))", on: photo.node)
+            press("Escape", host)
+        }
+    }
+
+    /// A bare key pressed while a menu stands open reaches no field and no button behind it.
+    func testAnOpenMenuKeepsReturnFromAFieldThatRegainedFocus() throws {
+        var submitted = 0
+        let host = WebRuntime.running {
+            VStack {
+                Menu("Format") { Button("PDF") {} }
+                TextField("").onSubmitted { submitted += 1 }
+            }
+        }
+        defer { host.finish() }
+
+        let menu = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.click()", on: menu.node)
+        try WebBrowser.run("e.focus()", on: field.node)
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!document.querySelector('.stateui-menu:popover-open')", on: 0))
+
+        press("Enter", host)
+        XCTAssertEqual(submitted, 0,
+                       "Return submitted a field behind the open menu")
+    }
+
+    /// A sheet coming over an open context menu takes it down, and has its own Escape.
+    func testAMenuBehindANewSheetDoesNotTakeItsEscape() throws {
+        let editing = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Photo")
+                .contextMenu { Button("Copy") {} }
+                .sheet(isPresented: editing.projectedValue) {
+                    Text("Edit photo")
+                }
+        }
+        defer { host.finish() }
+
+        try WebBrowser.run("""
+            document.querySelector('[data-holds-menu]')
+              .dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles: true, cancelable: true
+              }))
+            """)
+        let menu = "!!document.querySelector('.stateui-menu:popover-open')"
+        host.settle { (try? WebBrowser.truth(menu, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(menu, on: 0))
+
+        editing.wrappedValue = true
+        let sheet = "!!document.querySelector('dialog.stateui-sheet[open]')"
+        host.settle { (try? WebBrowser.truth(sheet, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(sheet, on: 0))
+
+        press("Escape", host)
+        XCTAssertFalse(editing.wrappedValue,
+                       "a menu behind the sheet spent its Escape")
+    }
 }

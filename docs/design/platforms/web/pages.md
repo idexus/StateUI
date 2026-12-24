@@ -391,6 +391,8 @@ for a context menu.
 Its entries stand in a grid of rows each as tall as it is: WebKit spreads a
 grid held to a maximum height over its rows, and a menu of three stood the
 window's height in Safari.
+Of views in one another each with a context menu, the asking is the nearest's
+that has entries to show, and no other's. A sheet coming over an open one takes it down, as the browser takes down its own.
 A context menu a press still down opens is the page's to close - a held
 finger, or a right click, which a Mac's browser asks for as the button goes
 down: that press went down before the menu stood, so its release comes beside

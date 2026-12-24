@@ -2270,6 +2270,61 @@ final class WebLookTests: XCTestCase {
             "!!\(panel)?.closest('dialog.stateui-sheet[open]')", on: 0),
             "the new anchor was still detached when its popover opened")
     }
+
+    /// A popover on a page another covers waits until the user is back on it.
+    func testAPopoverWaitsForItsCoveredPage() throws {
+        let (path, hint) = (State(wrappedValue: [1]), State(wrappedValue: true))
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Inbox").popover(isPresented: hint.projectedValue) { Text("Pull to refresh") }
+            } destination: { _ in
+                Text("Message")
+            }
+        }
+        defer { host.finish() }
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        for _ in 0..<5 { host.step() }
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0), "the page under the message opened its popover over it")
+        XCTAssertTrue(hint.wrappedValue)
+
+        path.wrappedValue = []
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0), "the popover never came with its page")
+        XCTAssertTrue(hint.wrappedValue)
+    }
+
+    /// A popover on a view of a tab nobody sees waits for that tab.
+    func testAPopoverWaitsForItsSelectedTab() throws {
+        let selected = State(wrappedValue: 0)
+        let hint = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView([0, 1]) { number in
+                if number == 0 {
+                    Text("Inbox").pageTitle("Inbox")
+                } else {
+                    Text("Sort")
+                        .popover(isPresented: hint.projectedValue) {
+                            Text("New sorting options")
+                        }
+                        .pageTitle("Archive")
+                }
+            }
+            .selection(selected.projectedValue)
+        }
+        defer { host.finish() }
+
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        for _ in 0..<5 { host.step() }
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0),
+                       "Archive's popover opened over Inbox")
+        XCTAssertTrue(hint.wrappedValue)
+
+        selected.wrappedValue = 1
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0),
+                      "the popover never followed its tab into sight")
+        XCTAssertTrue(hint.wrappedValue)
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the
