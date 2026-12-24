@@ -531,6 +531,38 @@ final class GTKButtonViewTests: XCTestCase {
         let columns = zip(points, view.pixels(at: points)).filter { $1 >> 24 > 0x80 && ink($1) }.map { Int($0.0.0) }
         return (columns.max() ?? 0) - (columns.min() ?? 0) + (columns.isEmpty ? 0 : 1)
     }
+
+    /// A caption beginning with an exclamation mark is another caption, never a disabled entry.
+    func testACaptionsExclamationMarkIsNotDisablement() throws {
+        try onUIThread {
+            let available = State(wrappedValue: false)
+            var heard = 0
+            let driver = GTKDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                Text("Draft").contextMenu {
+                    Button(available.wrappedValue ? "!Run" : "Run") {
+                        heard += 1
+                    }
+                    .isEnabled(available.wrappedValue)
+                    .id("run")
+                }.id("draft")
+            }
+            defer { driver.close() }
+            let view = try XCTUnwrap(
+                (tree.root?.first(id: .named("draft"))?.native as? GTKElement)?.view)
+            let old = try XCTUnwrap(view.contextMenu?.menu)
+            available.wrappedValue = true
+            driver.turn()
+
+            let current = try XCTUnwrap(view.contextMenu?.menu)
+            XCTAssertFalse(old === current, "a different menu compared equal")
+            let name = try XCTUnwrap(current.items.keys.first)
+            _ = gtk_widget_activate_action_variant(
+                view.widget, current.group + "." + name, nil)
+            driver.turn()
+            XCTAssertEqual(heard, 1, "the enabled command was still disabled")
+        }
+    }
 }
 
 private extension OpaquePointer {

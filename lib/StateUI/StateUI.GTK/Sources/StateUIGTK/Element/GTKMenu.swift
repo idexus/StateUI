@@ -45,26 +45,24 @@ final class GTKMenu {
     /// The numbers its pickers' groups' signals carry.
     private var rowNumbers: [Int64] = []
 
-    /// What the menu draws: its entries' kinds, captions and whether each can be chosen, in order.
-    private(set) var drawn: [String] = []
+    /// What its entries say, by which it is compared.
+    private let said: [MenuEntry.Said]
 
-    /// The elements its items run, in order.
-    private var runs: [ObjectIdentifier?] = []
-
-    /// Whether each item stands checked, in order; nil for one standing neither way.
-    private var checks: [Bool?] = []
+    /// How many of its items stand for no element, each named by its place among them.
+    private var unnamed = 0
 
     /// How many submenus it holds, each with the action it opens by.
     private var submenus = 0
 
     /// Whether the menu holds no entries.
-    var isEmpty: Bool { drawn.isEmpty }
+    var isEmpty: Bool { g_menu_model_get_n_items(g_menu_model(model)) == 0 }
 
     /// Runs as an item is chosen, before its element hears it: what stands open around the menu closes.
     var onChosen: (() -> Void)?
 
     /// The menu of `entries`, standing at `place`.
     init(_ entries: [MenuEntry], at place: Place) {
+        said = entries.map(\.said)
         group = place.rawValue
         model = g_menu_new()
         actions = g_simple_action_group_new()!
@@ -83,22 +81,17 @@ final class GTKMenu {
     /// chosen, and another entry come before it must not take the choice.
     private static func name(_ kind: String, of element: MountedElement) -> String { "\(kind)\(element.mount)" }
 
-    /// Whether the menu stands as `other` does: the same entries, captions and items that can be chosen, each run by
-    /// the same element.
-    func stands(like other: GTKMenu?) -> Bool {
-        drawn == other?.drawn && runs == other?.runs && checks == other?.checks
-    }
+    /// Whether the menu stands as `other` does: its entries saying the same, each run by the same element.
+    func stands(like other: GTKMenu?) -> Bool { said == other?.said }
 
     /// Adds `entries` to `menu`, a section between each two separators - one a heading starts labelled with its
     /// words, which GTK shows over it.
     private func add(_ entries: [MenuEntry], to menu: OpaquePointer) {
         let sections = entries.split(omittingEmptySubsequences: true) { $0.kind == .separator }
-        for (index, section) in sections.enumerated() {
-            if index > 0 { drawn.append("-") }
+        for section in sections {
             let heading = section.first.flatMap { $0.kind == .heading ? $0 : nil }
             let parted = sections.count > 1 || heading != nil
             let part = parted ? g_menu_new()! : menu
-            if let heading { drawn.append("#" + heading.title) }
             for entry in section.dropFirst(heading == nil ? 0 : 1) { add(entry, to: part) }
             guard parted else { continue }
             if let element = heading?.element {
@@ -120,12 +113,9 @@ final class GTKMenu {
         case .separator, .option, .heading: return
         case .item, .submenu: break
         }
-        drawn.append((entry.isEnabled ? "" : "!") + entry.title + (entry.keyboardShortcut.map { " \($0)" } ?? "")
-            + (entry.kind == .submenu ? "[" : ""))
         if entry.kind == .submenu {
             let submenu = g_menu_new()!
             add(entry.entries, to: submenu)
-            drawn.append("]")
             // A submenu out of reach is one whose action - the one GTK tracks it open by - cannot run.
             let name = entry.element.map { Self.name("s", of: $0) } ?? "s-\(submenus)"
             submenus += 1
@@ -140,13 +130,12 @@ final class GTKMenu {
             g_object_unref(UnsafeMutableRawPointer(submenu))
             return
         }
-        let name = entry.element.map { Self.name("e", of: $0) } ?? "e-\(runs.count)"
-        checks.append(entry.isOn)
+        let name = entry.element.map { Self.name("e", of: $0) } ?? "e-\(unnamed)"
+        if entry.element == nil { unnamed += 1 }
         let action = entry.isOn.map { g_simple_action_new_stateful(name, nil, g_variant_new_boolean($0 ? 1 : 0))! }
             ?? g_simple_action_new(name, nil)!
         g_simple_action_set_enabled(action, entry.isEnabled ? 1 : 0)
         let element = entry.element
-        runs.append(element.map(ObjectIdentifier.init))
         if let command = entry.edit {
             // The Edit menu's own entry acts on the words the user typed into in the window the menu stands in.
             edits[command] = name
@@ -202,17 +191,12 @@ final class GTKMenu {
         g_variant_type_free(type)
         g_simple_action_set_enabled(action, entry.isEnabled ? 1 : 0)
         items[name] = { [weak picker] in picker }
-        drawn.append("{")
         for (row, option) in rows {
-            drawn.append("\(option.number):" + (row.isEnabled ? "" : "!") + row.title)
-            runs.append(ObjectIdentifier(picker))
-            checks.append(row.isOn)
             let item = g_menu_item_new(row.title, nil)!
             g_menu_item_set_action_and_target_value(item, group + "." + name, g_variant_new_string(Self.target(option)))
             g_menu_append_item(menu, item)
             g_object_unref(UnsafeMutableRawPointer(item))
         }
-        drawn.append("}")
         let number = Self.rowChosen.hold { [weak self, weak picker] option in
             self?.onChosen?()
             picker?.gtk.choose(option)
