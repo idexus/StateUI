@@ -9,7 +9,20 @@ extension ToolkitlessDriver {
         guard let runtime, let root = runtime.tree.root else { return }
         let size = layout?.size
         let room = size.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
-        TestPlacement(element: root, layout: layout, measurements: InsetMeasurements()).stand(at: room, holder: nil, in: runtime)
+        let measurements = InsetMeasurements()
+        TestPlacement(element: root, layout: layout, measurements: measurements).stand(at: room, holder: nil, in: runtime)
+        // The overlays stand over the window, or over their sheet, whichever view declares them.
+        for window in root.windows {
+            guard let shown = presentations[window.mount] else { continue }
+            for (owner, overlays) in [(window, shown.overlays)] + shown.sheetOverlays.map({ ($0.sheet, $0.overlays) }) {
+                guard let view = owner.native as? ToolkitlessView else { continue }
+                let bounds = view.placed.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
+                for overlay in overlays {
+                    TestPlacement(element: overlay, layout: layout, measurements: measurements)
+                        .stand(at: bounds, holder: view, in: runtime)
+                }
+            }
+        }
         // The pass has ended, as a toolkit's does: whoever reads a frame is told now, whatever the clock.
         // Design: docs/design/host/runtime.md#where-a-view-stands
         runtime.frames.laidOut()
@@ -212,7 +225,9 @@ extension ToolkitlessDriver {
             child.layOut(in: Size(width: place.width, height: place.height), in: runtime)
         }
         for slot in declared {
-            standing(slot).stand(at: around?.insets.first { $0.inset === slot }?.frame ?? bounds, holder: view, in: runtime)
+            // An overlay of a page out of sight stands nowhere; those in sight are stood after the pass (`arrange`).
+            let place = slot.type == .overlay ? nil : around?.insets.first { $0.inset === slot }?.frame ?? bounds
+            standing(slot).stand(at: place, holder: view, in: runtime)
         }
     }
 }

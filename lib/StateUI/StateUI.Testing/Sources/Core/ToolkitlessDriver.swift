@@ -22,7 +22,7 @@ final class ToolkitlessDriver: HostDriver {
     private let clock = ToolkitlessClock()
 
     /// The window's presentation: what a host's window controller keeps, so the page hears it is shown.
-    private var presentations: [UInt64: ShownWindow] = [:]
+    private(set) var presentations: [UInt64: ShownWindow] = [:]
     var installApplication: (() -> Void)?
 
     /// The element holding the keyboard; nil for none.

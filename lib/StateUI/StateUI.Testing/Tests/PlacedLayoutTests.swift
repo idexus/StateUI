@@ -82,4 +82,47 @@ import XCTest
         XCTAssertEqual(second.width, 200)
         try await window.close()
     }
+
+    /// An overlay stands over the whole window, whichever view declares it.
+    func testAnOverlayDeclaredInACellUsesTheWindowsRoom() async throws {
+        let window = try await TestWindow(
+            configuration: .init(
+                layout: TestLayout(size: Size(width: 320, height: 200))),
+            motionLaw: .none
+        ) {
+            Grid {
+                Rectangle()
+                Rectangle().gridColumn(1)
+                    .overlays {
+                        Rectangle().accessibilityIdentifier("cover")
+                    }
+            }
+            .rows(.fill)
+            .columns(.fixed(100), .fill)
+            .columnSpacing(20)
+        }
+
+        let cover = try window.element("cover").frame()
+        XCTAssertEqual(cover, Rect(x: 0, y: 0, width: 320, height: 200),
+                       "the overlay filled its declaring cell")
+        try await window.close()
+    }
+
+    /// One declared on a list stands too.
+    func testAnOverlayDeclaredOnAListHasAFrame() async throws {
+        let window = try await TestWindow(
+            configuration: .init(
+                layout: TestLayout(size: Size(width: 320, height: 200))),
+            motionLaw: .none
+        ) {
+            ItemsView([1]) { Text("\($0)").height(40) }
+                .overlays {
+                    Rectangle().accessibilityIdentifier("cover")
+                }
+        }
+
+        XCTAssertNoThrow(try window.element("cover").frame(),
+                         "the list skipped its overlay")
+        try await window.close()
+    }
 }
