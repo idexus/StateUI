@@ -186,7 +186,7 @@
             // The cell's layout reports the next frame. An estimate spends no correction and proves no landing.
             // Design: docs/design/host/items.md#the-visible-rows
             if (hit != nil || waiting.attempts > 0), holders.contains(where: {
-                $0.key == $0.value.identity && ($0.value.shown == nil || $0.value.needsItemLayout)
+                $0.key == $0.value.identity && $0.value.standsInItsList && ($0.value.shown == nil || $0.value.needsItemLayout)
             }) { return }
             restoring = nil
             let delta = (hit?.offset ?? waiting.offset) - waiting.offset

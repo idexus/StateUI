@@ -512,6 +512,37 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertFalse(cell.holder.standsInItsList)
     }
 
+    /// THE PROGRAM'S ITEM STANDS WHERE IT WAS PUT though the rows before it come out taller than they were taken for, as UIKit
+    /// finds measuring ahead of the list's sight in its own time.
+    func testTheProgramsItemStandsAgainAsTheRowsBeforeItGrow() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(0..<100) { Text("Item \($0)").height(40) }.width(300).height(300)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        host.settle { !items.collection.visibleCells.isEmpty }
+        var grown = 0.0
+        let layout = UICollectionViewCompositionalLayout { _, _ in
+            let row = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(40))
+            let section = NSCollectionLayoutSection(group: .vertical(layoutSize: row, subitems: [NSCollectionLayoutItem(layoutSize: row)]))
+            section.contentInsets.top = grown
+            return section
+        }
+        items.collection.setCollectionViewLayout(layout, animated: false)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items[50]), alignment: .start, answering: nil)
+        host.settle { items.collection.contentOffset.y > 0 && items.holders.scrollTarget == nil }
+        func off() throws -> Double {
+            let row = items.collection.layoutAttributesForItem(at: IndexPath(item: 50, section: 0))
+            return try XCTUnwrap(row).frame.minY - items.collection.contentOffset.y
+        }
+        XCTAssertEqual(try off(), 0, accuracy: 0.5)
+
+        grown = 14
+        layout.invalidateLayout()
+        items.collection.layoutIfNeeded()
+        XCTAssertEqual(try off(), 0, accuracy: 0.5, "the item stands off its place by what the rows before it grew")
+    }
+
     /// THE PROGRAM'S ITEM STAYS WHERE IT WAS PUT as the list lays itself out again, and a list moved since - a tap on the status
     /// bar, the keyboard's focus - is left where it went.
     func testTheProgramsItemStandsAgainOnlyWhereNothingMovedTheList() throws {
