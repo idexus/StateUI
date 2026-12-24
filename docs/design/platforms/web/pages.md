@@ -370,6 +370,12 @@ with a page that slides in, or a sheet that rises, is placed again where that
 one comes to rest. A click beside it or
 Escape takes it down - the browser's light dismissal - which the host hears
 from `toggle` and tells as the user's while it wants the popover shown. The
+browser tells it a task later than the click that closed it, so by then the
+click has acted: a popover wanted and closed in the page (`isClosedPopover`) is
+on its way out and is not shown again by what the click turned in it - but by
+another value the click asked for, whose content is another. `beforetoggle`,
+which comes before the click, is no way out of it: the state is false by then,
+and the popover's own button, writing true, would open it again. The
 layout's grid is written on the element itself, so its look hides it while
 it is closed with `display: none !important`.
 

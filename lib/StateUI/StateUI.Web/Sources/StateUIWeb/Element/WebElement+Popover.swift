@@ -21,7 +21,7 @@ extension WebElement {
         }
         host?.popoverShows(self)
         popover.onClosed = { [weak self] in self?.popoverClosed() }
-        popover.show(by: anchor)
+        popover.show(element.children.first?.mount, by: anchor)
     }
 
     /// Whether the page this popover stands on is covered, or its tab another now, while it still shows.

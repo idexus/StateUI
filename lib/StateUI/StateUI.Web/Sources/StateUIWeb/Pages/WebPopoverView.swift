@@ -14,6 +14,9 @@ final class WebPopoverView: WebLayoutView {
     /// Whether the program wants the popover shown: a closing while it does is the user's.
     private var wanted = false
 
+    /// The content it was last shown with, by its mount: another value's is another.
+    private var content: UInt64?
+
     /// Whether the popover stands in the document, over everything.
     private var standing = false
 
@@ -24,11 +27,13 @@ final class WebPopoverView: WebLayoutView {
         hear(.closed) { [weak self] in self?.closedByTheBrowser() }
     }
 
-    /// Shows the popover under `anchor`'s view.
-    func show(by anchor: WebDOMView) {
-        // Wanted, yet closed in the page: it went by the user's press, still on its way to be heard.
-        guard !wanted || !WebRelay.isClosedPopover(node) else { return }
-        wanted = true
+    /// Shows the popover holding `content` under `anchor`'s view.
+    /// Design: docs/design/platforms/web/pages.md#a-popover
+    func show(_ content: UInt64?, by anchor: WebDOMView) {
+        // Wanted, yet closed in the page: it went by the user's press, still on its way to be heard - unless that press
+        // asked for another value, which shows in its place.
+        guard !wanted || self.content != content || !WebRelay.isClosedPopover(node) else { return }
+        (wanted, self.content) = (true, content)
         if !standing {
             WebRelay.insert(node, into: WebRelay.body, at: 0)
             standing = true

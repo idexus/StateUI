@@ -2350,6 +2350,56 @@ final class WebLookTests: XCTestCase {
         XCTAssertFalse(try WebBrowser.truth(open, on: 0))
     }
 
+    /// A press beside a popover that asks it for another value shows that value in its place.
+    func testAPressThatAsksForAnotherValueShowsIt() throws {
+        let explained = State<String?>(wrappedValue: "Sync keeps your mail the same.")
+        let host = WebRuntime.running(reducesMotion: true) {
+            HStack {
+                Button("Backup") { explained.wrappedValue = "Backup saves a copy." }
+            }
+            .popover(item: explained.projectedValue) { Text($0) }
+        }
+        defer { host.finish() }
+        let panel = "document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let point = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(','))(e.getBoundingClientRect())", on: button.node))
+            .split(separator: ",").compactMap { Double($0) }
+        for kind in ["mousePressed", "mouseReleased"] {
+            WebBrowser.ask([("mouse", .words(kind)), ("x", .number(point[0])), ("y", .number(point[1]))])
+        }
+        // The browser's closing is heard by then, if it is told at all.
+        for _ in 0..<10 { host.step() }
+        XCTAssertEqual(explained.wrappedValue, "Backup saves a copy.", "the press's own value was dismissed")
+        XCTAssertEqual(
+            try WebBrowser.evaluate("\(panel)?.textContent.trim() ?? ''", on: 0), "Backup saves a copy.")
+    }
+
+    /// The button a popover stands by, pressed again, takes it away: a press writing what the state says already asks for
+    /// nothing anew.
+    func testItsOwnButtonPressedAgainTakesAPopoverAway() throws {
+        let shown = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Filters") { shown.wrappedValue = true }
+                .popover(isPresented: shown.projectedValue) { Text("Unread") }
+        }
+        defer { host.finish() }
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        for opens in [true, false, true] {
+            let point = try XCTUnwrap(WebBrowser.evaluate(
+                "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(','))(e.getBoundingClientRect())", on: button.node))
+                .split(separator: ",").compactMap { Double($0) }
+            for kind in ["mousePressed", "mouseReleased"] {
+                WebBrowser.ask([("mouse", .words(kind)), ("x", .number(point[0])), ("y", .number(point[1]))])
+            }
+            for _ in 0..<10 { host.step() }
+            XCTAssertEqual(shown.wrappedValue, opens, opens ? "the press opened nothing" : "the press opened it again")
+            XCTAssertEqual(try WebBrowser.truth(open, on: 0), opens)
+        }
+    }
+
     /// One coming with a sheet that rises stands by its anchor where the sheet comes to rest.
     func testAPopoverStandsByItsAnchorAsItsSheetRises() throws {
         let shown = State(wrappedValue: false)
