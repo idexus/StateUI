@@ -69,8 +69,9 @@ extension ControlDictionary {
 
             - GNOME and Windows do not tell that a slider is held: save in `.onValueChanged`, or a moment after the last
               change, `.onChanged(level, policy: .cancelPrevious)` with a `Task.sleep` first.
-            - On a bar or in a menu a button has its action alone: with either of these two written on it, it is left out of the
-              bar, and the log says so. `.controlState(.pressed)` still says how it looks while held.
+            - On a bar or in a menu a button has its action alone: with either of these two written on it, it is left out, and the
+              log says so. Its pressed look is the platform's there; in a browser a bar's button takes
+              `.controlState(.pressed)` too.
             """#),
 
         (HoverElementContract.self, #"""

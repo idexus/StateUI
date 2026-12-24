@@ -235,8 +235,9 @@ struct Log: View {
 ## Where platforms differ
 
 - The pull to refresh is a phone's and a tablet's. A Mac, Windows, GNOME and a browser have none on a list: offer a button.
-- On an iPad's and a desktop's keyboard, while the list has it, the up and down arrows move a selection of one in a
-  list laid out in one column, and Return opens the item selected. With several selected, or in a grid, they do not.
+- On an iPad's and a desktop's keyboard, while the list has it, Return opens the selected item of a list selecting
+  one, in a grid and a row too. The up and down arrows move that selection in a list laid out in one column; in a
+  grid the platform's own arrows move about. A list selecting several opens nothing by a key.
 - Beside a window's main button, `.role(.primary)`, a Mac gives Return to the button, the others to the list.
 
 ## On each host
@@ -288,7 +289,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Collections/ItemsViewCo
 | `itemsReachChanged` |  | `[String]` | The identities the host now holds in its cells, whose subtrees it needs built. |
 | `scrollTo` | `handle.scroll(to:alignment:)` | `(String, ScrollAlignment) -> Void` | Scrolls until the item of an identity stands where the alignment says, as the platform scrolls; answered once it stands there, its row built. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

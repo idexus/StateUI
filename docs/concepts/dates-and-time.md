@@ -184,7 +184,8 @@ Both pickers of a `Date` use the device's zone, and setting
 `Localization.timeZone` does not change them. To edit an appointment in Tokyo
 from Warsaw, keep the moment and the zone's name, hand the pickers a
 `LocalDateTime`, and go between the two with Foundation's `Calendar` in that
-zone:
+zone. This editor sets the minute; saved with nothing changed, the moment stays the
+one it was, its seconds and its place in a repeated hour included:
 
 ```swift
 import Foundation
@@ -227,10 +228,12 @@ struct ZonedEditor: View {
         let asked = DateComponents(
             year: draft.date.year, month: draft.date.month, day: draft.date.day,
             hour: draft.time.hour, minute: draft.time.minute)
+        func isAsked(_ moment: Date) -> Bool {
+            calendar.dateComponents([.year, .month, .day, .hour, .minute], from: moment) == asked
+        }
+        guard !isAsked(startsAt) else { return problem = "" }
         // A time the clock skips that day is no moment: the calendar would move it.
-        guard let moment = calendar.date(from: asked),
-              calendar.dateComponents([.hour, .minute], from: moment)
-                == DateComponents(hour: asked.hour, minute: asked.minute) else {
+        guard let moment = calendar.date(from: asked), isAsked(moment) else {
             return problem = "The clock skips that time there."
         }
         (startsAt, problem) = (moment, "")

@@ -100,9 +100,13 @@ it carry.
 ## What a member is
 
 Under the guide each member stands with how it is written, the values it takes
-and what it is (`ControlDictionary+Members.swift`). Nothing of it is written by
-hand: the modifiers are those whose bodies in `Views/` name the member, or a
-method of its name on the element, its handle or a session; the values of a
+and what it is (`ControlDictionary+Members.swift`). The modifiers are those whose
+bodies in `Views/` name the member, or a method of its name on the element, its
+handle or a session, or the key it is read by where the element is what the key
+asks for. A member written by a road no body names - an argument beside another, a
+binding, a session's method - has its spelling in `writtenByAnotherRoad`, by hand,
+and `testEverySpellingOfAMemberIsInTheAPI` holds each to the recorded API: its name,
+its labels, the type of the member. The values of a
 closed vocabulary are the cases in the recorded API; the words are the first
 paragraph over the member in its contract. So a new member needs that
 paragraph, written for whoever uses the element, and its page follows.

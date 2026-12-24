@@ -78,4 +78,4 @@ How each of them realizes these members is on its own page.
 | `iconSpacing` | `.iconSpacing(_:)` | `Double` | The gap between the picture and the words, in device units. |
 | `iconSize` | `.iconSize(_:)` | `Double` | The side of the square the picture stands in, in points: a platform's glyph drawn to fit it, a picture fitted in it as its content mode says; the platform's own size unless set. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

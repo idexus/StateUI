@@ -330,8 +330,9 @@ extension ControlDictionary {
             ## Where platforms differ
 
             - The pull to refresh is a phone's and a tablet's. A Mac, Windows, GNOME and a browser have none on a list: offer a button.
-            - On an iPad's and a desktop's keyboard, while the list has it, the up and down arrows move a selection of one in a
-              list laid out in one column, and Return opens the item selected. With several selected, or in a grid, they do not.
+            - On an iPad's and a desktop's keyboard, while the list has it, Return opens the selected item of a list selecting
+              one, in a grid and a row too. The up and down arrows move that selection in a list laid out in one column; in a
+              grid the platform's own arrows move about. A list selecting several opens nothing by a key.
             - Beside a window's main button, `.role(.primary)`, a Mac gives Return to the button, the others to the list.
             """#),
 

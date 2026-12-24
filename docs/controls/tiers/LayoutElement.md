@@ -102,4 +102,4 @@ How each of them realizes these members is on its own page.
 | `layoutBodies` | `.layoutBodies(_:)` | `LayoutBody` | How each child comes onto the place the layout gives it, unless the child says its own (`ViewContract.layoutBody`); where the layout says none, under the layout's motion. |
 | `focusWithinChanged` | `.onFocusWithinChanged` | `Bool` | The keyboard focus entered or left this layout, including any view inside it. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

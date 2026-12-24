@@ -126,11 +126,13 @@ Check that the tests you meant did run. An exit status of zero says that nothing
 failed, and a test that was skipped proves nothing.
 
 - `stateui test list --suite Notes` names every test.
-- A run of chosen tests, with `--filter` or `--test-id`, prints a line for each,
-  `passed` or `FAILED`. A program asks for `--format json`, looks for its tests in
-  `selected`, and for `passed` at each of them in `phases`.
-- A run of the whole suite may answer with one line for all of it. It shows that
-  the rest still works; the run of the chosen tests is the proof of the change.
+- A run of chosen tests, with `--filter` or `--test-id`, prints a line for each:
+  `passed`, `skipped` or `FAILED`. Only `passed` proves the change. A program asks
+  for `--format json`, looks for its tests in `selected`, and for the `status`
+  `passed` at each of them in `phases`.
+- A run of the whole suite may answer with one line for all of it, and may pass with
+  tests skipped. It shows that the rest still works; the run of the chosen tests is
+  the proof of the change.
 
 Lines in brackets, such as `[SUPERSEDED_RUN]`, are
 [the library's complaints](../interface/composition-and-identity.md#complaints):

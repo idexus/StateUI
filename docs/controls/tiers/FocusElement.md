@@ -97,4 +97,4 @@ How each of them realizes these members is on its own page.
 | `isFocusedChanged` | `.isFocused(into:)` | `Bool` | The platform moved the focus onto the element, or off it. |
 | `unfocus` | `handle.unfocus()` | `() -> Void` | Takes the keyboard focus off the element. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

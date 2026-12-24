@@ -338,10 +338,11 @@ cookies, so a session a server opens holds for the requests after it.
 Constructing an `HTTPResponse` from a dictionary combines names that differ
 only in case in the UTF-8 order of their original names.
 
-A request ends with the run that sent
-it: under `.cancelPrevious` the next tap stops the one under way, and a page
-left stops its own
-([Concurrency](concurrency.md#when-the-event-comes-again)).
+A request ends with the run that sent it: under `.cancelPrevious` the next tap
+stops the one under way, and so does the view that owns the handler leaving the
+application. A page beneath another, in a tab not selected or under a sheet has not
+left, and is still given its answer. Nothing takes back what the server has done
+([a run no longer wanted](concurrency.md#a-run-no-longer-wanted)).
 
 An address names its scheme. On the Web an address with none is on the
 page's own, and the browser's rules for another site's answers hold. An

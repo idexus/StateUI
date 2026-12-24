@@ -375,9 +375,11 @@ assert(before == after)
 try await window.close()
 ```
 
-`frame()` is in the window's coordinates. A view with no size given has no frame,
-and asking says so; so does one in a list's row nothing measures. A split's
-division of its room is a platform's: test it there. `generation` is the same number while a view goes on, so two
+`frame()` is where the view was placed, in the window's coordinates. A grid's cell
+or a child that fills its room has a frame with no measure of its own; give a
+measure where the layout asks a view for its natural size. Asking fails, and says
+why, where nothing placed the view, or where it is in a list's row nothing measures.
+A split's division of its room is a platform's: test it there. `generation` is the same number while a view goes on, so two
 equal readings prove it was not made anew.
 
 A list needs room of its own, a height or a bounded parent, and its rows a

@@ -120,13 +120,13 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarGroupContr
 | --- | --- | --- | --- |
 | `barEdge` | `.toolbar(_:_:)` | `ToolbarEdge`: `.bottom`, `.top` | The edge of the page whose bar it stands on: the top's, unsaid, or a bar at the page's foot. On the other bar it is another group, its items made anew in what that bar holds them in. |
 | `hidesWithSidebar` | `.hidesWithSidebar(_:)` | `Bool` | Whether it hides with its sidebar view's sidebar rather than move over the detail while the sidebar is not shown. |
-| `order` |  | `Int` | Where the group stands among the others at its edge: lower earlier in reading order. |
+| `order` | `.placement(order:)` | `Int` | Where the group stands among the others at its edge: lower earlier in reading order. |
 | `pane` | `.placement(_:)` | `SidebarViewPane`: `.detail`, `.sidebar` | The pane of its sidebar view whose part of the bar it stands in; unsaid, the pane of the page or sidebar view declaring it. |
-| `position` | `.placement(_:)` | `ToolbarPosition`: `.end`, `.overflow`, `.start` | Where on the bar it stands: at an edge, or behind the overflow menu. |
+| `position` | `.placement(at:)` | `ToolbarPosition`: `.end`, `.overflow`, `.start` | Where on the bar it stands: at an edge, or behind the overflow menu. |
 | `spacing` | `.spacing(_:)` | `Double` | The room between its items, where its host draws the bar itself. |
 | `standsAlone` |  | `Bool` | Whether it is the group of its own a lone item stands in, not one its author declared: written by StateUI alone, read by a host drawing a group a background, which draws none behind a lone item. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

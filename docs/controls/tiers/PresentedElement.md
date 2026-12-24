@@ -65,4 +65,4 @@ How each of them realizes these members is on its own page.
 | `isPresented` | `.sheet(isPresented:)` `.popover(isPresented:)` | `Bool` | Whether it shows: the application presents it, and the user's dismissal writes false. |
 | `isPresentedChanged` | the same binding | `Bool` | The user dismissed it - a swipe, Escape, a tap outside, the way back. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

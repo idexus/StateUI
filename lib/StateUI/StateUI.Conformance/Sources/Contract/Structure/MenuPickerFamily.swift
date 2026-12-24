@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// `MenuPickerContract` on a host: a picker in a menu stands there as its options, the selected one checked; a row
-/// chosen selects its option once, and a row shown before the options moved chooses nothing.
+/// chosen selects its value once, wherever that stands among the options now, and nothing once it is gone.
 @_spi(Host) public enum MenuPickerFamily: ConformanceFamily {
     public static let name = "MenuPicker"
 

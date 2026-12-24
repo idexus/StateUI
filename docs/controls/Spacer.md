@@ -96,7 +96,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SpacerContract.
 | `preferredWidth` | `.preferredWidth(_:)` | `Double` | The width the spacer asks along a row: what its row, measured by its children, counts for it, and what it keeps while the row has room - growing from it, and giving it back before any words in the row yield. |
 | `preferredHeight` | `.preferredHeight(_:)` | `Double` | The height the spacer asks along a column, as `preferredWidth` along a row. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

@@ -148,12 +148,12 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/WindowContrac
 | `minimumWidth` | `window.minimumWidth` | `Double` | The least width the window takes, in device units. |
 | `title` | `window.title` | `String` | The window's title. |
 | `width` | `window.width` | `Double` | How wide the window is, in device units. |
-| `windowKind` |  | `Name` | What kind of window it is - the kind a scene declares it under. |
-| `windowValue` |  | `String` | The value a window of the kind was opened for, written down with it. |
+| `windowKind` | `WindowGroup(.kind) { … }` in a scene | `Name` | What kind of window it is - the kind a scene declares it under. |
+| `windowValue` | `application.openWindow(_:value:)` | `String` | The value a window of the kind was opened for, written down with it. |
 | `x` | `window.x` | `Double` | Where the window stands across the screen, in device units. |
 | `y` | `window.y` | `Double` | Where the window stands down the screen, in device units. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

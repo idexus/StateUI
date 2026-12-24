@@ -61,4 +61,4 @@ How each of them realizes these members is on its own page.
 | `toggled` | `.onToggled` | `Bool` | The user turned it, to the position it carries. |
 | `offIcon` | `.offIcon(_:)` | `ImageSource` | The picture it shows while off, in place of its icon - the picture it shows while on; unwritten, its icon both ways. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

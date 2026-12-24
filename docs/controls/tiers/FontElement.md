@@ -134,11 +134,11 @@ How each of them realizes these members is on its own page.
 
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `fontAttributes` | `.font(_:)` | `FontAttributes` | Whether the text is italic, and whether its digits are of one width. |
-| `fontWeight` | `.font(_:)` | `FontWeight`: `.bold`, `.medium`, `.regular`, `.semibold` | How heavy the text's strokes are, over its role's weight. |
-| `textRole` | `.font(_:)` | `TextRole`: `.body`, `.caption`, `.display`, `.headline`, `.subtitle`, `.title` | The step of the platform's type ramp the text is set in: its size and weight, under any the text gives itself. |
+| `fontAttributes` | `.font(.attributes(_:))` | `FontAttributes` | Whether the text is italic, and whether its digits are of one width. |
+| `fontWeight` | `.font(.weight(_:))` | `FontWeight`: `.bold`, `.medium`, `.regular`, `.semibold` | How heavy the text's strokes are, over its role's weight. |
+| `textRole` | `.font(.role(_:))` | `TextRole`: `.body`, `.caption`, `.display`, `.headline`, `.subtitle`, `.title` | The step of the platform's type ramp the text is set in: its size and weight, under any the text gives itself. |
 | `isFontAutoScalingEnabled` | `.isFontAutoScalingEnabled(_:)` | `Bool` | Whether the text follows the user's text-size setting. |
-| `fontFamily` | `.font(_:)` | `FontFamily` | The font family: one by its name, the platform's own, or its family of letters one width. |
-| `fontSize` | `.font(_:)` | `Double` | The font size, in device units. |
+| `fontFamily` | `.font(.family(_:))` | `FontFamily` | The font family: one by its name, the platform's own, or its family of letters one width. |
+| `fontSize` | `.font(.size(_:))` | `Double` | The font size, in device units. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

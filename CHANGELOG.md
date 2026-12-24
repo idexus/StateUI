@@ -1568,14 +1568,19 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   keeps the tabs and the bar at its foot.
 - **A sheet follows its page's size.** One as large as its page kept its height as the page grew or shrank with nothing on
   its bars changing: on a Mac, an iPad, Linux and a wide Android screen it stands as large as the page asks now, a row that
-  faded out included.
+  faded out included; and one whose page comes to hold a list, a custom layout, a map or a web view takes the platform's
+  standard size on every platform.
 - **A setting on a bar shows what its state holds.** On a Mac at a page's foot, and on Linux and Windows, a `Toggle` on a
   bar stood turned over after `.onToggled` took the turn back, or its state refused it; on Windows one in the menu bar too.
 - **A list leaving in the middle of a glide stays where it is seen on Windows.** While the application was busy it jumped
   back.
 - **In a browser a day typed past the limit chooses nothing** where the field stands at the limit already: the day its
   state holds comes back as the limit lifts.
-- **An action no bar shows takes no shortcut.** One declared for the top bar of a sheet with no stack still ran by its key.
+- **An action no bar shows takes no shortcut.** One declared for the top bar of a sheet with no stack still ran by its key,
+  as did one hidden with the sidebar or with its page's bar; one the hidden sidebar hands to the detail's bar keeps it.
+- **On Linux an entry of a menu written anew under the user's hand is the one they chose,** not the one come to its place.
+- **On Android the status bar's words are read on the bar of tabs beside a closed sidebar.**
+- **A second `.selection` on a `TabView` replaces the first whole.** The first binding was still written, and could refuse.
 - **On Android a scroll to an item follows it through a sort.** An item asked for far off and moved by the application
   before the list was laid out was never reached, and the call waited.
 - **A `TimePicker` keeps the millisecond of the time it is given.** A `LocalTime` of a scene or a window lost it as its

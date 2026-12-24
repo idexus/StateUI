@@ -140,7 +140,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/CanvasContract.s
 | --- | --- | --- | --- |
 | `drawing` | in the initializer | `[DrawCommand]` | What the canvas draws: its instructions, in order. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

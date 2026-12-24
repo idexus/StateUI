@@ -146,7 +146,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapContract.sw
 | `showsUserLocation` | `.showsUserLocation(_:)` | `Bool` | Whether the user's own position is drawn on it. |
 | `imagery` | `.imagery(_:)` | `MapImagery`: `.hybrid`, `.satellite`, `.standard` | How the world is drawn - streets, photography from above, or both. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

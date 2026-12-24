@@ -168,31 +168,33 @@ struct FilesPage: View {
     ]
 
     var body: some View {
-        VStack {
-            Text(res.title)
-                .font(.size(res.heading.size))
-                .lineHeight(res.heading.lineHeight)
+        ScrollView {
+            VStack {
+                Text(res.title)
+                    .font(.size(res.heading.size))
+                    .lineHeight(res.heading.lineHeight)
 
-            SearchField($query)
-                .placeholder(res.searchPlaceholder)
+                SearchField($query)
+                    .placeholder(res.searchPlaceholder)
 
-            Text(localization.text(res.fileCount, shown.count))
-            ForEach(shown, id: \.self) { file in Text(file.name) }
+                Text(localization.text(res.fileCount, shown.count))
+                ForEach(shown, id: \.self) { file in Text(file.name) }
 
-            if shown.isEmpty {
-                Image(res.emptyState)
-                    .accessibilityPresence(.hidden)
+                if shown.isEmpty {
+                    Image(res.emptyState)
+                        .accessibilityPresence(.hidden)
+                }
+
+                Button(res.showReport) { showsReport.toggle() }
+
+                if showsReport {
+                    ReportPage(files: files)
+                }
+
+                LanguageSettings()
             }
-
-            Button(res.showReport) { showsReport.toggle() }
-
-            if showsReport {
-                ReportPage(files: files)
-            }
-
-            LanguageSettings()
+            .spacing(12)
         }
-        .spacing(12)
         .pageTitle(res.title)
     }
 
@@ -382,8 +384,10 @@ A file's name is data, so `Budżet.xlsx` reads the same in both.
 
 ## See that it works
 
-Change the language in the application: the words turn, and what was typed, the open
-report and the scroll stay. A sentence is proved in a test with no window:
+Type a few letters into the search, open the report and scroll down to the language.
+Choose the other one: the words turn, while what you typed, the open report and the
+place you scrolled to stay, and the report keeps its own language. A sentence is
+proved in a test with no window:
 
 ```swift
 import XCTest

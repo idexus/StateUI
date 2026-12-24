@@ -148,7 +148,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Navigation/SidebarViewC
 | `sidebarOverlayBackground` | `.sidebarOverlayBackground(_:)` | `Material` | What the sidebar stands on while it slides over the detail; unwritten, the window's background laid over the platform's own surface there. |
 | `sidebarOverlays` | `.sidebarOverlays(into:)` | `Bool` | Whether the sidebar lies over the detail rather than beside it, as the platform places it for the room: the host writes it. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

@@ -25,12 +25,17 @@ extension ControlDictionary {
         /// The public properties, by the type they stand on and their name.
         var properties: Set<String> = []
 
-        /// The members read as a key, `\\.layoutFrame`.
-        var keys: Set<String> = []
+        /// The members read as a key, `\\.layoutFrame`, each with what an element has to be to be read by it.
+        var keys: [String: [[String]]] = [:]
+
+        /// The parameters of every public method and initializer, each its label and the rest as recorded, by its name - an
+        /// initializer's its type's.
+        var signatures: [String: [[(label: String, said: String)]]] = [:]
 
         /// What `member` is written by where no modifier's body names it: a method of its name - an event's, `on…` - on the
         /// element, on its handle or on a session; else the key it is read by.
-        func called(_ member: String, on contract: String, isEvent: Bool) -> [String] {
+        func called(_ member: String, on element: any Contract.Type, isEvent: Bool) -> [String] {
+            let contract = element.name
             // A window's, a scene's and the application's own member is a property of its session.
             if properties.contains("\(contract)Session.\(member)") { return ["`\(contract.lowercased()).\(member)`"] }
             let name = isEvent ? "on" + member.prefix(1).uppercased() + member.dropFirst() : member
@@ -41,14 +46,27 @@ extension ControlDictionary {
                 guard let method = methods["\(owner).\(name)"]?.first else { continue }
                 return ["`\(receiver).\(isEvent ? name : method)`"]
             }
-            return keys.contains(member) ? ["read as `\\.\(member)`"] : []
+            let isRead = keys[member, default: []].contains { ControlDictionary.answers(element, to: $0) }
+            return isRead ? ["read as `\\.\(member)`"] : []
+        }
+    }
+
+    /// Whether an element of `contract` is each of `asked`, the protocols a key's `Target` has to be: a tier it wears, or what
+    /// the element itself is. A tier's own page answers for the views wearing it.
+    static func answers(_ contract: any Contract.Type, to asked: [String]) -> Bool {
+        var names = Set(contract.worn.map { $0.name })
+        if contract is any Tier.Type { names.formUnion(["View", "VisualElement"]) }
+        return asked.allSatisfy { asked in
+            names.contains(asked == "ParameterizedLayout" ? "Layout" : asked.replacingOccurrences(of: "Properties", with: ""))
         }
     }
 
     /// The members an application writes by a road no body names: a gesture's setting beside its handler, a report that lands on
     /// the state it was lent, an act behind a session's or a file's own method. By the contract's type and the member.
     static let writtenByAnotherRoad: [String: String] = {
-        let font = ["fontSize", "fontWeight", "textRole", "fontAttributes", "fontFamily"].map { ("FontElementContract.\($0)", "`.font(_:)`") }
+        let font = [
+            ("fontSize", "size"), ("fontWeight", "weight"), ("textRole", "role"), ("fontAttributes", "attributes"), ("fontFamily", "family"),
+        ].map { ("FontElementContract.\($0)", "`.font(.\($1)(_:))`") }
         let choice = ["options", "icons", "selectedIndex"].map { ("ChoiceElementContract.\($0)", "`Picker(_:selection:label:)`") }
         return Dictionary(uniqueKeysWithValues: font + choice + [
             ("ApplicationContract.currentTime", "`application.clock.now()`"),
@@ -80,14 +98,19 @@ extension ControlDictionary {
             ("NavigationStackContract.popped", "the path's binding"),
             ("PresentedElementContract.isPresented", "`.sheet(isPresented:)` `.popover(isPresented:)`"),
             ("PresentedElementContract.isPresentedChanged", "the same binding"),
+            ("MenuBarContract.order", "`.menuBar(order:_:)`"),
             ("SafeAreaInsetContract.edge", "`.safeAreaInset(edge:spacing:_:)`"),
+            ("SafeAreaInsetContract.spacing", "`.safeAreaInset(edge:spacing:_:)`"),
+            ("PickerContract.iconSides", "`.iconSide(_:)` on an option's `Label`"),
             ("ScrollEdgeContract.edges", "`.scrollEdge(_:at:)`"),
             ("SidebarViewContract.showsSidebarChanged", "`.showsSidebar(_:)`"),
             ("SplitViewContract.adjustments", "`SplitView(_:layout:content:)`"),
             ("SplitViewContract.resized", "`SplitView(_:layout:content:)`"),
             ("ToolbarGroupContract.barEdge", "`.toolbar(_:_:)`"),
             ("ToolbarGroupContract.pane", "`.placement(_:)`"),
-            ("ToolbarGroupContract.position", "`.placement(_:)`"),
+            ("ToolbarGroupContract.position", "`.placement(at:)`"),
+            ("ToolbarGroupContract.order", "`.placement(order:)`"),
+            ("ToolbarSpacerContract.width", "`Spacer().width(_:)`"),
             ("ViewContract.droppedFileTypes", "`.onDropped(files:_:)`"),
             ("ViewContract.localDragScope", "`.dragValue(_:in:)`"),
             ("ViewContract.longPressDuration", "`.onLongPressed(minimum:_:)`"),
@@ -101,6 +124,8 @@ extension ControlDictionary {
             ("WebViewContract.canGoForwardChanged", "`.canGoForward(into:)`"),
             ("WindowContract.closeRequested", "`.onWindowCloseRequested(_:)` on a view of its page"),
             ("WindowContract.keyboardVisibilityChanged", "`window.isOnScreenKeyboardVisible`"),
+            ("WindowContract.windowKind", "`WindowGroup(.kind) { … }` in a scene"),
+            ("WindowContract.windowValue", "`application.openWindow(_:value:)`"),
             ("ZStackContract.localDropScope", "`.onLocalDropUpdated(in:_:)`"),
         ])
     }()
@@ -118,7 +143,7 @@ extension ControlDictionary {
             var written = isEvent
                 ? (spellings[member.name] ?? []).sorted().map { "`.\($0)`" } : (words.written[key] ?? []).map { "`\($0)`" }
             if let road = Self.writtenByAnotherRoad[key] { written = [road] }
-            if written.isEmpty { written = words.called(member.name, on: contract.name, isEvent: isEvent) }
+            if written.isEmpty { written = words.called(member.name, on: contract, isEvent: isEvent) }
             if written.isEmpty, words.initialized.contains(key) { written = ["in the initializer"] }
             lines.append(Self.row([
                 "`\(member.name)`", written.joined(separator: " "), described[2] + Self.offered(described[2], of: words.cases),
@@ -127,8 +152,8 @@ extension ControlDictionary {
         }
         return lines + ["", "*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, "
             + "which may be another type than your modifier takes or your handler is given ([reading the "
-            + "table](\(home)README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer "
-            + "writes the member."]
+            + "table](\(home)README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: "
+            + "StateUI or the platform says the member itself."]
     }
 
     /// The cases `value` - a type in backticks - offers, where it is a closed vocabulary: `: .start, .center, .end`.
@@ -192,7 +217,12 @@ extension ControlDictionary {
             } else if let declared = line.firstMatch(of: /^swift\.property ((?:Window|Scene|Application)Session\.\w+):/) {
                 words.properties.insert(String(declared.1))
             } else if let declared = line.firstMatch(of: /^swift\.property SampleKeys\.(\w+):/) {
-                words.keys.insert(String(declared.1))
+                let asked = line.matches(of: /Target : (\w+)/).map { String($0.1) }
+                words.keys[String(declared.1), default: []].append(asked)
+            }
+            if let called = line.firstMatch(of: /^swift\.(?:type\.)?(?:method|init) (\w+)\.(\w+)\(.*?(?:func \w+|init\??)(?:<[^>(]*>)?\(/),
+               let (said, _) = parameters(of: line, from: called.range.upperBound) {
+                words.signatures[String(called.2 == "init" ? called.1 : called.2), default: []].append(said)
             }
         }
         return words
@@ -200,10 +230,15 @@ extension ControlDictionary {
 
     /// The labels of the parameters opened at `start`, and where they close.
     private static func parameterLabels(of text: String, from start: String.Index) -> ([String], String.Index)? {
-        var depth = 1, labels: [String] = [], parameter = "", at = start
+        parameters(of: text, from: start).map { ($0.map(\.label), $1) }
+    }
+
+    /// The parameters opened at `start`, each its label and all that is said of it, and where they close.
+    private static func parameters(of text: String, from start: String.Index) -> ([(label: String, said: String)], String.Index)? {
+        var depth = 1, labels: [(label: String, said: String)] = [], parameter = "", at = start
         func close() {
             let words = parameter.split(whereSeparator: \.isWhitespace).filter { !$0.hasPrefix("@") }
-            if let label = words.first { labels.append(String(label.prefix { $0 != ":" })) }
+            if let label = words.first { labels.append((String(label.prefix { $0 != ":" }), parameter)) }
             parameter = ""
         }
         while at < text.endIndex {

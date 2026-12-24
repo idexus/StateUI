@@ -156,7 +156,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/LayoutContract.
 | `parameters` | read as `\.parameters` | `[Double]` | Where the parameters rest or are going, one number an axis: the element wears the state of the layout's parameters, so the host moves them on that state's channel, under the law declared for its binding, and says where they stand every frame. |
 | `settled` | `.onSettled` | `[Double]` | The layout came to rest - no hand on its parameters, the parameters where they are going, every view at its place: the parameters' numbers, in their axes' order. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

@@ -52,4 +52,4 @@ How each of them realizes these members is on its own page.
 | --- | --- | --- | --- |
 | `tint` | `.tint(_:)` | `Color` | The color the control's own marks are drawn in - a switch's track, a slider's filled part, a spinner, the icon of the platform's an image shows; a picture of the application's keeps its own colors. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

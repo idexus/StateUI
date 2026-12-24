@@ -152,7 +152,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/ApplicationCo
 | `utcOffset` | `application.clock.utcOffset(of:on:)` | `(String?, LocalDate?) -> Int` | How far a zone is from UTC on a day, in minutes: the zone's identifier, the local one where there is none, and the day, now where there is none. |
 | `writeClipboard` | `application.clipboard.write(_:)` | `(String) -> Void` | Puts words on the system's clipboard, in place of whatever it held. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

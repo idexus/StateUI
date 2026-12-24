@@ -241,7 +241,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ButtonContract
 | `kind` |  | `ButtonKind` | The form it takes - the platform's button or its link - which makes another native control: a button saying none is the platform's button, and one opening a menu the platform's menu button in either form. |
 | `address` | in the initializer | `String` | The address it opens as it is chosen, handed to the system as `application.launch` hands one, before its click is heard: what a `Link` holds. A host knows it, so a page's link is one the browser opens in a new tab. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 

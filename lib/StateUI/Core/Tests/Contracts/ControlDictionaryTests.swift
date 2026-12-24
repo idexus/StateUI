@@ -97,6 +97,46 @@ final class ControlDictionaryTests: XCTestCase {
         }
     }
 
+    /// Every spelling a page gives for a member can be written: a method of that name takes the labels it names, in their order -
+    /// a member of a closed vocabulary by a parameter of its type - and a key read is one the element it stands under has.
+    func testEverySpellingOfAMemberIsInTheAPI() throws {
+        let dictionary = try ControlDictionary(), words = try ControlDictionary.memberWords.get()
+        for contract in LibraryContracts.all {
+            for row in try dictionary.writtenTable(of: contract).dropFirst(2) {
+                let cells = row.components(separatedBy: " | ")
+                guard cells.count > 2 else { continue }
+                // A modifier the scan found writes the member itself; one written by hand is held to the member's type too.
+                let member = cells[0].firstMatch(of: /`(\w+)`/).map { "\(contract).\($0.1)" } ?? ""
+                let value = cells[2].prefixMatch(of: /`(\w+)`/).map { String($0.1) } ?? ""
+                let vocabulary = ControlDictionary.writtenByAnotherRoad[member] == nil || words.cases[value] == nil ? nil : value
+                for spelled in cells[1].matches(of: /`[^`]*?\.?(\w+)\(([\w:]*)\)+`/) {
+                    let (name, labels) = (String(spelled.1), spelled.2.split(separator: ":").map(String.init))
+                    XCTAssertTrue(
+                        words.signatures[name, default: []].contains { Self.takes(labels, vocabulary, in: $0) },
+                        "\(contract.name): \(spelled.0) for \(cells[0]) is no call of the API")
+                }
+                for read in cells[1].matches(of: /read as `\\\.(\w+)`/) {
+                    XCTAssertTrue(
+                        words.keys[String(read.1), default: []].contains { ControlDictionary.answers(contract, to: $0) },
+                        "\(contract.name): no key \\.\(read.1) is read on it")
+                }
+            }
+        }
+    }
+
+    /// Whether `labels` stand among `parameters` in their order, one of them taking `vocabulary` where there is one.
+    private static func takes(
+        _ labels: [String], _ vocabulary: String?, in parameters: [(label: String, said: String)]
+    ) -> Bool {
+        var rest = parameters[...], named: [String] = []
+        for label in labels {
+            guard let at = rest.firstIndex(where: { $0.label == label }) else { return false }
+            named.append(rest[at].said)
+            rest = rest[(at + 1)...]
+        }
+        return vocabulary.map { type in named.contains { $0.contains(type) } } ?? true
+    }
+
     /// Every element's page and every tier's says how it is used, with an example of its own, but for the parts no application
     /// writes.
     func testEveryElementHasAGuide() {

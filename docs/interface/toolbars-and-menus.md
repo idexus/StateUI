@@ -168,7 +168,7 @@ Whether the page has a bar follows from where it is:
 
 Only a stack brings a sheet a bar at its top. Without one, an action declared
 for it shows nowhere, its shortcut does nothing, and the log says `A sheet has
-no bar of its own: the toolbar of a page in it shows nowhere until the sheet
+no bar of its own: the toolbar of a page in it stands nowhere until the sheet
 holds a NavigationStack`. `.showsNavigationBar(false)` on a page hides the bar
 at its top with its items, and leaves the one at its foot.
 

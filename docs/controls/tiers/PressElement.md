@@ -46,8 +46,9 @@ away has changed their mind. How it looks while held is `.controlState(.pressed)
 
 - GNOME and Windows do not tell that a slider is held: save in `.onValueChanged`, or a moment after the last
   change, `.onChanged(level, policy: .cancelPrevious)` with a `Task.sleep` first.
-- On a bar or in a menu a button has its action alone: with either of these two written on it, it is left out of the
-  bar, and the log says so. `.controlState(.pressed)` still says how it looks while held.
+- On a bar or in a menu a button has its action alone: with either of these two written on it, it is left out, and the
+  log says so. Its pressed look is the platform's there; in a browser a bar's button takes
+  `.controlState(.pressed)` too.
 
 ## Its members
 
@@ -62,4 +63,4 @@ How each of them realizes these members is on its own page.
 | `pressed` | `.onPressed` |  | A press began on it: a finger, a pen or a mouse button went down. |
 | `released` | `.onReleased` |  | The press ended, wherever the pointer ended up. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

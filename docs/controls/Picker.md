@@ -273,10 +273,10 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/PickerContract
 
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `iconSides` |  | `[IconSide]`: `.automatic`, `.bottom`, `.end`, `.start`, `.top` | The side of its words each option's picture stands on, in the options' order; none where the platform puts every one where its control does. |
+| `iconSides` | `.iconSide(_:)` on an option's `Label` | `[IconSide]`: `.automatic`, `.bottom`, `.end`, `.start`, `.top` | The side of its words each option's picture stands on, in the options' order; none where the platform puts every one where its control does. |
 | `kind` | `.kind(_:)` | `PickerKind`: `.menu`, `.radio`, `.segmented`, `.tabBar` | How the values are offered: a menu, segments, radio buttons or a bar of tabs. Another value makes the picker anew - each is another control. |
 
-*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, another modifier or the initializer writes the member.
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
 How far each platform takes them:
 
