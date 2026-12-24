@@ -1514,6 +1514,31 @@ final class UIKitPagesTests: XCTestCase {
         }
     }
 
+    /// The More list lets nobody put the tabs in another order: theirs is the application's, which each description says again,
+    /// and a tab's place is what the selection is told by.
+    @MainActor
+    func testTheMoreListOffersNoOtherOrderOfTheTabs() throws {
+        let numbers = State(wrappedValue: Array(0..<7))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(numbers.wrappedValue) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+
+        for count in [7, 8] {
+            numbers.wrappedValue = Array(0..<count)
+            host.settle { tabs.viewControllers?.count == count }
+            tabs.selectedViewController = tabs.moreNavigationController
+            let list = try XCTUnwrap(tabs.moreNavigationController.viewControllers.first)
+            host.settle { list.viewIfLoaded?.window != nil }
+            XCTAssertNotNil(list.viewIfLoaded?.window)
+            XCTAssertNil(list.navigationItem.rightBarButtonItem, "the list offers to edit the order of \(count) tabs")
+        }
+    }
+
     /// A tab selected later offers the same way back on its bar, which stood without one until then.
     @MainActor
     func testATabSelectedLaterOffersTheOuterPop() throws {
@@ -1534,12 +1559,15 @@ final class UIKitPagesTests: XCTestCase {
         }
         defer { host.finish() }
         let outer = try XCTUnwrap(host.runtime.tree.root?.first(type: .navigationStack))
+        let stacks = try XCTUnwrap(outer.arrangedChildren.last).arrangedChildren
         for selected in [1, 0, 1] {
             tab.wrappedValue = selected
-            host.settle { outer.visiblePage?.placingParent?.placingParent?.selectedTab === outer.visibleNavigationStack }
+            host.settle { outer.visibleNavigationStack === stacks[selected] }
             let inner = try XCTUnwrap(outer.visibleNavigationStack)
+            XCTAssertIdentical(inner, stacks[selected], "the tab was never selected")
             let bar = try XCTUnwrap((inner.native as? UIKitElement)?.controller as? UIKitNavigationController).navigationBar
             func back() -> UIControl? {
+                guard bar.window != nil else { return nil }
                 bar.layoutIfNeeded()
                 let hit = bar.hitTest(CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
                 return sequence(first: hit, next: { $0?.superview }).lazy.compactMap { $0 as? UIControl }.first
@@ -1592,6 +1620,77 @@ final class UIKitPagesTests: XCTestCase {
         back.sendActions(for: .primaryActionTriggered)
         host.runtime.pump.turn()
         XCTAssertEqual(path.wrappedValue, [], "the bar's way back left the tabs on the outer stack")
+    }
+
+    /// A plain page opened from the More list goes back to the list alone, the stack's Back around the tabs put away.
+    @MainActor
+    func testAPlainListedTabOffersOnlyTheWayBackToMore() throws {
+        let path = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home").pageTitle("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    Text("Tab \(number)").pageTitle("Tab \(number)")
+                }
+            }
+        }
+        defer { host.finish() }
+
+        let root = try XCTUnwrap(host.runtime.tree.root)
+        let outer = try XCTUnwrap(
+            (root.first(type: .navigationStack)?.native as? UIKitElement)?
+                .controller as? UIKitNavigationController)
+        let tabs = try XCTUnwrap(
+            (root.first(type: .tabView)?.native as? UIKitElement)?
+                .controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else {
+            throw XCTSkip("requires More")
+        }
+
+        let more = tabs.moreNavigationController
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last)
+        tabs.selectedViewController = more
+        more.pushViewController(seventh, animated: false)
+        host.settle {
+            tabs.selection.selected == 6 && seventh.view.window != nil
+        }
+        host.runtime.pump.turn()
+
+        func back(_ navigation: UINavigationController) -> UIControl? {
+            guard !navigation.isNavigationBarHidden else { return nil }
+            let bar = navigation.navigationBar
+            bar.layoutIfNeeded()
+            let hit = bar.hitTest(
+                CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
+            return sequence(first: hit, next: { $0?.superview })
+                .lazy.compactMap { $0 as? UIControl }.first
+        }
+
+        XCTAssertNotNil(back(more), "no way back to More")
+        XCTAssertNil(back(outer),
+                     "a second Back takes the whole tab view away")
+
+        // Another tab, and More again: the page is still open on the list.
+        let first = try XCTUnwrap(tabs.viewControllers?.first)
+        tabs.selectedIndex = 0
+        tabs.tabBarController(tabs, didSelect: first)
+        host.settle { back(outer) != nil }
+        XCTAssertNotNil(back(outer), "an ordinary tab has no way back")
+        tabs.selectedViewController = more
+        tabs.tabBarController(tabs, didSelect: more)
+        host.settle { back(outer) == nil }
+        XCTAssertNil(back(outer), "a second Back beside the page still open on the list")
+
+        more.popToRootViewController(animated: false)
+        host.settle { more.viewControllers.count == 1 }
+        tabs.selectedIndex = 0
+        tabs.tabBarController(tabs, didSelect: try XCTUnwrap(
+            tabs.viewControllers?.first))
+        host.settle { back(outer) != nil }
+        XCTAssertNotNil(back(outer), "Back did not return to the ordinary tab")
+        XCTAssertEqual(path.wrappedValue, [1])
     }
 }
 

@@ -119,9 +119,12 @@ gives it: the navigation item's `backAction`, of which UIKit makes its own back
 button on a first page too, drawing the arrow itself. A bar in sight takes the
 action's button only as its item shows its back button again, so the item hides
 it as the action is written. A tab the More list shows keeps to the list's own
-way back, on the list's bar over the stack's (`standsOnAMoreList`): the bars are
-written again as the list takes a tab or gives it back, by the user's choice or
-as the window turns narrow or wide (`onListed`).
+way back, on the list's bar over the stack's (`standsOnAMoreList`), and the
+stack the tabs stand on hides its own Back over a plain page listed so
+(`showsAListedTab`): the bars are written again as the list shows a tab or shows
+it no more, by the user's choice or as the window turns narrow or wide
+(`onListed`). The list offers nobody to edit its order: a tab is told by its
+place among the application's, which each description says again.
 
 A title stands where the page says (`TitlePosition`): in the bar's middle,
 UIKit's navigator layout, or at its start, UIKit's browser layout
@@ -184,7 +187,7 @@ comes and goes with its page. Tabs on a stack or in a column show their page's b
 controller they stand on, the page composing none of its own; a tab holding a stack
 leaves them to that stack, and the tabs' controller shows none. Tabs in neither stand on
 no bar, and each of their pages composes its own, on the navigation controller it stands on
-in its tab or, past the fifth tab of a phone, in UIKit's More list. The groups stand apart by a fixed space of no
+in its tab or, where a phone lists it, in UIKit's More list. The groups stand apart by a fixed space of no
 width, which UIKit draws as separate shared backgrounds; a flexible space
 stands between the leading groups and the rest, and the overflow is a More
 button at the end. The flexible space and the More button carry the same
@@ -289,8 +292,8 @@ selected, the user's selection standing where it is a tab there is. The
 user's selection is told as the tab before and the tab now; one the program
 makes is not.
 
-Past the fifth tab a phone's UIKit lists the rest under More, whose own stack
-takes a tab's page off the navigation controller it stands on and gives it
+Of more than five tabs a phone's UIKit shows four beside More, which lists the
+others and whose own stack takes a tab's page off the navigation controller it stands on and gives it
 back (`isLent`). A tab taken away while it stands on that list keeps the tab
 bar controller as its parent, by a reference that owns nothing: let go after
 the tab bar controller, it would write to what is gone. So the host ends the

@@ -40,8 +40,12 @@ extension UIKitElement {
     var chrome: UIKitPageChrome {
         if type == .tabView {
             // Of a tab holding a stack the stack's own bar shows all but the tabs' title.
-            let page = element.visibleNavigationStack == nil ? element.selectedTab?.visiblePage : nil
+            let holdsAStack = element.visibleNavigationStack != nil
+            let page = holdsAStack ? nil : element.selectedTab?.visiblePage
             var chrome = page?.uiKit.chrome ?? UIKitPageChrome()
+            // The bar is the tabs' and outlives the page asking for the close; with no tab the stack they stand on says it.
+            let closes = page?.offersItsSheetsClose ?? (!holdsAStack && element.placingParent?.offersClose == true)
+            chrome.closes = closes ? { [weak self] in self?.closeItsSheet() } : nil
             chrome.title = element.titledPage?.value(PageElementContract.title.token)?.string ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
             chrome.titlePosition = element.titledPage?.titlePosition ?? .automatic
@@ -190,6 +194,8 @@ extension UIKitElement {
     private func showBars() {
         guard let controller = standingController, composesItsBars else { return }
         var chrome = chrome
+        // Of a page the More list shows the list's bar has the way back: to the list, not off the stack under the tabs.
+        if (self.controller as? UIKitTabBarController)?.showsAListedTab == true { chrome.offersBack = false }
         // On a More list the list's own bar, over the stack's, has the way back: to the list.
         if let stack = element.placingParent, let popped = stack.stackItsBarPops, popped !== stack,
            (stack.uiKit.controller as? UIKitNavigationController)?.standsOnAMoreList(under: popped.uiKit.controller) != true {

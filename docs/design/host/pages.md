@@ -181,7 +181,9 @@ pushed, each tab a stack of its own - the innermost with a page to pop goes
 back first (`backStack`), so the page the user sees goes before the tabs around
 it. A stack at its root in the tab shown keeps the one bar in sight, so its bar's
 Back pops the stack around it (`stackItsBarPops`); a bar the user does not see
-pops nothing around it, and a stack in a sidebar its own pages alone. GTK's back
+pops nothing around it, and a stack in a sidebar its own pages alone. Tabs with
+none to show leave the stack they stand on its bar, with its Back and a sheet's
+close (`showsTheStacksBar`, `offersClose`). GTK's back
 button finds the outer stack itself, and each page there says whether it goes. A
 system's own Back, which is on no bar, goes back from under a hidden one
 too. Going back tells the
@@ -708,17 +710,18 @@ nobody (`MountedElement.reportDismissed`).
 A closed popover keeps what it holds, mounted for the next time: none of it is
 in sight (`MountedElement.shows`), so it takes no shortcut and no Next.
 
-A popover shows only by an anchor standing in a window. One the tree shows
-from the start, or in a page coming, may ask before that window is made: a
-host whose windows are made once the render stands - AppKit, UIKit - lets it
-wait (`waitForItsWindow`) and tries again after the render
-(`MountedTree.takeWaitingPopovers`), each waiting popover once a render, so
-one whose anchor stands nowhere costs nothing. The Web lets a popover made with
-its anchor wait the same way: its anchor is put in the page, or in its sheet's
-dialog, after what it holds is described - and one in a popover until that one
-shows (`popoverAround`; a sheet opened from a popover stands without it), tried
-after each frame too, as a state opens a popover with no render. Android, WinUI
-and GTK wait for the anchor themselves - attached, loaded, mapped.
+A popover shows only by an anchor standing in a window. One the tree shows from
+the start, or in a page coming, may ask before that window is made: a host
+whose windows are made once the render stands - AppKit, UIKit - lets it wait
+(`waitForItsWindow`) and tries again after the render
+(`MountedTree.takeWaitingPopovers`), each waiting popover once a render, so one
+whose anchor stands nowhere costs nothing. The Web keeps the pages nobody sees
+in the document, so it lets a popover wait until its anchor is in sight
+(`standsInSight`) and drawn (`WebRelay.isLaidOut`): made with its anchor, its
+sheet's dialog still closed, in a popover not open yet, on a covered page or in
+another tab. It tries again after each frame too, as a state opens a popover
+with no render. Android, WinUI and GTK wait for the anchor themselves -
+attached, loaded, mapped.
 
 A popover written on a view whose branch flips stands on that view's anchor,
 and the view it shows by is made anew: the host layer hands the shown popover

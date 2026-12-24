@@ -1832,23 +1832,6 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(root.first(id: .named("list"))?.offersItsSheetsClose, false, "two buttons close one sheet")
     }
 
-    /// The popover around another is the one its anchor stands in, past no sheet: one opened from a popover stands alone.
-    func testAPopoverStandsInTheOneAroundItPastNoSheet() throws {
-        let shown: [PropertyKey: MemberValue] = [.isPresented: .bool(true)]
-        let draft = node("draft", .page, children: [node("help", .popover, shown)])
-        let panel = node("panel", .popover, shown, children: [
-            node("sort", .page, children: [node("hint", .popover, shown), node("sheet", .sheet, shown, children: [draft])]),
-        ])
-        let host = runtime(node("window", .window, children: [node("under", .page, children: [panel])])) { _ in }
-        let root = try XCTUnwrap(host.tree.root)
-        let found = { (name: String) in root.first(id: .named(name)) }
-
-        XCTAssertNotNil(found("panel"))
-        XCTAssertTrue(found("hint")?.popoverAround === found("panel"))
-        XCTAssertNil(try XCTUnwrap(found("help")).popoverAround, "the sheet stands without the popover it was opened from")
-        XCTAssertNil(found("panel")?.popoverAround)
-    }
-
     /// The way back on a stack's bar: its own page, the outer stack's while the inner one stands at its root in the tab
     /// shown, none in a tab the user does not see - and a stack in a sidebar keeps its own whatever stands around it.
     func testAStacksBarPopsWhatTheUserSees() throws {
@@ -1880,6 +1863,29 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let sidebars = try XCTUnwrap(host.tree.root?.first(id: .named("list")))
         XCTAssertTrue(sidebars.stackItsBarPops === sidebars, "a sidebar's stack lost its own way back")
+    }
+
+    /// Tabs with none to show keep the bar of the stack they stand on: its way back, and the sheet's close.
+    func testEmptyTabsKeepTheStacksWayOut() throws {
+        let tabs = node("tabs", .tabView)
+        let stack = node("stack", .navigationStack, children: [
+            node("home", .page), tabs,
+        ])
+        let sheet = node("sheet", .sheet,
+                         [.isPresented: .bool(true)], children: [stack])
+        let host = runtime(node("window", .window, children: [
+            node("under", .page, children: [sheet]),
+        ])) { _ in }
+        let root = try XCTUnwrap(host.tree.root)
+        let mounted = try XCTUnwrap(root.first(id: .named("stack")))
+        let empty = try XCTUnwrap(root.first(id: .named("tabs")))
+
+        XCTAssertTrue(mounted.visibleBackStack === mounted)
+        XCTAssertTrue(mounted.bringsABar)
+        XCTAssertTrue(empty.showsTheStacksBar,
+                      "the last tab took the stack's bar with it")
+        XCTAssertTrue(mounted.offersClose,
+                      "the empty tabs took the sheet's Close with them")
     }
 }
 

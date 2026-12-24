@@ -49,15 +49,20 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     var onBarResized: (() -> Void)?
     private var barWidth: CGFloat = 0
 
-    /// What runs as the More list takes a tab, or gives it back - the window made narrow or wide too, with no tab
-    /// selected: the bars under it have another way back.
+    /// What runs as the More list shows a tab, or shows it no more - the window made narrow or wide too, with no tab
+    /// selected: the bars around it have another way back.
     var onListed: (() -> Void)?
-    private var listsATab = false
+    private var showedAListedTab = false
+
+    /// Whether the tab in sight stands on the More list: UIKit says the list is selected, or the tab it shows.
+    var showsAListedTab: Bool {
+        let more = moreNavigationController
+        return selectedViewController === more ? more.viewControllers.count > 1 : selectedViewController?.parent === more
+    }
 
     private func followTheList() {
-        let lists = moreNavigationController.viewControllers.count > 1
-        guard lists != listsATab else { return }
-        listsATab = lists
+        guard showsAListedTab != showedAListedTab else { return }
+        showedAListedTab.toggle()
         onListed?()
     }
 
@@ -84,6 +89,8 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
                 more.popToRootViewController(animated: false)
             }
             setViewControllers(controllers, animated: false)
+            // The order of the tabs is the application's: the More list offers nobody to edit it.
+            customizableViewControllers = nil
             hearMoreList()
         }
         for tab in tabs { tab.controller.tabBarItem.show(tab.tab) }
@@ -147,6 +154,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     }
 
     func tabBarController(_ controller: UITabBarController, didSelect selected: UIViewController) {
+        defer { followTheList() }
         // The More list takes a page off the navigation controller it stands alone on.
         guard let tabs = viewControllers, let index = tabs.firstIndex(where: { Self.stands(selected, in: $0) }),
               let previous = selection.select(index, of: tabs.count)

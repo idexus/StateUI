@@ -467,4 +467,48 @@ final class UIKitSheetsTests: XCTestCase {
                 .viewIfLoaded?.window,
             "the second sheet was waiting only in the old completion")
     }
+
+    /// A sheet's close over tabs outlives the tab whose page asked for it.
+    @MainActor
+    func testCloseSurvivesTheRemovalOfTheTabThatSuppliedIt() throws {
+        let shown = State(wrappedValue: true)
+        let offered = State(wrappedValue: [0, 1])
+        let path = State(wrappedValue: [Int]())
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(isPresented: shown.projectedValue) {
+                NavigationStack(path.projectedValue) {
+                    TabView(offered.wrappedValue) { number in
+                        Text("Draft \(number)").pageTitle("Draft \(number)")
+                    }
+                } destination: { _ in
+                    Text("Detail")
+                }
+            }
+        }
+        defer { host.finish() }
+
+        let tabs = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .tabView))
+        let owner = try XCTUnwrap(
+            (tabs.native as? UIKitElement)?.standingController)
+        host.settle {
+            owner.viewIfLoaded?.window != nil
+                && UIKitDriver.closeAction(on: owner) != nil
+        }
+        XCTAssertNotNil(UIKitDriver.closeAction(on: owner))
+        weak var original = tabs.selectedTab
+
+        offered.wrappedValue = [1]
+        host.settle {
+            tabs.arrangedChildren.count == 1 && original == nil
+        }
+        XCTAssertNil(original)
+        XCTAssertEqual(tabs.arrangedChildren.count, 1)
+
+        let close = try XCTUnwrap(UIKitDriver.closeAction(on: owner))
+        UIButton().sendAction(close)
+        host.settle { !shown.wrappedValue }
+        XCTAssertFalse(shown.wrappedValue,
+                       "Close still belonged to the tab that went")
+    }
 }

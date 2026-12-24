@@ -22,17 +22,6 @@ extension MountedElement {
         value(.isPresented)?.bool == true
     }
 
-    /// The popover this one's anchor stands in; nil for one in none, or in a sheet, which stands without the popover it
-    /// was opened from.
-    public var popoverAround: MountedElement? {
-        var each = parent
-        while let element = each, element.type != .sheet {
-            if element.type == .popover { return element }
-            each = element.parent
-        }
-        return nil
-    }
-
     /// What this anchor shows is to be made anew - its view's branch flips: the popover it holds, shown, is on its way
     /// to the new view until its host takes it again after the render, and a closing meanwhile - its old view
     /// leaving - is nobody's.

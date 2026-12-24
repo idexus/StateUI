@@ -85,7 +85,9 @@ extension MountedElement {
     /// brings, where the page it shows says nothing against it.
     /// Design: docs/design/host/pages.md#sheets
     public var offersClose: Bool {
-        bringsABar && visiblePage?.offersItsSheetsClose == true
+        guard bringsABar else { return false }
+        // Tabs with none to show say nothing against it.
+        return visiblePage?.offersItsSheetsClose ?? (enclosing(type: .sheet) != nil)
     }
 
     /// The way back closing the sheet this element stands in - what its bar's close button takes; nil outside one.
@@ -114,7 +116,9 @@ extension MountedElement {
     /// Whether the stack this element stands on shows its bar over it: over a page that keeps its bar, and over an
     /// arrangement only where the page it shows stands in no stack of its own - that stack's bar is the one.
     public var showsTheStacksBar: Bool {
-        guard let page = visiblePage, page.value(.showsNavigationBar)?.bool != false else { return false }
+        // Tabs with none to show leave the stack its bar, and the way back on it.
+        guard let page = visiblePage else { return placingParent?.type == .navigationStack }
+        guard page.value(.showsNavigationBar)?.bool != false else { return false }
         return type == .page || visibleNavigationStack == nil
     }
 
