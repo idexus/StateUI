@@ -272,17 +272,18 @@
             ConformanceCase("aPageInNoStackShowsItsItems", proves: [
                 VerdictSubject(ToolbarGroupContract.barEdge),
             ]) { s in
-                // A window's page, then the pages of a window's tabs, each in no stack.
-                for inTabs in [false, true] {
+                // A window's page, then the pages of a window's tabs, and of tabs in a tab, each in no stack.
+                for (depth, place) in ["in the window", "in a tab", "in a tab of a tab"].enumerated() {
+                    let inTabs = depth > 0
                     let tab = State(wrappedValue: 0)
                     s.start(reducesMotion: true) {
                         if inTabs {
-                            TabView([0, 1]) { LonePage(number: $0) }.selection(tab.projectedValue)
+                            let tabs = TabView([0, 1]) { LonePage(number: $0) }.selection(tab.projectedValue)
+                            if depth == 1 { tabs } else { TabView([0]) { _ in tabs } }
                         } else {
                             LonePage(number: 0)
                         }
                     }
-                    let place = inTabs ? "in a tab" : "in the window"
                     for number in inTabs ? [0, 1, 0] : [0] {
                         tab.wrappedValue = number
                         let shown = { () throws -> MountedElement in

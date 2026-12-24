@@ -174,11 +174,9 @@ extension UIKitElement {
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
     private var composesItsBars: Bool {
         switch type {
-        case .tabView: return element.holdingArrangement != nil
-        case .page:
-            guard let tabs = element.holdingArrangement, tabs.type == .tabView else { return true }
-            return tabs.holdingArrangement == nil
-        default: return true
+        case .tabView: element.standsUnderABar
+        case .page: element.holdingArrangement?.type != .tabView || element.standsAlone
+        default: true
         }
     }
 

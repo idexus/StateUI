@@ -7,15 +7,18 @@
 /// its own: its actions, its menus, and its bar's colors and title area.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 extension MountedElement {
+    /// Whether a bar stands around this page or these tabs: a stack's or a column's, whatever tabs stand between.
+    /// Design: docs/design/host/pages.md#a-page-that-stands-alone
+    public var standsUnderABar: Bool {
+        var holder = holdingArrangement
+        while let tabs = holder, tabs.type == .tabView { holder = tabs.holdingArrangement }
+        return holder != nil
+    }
+
     /// Whether this page stands on no bar but one of its own: alone in its window or its sheet, or in a tab of tabs that stand
     /// alone there. A stack's page stands on its stack's bar, and a sidebar view's on its column's.
     /// Design: docs/design/host/pages.md#a-page-that-stands-alone
-    public var standsAlone: Bool {
-        guard type == PageContract.nodeType else { return false }
-        var holder = holdingArrangement
-        while let tabs = holder, tabs.type == .tabView { holder = tabs.holdingArrangement }
-        return holder == nil
-    }
+    public var standsAlone: Bool { type == PageContract.nodeType && !standsUnderABar }
 
     /// Whether this page stands alone with content for a top bar of its own.
     public var showsItsOwnBar: Bool { standsAlone && !chromeActions.holdsNothing }

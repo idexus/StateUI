@@ -1096,6 +1096,87 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(frame.backgroundColor, wanted,
                        "an inset needs no tab to follow its ground")
     }
+
+    /// A PAGE OF TABS IN A TAB HAS ITS BARS TOO: it stands alone however deep the tabs, and what it declares is on them.
+    @MainActor
+    func testAPageOfTabsInATabShowsItsBars() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView([0]) { _ in
+                TabView([0, 1]) { number in
+                    Text("Inner \(number)").pageTitle("Inner \(number)")
+                        .toolbar { Button("Share") {} }
+                        .toolbar(.bottom) { Button("Reply") {} }
+                }
+            }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap(host.runtime.tree.root.flatMap { Self.first(.page, in: $0) })
+        let controller = try XCTUnwrap((page.native as? UIKitElement)?.controller)
+        host.settle { controller.navigationController?.isNavigationBarHidden == false }
+        let navigation = try XCTUnwrap(controller.navigationController)
+
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        XCTAssertFalse(controller.navigationItem.trailingItemGroups.isEmpty, "an empty bar stands over the page")
+        XCTAssertFalse(navigation.isToolbarHidden, "and the bar at its foot")
+    }
+
+    /// A STACK OPENED FROM THE MORE LIST STAYS THERE as it is described again: it stands there in its frame, its pages its own.
+    @MainActor
+    func testAStackOpenedFromTheMoreListStaysThere() throws {
+        let (name, path) = (State(wrappedValue: "Tab"), State(wrappedValue: [Int]()))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(0..<7) { number in
+                NavigationStack(path.projectedValue) {
+                    Text("Root").pageTitle("\(name.wrappedValue) \(number)")
+                } destination: { _ in Text("Next") }
+            }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last)
+        let stack = try XCTUnwrap(seventh.children.first as? UIKitNavigationController)
+        let more = tabs.moreNavigationController
+
+        tabs.selectedViewController = more
+        more.pushViewController(seventh, animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        name.wrappedValue = "Page"
+        host.settle { stack.topViewController?.navigationItem.title == "Page 6" }
+
+        XCTAssertEqual(stack.topViewController?.navigationItem.title, "Page 6")
+        XCTAssertIdentical(more.topViewController, seventh, "the stack is still on the More list's")
+    }
+
+    /// A PAGE THE MORE LIST SHOWS GOES BACK INTO ITS TAB where the tabs grow few enough for the bar to hold them all.
+    @MainActor
+    func testAPageOnTheMoreListComesBackAsTheTabsGrowFew() throws {
+        let numbers = State(wrappedValue: Array(0..<7))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(numbers.wrappedValue) { number in
+                Text("Tab \(number)").pageTitle("Tab \(number)").toolbar { Button("Share") {} }
+            }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last as? UINavigationController)
+        let more = tabs.moreNavigationController
+        tabs.selectedViewController = more
+        more.pushViewController(seventh, animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        let page = try XCTUnwrap(more.topViewController)
+
+        numbers.wrappedValue = [0, 1, 2, 6]
+        host.settle { tabs.viewControllers?.count == 4 && seventh.viewControllers.first === page && page.view.window != nil }
+
+        XCTAssertIdentical(tabs.selectedViewController, seventh, "its tab is shown")
+        XCTAssertIdentical(seventh.viewControllers.first, page, "with the page in it")
+        XCTAssertNotNil(page.view.window)
+        XCTAssertFalse(seventh.isNavigationBarHidden)
+    }
 }
 
 /// A page that names itself.

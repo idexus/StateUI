@@ -64,8 +64,8 @@
                 let tabs = try s.element(ofType: TabViewContract.nodeType)
 
                 try s.perform(.choose(1), on: tabs)
-                s.turn()
                 try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 0 }
+                s.turn()
                 s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 0, "the tab the state holds")
                 s.expect(heard.values, [], "and nobody hears of another")
             },
