@@ -68,8 +68,8 @@ final class WebRuntime {
         shownPopovers[popover.element.mount] = ShownPopover(element: popover)
     }
 
-    /// Takes down each menu and popover whose view is out of sight now - its page covered, its tab another, itself hidden by a
-    /// state alone: a popover waits to come back with it.
+    /// Takes down each menu whose page is out of sight now, and each popover whose view is - its page covered, its tab another,
+    /// itself hidden by a state alone: a popover waits to come back with it.
     private func hideCoveredPopovers() {
         WebMenu.hideCovered()
         // The later made first: one in another goes before the browser takes it down with that one.

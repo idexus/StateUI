@@ -21,6 +21,9 @@ final class WebBottomToolbar: WebDOMView {
     private let glyph = WebDOMView(tag: "span")
     private var behind: [MenuEntry] = []
 
+    /// The page at whose foot it stands, or the toolbar in content it shows, which a menu of its goes with.
+    weak var holder: MountedElement?
+
     /// The button of each item shown, by the item it stands for.
     private(set) var buttons: [ObjectIdentifier: WebBarButton] = [:]
 
@@ -64,7 +67,7 @@ final class WebBottomToolbar: WebDOMView {
         own.follow(more)
         more.listen("click") { [weak self] in
             guard let self else { return }
-            WebMenu(behind).show(under: more)
+            WebMenu(behind).show(under: more, of: holder)
         }
         WebRelay.insert(leading.node, into: node, at: 0)
         WebRelay.insert(trailing.node, into: node, at: 1)
@@ -160,6 +163,7 @@ final class WebBottomToolbar: WebDOMView {
                 WebRelay.insert(group.node, into: edge.node, at: place)
                 for (index, item) in items.enumerated() {
                     let button = WebBarButton.standing(for: item, from: &buttons)
+                    button.page = holder
                     button.show(item)
                     WebRelay.insert(button.node, into: group.node, at: index)
                     kept[ObjectIdentifier(item)] = button

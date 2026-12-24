@@ -34,11 +34,16 @@ final class WebMenu {
     /// The page its view stands on, or for a bar's the one in front as it opened. Never the view: one shown while it has the
     /// focus or the pointer hides as its menu takes them.
     private weak var page: MountedElement?
+    private var stoodOnAPage = false
+
+    /// Whether it opened on a page that has left, or is out of sight.
+    private var lostItsPage: Bool {
+        stoodOnAPage && (page?.lifecycle != .active || page?.standsInSight != true)
+    }
 
     /// Takes down each menu whose page is out of sight now.
     static func hideCovered() {
-        open.values.sorted { $0.popover.node > $1.popover.node }
-            .filter { $0.page?.standsInSight == false }.forEach { $0.takeDown() }
+        open.values.sorted { $0.popover.node > $1.popover.node }.filter(\.lostItsPage).forEach { $0.takeDown() }
     }
 
     /// A menu of `entries`; one of none shows nothing.
@@ -61,6 +66,8 @@ final class WebMenu {
         var each = source
         while let element = each, element.type != .page, element.type != .sheet { each = element.parent }
         page = each?.type == .page ? each : WebRuntime.shared?.roster.controllers.first?.shownWindow.frontPage
+        stoodOnAPage = page != nil
+        guard !lostItsPage else { return }
         Self.open[ObjectIdentifier(self)] = self
         WebRelay.insert(popover.node, into: WebRelay.body, at: 0)
         WebRelay.showPopover(popover.node, under: anchor?.node ?? 0, at: point)

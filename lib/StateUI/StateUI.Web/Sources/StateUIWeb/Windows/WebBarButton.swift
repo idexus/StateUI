@@ -18,6 +18,9 @@ final class WebBarButton: WebDOMView {
     /// The item the button stands for, which hears it chosen.
     private(set) weak var item: MountedElement?
 
+    /// The page its bar, or its part of one, stands over, which a menu of its goes with.
+    weak var page: MountedElement?
+
     /// How the button opens the menu its item holds; nil for an item holding none.
     private var menu: WebButtonMenu?
 
@@ -54,14 +57,14 @@ final class WebBarButton: WebDOMView {
             // A bar's button holds no context menu of its own: asked for a menu, its own opens.
             let open = { [weak self] in
                 guard let self, let item else { return }
-                WebMenu(ButtonMenu.entries(of: item)).show(under: self)
+                WebMenu(ButtonMenu.entries(of: item)).show(under: self, of: page)
             }
             menu = WebButtonMenu(on: self, opening, open: open, asked: open)
         }
         listen("click") { [weak self] in
             guard let self, menu?.takes() != true, let item, let element = item.native as? WebElement else { return }
             guard item.type == .menu else { return element.choose() }
-            WebMenu(MenuEntry.entries(of: item)).show(under: self)
+            WebMenu(MenuEntry.entries(of: item)).show(under: self, of: page)
         }
         // The pointer over the button and a press on it, which its item's states follow.
         for (said, event) in [("pointerenter", EventKey.pointerEntered), ("pointerleave", .pointerExited),

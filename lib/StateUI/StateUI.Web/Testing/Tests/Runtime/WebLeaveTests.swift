@@ -714,6 +714,42 @@ final class WebLeaveTests: XCTestCase {
         }
         XCTAssertEqual(Set(counts).count, 1, "listeners after each return: \(counts)")
     }
+
+    /// A view with a context menu keeps nothing of a press that is over, nor of the child it was on.
+    func testAMenuHolderLetsGoOfTheLastOrdinaryPressTarget() throws {
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if shown.wrappedValue { Text("Gone").id("gone") }
+                Text("Stays")
+            }
+            .contextMenu { Button("Copy") {} }
+        }
+        defer {
+            try? WebBrowser.run("delete globalThis.lastTarget")
+            host.finish()
+        }
+
+        let child = try XCTUnwrap(
+            (host.runtime.tree.root?.first(id: .named("gone"))?
+                .native as? WebElement)?.view)
+        try WebBrowser.run("""
+            globalThis.lastTarget = new WeakRef(e);
+            const p = { pointerType: 'mouse', pointerId: 7,
+                        button: 0, bubbles: true };
+            e.dispatchEvent(new PointerEvent('pointerdown', p));
+            e.dispatchEvent(new PointerEvent('pointerup', p));
+            e.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+            """, on: child.node)
+
+        shown.wrappedValue = false
+        host.settle { host.runtime.tree.root?.first(id: .named("gone")) == nil }
+        for _ in 0..<3 { host.step() }
+        WebBrowser.ask([("collect", .truth(true))])
+        XCTAssertTrue(try WebBrowser.truth(
+            "lastTarget.deref() === undefined", on: 0),
+            "the menu holder retained the last ordinary press target")
+    }
 }
 
 /// A stack whose pushed page holds a full bar: groups, a split button's menu, a menu its click opens, a setting, an

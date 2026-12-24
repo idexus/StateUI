@@ -27,12 +27,21 @@ final class WebPopoverView: WebLayoutView {
         hear(.closed) { [weak self] in self?.closedByTheBrowser() }
     }
 
+    /// Whether the popover of `item` went by the user's press, still on its way to be heard: wanted, yet closed in the page.
+    /// One the press asked for in its place is another.
+    private func isBeingDismissed(_ item: ElementID?) -> Bool {
+        wanted && self.item == item && WebRelay.isClosedPopover(node)
+    }
+
+    /// Goes till the view it stands by is in sight, to come back with `item`.
+    func wait(for item: ElementID?) {
+        if !isBeingDismissed(item) { close() }
+    }
+
     /// Shows the popover of `item`, or of a flag, under `anchor`'s view.
     /// Design: docs/design/platforms/web/pages.md#a-popover
     func show(_ item: ElementID?, by anchor: WebDOMView) {
-        // Wanted, yet closed in the page: it went by the user's press, still on its way to be heard - unless that press
-        // asked for another value, which shows in its place.
-        guard !wanted || self.item != item || !WebRelay.isClosedPopover(node) else { return }
+        guard !isBeingDismissed(item) else { return }
         (wanted, self.item) = (true, item)
         if !standing {
             WebRelay.insert(node, into: WebRelay.body, at: 0)

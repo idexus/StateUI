@@ -2577,6 +2577,38 @@ final class WebLookTests: XCTestCase {
         host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
         XCTAssertTrue(try WebBrowser.truth(open, on: 0))
     }
+
+    /// A press closing one item's popover and asking for another whose view it hides loses neither: the other waits.
+    func testTheOldDismissalDoesNotEraseAnItemWaitingForItsAnchor() throws {
+        let visible = State(wrappedValue: true)
+        let topic = State<String?>(wrappedValue: "Sync")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Button("Next") {
+                    visible.wrappedValue = false
+                    topic.wrappedValue = "Backup"
+                }
+                Text("Terms")
+                    .isVisible(visible.wrappedValue)
+                    .popover(item: topic.projectedValue) { Text($0) }
+            }
+        }
+        defer { host.finish() }
+
+        let panel = "document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("\(panel).hidePopover(); e.click()", on: button.node)
+        for _ in 0..<10 { host.step() }
+
+        XCTAssertFalse(visible.wrappedValue)
+        XCTAssertEqual(topic.wrappedValue, "Backup",
+                       "Sync's closing erased the waiting Backup")
+        visible.wrappedValue = true
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+        XCTAssertEqual(try WebBrowser.evaluate(
+            "\(panel)?.textContent.trim()", on: 0), "Backup")
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

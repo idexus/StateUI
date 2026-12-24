@@ -851,4 +851,134 @@ final class WebKeyboardTests: XCTestCase {
             }))
             """, on: field.node), "the menu cancelled the input method's key")
     }
+
+    /// A menu of the sidebar's bar goes with the sidebar's page, not with the detail's.
+    func testTheSidebarsMoreGoesWithItsOwnTab() throws {
+        let tab = State(wrappedValue: 0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            SidebarView {
+                TabView([0, 1]) { number in
+                    Text("Folder \(number)")
+                        .pageTitle("Folder \(number)")
+                        .toolbar {
+                            Button("Archive \(number)") {}
+                                .placement(at: .overflow)
+                        }
+                }
+                .selection(tab.projectedValue)
+            } detail: {
+                Text("Draft")
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+
+        let more = "document.querySelector('.stateui-bar-side button[aria-label=More]')"
+        let open = "document.querySelector('.stateui-menu:popover-open')"
+        host.settle {
+            (try? WebBrowser.truth("!!\(more) && !\(more).hidden", on: 0)) == true
+        }
+        try WebBrowser.run("\(more).click()")
+        XCTAssertEqual(try WebBrowser.evaluate(
+            "\(open)?.textContent.trim()", on: 0), "Archive 0")
+
+        tab.wrappedValue = 1
+        let name = "document.querySelector('.stateui-bar-name').textContent"
+        host.settle {
+            (try? WebBrowser.evaluate(name, on: 0)) == "Folder 1"
+        }
+        XCTAssertEqual(try WebBrowser.evaluate(name, on: 0), "Folder 1")
+        XCTAssertFalse(try WebBrowser.truth("!!\(open)", on: 0),
+                       "the detail kept the old folder's menu open")
+    }
+
+    /// A menu of a bar's More goes as the last tab does, though the tabs themselves declare what it holds.
+    func testTheLastTabTakesDownTheTabsOwnOverflow() throws {
+        let documents = State(wrappedValue: [1])
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView(documents.wrappedValue) { _ in
+                Text("Draft")
+            }
+            .toolbar {
+                Button("Archive") {}.id("archive").placement(at: .overflow)
+            }
+        }
+        defer { host.finish() }
+
+        let tabs = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let more = "document.querySelector('.stateui-bar > .stateui-bar-actions > button[aria-label=More]')"
+        let open = "!!document.querySelector('.stateui-menu:popover-open')"
+        try WebBrowser.run("\(more).click()")
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+
+        documents.wrappedValue = []
+        host.settle { tabs.arrangedChildren.isEmpty }
+        XCTAssertTrue(tabs.arrangedChildren.isEmpty)
+        XCTAssertTrue(try WebBrowser.truth("\(more).hidden", on: 0))
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0),
+                       "Archive stayed open after the last document went")
+    }
+
+    /// A browser asking again after the finger lifted opens no second menu.
+    func testAContextRequestAfterTheLiftDoesNotOpenTheMenuTwice() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Draft").contextMenu { Button("Archive") {} }
+        }
+        defer {
+            try? WebBrowser.run("""
+                document.querySelectorAll('.stateui-menu:popover-open')
+                  .forEach(m => m.hidePopover())
+                """)
+            host.finish()
+        }
+
+        let row = try XCTUnwrap(host.views(WebTextView.self).first)
+        let p = """
+            const p = { pointerType: 'touch', pointerId: 7,
+                        isPrimary: true, bubbles: true, cancelable: true };
+            """
+        let count = "document.querySelectorAll('.stateui-menu:popover-open').length"
+        try WebBrowser.run(p + """
+            e.dispatchEvent(new PointerEvent('pointerdown', p))
+            """, on: row.node)
+        host.settle { (try? WebBrowser.number(count, on: 0)) == 1 }
+        XCTAssertEqual(try WebBrowser.number(count, on: 0), 1)
+
+        try WebBrowser.run(p + """
+            e.dispatchEvent(new PointerEvent('pointerup', p));
+            e.dispatchEvent(new PointerEvent('contextmenu', p))
+            """, on: row.node)
+        XCTAssertEqual(try WebBrowser.number(count, on: 0), 1,
+                       "the released finger opened two menus")
+    }
+
+    /// An open context menu leaves Escape to an input method composing words.
+    func testAContextMenuLeavesCompositionEscapeToTheField() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Text("Record").contextMenu { Button("Copy") {} }
+                TextField("")
+            }
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+
+        try WebBrowser.run("""
+            document.querySelector('[data-holds-menu]')
+              .dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles: true, cancelable: true
+              }));
+            e.focus()
+            """, on: field.node)
+        let open = "!!document.querySelector('.stateui-menu[popover=manual]:popover-open')"
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.dispatchEvent(new KeyboardEvent('keydown', {
+              key: 'Escape', keyCode: 229,
+              bubbles: true, cancelable: true
+            }))
+            """, on: field.node), "the manual menu took composition Escape")
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+    }
 }

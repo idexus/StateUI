@@ -108,11 +108,11 @@ final class WebWindowBar: WebDOMView {
         for button in [more, sideMore] { button.attribute("aria-haspopup", "menu") }
         more.listen("click") { [weak self] in
             guard let self else { return }
-            WebMenu(behind).show(under: more)
+            WebMenu(behind).show(under: more, of: pageUnder)
         }
         sideMore.listen("click") { [weak self] in
             guard let self else { return }
-            WebMenu(sideBehind).show(under: sideMore)
+            WebMenu(sideBehind).show(under: sideMore, of: sideUnder)
         }
         closer.setShown(false)
         for button in [toggle, back, closer, more, sideMore] { own.follow(button) }
@@ -239,6 +239,7 @@ final class WebWindowBar: WebDOMView {
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
     func follow(page: MountedElement?, sidebar: MountedElement?) {
         (pageUnder, sideUnder) = (page, sidebar)
+        for (item, button) in buttons { button.page = sideItems.contains(item) ? sidebar : page }
         for each in [page, sidebar] { each?.web.onBarEdges = { [weak self] in self?.showEdges() } }
         showEdges()
     }

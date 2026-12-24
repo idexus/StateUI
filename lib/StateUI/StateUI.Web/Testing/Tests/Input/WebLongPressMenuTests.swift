@@ -183,4 +183,108 @@ final class WebLongPressMenuTests: XCTestCase {
             WebBrowser.pause()
         }
     }
+
+    /// A row whose words hear a long press: a tap opens the row and is no long press after, and a finger held is heard once and
+    /// opens nothing as it lifts, though the cell took it.
+    func testARowsWordsHearALongPressAndItsTapIsNone() throws {
+        var (opened, held) = (0, 0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            ItemsView(["Draft"]) { Text($0).height(44).onLongPressed { held += 1 } }
+                .onItemActivated { _ in opened += 1 }
+                .height(200)
+        }
+        defer { host.finish() }
+        let row = "document.querySelector('.stateui-item [data-holds]')"
+        host.settle { (try? WebBrowser.truth("!!\(row)?.getClientRects().length", on: 0)) == true }
+        let point = try XCTUnwrap(place(of: row))
+
+        touch("touchStart", [point])
+        touch("touchEnd", [])
+        settle(host) { held > 0 }
+        XCTAssertEqual(held, 0, "a short tap was heard as a long press")
+        XCTAssertEqual(opened, 1)
+
+        touch("touchStart", [point])
+        settle(host) { held > 0 }
+        touch("touchEnd", [])
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(held, 1)
+        XCTAssertEqual(opened, 1, "the lift of a long press opened the row")
+    }
+
+    /// A row tapped opens what it opens and no menu after: its cell takes the finger, whose lift the row's own menu hears too.
+    func testATappedRowsMenuDoesNotTakeTheEditorsKeyboard() throws {
+        let editing = State(wrappedValue: false)
+        let words = State(wrappedValue: "abc")
+        let host = WebRuntime.running(reducesMotion: true) {
+            ItemsView(["Draft"]) { message in
+                Text(message).height(44)
+                    .contextMenu { Button("Archive") {} }
+            }
+            .onItemActivated { _ in editing.wrappedValue = true }
+            .height(200)
+            .sheet(isPresented: editing.projectedValue) {
+                TextField(words.projectedValue)
+            }
+        }
+        defer { host.finish() }
+
+        let row = "document.querySelector('.stateui-item [data-holds-menu]')"
+        host.settle {
+            (try? WebBrowser.truth("!!\(row)?.getClientRects().length",
+                                   on: 0)) == true
+        }
+        let point = try XCTUnwrap(place(of: row))
+
+        try WebBrowser.run("""
+            const set = window.setTimeout, clear = window.clearTimeout;
+            const h = window.rowHold = {
+              started: false, fire: null, cellUp: false
+            };
+            const cell = \(row).closest('.stateui-item');
+            cell.addEventListener('pointerup', event => {
+              h.cellUp = event.target === cell;
+            }, { once: true });
+            window.setTimeout = (run, ms, ...args) => {
+              if (ms !== \(HandReading.longPress) || h.started)
+                return set(run, ms, ...args);
+              h.started = true;
+              h.fire = () => run(...args);
+              return h;
+            };
+            window.clearTimeout = id => {
+              if (id === h) h.fire = null;
+              else clear(id);
+            };
+            h.restore = () => {
+              window.setTimeout = set;
+              window.clearTimeout = clear;
+              delete window.rowHold;
+            };
+            """)
+        defer { try? WebBrowser.run("rowHold.restore()") }
+
+        touch("touchStart", [point])
+        touch("touchEnd", [])
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!document.querySelector('dialog[open] input')",
+                on: 0)) == true
+        }
+        XCTAssertTrue(editing.wrappedValue)
+        XCTAssertTrue(try WebBrowser.truth(
+            "rowHold.started && rowHold.cellUp", on: 0))
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.focus(); rowHold.fire?.()", on: field.node)
+
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.dispatchEvent(new KeyboardEvent('keydown', {
+              key: 'Backspace', bubbles: true, cancelable: true
+            }))
+            """, on: field.node), "the row's late menu took Backspace")
+        XCTAssertFalse(menuShows, "a short tap opened the row's menu")
+        XCTAssertTrue(try WebBrowser.truth("rowHold.fire === null", on: 0),
+                      "the cell's release left the child's timer alive")
+    }
 }

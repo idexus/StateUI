@@ -14,6 +14,7 @@ extension WebElement {
         guard !actions.holdsNothing || footBar != nil else { return }
         let bar = footBar ?? WebFootBar(in: view) { [weak self] in self?.standInTheSafeArea() }
         footBar = bar
+        bar.toolbar.holder = element
         bar.show(actions, buttons: element.barButtonStyle, groupSpacing: element.barGroupSpacing)
         bar.show(element.barEdges[.bottom])
         standInTheSafeArea()

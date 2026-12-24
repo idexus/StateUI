@@ -1561,6 +1561,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   is covered goes and comes back with it, and on a phone one coming with a page stands by its view, not across the screen.
 - **The nearest context menu alone opens on the Web,** where a view's opened under its holder's; a sheet or a page coming over an
   open one takes it down, and a finger held for one opens it once and taps nothing as it lifts.
+- **A row tapped in a list on a phone's page is a tap alone on the Web.** Half a second later its context menu opened, or its
+  `.onLongPressed` was heard, over whatever the tap had opened; and the lift of a long press opened the row.
 - **An arrow on a strip of tabs on the Web changes the tab alone,** not a page's command stating the same arrow too, and a
   shortcut held with Shift runs while a menu is open.
 - **A menu of a Mac's toolbar open while the bar changes runs what it shows,** where an item could run the one that came
