@@ -35,6 +35,26 @@ final class UIKitPopoverTests: XCTestCase {
         XCTAssertEqual(content.convert(content.bounds, to: shown), shown.bounds.inset(by: shown.safeAreaInsets))
     }
 
+    /// A popover whose scene iOS let go of and brought back stands by its view again, and is heard as it goes.
+    @MainActor
+    func testAPopoverBroughtBackWithItsSceneIsHeard() throws {
+        let scene = try XCTUnwrap(TestScene.scene)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Button("Filters") {}.popover(isPresented: State(wrappedValue: true).projectedValue) { Text("Panel") }
+        }
+        defer { host.finish() }
+        func root() -> UIViewController? { host.roster.windows.first?.1.window?.rootViewController }
+        func popover() -> UIPopoverPresentationController? { root()?.presentedViewController?.popoverPresentationController }
+        host.settle { root()?.presentedViewController?.viewIfLoaded?.window != nil }
+        XCTAssertNotNil(popover()?.delegate)
+
+        host.disconnect(scene)
+        host.connect(scene)
+        host.settle { root()?.presentedViewController?.viewIfLoaded?.window != nil }
+        XCTAssertNotNil(popover()?.delegate, "nobody hears it go")
+        XCTAssertFalse(popover()?.sourceView === root()?.view, "it stands by nothing")
+    }
+
     /// What a popover holds lets itself under the arrow where its layout says so, out to the popover's edges - its
     /// background behind the arrow too.
     @MainActor

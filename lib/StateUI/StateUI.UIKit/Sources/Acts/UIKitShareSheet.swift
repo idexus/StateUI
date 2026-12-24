@@ -34,12 +34,6 @@ final class UIKitShareSheet {
         controller.completionWithItemsHandler = { [weak self] _, completed, _, _ in
             MainActor.assumeIsolated { self?.finish(completed) }
         }
-        if let popover = controller.popoverPresentationController {
-            let view = root.view!
-            popover.sourceView = view
-            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
-            popover.permittedArrowDirections = []
-        }
         self.controller = controller
         self.root = root
         root.pass(controller)

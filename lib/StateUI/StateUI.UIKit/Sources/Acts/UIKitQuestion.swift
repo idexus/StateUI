@@ -29,7 +29,6 @@ final class UIKitQuestion: NSObject, UIPopoverPresentationControllerDelegate {
             title: question.title, message: question.message,
             preferredStyle: question.kind == .chooseAction ? .actionSheet : .alert)
         super.init()
-        alert.popoverPresentationController?.delegate = self
 
         for (caption, role) in question.buttons {
             let style: UIAlertAction.Style = switch role {
@@ -59,7 +58,7 @@ final class UIKitQuestion: NSObject, UIPopoverPresentationControllerDelegate {
     func ask(in root: UIKitRootViewController, answer: @escaping (HostQuestion.Given) -> Void) {
         self.answer = answer
         self.root = root
-        root.pass(alert)
+        root.pass(alert) { [weak self] in self?.alert.popoverPresentationController?.delegate = self }
     }
 
     /// The button at `index` was pressed: what it does, with the words a prompt's field holds.

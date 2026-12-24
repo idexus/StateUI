@@ -16,6 +16,9 @@ final class UIKitPopover: NSObject, UIPopoverPresentationControllerDelegate {
     private let onClosed: () -> Void
     private weak var root: UIKitRootViewController?
 
+    /// The view it stands by.
+    private weak var anchor: UIView?
+
     /// Whether it stands shown, or passes on its way to.
     private(set) var isShown = false
 
@@ -29,17 +32,24 @@ final class UIKitPopover: NSObject, UIPopoverPresentationControllerDelegate {
     /// Shows the popover by `anchor` at `size`, over what `root`'s window presents.
     func show(by anchor: UIView, size: CGSize, in root: UIKitRootViewController) {
         controller.preferredContentSize = size
-        let popover = controller.popoverPresentationController
-        // Shown by a view made anew - its branch flipped: it stands by the new one.
-        if popover?.sourceView !== anchor {
-            popover?.sourceView = anchor
-            popover?.sourceRect = anchor.bounds
+        let isAnother = self.anchor !== anchor
+        self.anchor = anchor
+        guard !isShown else {
+            // Shown by a view made anew - its branch flipped: it stands by the new one.
+            if isAnother { dress() }
+            return
         }
-        guard !isShown else { return }
         isShown = true
         self.root = root
-        popover?.delegate = self
-        root.pass(controller)
+        root.pass(controller) { [weak self] in self?.dress() }
+    }
+
+    /// Stands the presentation UIKit made by the anchor, and hears it go.
+    private func dress() {
+        guard let popover = controller.popoverPresentationController else { return }
+        popover.delegate = self
+        popover.sourceView = anchor
+        popover.sourceRect = anchor?.bounds ?? .zero
     }
 
     /// A popover on a phone too, by its view: UIKit would make it a sheet where the room is compact.

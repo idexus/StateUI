@@ -187,6 +187,7 @@ final class UIKitSheetsTests: XCTestCase {
         host.connect(scene)
         host.settle { root()?.presentedViewController?.viewIfLoaded?.window != nil }
         XCTAssertNotNil(root()?.presentedViewController?.viewIfLoaded?.window, "the sheet stands again")
+        XCTAssertNotNil(root()?.presentedViewController?.presentationController?.delegate, "and is heard as it goes")
 
         second.wrappedValue = true
         host.settle { root()?.presentedViewController?.presentedViewController?.viewIfLoaded?.window != nil }

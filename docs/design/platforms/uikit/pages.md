@@ -287,7 +287,8 @@ parenthood itself, once the tab shown has settled - moving off the taken tab's
 page is what hands it back. A tab the list shows as it is taken goes back
 before the tabs change: UIKit drops the list whole as five tabs or fewer are
 left, and what it showed would stay its child, on the screen. The list UIKit
-makes as the tabs outgrow the bar again is another, told anew who hears it.
+makes as the tabs outgrow the bar again - more tabs, or an iPad's window made
+wide and narrow - is another, told anew who hears it (`hearMoreList`).
 
 ## A sidebar view
 
@@ -413,6 +414,14 @@ sheets asked for while it stands wait until it has gone. It goes with its
 answer (`passed`): UIKit's own dismissal is let finish, else the root
 dismisses it, and then what waited comes - the sheets first, then the next
 thing passing.
+
+A scene iOS let go of and brought back shows again what had no answer yet. UIKit
+takes what stood away itself, by a transition of its own that goes on past the
+completion of the host's `dismiss`, so the host presents once that one has
+ended. UIKit makes a popover's presentation controller anew for each
+presentation, and stops the application where one has nothing to stand by, so
+its anchor and its delegate are written before every one (`pass`'s `dress`),
+never as the controller is made.
 
 ## A popover
 
