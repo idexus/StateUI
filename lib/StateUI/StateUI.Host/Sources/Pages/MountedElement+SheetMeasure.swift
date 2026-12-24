@@ -23,11 +23,13 @@ extension MountedElement {
         }
     }
 
-    /// This element came to the page of a sheet, or goes from it: a view taking the room it is given turns whether the page asks
-    /// a size of its own (`SheetSizeArithmetic.asks`), so the sheets are presented again - by the chrome, which every host reads
-    /// that as.
-    func roomTakerCameOrWent() {
-        guard NodeType.roomTakingTypes.contains(type), let tree, tree.holdsSheets, !tree.chromeTouched else { return }
+    /// This element came to the page of a sheet, or goes from it - `whole`, with all it holds, carried from one parent to
+    /// another: a view taking the room it is given turns whether the page asks a size of its own (`SheetSizeArithmetic.asks`),
+    /// so the sheets are presented again - by the chrome, which every host reads that as.
+    func roomTakerCameOrWent(whole: Bool = false) {
+        guard let tree, tree.holdsSheets, !tree.chromeTouched,
+              NodeType.roomTakingTypes.contains(type) || whole && SheetSizeArithmetic.holdsARoomTaker(self)
+        else { return }
         var each = parent
         while let holder = each {
             if holder.type == .sheet { return tree.chromeTouched = true }

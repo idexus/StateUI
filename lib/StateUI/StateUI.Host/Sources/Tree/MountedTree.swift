@@ -560,6 +560,7 @@
         appliesCompleteMessage = true
         defer { appliesCompleteMessage = wasComplete }
         element.apply(patch)
+        element.roomTakerCameOrWent(whole: true)
     }
 
     private func takeScopedElements(in patch: HostPatch, standing: MountedElement?, parent: MountedElement?) {
@@ -570,6 +571,7 @@
             travelingLayouts.moving(kept)
             // A declaring branch leaving a page's path goes from it here, before its former holder knows.
             if kept.holdsDeclarations { kept.declaringTurned() }
+            kept.roomTakerCameOrWent(whole: true)
             kept.parent?.takeScopedChild(kept)
             current = kept
         }

@@ -98,4 +98,44 @@ final class SheetSizeArithmeticTests: XCTestCase {
 
         XCTAssertEqual(SheetSizeArithmetic.size(of: stack, in: small, foot: 0) { _ in .init(width: 0, height: 0) }, small.most)
     }
+
+    /// A view taking its room carried into a sheet with its elements, or out of it, asks the sheets again.
+    func testAScopedRoomTakerCrossingASheetTouchesItsChrome() throws {
+        let runtime = HostRuntime.still()
+        func patch(_ inside: Bool, initial: Bool) -> HostPatch {
+            func path(_ id: String, _ type: NodeType,
+                      _ children: [HostPatch]) -> HostPatch {
+                var p = node(id, type, children)
+                if !initial { p.children = .changed(children) }
+                return p
+            }
+
+            var moving = node("moving", .stack, [node("map", .map)])
+            moving.scopedIdentity = true
+            let under = node("under", .stack, inside ? [] : [moving])
+            let form = node("form", .stack, inside ? [moving] : [])
+            var sheet = path("sheet", .sheet, [
+                path("page", .page, [form]),
+            ])
+            if initial { sheet.properties[.isPresented] = .bool(true) }
+            return path("window", .window, [
+                path("base", .page, [
+                    path("body", .stack, [under, sheet]),
+                ]),
+            ])
+        }
+
+        runtime.tree.apply(patch(false, initial: true), complete: true)
+        _ = runtime.tree.takeChromeTouched()
+        let map = try XCTUnwrap(runtime.tree.root?.first(type: .map))
+
+        for inside in [true, false] {
+            runtime.tree.apply(patch(inside, initial: false), complete: false)
+            XCTAssertTrue(runtime.tree.root?.first(type: .map) === map)
+            let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("page")))
+            XCTAssertEqual(SheetSizeArithmetic.asks(page), !inside)
+            XCTAssertTrue(runtime.tree.takeChromeTouched(),
+                          inside ? "the map came" : "the map went")
+        }
+    }
 }

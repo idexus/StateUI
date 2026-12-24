@@ -49,7 +49,8 @@
             height: min(max(asked.height, least.height), most.height))
     }
 
-    private static func holdsARoomTaker(_ element: MountedElement) -> Bool {
+    /// Whether a view taking the room it is given stands in `element`.
+    static func holdsARoomTaker(_ element: MountedElement) -> Bool {
         element.arrangedChildren.contains { NodeType.roomTakingTypes.contains($0.type) || holdsARoomTaker($0) }
     }
 }
