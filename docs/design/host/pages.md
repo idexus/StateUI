@@ -716,9 +716,9 @@ wait (`waitForItsWindow`) and tries again after the render
 one whose anchor stands nowhere costs nothing. The Web lets a popover made with
 its anchor wait the same way: its anchor is put in the page, or in its sheet's
 dialog, after what it holds is described - and one in a popover until that one
-shows (`popoverAround`; a sheet opened from a popover stands without it), tried after each frame too, as a state opens a popover with no render.
-Android, WinUI and GTK wait
-for the anchor themselves - attached, loaded, mapped.
+shows (`popoverAround`; a sheet opened from a popover stands without it), tried
+after each frame too, as a state opens a popover with no render. Android, WinUI
+and GTK wait for the anchor themselves - attached, loaded, mapped.
 
 A popover written on a view whose branch flips stands on that view's anchor,
 and the view it shows by is made anew: the host layer hands the shown popover
