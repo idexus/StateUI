@@ -1832,6 +1832,23 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(root.first(id: .named("list"))?.offersItsSheetsClose, false, "two buttons close one sheet")
     }
 
+    /// The popover around another is the one its anchor stands in, past no sheet: one opened from a popover stands alone.
+    func testAPopoverStandsInTheOneAroundItPastNoSheet() throws {
+        let shown: [PropertyKey: MemberValue] = [.isPresented: .bool(true)]
+        let draft = node("draft", .page, children: [node("help", .popover, shown)])
+        let panel = node("panel", .popover, shown, children: [
+            node("sort", .page, children: [node("hint", .popover, shown), node("sheet", .sheet, shown, children: [draft])]),
+        ])
+        let host = runtime(node("window", .window, children: [node("under", .page, children: [panel])])) { _ in }
+        let root = try XCTUnwrap(host.tree.root)
+        let found = { (name: String) in root.first(id: .named(name)) }
+
+        XCTAssertNotNil(found("panel"))
+        XCTAssertTrue(found("hint")?.popoverAround === found("panel"))
+        XCTAssertNil(try XCTUnwrap(found("help")).popoverAround, "the sheet stands without the popover it was opened from")
+        XCTAssertNil(found("panel")?.popoverAround)
+    }
+
     /// The way back on a stack's bar: its own page, the outer stack's while the inner one stands at its root in the tab
     /// shown, none in a tab the user does not see - and a stack in a sidebar keeps its own whatever stands around it.
     func testAStacksBarPopsWhatTheUserSees() throws {

@@ -1550,7 +1550,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **Return on the Web presses the button holding the focus,** not the page's main action; an open menu and a question keep
   their keys, Escape among them.
 - **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works. Escape
-  closes a context menu there without closing the sheet, and a menu opened in a popover leaves the popover open.
+  closes a context menu there without closing the sheet, a menu opened in a popover leaves the popover open, and a popover on a
+  view in a closed one waits for it, where it opened alone in the window's corner.
 - **An arrow on a strip of tabs on the Web changes the tab alone,** not a page's command stating the same arrow too, and a
   shortcut held with Shift runs while a menu is open.
 - **A menu of a Mac's toolbar open while the bar changes runs what it shows,** where an item could run the one that came

@@ -721,38 +721,38 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(shifts, [-19], "once measured, the list is free to move")
     }
 
-  /// A kept item waits for no cell made ahead of the list's sight, which may be measured only once it shows.
-  func testAKeptItemWaitsForNoCellMadeAhead() throws {
-      let data = State(wrappedValue: [7, 8, 9])
-      Renderer.shared.setApplication(OneWindowApplication {
-          ItemsView(data.wrappedValue) { Text("\($0)") }.preservesScrollPosition(true)
-      })
-      let runtime = HostRuntime.still()
-      runtime.connectWindow()
-      runtime.pump.turn()
-      let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
-      let items = ItemHolders(list, in: runtime)
-      items.takeEntries()
-      let cell = Cell()
-      items.hold(try XCTUnwrap(items.identities.first), in: cell)
-      try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 120, 0, 0, 0, 0]
-      let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
-      row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
-      var shifts: [Double] = []
-      items.bringItem = { _ in XCTFail("the anchor is already visible") }
-      items.shiftContent = { shifts.append($0) }
-      items.reportVisible()
+    /// A kept item waits for no cell made ahead of the list's sight, which may be measured only once it shows.
+    func testAKeptItemWaitsForNoCellMadeAhead() throws {
+        let data = State(wrappedValue: [7, 8, 9])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text("\($0)") }.preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold(try XCTUnwrap(items.identities.first), in: cell)
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 120, 0, 0, 0, 0]
+        let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+        row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
+        var shifts: [Double] = []
+        items.bringItem = { _ in XCTFail("the anchor is already visible") }
+        items.shiftContent = { shifts.append($0) }
+        items.reportVisible()
 
-      data.wrappedValue = [6, 7, 8, 9]
-      runtime.pump.turn()
-      XCTAssertNotNil(items.takeEntries())
-      let ahead = Cell()
-      items.hold(try XCTUnwrap(items.identities.last), in: ahead)
-      (ahead.needsItemLayout, ahead.standsInItsList) = (true, false)
-      row.frame = [0, 0, 100, 52, 0, -36, 0, 0]
-      items.reportVisible()
-      XCTAssertEqual(shifts, [-19], "a hidden cell held the kept item up")
-  }
+        data.wrappedValue = [6, 7, 8, 9]
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        let ahead = Cell()
+        items.hold(try XCTUnwrap(items.identities.last), in: ahead)
+        (ahead.needsItemLayout, ahead.standsInItsList) = (true, false)
+        row.frame = [0, 0, 100, 52, 0, -36, 0, 0]
+        items.reportVisible()
+        XCTAssertEqual(shifts, [-19], "a hidden cell held the kept item up")
+    }
 
     /// A list its bars cover whole - meeting across its height, or across its width - shows no item: a row standing
     /// under them is not reported visible, and it is again once they part.

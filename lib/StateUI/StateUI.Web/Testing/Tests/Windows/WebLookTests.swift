@@ -2172,25 +2172,49 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(editing.wrappedValue, 1)
     }
 
-  /// A popover on a view in another waits for that one, and comes open in it.
-  func testAPopoverInAClosedPopoverWaitsForIt() throws {
-      let (filters, hint) = (State(wrappedValue: false), State(wrappedValue: true))
-      let host = WebRuntime.running(reducesMotion: true) {
-          Button("Filters") {}
-              .popover(isPresented: filters.projectedValue) {
-                  Text("Sort").popover(isPresented: hint.projectedValue) { Text("New") }
-              }
-      }
-      defer { host.finish() }
-      let open = "document.querySelectorAll('.stateui-popover:popover-open').length"
-      for _ in 0..<5 { host.step() }
-      XCTAssertEqual(try WebBrowser.number(open, on: 0), 0, "the hint stands alone, its anchor in no page")
+    /// A popover on a view in another waits for that one, and comes open in it.
+    func testAPopoverInAClosedPopoverWaitsForIt() throws {
+        let (filters, hint) = (State(wrappedValue: false), State(wrappedValue: true))
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Filters") {}
+                .popover(isPresented: filters.projectedValue) {
+                    Text("Sort").popover(isPresented: hint.projectedValue) { Text("New") }
+                }
+        }
+        defer { host.finish() }
+        let open = "document.querySelectorAll('.stateui-popover:popover-open').length"
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(try WebBrowser.number(open, on: 0), 0, "the hint stands alone, its anchor in no page")
 
-      filters.wrappedValue = true
-      host.settle { (try? WebBrowser.number(open, on: 0)) == 2 }
-      XCTAssertEqual(try WebBrowser.number(open, on: 0), 2)
-      XCTAssertTrue(hint.wrappedValue, "the browser's closing was taken for the user's")
-  }
+        filters.wrappedValue = true
+        host.settle { (try? WebBrowser.number(open, on: 0)) == 2 }
+        XCTAssertEqual(try WebBrowser.number(open, on: 0), 2)
+        XCTAssertTrue(hint.wrappedValue, "the browser's closing was taken for the user's")
+    }
+
+    /// A popover in a sheet opened from another popover shows though that one went: the sheet stands without it.
+    func testAPopoverInASheetOpenedFromAPopoverShows() throws {
+        let options = State(wrappedValue: true)
+        let (editing, help) = (State(wrappedValue: false), State(wrappedValue: false))
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Options") {}
+                .popover(isPresented: options.projectedValue) {
+                    Text("Edit").sheet(isPresented: editing.projectedValue) {
+                        Text("Draft").popover(isPresented: help.projectedValue) { Text("Help") }
+                    }
+                }
+        }
+        defer { host.finish() }
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('.stateui-popover:popover-open')", on: 0)) == true }
+
+        options.wrappedValue = false
+        editing.wrappedValue = true
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('dialog.stateui-sheet[open]')", on: 0)) == true }
+        help.wrappedValue = true
+        let shown = "!!document.querySelector('dialog.stateui-sheet[open] .stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth(shown, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(shown, on: 0), "the sheet's popover waits for one that is gone")
+    }
 
     /// A context menu open in a popover the program closes goes with it: left open there unseen, it would keep the page's keys.
     func testAContextMenuGoesWithItsPopover() throws {
