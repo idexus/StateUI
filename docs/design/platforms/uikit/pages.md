@@ -103,7 +103,7 @@ both: one showing its words alone (`showsActionPicture`) takes an action of no
 image on the bar, its title, and keeps its picture as an entry of the
 overflow's menu. A setting is UIKit's two-state bar button
 (`changesSelectionAsPrimaryAction`), selected while on, and checked
-(`UIAction.state`) behind the overflow. A clear bar is UIKit's transparent bar: nothing
+(`UIAction.state`) behind the overflow; the tree alone turns it. A clear bar is UIKit's transparent bar: nothing
 under it and no line - an opaque bar of a clear color would draw its line
 under nothing. A tabbed view's bar is its selected tab's page's, but for its
 title: the page the window is named by ([the window's

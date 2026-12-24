@@ -273,9 +273,12 @@ own does, and the rule is not asked.
 The page's size moves with what it holds: a row come, words grown, a height a
 state carries on its way. No bar changes then, so nothing would ask again. An
 element whose measured value or children moved, by a render or on a frame, says
-so where a sheet stands around it that asks a size (`measureMoved`), and the
+so where a sheet stands around it that asks a size (`measureMoved`) - a row that
+faded out as its layout closes over it, not as it begins to fade, and a view made
+anew in another's place too -, and the
 runtime has the toolkit fit its sheets once after what it presented
-(`RuntimeToolkit.fitSheets`). It is never asked from a toolkit's own layout
+(`RuntimeToolkit.fitSheets`); the user's text size, which moves every measure, asks
+it by itself. It is never asked from a toolkit's own layout
 pass, where a size asked would lay the sheet out and ask again.
 
 ## An anchor stands as what it holds
@@ -464,6 +467,16 @@ overflow, a button holding a menu is a submenu under its words
 a line, then its menu's entries. One whose menu holds nothing is its own item
 there - no submenu of nothing - and every host takes that answer
 (`inOverflow` is nil) rather than asking whether the button holds a menu.
+
+## A setting on a bar stands as the tree says
+
+AppKit, GTK and WinUI turn a two-state button over as it is pressed, before the
+choice is told. The state may then stand where it was: a handler took the turn back,
+the binding is one way, the choice was refused. Nothing of the item moved, so no bar
+is drawn again, and the button would show the opposite of its state. So each of the
+three puts the button back as the tree says before it tells the choice, and a state
+that took the turn makes another button. UIKit leaves a bar's item where it stands
+(measured on iOS 27 with the pointer), Android and the Web draw theirs from the tree.
 
 ## A bar with no room
 
@@ -887,15 +900,13 @@ the group its toolkit's single choice among a menu's entries, and two pickers
 written one after the other are parted by the `Separator` written between
 them.
 
-A row knows the place of its option and the version of the options it was
-shown from (`MenuOption`); the version is the number the core raises each time
-the picker's values move ([a number raised as a value
-moves](../core/identity-and-diffing.md#a-number-raised-as-a-value-moves)), so
-two options of the same words swapped build the rows again. Choosing a row is
-one rule on every host (`MountedElement.chosen(_:in:)`): its option is
-told - onto the state, then `selectedIndexChanged` - and nothing happens
-where the row was shown from options that have since moved or the picker
-cannot be chosen from. A setting is asked the same: a choice made in a menu that was
+A row knows the place of its option and the number of its value (`MenuOption`,
+[a number for each value](../core/identity-and-diffing.md#a-number-for-each-value)),
+so two options of the same words swapped build the rows again. Choosing a row is
+one rule on every host (`MountedElement.chosen(_:in:)`): the value it was shown for
+is told where it stands now - onto the state, then `selectedIndexChanged` - and
+nothing happens where that value is gone or the picker cannot be chosen from. A
+picker UIKit shows as a menu finds its row the same way (`ShownChoice.number`). A setting is asked the same: a choice made in a menu that was
 open as the setting, or a view around it, was disabled turns nothing. An open menu
 stays as it was opened with on every host, its marks and words read again the next
 time it opens; the element answers for the choice, never the row. What selects nothing new - the value it holds, at its

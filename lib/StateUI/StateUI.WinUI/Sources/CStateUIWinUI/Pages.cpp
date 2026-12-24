@@ -274,6 +274,16 @@ namespace {
         if (destructive) markDestructive(control, {foreground, foreground + L"PointerOver", foreground + L"Pressed"});
     }
 
+    /// Stands `toggle` as a setting on a bar, checked while `on`, its click choosing the setting at `index`. WinUI turned the
+    /// button over by itself: it stands as the tree says, which makes another as that moves.
+    void hearSetting(controls::Primitives::ToggleButton const &toggle, bool on, int64_t view, int32_t index) {
+        toggle.IsChecked(on);
+        toggle.Click(guarded("handling Click", [on, view, index](IInspectable const &sender, xaml::RoutedEventArgs const &) {
+            sender.as<controls::Primitives::ToggleButton>().IsChecked(on);
+            callbacks.chosen(view, index);
+        }));
+    }
+
     /// The button of an action whose menu opens apart from its click - a split button's arrow - or by its click with
     /// WinUI's chevron - a drop-down button's.
     controls::ContentControl menuButton(bool splits, int64_t view, int32_t index) {
@@ -328,8 +338,7 @@ namespace {
         auto chosen = [view, index](IInspectable const &, xaml::RoutedEventArgs const &) { callbacks.chosen(view, index); };
         if (state >= 0) {
             controls::Primitives::ToggleButton toggle;
-            toggle.IsChecked(state == 1);
-            toggle.Click(guarded("handling Click", chosen));
+            hearSetting(toggle, state == 1, view, index);
             control = toggle;
             prefix = L"ToggleButton";
         } else if (opening != 0) {
@@ -395,9 +404,6 @@ namespace {
             }
         }
         if (key != 0) button.KeyboardAccelerators().Append(accelerator(key, modifiers, givesWay));
-        button.Click(guarded("handling Click", [view, index](IInspectable const &, xaml::RoutedEventArgs const &) {
-            callbacks.chosen(view, index);
-        }));
     }
 
     /// What a bar's words nobody chooses are told by in place of a setting's state.
@@ -581,12 +587,15 @@ void stateui::setActions(
             controls::ICommandBarElement button{nullptr};
             if (states[index] >= 0) {
                 controls::AppBarToggleButton toggle;
-                toggle.IsChecked(states[index] == 1);
+                hearSetting(toggle, states[index] == 1, view, index);
                 dressAction(toggle, owner, view, index, texts[index], identifiers[index], icons[index], words[index],
                             enabled[index], keys[index], modifiers[index], givesWay[index]);
                 button = toggle;
             } else {
                 controls::AppBarButton action;
+                action.Click(guarded("handling Click", [view, index](IInspectable const &, xaml::RoutedEventArgs const &) {
+                    callbacks.chosen(view, index);
+                }));
                 dressAction(action, owner, view, index, texts[index], identifiers[index], icons[index], words[index],
                             enabled[index], keys[index], modifiers[index], givesWay[index]);
                 if (destructive[index])

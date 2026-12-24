@@ -113,6 +113,42 @@
                 s.settle { grid.wrappedValue }
                 s.expect(grid.wrappedValue, true, "one in the overflow turns alike")
             },
+            ConformanceCase("ToolbarToggle.aTurnTheProgramTakesBackLeavesTheItemAsTheTreeSays", proves: [
+                VerdictSubject(ToggleElementContract.isOn, on: ToolbarToggleContract.self),
+            ], needs: [VerdictSubject(ToggleElementContract.toggled, on: ToolbarToggleContract.self)]) { s in
+                let pinned = State(wrappedValue: false)
+                let locked = State(wrappedValue: true)
+                let heard = Received<Bool>()
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Draft")
+                            .pageTitle("Draft")
+                            .toolbar {
+                                Toggle("Pin", isOn: pinned.projectedValue)
+                                    .onToggled { heard.values.append($0); pinned.wrappedValue = false }
+                                    .id("pin")
+                            }
+                            .toolbar(.bottom) {
+                                Toggle("Lock", isOn: locked.projectedValue)
+                                    .onToggled { heard.values.append($0); locked.wrappedValue = true }
+                                    .id("lock")
+                            }
+                    } destination: { _ in Text("Pushed") }
+                }
+                try s.settle { try s.held(ToggleElementContract.isOn, on: s.element("lock")) == true }
+
+                try s.perform(.activate, on: s.element("pin"))
+                s.settle { heard.values.count == 1 }
+                s.turn()
+                s.expect(heard.values, [true])
+                s.expect(try s.held(ToggleElementContract.isOn, on: s.element("pin")), false, "off, as the state it was turned back to")
+
+                try s.perform(.activate, on: s.element("lock"))
+                s.settle { heard.values.count == 2 }
+                s.turn()
+                s.expect(heard.values, [true, false])
+                s.expect(try s.held(ToggleElementContract.isOn, on: s.element("lock")), true, "on, at the foot as on the bar")
+            },
         ]
     }
 

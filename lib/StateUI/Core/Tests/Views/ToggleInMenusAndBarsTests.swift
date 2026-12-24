@@ -355,6 +355,27 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         XCTAssertEqual([first.locked, second.locked], [false, true])
         XCTAssertEqual(heard, 1)
     }
+
+    /// A model that says nothing of its changes put another shelf in place: the setting turned on the one shown is refused,
+    /// and is described again by it, so the next turn is the new shelf's.
+    func testARefusedTurnDescribesTheSettingAgain() throws {
+        let (first, second) = (Shelf(), Shelf())
+        let room = State(wrappedValue: Room(first))
+        let renders = Renders()
+        let patch = renders.render(Text("Row").contextMenu {
+            Toggle("Lock", isOn: room.projectedValue.shelf.locked).id("lock")
+        }.node)
+        let event = try XCTUnwrap(patch.subtree.first { $0.id == .named("lock") }?.events?[.toggled])
+
+        Renderer.shared.clearInvalidation()
+        room.wrappedValue.shelf = second
+        XCTAssertTrue(renders.fire(event, with: [.bool(true)]))
+        XCTAssertEqual([first.locked, second.locked], [false, false], "a choice made on the first shelf edited its replacement")
+
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(renders.fire(event, with: [.bool(true)]))
+        XCTAssertEqual([first.locked, second.locked], [false, true], "it stayed refused")
+    }
 }
 
 /// Two settings of a view, held as one state.
@@ -367,4 +388,12 @@ private struct ViewSettings: Equatable {
 @MainActor @Observable
 private final class Shelf {
     var locked = false
+}
+
+/// A model that says nothing of its changes, holding one that does.
+@MainActor
+private final class Room {
+    var shelf: Shelf
+
+    init(_ shelf: Shelf) { self.shelf = shelf }
 }

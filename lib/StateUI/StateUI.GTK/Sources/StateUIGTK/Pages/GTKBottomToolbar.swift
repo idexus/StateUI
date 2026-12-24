@@ -56,7 +56,7 @@ final class GTKBottomToolbar: SearchHolding {
         defer { actions = next }
         guard !next.draws(like: actions) || drawsAgain else {
             for (button, action) in zip(buttons, (next.leading + next.trailing).joined().filter { !$0.isLabel }) {
-                button.onClicked = action.perform
+                button.performs(action)
             }
             for (button, action) in zip(overflowButtons, next.overflow.joined()) {
                 button.performs(action, closing: closeMore)

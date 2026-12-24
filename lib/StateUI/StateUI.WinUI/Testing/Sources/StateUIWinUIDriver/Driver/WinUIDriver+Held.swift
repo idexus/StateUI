@@ -65,6 +65,11 @@ extension WinUIDriver {
             throw cannot
         case .menuPicker:
             return try rowsHold(property.memberName, element)
+        case .toolbarToggle where property == .isOn && footPlace(of: element) != nil:
+            guard let foot = footPlace(of: element) else { throw cannot }
+            let checked = stateui_winui_bar_action_checked(foot.bar.handle, Int32(foot.place))
+            guard checked >= 0 else { throw cannot }
+            return (checked == 1).memberValue
         case .toolbarButton, .toolbarToggle, .toolbarLabel:
             if let held = try actionHolds(property.memberName, element) { return held }
             throw cannot

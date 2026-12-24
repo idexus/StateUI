@@ -42,7 +42,7 @@ extension Toggle {
                 return made
             }
             made.made.write(ToggleElementContract.isOn, false)
-            made.made.readsWhenDescribed(writing: isOn) {
+            made.made.readsWhenDescribed(writing: isOn, reportedBy: toggled) {
                 $0.admitsChoices(toggled, of: tie.driving)
                 $0.write(ToggleElementContract.isOn, Bool(carried: current()) ?? false)
             }

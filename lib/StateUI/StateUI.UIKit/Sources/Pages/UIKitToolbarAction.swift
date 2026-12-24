@@ -135,7 +135,8 @@ struct UIKitToolbarAction {
         item.isEnabled = isEnabled
         item.accessibilityIdentifier = identifier
         item.tintColor = self.tint(tint)
-        // A setting is UIKit's two-state button: selected while on, turned over as it is chosen.
+        // A setting is UIKit's two-state button, selected while on. The tree alone turns it: UIKit leaves a bar's item as it
+        // stands when it is chosen.
         if let isOn {
             item.changesSelectionAsPrimaryAction = true
             item.isSelected = isOn

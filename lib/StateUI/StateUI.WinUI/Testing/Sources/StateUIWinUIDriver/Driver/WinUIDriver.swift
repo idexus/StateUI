@@ -468,11 +468,12 @@ final class WinUIDriver: HostDriver {
             return
         }
         if [.toolbarButton, .toolbarToggle].contains(element.type), let (foot, index) = footPlace(of: element) {
-            foot.chose(index)
+            if foot.drawn[index].isEnabled, !stateui_winui_bar_action_press(foot.handle, Int32(index)) { foot.chose(index) }
             return
         }
         if [.toolbarButton, .toolbarToggle].contains(element.type), let index = try actionPlace(of: element) {
-            try window(of: element).titleBar.chose(index)
+            let bar = try window(of: element).titleBar
+            if bar.drawn[index].isEnabled, !stateui_winui_bar_action_press(bar.handle, Int32(index)) { bar.chose(index) }
             return
         }
         throw DriverCannot(.activate, on: element)

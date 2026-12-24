@@ -340,7 +340,7 @@ final class GTKPageBars: SearchHolding {
         guard !groupsLike(leading, chrome.leading) || !groupsLike(trailing, chrome.trailing)
             || !groupsLike(overflow, chrome.overflow)
         else {
-            for (button, action) in zip(buttons, onBar.filter { !$0.isLabel }) { button.onClicked = action.perform }
+            for (button, action) in zip(buttons, onBar.filter { !$0.isLabel }) { button.performs(action) }
             groups = zip(groups, leading + trailing).map { (box: $0.box, actions: $1) }
             placed = overflow
             for (button, action) in zip(overflowButtons, behind.joined()) {
@@ -523,7 +523,7 @@ extension GTKButtonView {
             button.setMenu(GTKMenu(inMenu ? menu.inOverflow ?? [] : menu.entries, at: .button))
             button.showsArrow = inMenu || menu.showsArrow
         }
-        if let isOn = action.isOn { gtk_toggle_button_set_active(button.widget.of(GtkToggleButton.self), isOn ? 1 : 0) }
+        button.stands(as: action)
         let pictured = !inMenu && action.icon.map {
             button.setIcon($0, size: 16, caption: action.title, showsCaption: action.showsTitle)
         } == true
@@ -534,18 +534,26 @@ extension GTKButtonView {
             gtk_widget_add_css_class(button.widget, "destructive-action")
             if inMenu { gtk_widget_add_css_class(button.widget, GTKStyleSheet.destructiveWords) }
         }
-        button.onClicked = action.perform
+        button.performs(action)
         return button
     }
 
-    /// Has a button behind a bar's More run `close` before it performs `action`, and before an entry of the menu it
-    /// opens acts.
+    /// Puts a setting's button as the tree says `action` stands - a click turned it over by itself, and the tree makes another
+    /// as that moves.
+    private func stands(as action: GTKToolbarAction) {
+        guard let isOn = action.isOn else { return }
+        gtk_toggle_button_set_active(widget.of(GtkToggleButton.self), isOn ? 1 : 0)
+    }
+
+    /// Has the button perform `action`. One behind a bar's More runs `close` before, and before an entry of the menu it opens
+    /// acts.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
-    func performs(_ action: GTKToolbarAction, closing close: @escaping () -> Void) {
-        onClicked = {
-            close()
+    func performs(_ action: GTKToolbarAction, closing close: (() -> Void)? = nil) {
+        onClicked = { [weak self] in
+            close?()
+            self?.stands(as: action)
             action.perform()
         }
-        menu?.onChosen = close
+        if let close { menu?.onChosen = close }
     }
 }

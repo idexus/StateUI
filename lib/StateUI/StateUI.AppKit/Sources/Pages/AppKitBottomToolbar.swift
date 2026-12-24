@@ -273,7 +273,10 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     }
 
     @objc private func choose(_ sender: NSUserInterfaceItemIdentification) {
-        sender.identifier.flatMap { actions[$0] }?.perform()
+        guard let action = sender.identifier.flatMap({ actions[$0] }) else { return }
+        // AppKit turned the button over by itself: it stands as the tree says, which makes another as that moves.
+        if let isOn = action.isOn { (sender as? NSButton)?.state = isOn ? .on : .off }
+        action.perform()
     }
 
     @objc private func openOverflow(_ sender: NSButton) {
