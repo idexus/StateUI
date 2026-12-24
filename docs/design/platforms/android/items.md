@@ -77,7 +77,8 @@ changes are told as runs (`ItemsChanges.removedRuns`, `insertedRuns`),
 animated unless the list was empty or motion is reduced. The items in view
 are told once a scroll or a layout is over, never from inside the
 recycler's scroll callback: a list that loads more there would change the
-recycler while it scrolls.
+recycler while it scrolls. Where a change has items still moving to their
+places, they are told once more as the recycler's animator is done.
 
 ## Scrolling to an item
 

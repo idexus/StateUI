@@ -201,6 +201,16 @@ final class UIKitItemsViewTests: XCTestCase {
     }
 
     /// `count` rows of 80, a footer after them where `footed`.
+    /// Scrolls `list` down to its end, which moves away as the items on the way are measured, and never past it.
+    private static func scrollToTheEnd(of list: UICollectionView) {
+        for _ in 0..<500 {
+            let end = list.contentSize.height - list.bounds.height
+            guard end - list.contentOffset.y > 0.5 else { break }
+            list.contentOffset.y = min(list.contentOffset.y + 80, end)
+            list.layoutIfNeeded()
+        }
+    }
+
     private static func rows(_ count: Int, footed: Bool) -> ItemsView<Int> {
         let rows = ItemsView(Array(0..<count)) { Text("Row \($0)").height(80) }
         return footed ? rows.footer { Text("Loading more") } : rows
@@ -256,14 +266,14 @@ final class UIKitItemsViewTests: XCTestCase {
     /// The end is not reached by a layout guessing at it as the program turns a grid into a list, by many rows short of it or by
     /// one, though its items are taken for lower ones until they are measured.
     func testNoEndIsReachedAsAGridTurnsIntoAList() throws {
-        for (tall, row) in [(200.0, 12), (400, 17)] {
+        for (tall, high, row) in [(200.0, 400.0, 12), (200, 400, 16), (400, 400, 17), (700, 700, 17)] {
             let isGrid = State(wrappedValue: true), reached = State(wrappedValue: 0)
             let host = UIKitRuntime.running(reducesMotion: true) {
                 let grid = isGrid.wrappedValue
                 return ItemsView(Array(0..<60)) { Text("Item \($0)").height(tall) }
                     .layout(grid ? .grid(minimumItemWidth: 90, spacing: 0) : .list())
                     .onEndReached { reached.wrappedValue += 1 }
-                    .width(300).height(400)
+                    .width(300).height(high)
             }
             defer { host.finish() }
             let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
@@ -277,8 +287,16 @@ final class UIKitItemsViewTests: XCTestCase {
 
             isGrid.wrappedValue = false
             host.runtime.pump.turn()
+            // A frame lays nothing out where no view's frame is read: it is a list once its cells are as wide as it.
+            let isList = { !list.visibleCells.isEmpty && list.visibleCells.allSatisfy { $0.frame.width == 300 } }
+            host.settle(until: isList)
+            XCTAssertTrue(isList(), "at row \(row), a list now")
             for _ in 0..<5 { host.frame() }
-            XCTAssertEqual(reached.wrappedValue, 0, "at row \(row), its end only guessed at")
+            XCTAssertEqual(reached.wrappedValue, 0, "at row \(row) of \(tall), its end only guessed at")
+
+            Self.scrollToTheEnd(of: list)
+            host.settle { host.frame(); return reached.wrappedValue > 0 }
+            XCTAssertEqual(reached.wrappedValue, 1, "its end, once it is there")
         }
     }
 
@@ -301,6 +319,9 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(reached.wrappedValue, 0, "short of its end")
         width.wrappedValue = 200
         host.runtime.pump.turn()
+        let isNarrower = { list.bounds.width == 200 && list.visibleCells.allSatisfy { $0.frame.width == 200 } }
+        host.settle(until: isNarrower)
+        XCTAssertTrue(isNarrower(), "narrower now")
         for _ in 0..<5 { host.frame() }
         XCTAssertEqual(reached.wrappedValue, 0, "its end only guessed at")
         XCTAssertEqual(list.contentOffset.y, 4_200, accuracy: 1, "where it stood")
@@ -322,7 +343,8 @@ final class UIKitItemsViewTests: XCTestCase {
             let list = items.collection
             host.settle { list.visibleCells.count > 5 }
             items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end, answering: nil)
-            for _ in 0..<20 where items.holders.scrollTarget != nil {
+            for _ in 0..<20 {
+                guard items.holders.scrollTarget != nil else { break }
                 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.002))
                 host.runtime.pump.turn()
                 host.layOut()
@@ -364,8 +386,8 @@ final class UIKitItemsViewTests: XCTestCase {
             for _ in 0..<5 { host.frame() }
             XCTAssertEqual(reached.wrappedValue, 0, "\(short) rows short, its end only guessed at")
 
-            walk(short: 0)
-            for _ in 0..<3 { host.frame() }
+            Self.scrollToTheEnd(of: list)
+            host.settle { host.frame(); return reached.wrappedValue > 0 }
             XCTAssertEqual(reached.wrappedValue, 1, "its end, once it is there")
         }
     }

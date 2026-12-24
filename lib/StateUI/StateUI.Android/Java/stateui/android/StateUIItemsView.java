@@ -519,6 +519,9 @@ final class StateUIItemsView extends RecyclerView {
         int last = manager.findLastVisibleItemPosition();
         if (first == NO_POSITION || last < first || last >= identities.length) return;
         StateUIHost.itemsShowing(view, Arrays.copyOfRange(identities, first, last + 1));
+        // Items still moving to their places stand elsewhere than where they rest: told again once they do.
+        ItemAnimator moving = getItemAnimator();
+        if (moving != null && moving.isRunning()) moving.isRunning(this::reportLater);
     }
 
     /** Shows a cell's entry selected or not, and whether a tap on it does anything. */

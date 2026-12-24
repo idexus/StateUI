@@ -35,6 +35,9 @@ final class GTKItemCell: GTKSingleChildView, ItemHolder {
     weak var holders: ItemHolders?
     private var named = ""
 
+    /// GTK keeps a cell past the view aside, unmapped, its view at the place it last had.
+    var standsInItsList: Bool { gtk_widget_get_mapped(widget) != 0 }
+
     func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
         shown = item

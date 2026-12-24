@@ -14,6 +14,9 @@
     /// Whether the toolkit still has to lay out this cell's entry.
     var needsItemLayout: Bool { get }
 
+    /// Whether the toolkit stands the cell in its list now: one kept aside stands nowhere, whatever place its view last had.
+    var standsInItsList: Bool { get }
+
     /// Holds the entry of `identity`, showing `item`'s subtree, or nothing until it is built - taken as a layout
     /// takes its child, by its view and what the layout reads of it. Answers whether that is another than it held.
     /// Design: docs/design/host/items.md#an-entry-turning-in-its-cell
@@ -27,6 +30,9 @@
 @_spi(Host) extension ItemHolder {
     /// A cell that lays out at once has no pending pass.
     public var needsItemLayout: Bool { false }
+
+    /// A cell whose toolkit takes it away as it leaves the view stands wherever it is held.
+    public var standsInItsList: Bool { true }
 }
 
 /// What a platform's collection holds of one ItemsView, and what it tells the tree - alike on every host: the
@@ -130,9 +136,14 @@
     }
 
     private func visibleOrigin(of id: String, in frame: [Double]) -> Point? {
+        element?.standsInSight == true ? origin(of: id, in: frame) : nil
+    }
+
+    /// Where the item of `id` begins in the list standing at `frame`; nil for one out of the list's view.
+    private func origin(of id: String, in frame: [Double]) -> Point? {
         let edges = viewportInsets
-        guard element?.standsInSight == true, frame[2] > edges.left + edges.right, frame[3] > edges.top + edges.bottom,
-              let view = holders[id]?.shown?.placed, let box = view.native.frameNumbers(),
+        guard frame[2] > edges.left + edges.right, frame[3] > edges.top + edges.bottom,
+              let holder = holders[id], holder.standsInItsList, let view = holder.shown?.placed, let box = view.native.frameNumbers(),
               box.count >= 6, box[2] > 0, box[3] > 0 else { return nil }
         let x = box[4] - frame[4], y = box[5] - frame[5]
         guard x < frame[2] - edges.right, x + box[2] > edges.left,
@@ -434,6 +445,7 @@
         for (identity, holder) in holders.sorted(by: { $0.key < $1.key }) where holder.identity == identity {
             if holder.hold(identity, item(identity)) { changed.append(holder) }
         }
+        if endAsked, !changed.isEmpty { runtime?.frames.asksForItsEnd(self) }
         return changed
     }
 
@@ -527,15 +539,54 @@
     }
 
     /// Asks the next display frame to check visibility after scrolling.
-    public func viewportMoved() { runtime?.frames.laidOut() }
+    public func viewportMoved() {
+        runtime?.frames.laidOut()
+        if endAsked { runtime?.frames.asksForItsEnd(self) }
+    }
 
-    /// The entries reported by the native viewport for end detection.
+    /// The entries the toolkit holds in view, for the end reached. Near the end that is a guess until the list is laid out,
+    /// an item not measured yet taken for a lower one: whether the user came to it is asked on the display's next frame.
+    /// Design: docs/design/host/items.md#the-end-reached
     public func showing(_ inView: some Sequence<String>) {
         endTold = identities.last
         guard let element, let runtime else { return }
         runtime.frames.laidOut()
         guard element.handler(.endReached) != nil else { return }
         let last = inView.compactMap { itemPositions[$0] }.max() ?? -1
+        // With no toolkit to lay it out, a list stands as it is told; away from the end it may be told again.
+        guard last >= max(nearEnd, 0), runtime.toolkit != nil else { return tellEnd(last: last) }
+        endAsked = true
+        runtime.frames.asksForItsEnd(self)
+    }
+
+    /// Whether the toolkit held an item near the end in view, and the list has not said since whether the user sees it: a
+    /// toolkit laying out may name fewer for a moment, so its word alone takes nothing back.
+    private var endAsked = false
+
+    /// The position the end is reached from: the last item's, less how many may follow the one in view.
+    private var nearEnd: Int { itemPositions.count - 1 - max(element?.whole(.endReachedWithin) ?? 0, 0) }
+
+    /// The list is laid out: the end is told where an item near it stands in view, every item in view built and measured.
+    /// Answers whether the question stands: it is asked again with the next layout, or as a cell takes its entry.
+    func findEnd() -> Bool {
+        guard endAsked, element?.lifecycle == .active else { return false }
+        guard let frame = element?.native.frameNumbers(), frame.count >= 6 else { return true }
+        var (seen, near) = (-1, false)
+        for id in held {
+            guard let position = itemPositions[id], let holder = holders[id], holder.standsInItsList else { continue }
+            if holder.shown == nil || holder.needsItemLayout { return true }
+            guard position >= nearEnd else { continue }
+            near = true
+            if origin(of: id, in: frame) != nil { seen = max(seen, position) }
+        }
+        endAsked = near && seen < 0
+        if seen >= 0 { tellEnd(last: seen) }
+        return endAsked
+    }
+
+    /// Tells the end once for `last`, the position of the last item in view.
+    private func tellEnd(last: Int) {
+        guard let element, let runtime, element.handler(.endReached) != nil else { return }
         let within = element.whole(.endReachedWithin) ?? 0
         guard endWatch.reached(count: itemPositions.count, last: last, within: within) else { return }
         element.send(.endReached, [], in: runtime)

@@ -35,7 +35,7 @@
 
     /// Whether anything reads where a view stands: a host then lays out within its frame, for what that says to be drawn
     /// in it.
-    public var followsViews: Bool { !reporters.isEmpty || !runtime.tree.frameCollectors.isEmpty }
+    public var followsViews: Bool { !reporters.isEmpty || !runtime.tree.frameCollectors.isEmpty || endsWaitForAFrame }
 
     /// How many scrollers and reporters the frames serve.
     var entries: Int { scrollers.count + reporters.count }
@@ -64,6 +64,7 @@
     /// The element `mount` left the tree: where its view stands is said no more.
     func forget(_ mount: UInt64) {
         reporters[mount] = nil
+        ends[mount] = nil
     }
 
     /// The lists whose room is checked once the toolkit laid out and the host came to rest, by their element's mount.
@@ -78,6 +79,40 @@
     func watchRoom(of list: ItemHolders) {
         guard let mount = list.element?.mount else { return }
         lists[mount] = Weak(list)
+    }
+
+    /// What a list that may have come to its end waits for: its toolkit's layout, a frame at the longest - where the toolkit
+    /// had nothing to lay out - then whatever layout comes next.
+    private enum EndWait {
+        case layout, frame, nextLayout
+    }
+
+    /// The lists holding an item near their end in view, by their element's mount, until it is known whether the user sees it.
+    /// Design: docs/design/host/items.md#the-end-reached
+    private var ends: [UInt64: (list: Weak<ItemHolders>, wait: EndWait)] = [:]
+
+    private var endsWaitForAFrame: Bool { ends.values.contains { $0.wait != .nextLayout } }
+
+    /// `list` may have come to its end.
+    func asksForItsEnd(_ list: ItemHolders) {
+        guard let mount = list.element?.mount, ends[mount]?.wait ?? .nextLayout == .nextLayout else { return }
+        ends[mount] = (Weak(list), .layout)
+        runtime.displayCycle.hold()
+    }
+
+    /// Asks the lists for their end, in the order they were made: every one as the toolkit laid out, else those that waited a
+    /// frame for it.
+    private func findEnds(laidOut: Bool) {
+        for mount in ends.keys.sorted() {
+            guard let (list, wait) = ends[mount] else { continue }
+            if laidOut || wait == .frame {
+                // Off the table first: what hears the end may bring another question.
+                ends[mount] = nil
+                if list.object?.findEnd() == true, ends[mount] == nil { ends[mount] = (list, .nextLayout) }
+            } else if wait == .layout {
+                ends[mount]?.wait = .frame
+            }
+        }
     }
 
     /// Checks every list's room now, in the order the lists were made: for a host whose layout and rest are one
@@ -119,13 +154,13 @@
 
     /// Whether a scroller moves or has something to say, or a frame read may have moved.
     public var wantsFrames: Bool {
-        moved || scrollers.values.contains { ($0.object as? any FramedScroller)?.wantsFrames == true }
+        moved || endsWaitForAFrame || scrollers.values.contains { ($0.object as? any FramedScroller)?.wantsFrames == true }
     }
 
     /// Lets every moving scroller say what the frame at `now` saw it do, then every reporter say where it stands,
     /// each in the order it was made, as one user's transaction.
     public func commit(now: Double) {
-        guard !scrollers.isEmpty || moved else { return }
+        guard !scrollers.isEmpty || moved || endsWaitForAFrame else { return }
         runtime.performUserTransaction {
             for order in scrollers.keys.sorted() {
                 guard let scroller = scrollers[order]?.object as? any FramedScroller else {
@@ -138,6 +173,7 @@
 
             let owed = placesOwed
             reportEveryViewFrame()
+            findEnds(laidOut: false)
             // The pass the last frame's places waited for said nothing: told now as they stand, never held on. Where a view
             // stands as it is set the frame under way says it.
             if owed, runtime.toolkit?.laysOutAfterFrame == true { runtime.displayCycle.readLayoutWhenShown() }
@@ -153,10 +189,11 @@
     public func reportLaidOut() -> Bool {
         if layoutSinceCheck { roomsOwed = true }
         defer { if roomsOwed, runtime.displayCycle.isAtRest { checkRooms() } }
-        guard moved else { return false }
+        guard moved || !ends.isEmpty else { return false }
         runtime.displayCycle.inLayoutPass {
             runtime.performUserTransaction {
                 reportEveryViewFrame()
+                findEnds(laidOut: true)
                 runtime.displayCycle.readLayoutWhenShown()
             }
         }

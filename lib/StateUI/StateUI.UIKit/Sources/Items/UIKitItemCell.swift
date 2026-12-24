@@ -23,7 +23,7 @@ final class UIKitItemHolder: ItemHolder {
     private let itemView = UIKitSingleChildView()
     weak var collection: ItemHolders?
 
-    var needsItemLayout: Bool { itemView.window != nil && itemView.layer.needsLayout() }
+    var needsItemLayout: Bool { itemView.window != nil && (itemView.layer.needsLayout() || asksAnotherSize) }
 
     /// The cell, which UIKit measures again when told its size may have changed.
     private weak var cell: UIView?
@@ -68,9 +68,13 @@ final class UIKitItemHolder: ItemHolder {
 
     /// Says once more that the cell's size changed, where the cell stands at another than its entry asks for.
     func sayAgain() {
-        guard let cell, shown != nil, !itemView.items.isEmpty else { return }
-        let stands = across ? cell.bounds.width : cell.bounds.height
-        if abs(extent(in: cell.bounds.size) - stands) > 0.5 { cell.invalidateIntrinsicContentSize() }
+        if asksAnotherSize { cell?.invalidateIntrinsicContentSize() }
+    }
+
+    /// Whether the cell stands at another size than its entry asks for.
+    private var asksAnotherSize: Bool {
+        guard let cell, shown != nil, !itemView.items.isEmpty else { return false }
+        return abs(extent(in: cell.bounds.size) - (across ? cell.bounds.width : cell.bounds.height)) > 0.5
     }
 
     /// How far the entry reaches along the list in a cell of `size`: a point at least, as no cell stands at none.

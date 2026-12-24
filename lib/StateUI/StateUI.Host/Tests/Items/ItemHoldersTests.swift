@@ -84,6 +84,7 @@ private final class Cell: ItemHolder {
     var identity: String?
     var shown: MountedElement?
     var needsItemLayout = false
+    var standsInItsList = true
 
     /// What the cell placed its entry by, as a host's cell keeps it with the entry's view.
     var taken: LayoutValues?
@@ -750,6 +751,102 @@ final class ItemHoldersTests: XCTestCase {
         items.viewportInsets = .none
         items.reportVisible()
         XCTAssertEqual(reports, [[7], [], [7]])
+    }
+
+    /// THE END IS THE USER'S TO SEE, NEVER A TOOLKIT'S TO GUESS: a toolkit takes an item not measured yet for a lower one, so it
+    /// holds the last in view as a list of tall items is made. The end is asked for on the next frame, and stands asked until the
+    /// last item stands in view with its cell laid out; it is told once then, whether the toolkit lays out in the frame or after.
+    func testTheEndIsToldOnceTheUserSeesIt() throws {
+        for after in [false, true] {
+            var ends = 0
+            Renderer.shared.setApplication(OneWindowApplication {
+                ItemsView([7, 8]) { Text("\($0)") }.onEndReached { ends += 1 }
+            })
+            let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+            toolkit.laysOutAfterFrame = after
+            runtime.toolkit = toolkit
+            runtime.connectWindow()
+            runtime.pump.turn()
+            let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+            let items = ItemHolders(list, in: runtime)
+            items.takeEntries()
+            let last = try XCTUnwrap(items.identities.last), cell = Cell()
+            items.hold(last, in: cell)
+            try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 100, 0, 0, 0, 0]
+            let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+            /// The toolkit laid out, the last item from `y` down.
+            func layOut(_ y: Double) {
+                row.frame = [0, 0, 100, 80, 0, y, 0, y]
+                _ = runtime.frames.reportLaidOut()
+            }
+
+            items.showing([last])
+            XCTAssertEqual(ends, 0, "guessed at")
+            XCTAssertTrue(runtime.frames.wantsFrames, "asked on the next frame")
+            layOut(80 + 100)
+            XCTAssertEqual(ends, 0, "measured, it stands out of view")
+            XCTAssertFalse(runtime.frames.wantsFrames, "no frame is spent on waiting for the user")
+
+            items.showing([])
+            items.showing([try XCTUnwrap(items.identities.first)])
+            cell.needsItemLayout = true
+            layOut(20)
+            XCTAssertEqual(ends, 0, "in view, its cell not laid out")
+            cell.needsItemLayout = false
+            layOut(20)
+            XCTAssertEqual(ends, 1, "seen, the toolkit laying out after its frame: \(after)")
+            items.showing([last])
+            layOut(20)
+            XCTAssertEqual(ends, 1, "once")
+        }
+    }
+
+    /// A list whose toolkit has nothing to lay out - scrolled alone - is asked for its end a frame later.
+    func testAScrolledListsEndIsToldWithNoLayout() throws {
+        var ends = 0
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([7, 8]) { Text("\($0)") }.onEndReached { ends += 1 }
+        })
+        let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let last = try XCTUnwrap(items.identities.last), cell = Cell()
+        items.hold(last, in: cell)
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 100, 0, 0, 0, 0]
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = [0, 0, 100, 80, 0, 20, 0, 20]
+
+        items.showing([last])
+        runtime.frames.commit(now: 16)
+        XCTAssertEqual(ends, 0, "its layout may still come")
+        runtime.frames.commit(now: 32)
+        XCTAssertEqual(ends, 1)
+    }
+
+    /// A cell its toolkit keeps aside stands nowhere, whatever place its view last had: its item is not in view.
+    func testAnItemWhoseCellIsKeptAsideIsNotVisible() throws {
+        var reports: [[Int]] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([7]) { _ in Text("Seven") }.onVisibleItemsChanged { reports.append($0) }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold(try XCTUnwrap(items.identities.first), in: cell)
+        let frame: [Double] = [0, 0, 100, 100, 0, 0, 0, 0]
+        try XCTUnwrap(list.native as? NoView).frame = frame
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = frame
+        items.reportVisible()
+        cell.standsInItsList = false
+        items.reportVisible()
+        XCTAssertEqual(reports, [[7], []])
     }
 
     /// The highlight behind a selected item is the accent's hue at a fifth of its strength, packed as a toolkit

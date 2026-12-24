@@ -2134,8 +2134,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   list or a section kept its first height. A grid on Windows keeps its rows as tall as its items wherever it is scrolled.
 - **On an iPhone and an iPad an item opened right after a scroll to it takes its room.** A change of an item's size in the
   line after `scroll(to:alignment:)` was let fall at times, and the item kept its height until it changed again.
-- **On an iPhone and an iPad `.onEndReached` waits for the end.** A list a row or two short of it said so as a sidebar moved
-  beside the list or the device turned.
+- **`.onEndReached` waits until the user sees the end.** On a Mac, an iPhone, an iPad and the Web a list of tall items said its
+  end was reached as it appeared, before its items were measured, and a page loading more loaded its second at once; so did a
+  list near its end as a sidebar moved beside it, or a grid turned into a list.
+- **On Linux `.onVisibleItemsChanged` leaves out the items scrolled away.** Rows GTK keeps aside went on counting.
 - **On an iPhone and an iPad a list just scrolled to its end stays there as a bar or the keyboard rises.** Its last rows
   went under the bar where it rose in the moment after the scroll.
 

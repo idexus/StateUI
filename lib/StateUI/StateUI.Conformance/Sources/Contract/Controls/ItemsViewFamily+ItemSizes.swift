@@ -9,7 +9,8 @@ extension ItemsViewFamily {
     @MainActor static var itemSizes: [ConformanceCase] {
         [
             listFollowsItsItems, listFollowsItsHeader, headerTurnedOutOfSight, headAndFootTurnWithTheItems,
-            gridRowsFollowTheirItems, gridKeepsItsRowsAsItsFirstItemHides,
+            gridRowsFollowTheirItems, gridKeepsItsRowsAsItsFirstItemHides, noEndIsHeardBeforeItsItemsAreMeasured,
+            noEndIsHeardAsAGridTurnsIntoAList,
         ]
     }
 
@@ -234,6 +235,70 @@ extension ItemsViewFamily {
                 s.settle { apart() == height }
                 s.expect(apart(), height, within: 1, "its first item \(said): how far one row stands from the next")
             }
+        }
+    }
+
+    /// A list of tall items made anew is short of its end, whatever its platform takes for their height before they are
+    /// measured: its end is heard once the user comes to it.
+    @MainActor private static var noEndIsHeardBeforeItsItemsAreMeasured: ConformanceCase {
+        ConformanceCase("noEndIsHeardBeforeAListsItemsAreMeasured", proves: [
+            VerdictSubject(ItemsViewContract.endReached),
+        ]) { s in
+            for (layout, shows) in [(ItemsLayout.list(), [0, 1]), (.grid(minimumItemWidth: 140), [0, 1, 2, 3])] {
+                let reached = State(wrappedValue: 0), seen = State<[Int]>(wrappedValue: [])
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ItemsView(0..<9) { Text("Item \($0)").height(300) }
+                            .layout(layout)
+                            .onEndReached { reached.wrappedValue += 1 }
+                            .onVisibleItemsChanged { seen.wrappedValue = $0 }
+                            .id("list").width(300).height(400)
+                    }
+                }
+                // What the user sees is told on the frames that would tell the end: the list stands as it is.
+                s.settle { seen.wrappedValue == shows }
+                s.expect(seen.wrappedValue, shows, "\(layout): what the user sees")
+                for _ in 0..<5 { s.turn() }
+                s.expect(reached.wrappedValue, 0, "\(layout): the last of nine far out of sight")
+
+                for _ in 0..<12 {
+                    guard reached.wrappedValue == 0 else { break }
+                    try s.perform(.scroll(to: Point(x: 0, y: 100_000)), on: s.element("list"))
+                    let before = seen.wrappedValue
+                    s.settle { reached.wrappedValue == 1 || seen.wrappedValue != before }
+                }
+                s.expect(reached.wrappedValue, 1, "\(layout): its end, once the user is there")
+            }
+        }
+    }
+
+    /// A grid of tall items turned into a list by the program, its last row out of sight, tells no end.
+    @MainActor private static var noEndIsHeardAsAGridTurnsIntoAList: ConformanceCase {
+        ConformanceCase("noEndIsHeardAsAGridTurnsIntoAList", proves: [
+            VerdictSubject(ItemsViewContract.endReached),
+        ]) { s in
+            let grid = State(wrappedValue: true), reached = State(wrappedValue: 0), seen = State<[Int]>(wrappedValue: [])
+            s.start(reducesMotion: true) {
+                VStack {
+                    ItemsView(0..<30) { Text("Item \($0)").height(400) }
+                        .layout(grid.wrappedValue ? .grid(minimumItemWidth: 90) : .list())
+                        .onEndReached { reached.wrappedValue += 1 }
+                        .onVisibleItemsChanged { seen.wrappedValue = $0 }
+                        .id("list").width(300).height(400)
+                }
+            }
+            s.settle { seen.wrappedValue == [0, 1, 2] }
+            for step in 1...7 {
+                try s.perform(.scroll(to: Point(x: 0, y: Double(step) * 400 + 50)), on: s.element("list"))
+                s.settle { seen.wrappedValue == Array(step * 3..<step * 3 + 6) }
+            }
+            s.expect(seen.wrappedValue, Array(21..<27), "two rows, the last of them the ninth of ten")
+            s.expect(reached.wrappedValue, 0, "the last of ten rows out of sight")
+            grid.wrappedValue = false
+            s.settle { (1...2).contains(seen.wrappedValue.count) }
+            s.expect((1...2).contains(seen.wrappedValue.count), true, "a list now: \(seen.wrappedValue)")
+            for _ in 0..<5 { s.turn() }
+            s.expect(reached.wrappedValue, 0, "a list now, its last items out of sight")
         }
     }
 }

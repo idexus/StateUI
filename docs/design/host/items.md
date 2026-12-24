@@ -131,6 +131,19 @@ others than before: as many others count - a page of results swapped for
 another of the same length asks again - while the same items in another order
 or a header come do not.
 
+The trap: what a toolkit holds in view is a guess until it has measured it. It
+takes an item it has not measured for a low one, so a list of tall items holds
+its last one in view as it is made, or as another layout is made of it, and an
+application would load its second page as its first appears. So the toolkit's
+word (`showing`) only raises the question, where an item near the end is in it.
+The list is asked once its toolkit has laid it out, in the same frame, or a
+frame later where there was nothing to lay out (`FrameFollowers.asksForItsEnd`):
+the end is told where an item near it stands in the uncovered viewport and every
+cell of the list has its entry, laid out at its own size (`findEnd`). Until then
+the question stands, asked again with each layout and as a cell takes its entry,
+and no frame is spent on it meanwhile. A toolkit that keeps a cell aside with
+its view at the place it last had says so (`ItemHolder.standsInItsList`).
+
 ## The view moving
 
 A toolkit moves a list's rows as it scrolls, often laying nothing out: a

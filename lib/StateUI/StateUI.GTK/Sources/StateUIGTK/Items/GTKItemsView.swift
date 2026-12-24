@@ -550,7 +550,7 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
     /// Whether `cell` stands within the view of `list`, which is its own viewport.
     private static func stands(_ cell: GTKItemCell, inViewOf list: GTKWidget) -> Bool {
         var bounds = graphene_rect_t()
-        guard gtk_widget_get_mapped(cell.widget) != 0, gtk_widget_compute_bounds(cell.widget, list, &bounds) != 0
+        guard cell.standsInItsList, gtk_widget_compute_bounds(cell.widget, list, &bounds) != 0
         else { return false }
         let (width, height) = (Float(gtk_widget_get_width(list)), Float(gtk_widget_get_height(list)))
         return bounds.size.width > 0 && bounds.size.height > 0
