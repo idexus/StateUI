@@ -1832,6 +1832,20 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(root.first(id: .named("list"))?.offersItsSheetsClose, false, "two buttons close one sheet")
     }
 
+    /// Tabs with none to show keep the one bar nearest them: their own stack's, or their column's.
+    func testEmptyTabsKeepOneBar() throws {
+        let inner = node("inner", .navigationStack, children: [node("none", .tabView)])
+        let outer = node("outer", .navigationStack, children: [node("home", .page), node("tabs", .tabView, children: [inner])])
+        let stacked = runtime(node("window", .window, children: [outer])) { _ in }
+        let root = try XCTUnwrap(stacked.tree.root)
+        XCTAssertEqual(root.first(id: .named("none"))?.showsTheStacksBar, true)
+        XCTAssertEqual(root.first(id: .named("tabs"))?.showsTheStacksBar, false, "the outer stack's bar over the inner one's")
+
+        let columns = node("columns", .sidebarView, children: [node("list", .page), node("empty", .tabView)])
+        let split = runtime(node("window", .window, children: [columns])) { _ in }
+        XCTAssertEqual(split.tree.root?.first(id: .named("empty"))?.showsTheStacksBar, true, "the column lost its sidebar button")
+    }
+
     /// The way back on a stack's bar: its own page, the outer stack's while the inner one stands at its root in the tab
     /// shown, none in a tab the user does not see - and a stack in a sidebar keeps its own whatever stands around it.
     func testAStacksBarPopsWhatTheUserSees() throws {

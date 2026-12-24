@@ -34,6 +34,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testABarsColorTravelsOnTheDisplaysFrames", testABarsColorTravelsOnTheDisplaysFrames),
             ("testAPushAndAPopAreHeardByThePagesInOrder", testAPushAndAPopAreHeardByThePagesInOrder),
             ("testTheBarOpensTheSidebarAndBackClosesIt", testTheBarOpensTheSidebarAndBackClosesIt),
+            ("testADetailWhoseLastTabWentKeepsTheSidebarsToggle", testADetailWhoseLastTabWentKeepsTheSidebarsToggle),
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
             ("testTheDetailsWordsStandWhereTheSidebarRests", testTheDetailsWordsStandWhereTheSidebarRests),
@@ -434,6 +435,35 @@ final class AndroidPagesTests: XCTestCase {
             XCTAssertTrue(split.overlays, "a narrow window's sidebar is a drawer")
             XCTAssertEqual(
                 split.drawer.frame.x + split.drawer.frame.width, split.frame.width, "the drawer stands at the right edge")
+        }
+    }
+
+    /// A detail of tabs keeps its bar and the sidebar's toggle on it as the last tab goes: it is the way back to the list.
+    func testADetailWhoseLastTabWentKeepsTheSidebarsToggle() throws {
+        try onMainActor {
+            let (open, documents) = (State(wrappedValue: false), State(wrappedValue: [1]))
+            let host = AndroidRuntime.running {
+                SidebarView {
+                    TitledPage(title: "Menu", icon: "test_dot.png")
+                } detail: {
+                    TabView(documents.wrappedValue) { TitledPage(title: "Document \($0)") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            host.layOut()
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            XCTAssertTrue(split.detailColumn.showsBar)
+            XCTAssertEqual(split.detailColumn.bar.content.navigation, .sidebar)
+
+            documents.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertTrue(split.detailColumn.showsBar, "the last document took the bar with it")
+            XCTAssertEqual(split.detailColumn.bar.content.navigation, .sidebar)
+            XCTAssertEqual(split.detailColumn.bar.content.title, "", "nothing is shown to name")
+
+            split.detailColumn.bar.clicked()
+            XCTAssertTrue(open.wrappedValue)
+            XCTAssertTrue(split.isPresented)
         }
     }
 

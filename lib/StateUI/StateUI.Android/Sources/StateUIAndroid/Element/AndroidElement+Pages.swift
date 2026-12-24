@@ -282,23 +282,23 @@ extension AndroidElement {
               let detail = element.arrangedChildren.dropFirst().first
         else { return }
         split.detailColumn.setShowsBar(detail.showsTheStacksBar)
-        guard detail.showsTheStacksBar, let page = detail.visiblePage else {
-            return Self.offer([], on: split.detailColumn.bar)
-        }
-        let colors = page.barColors
+        guard detail.showsTheStacksBar else { return Self.offer([], on: split.detailColumn.bar) }
+        // Tabs with none to show have the bar for the toggle alone.
+        let page = detail.visiblePage
+        let colors = page?.barColors ?? detail.barColors
 
         var content = AndroidBarView.Content()
         let named = detail.titledPage ?? page
-        let titled = named.value(.showsTitle)?.bool != false
-        content.title = titled ? named.value(PageElementContract.title.token)?.string ?? "" : nil
+        let titled = named?.value(.showsTitle)?.bool != false
+        content.title = titled ? named?.value(PageElementContract.title.token)?.string ?? "" : nil
         content.background = colors.background
         content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
-        let items = Self.fill(&content, with: page.chromeActions, menus: page.chromeMenus.menus)
+        let items = Self.fill(&content, with: page?.chromeActions ?? ChromeActions(), menus: page?.chromeMenus.menus ?? [])
         content.navigation = !sidebarStandsBeside && element.offersSidebarToggle ? .sidebar : .none
 
         let bar = split.detailColumn.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
-        bar.showSearch(page.chromeActions.search?.android.layoutItem?.view)
+        bar.showSearch(page?.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onNavigation = { [weak self] in
             guard let self, let split = view as? AndroidSidebarView else { return }

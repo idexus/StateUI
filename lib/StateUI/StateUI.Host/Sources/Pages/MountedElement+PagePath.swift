@@ -116,8 +116,10 @@ extension MountedElement {
     /// Whether the stack this element stands on shows its bar over it: over a page that keeps its bar, and over an
     /// arrangement only where the page it shows stands in no stack of its own - that stack's bar is the one.
     public var showsTheStacksBar: Bool {
-        // Tabs with none to show leave the stack its bar, and the way back on it.
-        guard let page = visiblePage else { return placingParent?.type == .navigationStack }
+        // Tabs with none to show leave their stack its bar with the way back, their column its own with the sidebar's toggle.
+        guard let page = visiblePage else {
+            return visibleNavigationStack == nil && [.navigationStack, .sidebarView].contains(placingParent?.type)
+        }
         guard page.value(.showsNavigationBar)?.bool != false else { return false }
         return type == .page || visibleNavigationStack == nil
     }

@@ -183,7 +183,8 @@ it. A stack at its root in the tab shown keeps the one bar in sight, so its bar'
 Back pops the stack around it (`stackItsBarPops`); a bar the user does not see
 pops nothing around it, and a stack in a sidebar its own pages alone. Tabs with
 none to show leave the stack they stand on its bar, with its Back and a sheet's
-close (`showsTheStacksBar`, `offersClose`). GTK's back
+close, and a sidebar view's detail its own, with the sidebar's toggle
+(`showsTheStacksBar`, `offersClose`). GTK's back
 button finds the outer stack itself, and each page there says whether it goes. A
 system's own Back, which is on no bar, goes back from under a hidden one
 too. Going back tells the
@@ -720,7 +721,8 @@ in the document, so it lets a popover wait until its anchor is in sight
 (`standsInSight`) and drawn (`WebRelay.isLaidOut`): made with its anchor, its
 sheet's dialog still closed, in a popover not open yet, on a covered page or in
 another tab. It tries again after each frame too, as a state opens a popover
-with no render. Android, WinUI and GTK wait for the anchor themselves -
+with no render. One open as its page is covered goes, unheard, and comes back
+with it. Android, WinUI and GTK wait for the anchor themselves -
 attached, loaded, mapped.
 
 A popover written on a view whose branch flips stands on that view's anchor,
