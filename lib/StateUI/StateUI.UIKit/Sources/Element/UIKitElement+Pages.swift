@@ -190,9 +190,9 @@ extension UIKitElement {
     private func showBars() {
         guard let controller = standingController, composesItsBars else { return }
         var chrome = chrome
-        // On the More list the list's own bar, over the stack's, has the way back: to the list.
+        // On a More list the list's own bar, over the stack's, has the way back: to the list.
         if let stack = element.placingParent, let popped = stack.stackItsBarPops, popped !== stack,
-           (stack.uiKit.controller as? UIKitNavigationController)?.standsOnTheMoreList != true {
+           (stack.uiKit.controller as? UIKitNavigationController)?.standsOnAMoreList(under: popped.uiKit.controller) != true {
             chrome.popsAround = (popped.backWords, { [weak self] in self?.element.placingParent?.uiKit.popAround() })
         }
         chrome.show(
@@ -235,6 +235,7 @@ extension UIKitElement {
             if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
             tabs.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
+            tabs.onListed = { [weak self] in self?.composeChrome() }
         case .sidebarView:
             guard let split = controller as? UIKitSidebarViewController else { return }
             let columns = element.arrangedChildren
@@ -267,6 +268,7 @@ extension UIKitElement {
         (controller as? UIKitNavigationController)?.onBarResized = nil
         (controller as? UIKitTabBarController)?.onSelection = nil
         (controller as? UIKitTabBarController)?.onBarResized = nil
+        (controller as? UIKitTabBarController)?.onListed = nil
         (controller as? UIKitSidebarViewController)?.onPresentationChanged = nil
         (controller as? UIKitSidebarViewController)?.stopSliding()
     }

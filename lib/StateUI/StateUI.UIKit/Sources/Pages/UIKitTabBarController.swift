@@ -49,9 +49,22 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     var onBarResized: (() -> Void)?
     private var barWidth: CGFloat = 0
 
+    /// What runs as the More list takes a tab, or gives it back - the window made narrow or wide too, with no tab
+    /// selected: the bars under it have another way back.
+    var onListed: (() -> Void)?
+    private var listsATab = false
+
+    private func followTheList() {
+        let lists = moreNavigationController.viewControllers.count > 1
+        guard lists != listsATab else { return }
+        listsATab = lists
+        onListed?()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         hearMoreList()
+        followTheList()
         guard tabBar.bounds.width != barWidth else { return }
         barWidth = tabBar.bounds.width
         onBarResized?()
@@ -130,6 +143,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         guard navigation === moreNavigationController else { return }
         showMoresToolbar(of: shown, animated: false)
         tabBarController(self, didSelect: shown)
+        followTheList()
     }
 
     func tabBarController(_ controller: UITabBarController, didSelect selected: UIViewController) {

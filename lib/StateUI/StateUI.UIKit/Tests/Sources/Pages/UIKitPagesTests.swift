@@ -1387,6 +1387,84 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertNotNil(first.topViewController?.navigationItem.backAction)
     }
 
+    /// The same with tabs in the listed tab, each a stack of its own: the innermost bar's way back passes the list by.
+    @MainActor
+    func testAStackInTabsInAListedTabLeavesTheListItsWayBack() throws {
+        let path = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        TabView([0]) { _ in
+                            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                                Text("Tab \(number)").id("root\(number)")
+                            } destination: { _ in
+                                Text("Detail")
+                            }
+                        }
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(try XCTUnwrap(tabs.viewControllers?.last), animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        host.runtime.pump.turn()
+
+        func item(_ tab: Int) throws -> UINavigationItem {
+            let page = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("root\(tab)")))
+            let stack = try XCTUnwrap(sequence(first: page, next: \.parent).first { $0.type == .navigationStack })
+            return try XCTUnwrap(((stack.native as? UIKitElement)?.controller as? UIKitNavigationController)?.topViewController).navigationItem
+        }
+        XCTAssertNil(try item(6).backAction, "a second way back under the list's takes the tabs away")
+    }
+
+    /// A tab has one way back as the window turns: the More list's while the list shows it, its own bar's in a wide one.
+    @MainActor
+    func testATabKeepsOneWayBackAsTheWindowTurns() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("a phone's tab bar is never wide") }
+        let (path, tab) = (State(wrappedValue: [1]), State(wrappedValue: 6))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(number)").pageTitle("Tab \(number)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+                .selection(tab.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        let stack = try XCTUnwrap(tabs.viewControllers?.last?.children.first as? UIKitNavigationController)
+        for room in [UIUserInterfaceSizeClass.regular, .compact, .regular] {
+            tabs.traitOverrides.horizontalSizeClass = room
+            tabs.view.setNeedsLayout()
+            tabs.view.layoutIfNeeded()
+            let listed = { tabs.moreNavigationController.viewControllers.count > 1 }
+            host.settle { listed() == (room == .compact) }
+            XCTAssertEqual(listed(), room == .compact)
+            XCTAssertEqual(stack.topViewController?.navigationItem.backAction == nil, room == .compact,
+                           room == .compact ? "a second way back under the list's" : "no way back on the only bar")
+        }
+    }
+
     /// A tab selected later offers the same way back on its bar, which stood without one until then.
     @MainActor
     func testATabSelectedLaterOffersTheOuterPop() throws {
@@ -1410,15 +1488,15 @@ final class UIKitPagesTests: XCTestCase {
         for selected in [1, 0, 1] {
             tab.wrappedValue = selected
             host.settle { outer.visiblePage?.placingParent?.placingParent?.selectedTab === outer.visibleNavigationStack }
-            host.settle { false }
             let inner = try XCTUnwrap(outer.visibleNavigationStack)
-            let navigation = try XCTUnwrap((inner.native as? UIKitElement)?.controller as? UIKitNavigationController)
-            let bar = navigation.navigationBar
-            bar.layoutIfNeeded()
-            let hit = bar.hitTest(CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
-            XCTAssertNotNil(
-                sequence(first: hit, next: { $0?.superview }).lazy.compactMap { $0 as? UIControl }.first,
-                "tab \(selected) offers no button for the outer pop")
+            let bar = try XCTUnwrap((inner.native as? UIKitElement)?.controller as? UIKitNavigationController).navigationBar
+            func back() -> UIControl? {
+                bar.layoutIfNeeded()
+                let hit = bar.hitTest(CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
+                return sequence(first: hit, next: { $0?.superview }).lazy.compactMap { $0 as? UIControl }.first
+            }
+            host.settle { back() != nil }
+            XCTAssertNotNil(back(), "tab \(selected) offers no button for the outer pop")
         }
     }
 

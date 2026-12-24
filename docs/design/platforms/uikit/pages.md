@@ -119,7 +119,9 @@ gives it: the navigation item's `backAction`, of which UIKit makes its own back
 button on a first page too, drawing the arrow itself. A bar in sight takes the
 action's button only as its item shows its back button again, so the item hides
 it as the action is written. A tab the More list shows keeps to the list's own
-way back, on the list's bar over the stack's.
+way back, on the list's bar over the stack's (`standsOnAMoreList`): the bars are
+written again as the list takes a tab or gives it back, by the user's choice or
+as the window turns narrow or wide (`onListed`).
 
 A title stands where the page says (`TitlePosition`): in the bar's middle,
 UIKit's navigator layout, or at its start, UIKit's browser layout
