@@ -2071,6 +2071,62 @@ final class WebLookTests: XCTestCase {
         host.settle { open.wrappedValue }
         XCTAssertTrue(open.wrappedValue, "the sheet's sidebar button did nothing")
     }
+
+    /// A finger on a menu open over a phone's sheet is the menu's: sliding down it neither moves the sheet nor closes it - a menu
+    /// a button opened, or one the same finger opened by holding.
+    func testAFingerOnAMenuOverAPhonesSheetPullsNoSheet() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        for held in [false, true] {
+            let shown = State(wrappedValue: true)
+            let host = WebRuntime.running(reducesMotion: true) {
+                Text("Beneath").sheet(isPresented: shown.projectedValue) {
+                    VStack {
+                        Menu("Export") {
+                            Button("PDF") {}
+                            Button("Web page") {}
+                        }
+                        Text("Weekly notes").padding(20).contextMenu {
+                            Button("Archive") {}
+                            Button("Remove") {}
+                        }
+                    }
+                }
+            }
+            defer { host.finish() }
+            let sheet = "document.querySelector('dialog.stateui-sheet[open]')"
+            let row = "document.querySelector('.stateui-menu:popover-open [role=menuitem]')"
+            let words = "[...document.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent === 'Weekly notes')"
+            let middle = { (found: String) throws -> Point in
+                let at = try XCTUnwrap(WebBrowser.evaluate(
+                    "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(' '))(\(found).getBoundingClientRect())", on: 0))
+                    .split(separator: " ").compactMap { Double($0) }
+                return Point(x: at[0], y: at[1])
+            }
+            let touch = { (kind: String, points: [Point]) in _ = WebBrowser.ask([("touch", .words(kind)), ("points", .points(points))]) }
+            let standing = { (try? WebBrowser.evaluate("((d) => d ? d.style.translate || 'none' : 'gone')(\(sheet))", on: 0)) ?? "-" }
+            let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+            host.settle { (try? WebBrowser.truth("!!e.closest('dialog[open]')", on: button.node)) == true }
+            try WebBrowser.run("\(sheet).getAnimations().forEach((a) => a.finish())")
+
+            if held { touch("touchStart", [try middle(words)]) } else { try WebBrowser.run("e.click()", on: button.node) }
+            for _ in 0..<150 {
+                guard (try? WebBrowser.truth("!!\(row)", on: 0)) != true else { break }
+                host.step()
+                WebBrowser.pause()
+            }
+            let from = held ? try middle(words) : try middle(row)
+            if !held { touch("touchStart", [from]) }
+            for down in [10.0, 60, 120, 180] {
+                touch("touchMove", [Point(x: from.x, y: from.y + down)])
+                host.step()
+            }
+            XCTAssertEqual(standing(), "none", "the menu's finger pulled the sheet, held: \(held)")
+            touch("touchEnd", [])
+            for _ in 0..<5 { host.step() }
+            XCTAssertTrue(shown.wrappedValue, "the menu's finger closed the sheet, held: \(held)")
+        }
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

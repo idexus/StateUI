@@ -199,7 +199,7 @@ weighs them (`WebShortcuts.character`).
 
 A key taken before any shortcut never reaches one (`takenInFront`): the page's
 listener stands on `body`, where every key ends up. A question standing open
-takes every key, an open menu every key with no modifier held, and an open
+takes every key, wherever the focus stands, an open menu every key with no modifier held, and an open
 popover Escape, which closes it. Return and Space press the button, the link or
 the box holding the focus - the browser's own answer to the key going down, which
 taking the key would stop - so Return on Cancel is Cancel's, though the page's

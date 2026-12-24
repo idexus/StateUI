@@ -63,7 +63,8 @@ final class WebSheet {
             if taken == nil {
                 guard down > Self.pressDistance || abs(across) > Self.pressDistance || down < -Self.pressDistance
                 else { return }
-                guard down > abs(across) else { return pull = nil }
+                // Asked again as the pull would begin: the finger may have opened a menu by holding meanwhile.
+                guard down > abs(across), !WebRelay.eventScrollsUnder(dialog.node) else { return pull = nil }
                 taken = SheetPull(height: WebRelay.eventSize.height)
                 WebRelay.capturePointer(dialog.node)
                 dialog.style("transition", "none")

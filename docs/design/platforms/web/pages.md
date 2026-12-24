@@ -438,7 +438,8 @@ a phone's page, fading elsewhere, its shade with it, taking no input on its
 way (`data-closing`) - while the tree keeps its page; the window tells the
 tree once its animations ran (`after_motion`), and closes the dialog then
 ([a sheet closing](../../host/tree.md#a-sheet-closing)). On a phone's page a
-finger pulls the sheet down where nothing under it scrolls up and down
+finger pulls the sheet down where nothing under it scrolls up and down and no
+menu or popover stands open in the sheet, whose the finger is then
 (`scrolls_under`), the sheet standing under it, and its lift closes it or
 lets it back ([a sheet pulled down](../../host/pages.md#a-sheet-pulled-down));
 the sheet takes the page's pan (`touch-action: none`) - a scroller in it
