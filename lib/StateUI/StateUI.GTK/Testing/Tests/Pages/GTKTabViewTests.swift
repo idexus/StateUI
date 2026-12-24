@@ -28,7 +28,7 @@ final class GTKTabViewTests: XCTestCase {
             }
             let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
             let bars = try XCTUnwrap(host.window?.pageBars)
-            XCTAssertTrue(bars.chrome.tabs === tabs.switcher)
+            XCTAssertTrue(bars.chrome.tabRows.first === tabs.switcher)
             XCTAssertEqual(bars.chrome.title, "One", "nothing beneath: the selected tab names the frame")
             XCTAssertEqual(gtk_widget_is_ancestor(tabs.switcher.widget, bars.header), 0, "not in the header bar")
             XCTAssertNotEqual(gtk_widget_is_ancestor(tabs.switcher.widget, bars.widget), 0, "but in the frame's bars")
@@ -67,7 +67,7 @@ final class GTKTabViewTests: XCTestCase {
             }
             let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
-            XCTAssertTrue(navigation.pageBars.last?.chrome.tabs === tabs.switcher)
+            XCTAssertTrue(navigation.pageBars.last?.chrome.tabRows.first === tabs.switcher)
             XCTAssertEqual(navigation.pageBars.last?.chrome.title, "Home")
             XCTAssertEqual(host.windowTitle, "Home")
         }
@@ -102,6 +102,67 @@ final class GTKTabViewTests: XCTestCase {
             offset.wrappedValue = Point(x: 0, y: 100)
             for _ in 0..<3 { host.step() }
             XCTAssertEqual(style(), ADW_TOOLBAR_FLAT, "the second tab's bar")
+        }
+    }
+
+    /// A page hiding its header hides neither the tabs, which are the only way to the others, nor the actions at its foot.
+    func testHidingTheHeaderKeepsTheSheetsTabsAndFoot() throws {
+        try onUIThread {
+            let driver = GTKDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                Text("Under").sheet(
+                    isPresented: State(wrappedValue: true).projectedValue
+                ) {
+                    TabView([0, 1]) { number in
+                        Text("Page \(number)")
+                            .pageTitle("Tab \(number)")
+                            .showsNavigationBar(false)
+                            .toolbar(.bottom) { Button("Keep") {} }
+                    }
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
+            let page = try XCTUnwrap(tree.root?.first(type: .tabView)?.visiblePage)
+            let frame = try driver.bars(of: page)
+            host.settle { gtk_widget_get_mapped(tabs.switcher.widget) != 0 }
+
+            XCTAssertNotEqual(gtk_widget_get_mapped(tabs.switcher.widget), 0,
+                              "hiding the header took the tabs away")
+            XCTAssertEqual(frame.bottomToolbar?.buttons.map(\.text), ["Keep"],
+                           "hiding the header took the foot away")
+        }
+    }
+
+    /// Tabs in a tab stand in the window as two switchers, the outer one's first.
+    func testBothSwitchersOfTabsInATabStandInTheWindow() throws {
+        try onUIThread {
+            let driver = GTKDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                TabView([0, 1]) { outer in
+                    if outer == 0 {
+                        TabView([0, 1]) { inner in
+                            Text("Inner \(inner)").pageTitle("Inner \(inner)")
+                        }
+                        .pageTitle("Library")
+                    } else {
+                        Text("Other").pageTitle("Other")
+                    }
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let tabs = host.views(GTKTabView.self)
+            XCTAssertEqual(tabs.count, 2)
+            host.settle {
+                tabs.allSatisfy { gtk_widget_get_mapped($0.switcher.widget) != 0 }
+            }
+            for each in tabs {
+                XCTAssertNotNil(gtk_widget_get_root(each.switcher.widget),
+                                "a tab switcher was never put in the window")
+                XCTAssertNotEqual(gtk_widget_get_mapped(each.switcher.widget), 0)
+            }
         }
     }
 }

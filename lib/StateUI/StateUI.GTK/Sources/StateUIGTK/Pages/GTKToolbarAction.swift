@@ -100,8 +100,9 @@ struct GTKPageChrome {
     /// The page's search on its bar, its field; nil for none.
     var search: GTKView?
 
-    /// A tabbed view's switcher, which stands in a bar of its own beneath the header bar; nil for none.
-    var tabs: GTKView?
+    /// The switchers of the tabbed views the page stands in, the outermost first, in a bar of their own beneath the header
+    /// bar; none for a page in no tabs.
+    var tabRows: [GTKView] = []
 
     /// The page whose rows the bars show their edges by.
     weak var page: GTKPageView?

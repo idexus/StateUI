@@ -220,7 +220,10 @@ extension GTKSidebarView {
 extension GTKTabView {
     /// Chooses the tab at `place` on its bar, as the user does.
     func choose(_ place: Int, on element: MountedElement) throws {
-        guard element.children.indices.contains(place) else { throw DriverCannot(.choose(place), on: element) }
+        // A switcher no window shows is one no user reaches.
+        guard element.children.indices.contains(place), gtk_widget_get_root(switcher.widget) != nil else {
+            throw DriverCannot(.choose(place), on: element)
+        }
         switcher.choose(place)
     }
 }

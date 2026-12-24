@@ -26,22 +26,23 @@ extension GTKElement {
 
     /// What a framed element's header bar shows. A page's own: its title, its actions as the host layer
     /// orders them, whether its bar shows and whether it offers the way back. A tabbed view's: the selected tab's
-    /// page's, named by the page that names the window (`titledPage`), its switcher beneath the bar.
+    /// page's, named by the page that names the window (`titledPage`), its switcher beneath the bar - over one of tabs in
+    /// the tab - whether or not the page shows its bar.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
     var chrome: GTKPageChrome {
         if type == .tabView {
             // Over a tab that is a stack the stack's page shows the bar, the tabs beneath it (`composeChrome`).
-            guard element.showsTheStacksBar else {
+            guard element.visibleNavigationStack == nil else {
                 var chrome = GTKPageChrome()
                 chrome.showsBar = false
                 chrome.barStandsElsewhere = true
                 return chrome
             }
-            var chrome = element.selectedTab?.visiblePage?.gtk.chrome ?? GTKPageChrome()
+            var chrome = element.selectedTab?.gtk.chrome ?? GTKPageChrome()
             chrome.title = WindowChrome.title(of: element.titledPage, in: element.enclosing(type: .window)) ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
-            chrome.tabs = (view as? GTKTabView)?.switcher
-            chrome.showsBar = value(.showsNavigationBar)?.bool != false
+            if let tabs = view as? GTKTabView { chrome.tabRows.insert(tabs.switcher, at: 0) }
+            chrome.showsBar = chrome.showsBar && value(.showsNavigationBar)?.bool != false
             chrome.offersBack = value(.showsBackButton)?.bool != false
             (chrome.barBackground, chrome.barForeground) = element.restingBarColors
             return chrome
@@ -69,23 +70,26 @@ extension GTKElement {
     }
 
     /// Writes each framed element's chrome on its header bar, through this arrangement and every one it holds;
-    /// `sidebar` shows a sidebar view's sidebar, and `tabs` a tabbed view's switcher, from the header bar of the page the
-    /// user sees in it.
-    func composeChrome(showingSidebar sidebar: (shows: Bool, toggle: () -> Void)? = nil, tabs: GTKView? = nil) {
+    /// `sidebar` shows a sidebar view's sidebar, and `tabs` the switchers of the tabbed views around it, from the header bar of
+    /// the page the user sees in it.
+    func composeChrome(showingSidebar sidebar: (shows: Bool, toggle: () -> Void)? = nil, tabs: [GTKView] = []) {
         switch type {
         case .navigationStack:
             guard let navigation = view as? GTKNavigationStackView else { return }
             let pages = arranged
             for (index, (page, bars)) in zip(pages, navigation.pageBars).enumerated() {
                 var chrome = page.chrome
-                if index == pages.count - 1 {
+                let isTop = index == pages.count - 1
+                // Tabs with a stack in the one shown leave the bar, and what stands on it, to that stack.
+                let passesOn = isTop && chrome.barStandsElsewhere
+                if isTop, !passesOn {
                     chrome.sidebar = sidebar
-                    if let tabs { chrome.tabs = tabs }
+                    chrome.tabRows.insert(contentsOf: tabs, at: 0)
                 }
                 bars.show(chrome)
                 navigation.describe(
                     bars, title: page.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "", canPop: chrome.offersBack)
-                page.composeChrome()
+                page.composeChrome(showingSidebar: passesOn ? sidebar : nil, tabs: passesOn ? tabs : [])
             }
         case .sidebarView:
             guard let split = view as? GTKSidebarView else { return }
@@ -110,9 +114,10 @@ extension GTKElement {
                 }
             }
         case .tabView:
-            let handsDown = !element.showsTheStacksBar
+            let handsDown = element.visibleNavigationStack != nil
+            let own = (view as? GTKTabView).map { [$0.switcher as GTKView] } ?? []
             element.selectedTab?.gtk.composeChrome(
-                showingSidebar: handsDown ? sidebar : nil, tabs: handsDown ? (view as? GTKTabView)?.switcher : nil)
+                showingSidebar: handsDown ? sidebar : nil, tabs: handsDown ? tabs + own : [])
         default:
             break
         }

@@ -123,6 +123,9 @@ final class GTKPageBars: SearchHolding {
 
     /// Shows `chrome` on the header bar, writing only what differs from what it shows.
     func show(_ chrome: GTKPageChrome) {
+        var chrome = chrome
+        // A page hiding its header bar keeps the tabs beneath it: they are the way to the others.
+        if !chrome.showsBar, !chrome.tabRows.isEmpty { chrome.barStandsElsewhere = true }
         if chrome.title != self.chrome.title { adw_window_title_set_title(heading.opaque, chrome.title) }
         if chrome.showsTitle != self.chrome.showsTitle {
             gtk_widget_set_visible(heading, chrome.showsTitle ? 1 : 0)
@@ -143,7 +146,7 @@ final class GTKPageBars: SearchHolding {
             adw_header_bar_set_show_end_title_buttons(header.opaque, chrome.offersClose ? 1 : 0)
         }
         // The tabs this frame held may stand on another tab's frame since: it takes them back.
-        if chrome.tabs !== self.chrome.tabs || !holds(chrome.tabs) { showTabs(chrome.tabs) }
+        if !holds(chrome.tabRows) { showTabs(chrome.tabRows) }
         showFoot(chrome.foot)
         chrome.page?.bars = self
         show(chrome.page?.barEdges ?? [:])
@@ -174,24 +177,27 @@ final class GTKPageBars: SearchHolding {
         barClass = painted
     }
 
-    /// The tabs' switcher at the start of a bar of its own beneath the header bar, which scrolls it across where the
-    /// page is narrower than its tabs: the header bar keeps its room for the title and the buttons.
+    /// The tabs' switchers, one over another, in a bar of their own beneath the header bar, which scrolls them across where
+    /// the page is narrower than its tabs: the header bar keeps its room for the title and the buttons.
     /// Design: docs/design/platforms/gtk/pages.md#tabs
-    private func showTabs(_ tabs: GTKView?) {
+    private func showTabs(_ tabs: [GTKView]) {
         if let tabsBar { adw_toolbar_view_remove(widget.opaque, tabsBar) }
         tabsBar = nil
         tabsRow = nil
-        guard let tabs else { return }
+        guard !tabs.isEmpty else { return }
 
-        if let row = gtk_widget_get_parent(tabs.widget),
-           g_type_check_instance_is_a(row.of(GTypeInstance.self), gtk_box_get_type()) != 0 {
-            gtk_box_remove(row.of(GtkBox.self), tabs.widget)
-        }
-        let row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0)!
+        let row = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6)!
         gtk_widget_add_css_class(row, "toolbar")
         // In the middle of the bar, scrolled across where it is wider.
         gtk_widget_set_halign(row, GTK_ALIGN_CENTER)
-        gtk_box_append(row.of(GtkBox.self), tabs.widget)
+        for switcher in tabs.map(\.widget) {
+            if let before = gtk_widget_get_parent(switcher),
+               g_type_check_instance_is_a(before.of(GTypeInstance.self), gtk_box_get_type()) != 0 {
+                gtk_box_remove(before.of(GtkBox.self), switcher)
+            }
+            gtk_widget_set_halign(switcher, GTK_ALIGN_CENTER)
+            gtk_box_append(row.of(GtkBox.self), switcher)
+        }
         let bar = gtk_scrolled_window_new()!
         gtk_scrolled_window_set_policy(bar.opaque, GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER)
         gtk_scrolled_window_set_propagate_natural_height(bar.opaque, 1)
@@ -202,10 +208,12 @@ final class GTKPageBars: SearchHolding {
         tabsRow = row
     }
 
-    /// Whether the frame holds `tabs` in its bar - none where it shows none.
-    private func holds(_ tabs: GTKView?) -> Bool {
-        guard let tabs else { return tabsBar == nil }
-        return tabsRow != nil && gtk_widget_get_parent(tabs.widget) == tabsRow
+    /// Whether the frame's bar holds `tabs`, all of them and in their order - none where it shows none.
+    private func holds(_ tabs: [GTKView]) -> Bool {
+        guard let tabsRow else { return tabs.isEmpty }
+        var standing: [GTKWidget] = [], next = gtk_widget_get_first_child(tabsRow)
+        while let each = next { standing.append(each); next = gtk_widget_get_next_sibling(each) }
+        return !tabs.isEmpty && standing == tabs.map(\.widget)
     }
 
     /// The page's bar at its foot; nil until the page shows one.
@@ -413,8 +421,9 @@ final class GTKPageBars: SearchHolding {
         if paintsAgainWhenSized, gtk_widget_get_width(header) > 0 {
             paintBar(background: chrome.barBackground, foreground: chrome.barForeground)
         }
-        let width = room
-        bottomToolbar?.fit(width: Double(width))
+        // The bar at the foot fits its own room: a sheet's page has no header bar to measure by.
+        if let foot = bottomToolbar { foot.fit(width: Double(room(of: foot.widget))) }
+        let width = room(of: header)
         guard width > 0, width != fittedWidth else { return }
         fittedWidth = width
         let fitting = BarFit.standing(groups: groups.count) { trial in
@@ -429,15 +438,15 @@ final class GTKPageBars: SearchHolding {
         showOverflow()
     }
 
-    /// The room the bar has: its width, but no further than any widget around it reaches - a breakpoint lets the
+    /// The room `bar` has: its width, but no further than any widget around it reaches - a breakpoint lets the
     /// window stand narrower than the bar asks, and the bar, given what it asks, runs past the edge unseen.
-    private var room: Int32 {
-        var room = gtk_widget_get_width(header)
-        var around = gtk_widget_get_parent(header)
+    private func room(of bar: GTKWidget) -> Int32 {
+        var room = gtk_widget_get_width(bar)
+        var around = gtk_widget_get_parent(bar)
         while let each = around {
             var from = graphene_point_t(x: 0, y: 0)
             var to = graphene_point_t(x: 0, y: 0)
-            if gtk_widget_compute_point(header, each, &from, &to) != 0 {
+            if gtk_widget_compute_point(bar, each, &from, &to) != 0 {
                 room = min(room, gtk_widget_get_width(each) - GTKPixels.distance(Double(to.x), rounding: .up))
             }
             around = gtk_widget_get_parent(each)

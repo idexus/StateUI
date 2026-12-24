@@ -227,4 +227,35 @@ final class GTKBarSearchTests: XCTestCase {
             }
         }
     }
+
+    /// The bar at a sheet's foot fits its search in its own width: the sheet has no header to measure by.
+    func testASheetsFootFitsItsSearchWithoutAHeader() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "")
+            let driver = GTKDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                Text("Under").sheet(
+                    isPresented: State(wrappedValue: true).projectedValue
+                ) {
+                    Text("Draft").width(360).height(200)
+                        .toolbar(.bottom) {
+                            SearchField(query.projectedValue).collapses(.always)
+                        }
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let frame = try XCTUnwrap(host.windows.first?.sheets.first?.sheet.frame)
+            let foot = try XCTUnwrap(frame.bottomToolbar)
+            host.settle { gtk_widget_get_width(foot.widget) > 0 }
+            XCTAssertGreaterThan(gtk_widget_get_width(foot.widget), 0)
+            XCTAssertEqual(gtk_widget_get_visible(frame.header), 0)
+            frame.fit()
+            let search = try XCTUnwrap(foot.search)
+            XCTAssertEqual(search.standing, .folded,
+                           "the hidden header gave the foot no room")
+            search.button.onClicked?()
+            XCTAssertEqual(search.standing, .opened)
+        }
+    }
 }
