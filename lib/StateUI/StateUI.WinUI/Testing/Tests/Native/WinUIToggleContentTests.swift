@@ -105,6 +105,7 @@ final class WinUIToggleContentTests: XCTestCase {
             Self.click(layout, layout.frame.width / 2, layout.frame.height / 2, in: window)
             XCTAssertFalse(on.wrappedValue, "a click on its header turns it not, as on its words")
             Self.click(toggle, 20, toggle.frame.height - 12, in: window)
+            host.settle { on.wrappedValue }
             XCTAssertTrue(on.wrappedValue, "a click on its track turns it")
         }
     }
@@ -173,6 +174,8 @@ final class WinUIToggleContentTests: XCTestCase {
 
                 XCTAssertEqual(toggle.text, "", "\(kind): no words of its own")
                 Self.click(layout, layout.frame.width / 2, layout.frame.height / 2, in: window)
+                host.settle { on.wrappedValue }
+                WinUITestHost.pump(0.1)
                 XCTAssertTrue(on.wrappedValue, "\(kind): a click on its content turns it")
                 XCTAssertTrue(toggle.isOn, "\(kind): once")
             }

@@ -585,27 +585,32 @@ final class WebLeaveTests: XCTestCase {
     }
 
     /// A page whose bars hold groups, menus, a setting, an overflow and a bar at its foot, pushed and taken off a
-    /// stack again and again, leaves the host holding as many views each time.
+    /// stack again and again, leaves the host holding what it held before it, each time its way out has ended.
     func testAPageWithAFullBarLeavesNothingAsItGoes() async throws {
         WebRuntime.shared?.finish()
         let path = State(wrappedValue: [Int]())
         let host = WebRuntime.running { FullBarStack(path: path) }
-        func settle() async { for _ in 0..<6 { host.step(); await Task.yield() } }
+        func settle(until done: () -> Bool = { false }, steps: Int = 6) async {
+            for _ in 0..<steps {
+                if done() { break }
+                host.step()
+                await Task.yield()
+            }
+        }
         await settle()
 
-        var counts: [Int] = []
-        var kinds: [[String: Int]] = []
-        for _ in 0..<3 {
+        let (before, held) = (WebDOMView.liveCount, WebDriver().liveViewKinds ?? [:])
+        for visit in 1...3 {
             path.wrappedValue = [1]
             await settle()
+            XCTAssertGreaterThan(WebDOMView.liveCount, before, "visit \(visit) shows the page")
             path.wrappedValue = []
-            await settle()
-            counts.append(WebDOMView.liveCount)
-            kinds.append(WebDriver().liveViewKinds ?? [:])
-        }
+            // The page stands until its way out has ended, however busy the machine is.
+            await settle(until: { WebDOMView.liveCount <= before }, steps: 400)
 
-        let grown = (kinds.last ?? [:]).filter { $0.value > (kinds.first?[$0.key] ?? 0) }
-        XCTAssertEqual(Set(counts).count, 1, "views left behind each visit: \(counts), grown: \(grown)")
+            let grown = (WebDriver().liveViewKinds ?? [:]).filter { $0.value > (held[$0.key] ?? 0) }
+            XCTAssertEqual(WebDOMView.liveCount, before, "views left behind by visit \(visit): \(grown)")
+        }
         host.finish()
     }
 
