@@ -45,9 +45,6 @@ final class GTKMenu {
     /// The numbers its pickers' groups' signals carry.
     private var rowNumbers: [Int64] = []
 
-    /// How many pickers' groups it holds.
-    private var groups = 0
-
     /// What the menu draws: its entries' kinds, captions and whether each can be chosen, in order.
     private(set) var drawn: [String] = []
 
@@ -81,6 +78,10 @@ final class GTKMenu {
         g_object_unref(UnsafeMutableRawPointer(model))
         g_object_unref(UnsafeMutableRawPointer(actions))
     }
+
+    /// The name of `element`'s action, its own in whatever menu it is written: GTK finds an action by its name as it is
+    /// chosen, and another entry come before it must not take the choice.
+    private static func name(_ kind: String, of element: MountedElement) -> String { "\(kind)\(element.mount)" }
 
     /// Whether the menu stands as `other` does: the same entries, captions and items that can be chosen, each run by
     /// the same element.
@@ -126,7 +127,7 @@ final class GTKMenu {
             add(entry.entries, to: submenu)
             drawn.append("]")
             // A submenu out of reach is one whose action - the one GTK tracks it open by - cannot run.
-            let name = "s\(submenus)"
+            let name = entry.element.map { Self.name("s", of: $0) } ?? "s-\(submenus)"
             submenus += 1
             let opens = g_simple_action_new_stateful(name, nil, g_variant_new_boolean(0))!
             g_simple_action_set_enabled(opens, entry.isEnabled ? 1 : 0)
@@ -139,7 +140,7 @@ final class GTKMenu {
             g_object_unref(UnsafeMutableRawPointer(submenu))
             return
         }
-        let name = "e\(runs.count)"
+        let name = entry.element.map { Self.name("e", of: $0) } ?? "e-\(runs.count)"
         checks.append(entry.isOn)
         let action = entry.isOn.map { g_simple_action_new_stateful(name, nil, g_variant_new_boolean($0 ? 1 : 0))! }
             ?? g_simple_action_new(name, nil)!
@@ -194,8 +195,7 @@ final class GTKMenu {
             return (row, option)
         }
         let selected = rows.first { $0.0.isOn == true }.map { Self.target($0.1) } ?? ""
-        let name = "c\(groups)"
-        groups += 1
+        let name = Self.name("c", of: picker)
         let type = g_variant_type_new("s")
         let action = g_simple_action_new_stateful(
             name, type, g_variant_new_string(selected))!
@@ -204,7 +204,7 @@ final class GTKMenu {
         items[name] = { [weak picker] in picker }
         drawn.append("{")
         for (row, option) in rows {
-            drawn.append("\(option.number)" + (row.isEnabled ? "" : "!") + row.title)
+            drawn.append("\(option.number):" + (row.isEnabled ? "" : "!") + row.title)
             runs.append(ObjectIdentifier(picker))
             checks.append(row.isOn)
             let item = g_menu_item_new(row.title, nil)!

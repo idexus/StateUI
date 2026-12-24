@@ -184,6 +184,8 @@ final class GTKBarButtonsTests: XCTestCase {
         let popover = try XCTUnwrap(gtk_widget_get_ancestor(list, gtk_popover_get_type()))
         let button = try XCTUnwrap(buttons().first, "the button behind More")
         let menu = try XCTUnwrap(button.menu)
+        // Its entries' actions, in the order the menu was made.
+        let entries = menu.items.keys.compactMap { Int($0.dropFirst()) }.sorted().map { "\(menu.group).e\($0)" }
         let own = try XCTUnwrap(gtk_menu_button_get_popover(button.widget.opaque))
         let shown = { (popover: GTKWidget) in gtk_widget_get_visible(popover) != 0 }
         // More opened as the user opens it: by its own button.
@@ -202,7 +204,7 @@ final class GTKBarButtonsTests: XCTestCase {
         host.step()
         XCTAssertTrue(shown(popover), "nothing chosen: More stays open")
 
-        XCTAssertNotEqual(gtk_widget_activate_action_variant(button.widget, menu.group + ".e0", nil), 0)
+        XCTAssertNotEqual(gtk_widget_activate_action_variant(button.widget, entries[0], nil), 0)
         host.step()
         XCTAssertEqual(exported.wrappedValue, 1, "the entry acted")
         XCTAssertFalse(shown(popover), "an entry chosen as the bar was built: More closed")
@@ -211,7 +213,7 @@ final class GTKBarButtonsTests: XCTestCase {
         XCTAssertTrue(buttons().first === button, "the bar kept its button as the page built again")
         open()
         XCTAssertTrue(shown(popover), "More stands open again")
-        XCTAssertNotEqual(gtk_widget_activate_action_variant(button.widget, menu.group + ".e1", nil), 0)
+        XCTAssertNotEqual(gtk_widget_activate_action_variant(button.widget, entries[1], nil), 0)
         host.step()
         XCTAssertEqual(exported.wrappedValue, 11, "the submenu's entry acted")
         XCTAssertFalse(shown(popover), "an entry chosen from the bar as it was kept: More closed")
@@ -219,7 +221,7 @@ final class GTKBarButtonsTests: XCTestCase {
         host.settle { host.views(GTKTextView.self).contains { $0.text == "Exported 11" } }
         let kept = try XCTUnwrap(buttons().first)
         open()
-        XCTAssertNotEqual(gtk_widget_activate_action_variant(kept.widget, menu.group + ".e2", nil), 0)
+        XCTAssertNotEqual(gtk_widget_activate_action_variant(kept.widget, entries[2], nil), 0)
         host.step()
         XCTAssertTrue(pinned.wrappedValue, "the setting's entry acted")
         XCTAssertFalse(shown(popover), "a setting chosen: More closed")

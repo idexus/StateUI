@@ -38,6 +38,90 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
+    /// A menu is written again as a row's value moves, though its number and its caption read as one string alike: 1 with `2B`,
+    /// 12 with `B`.
+    func testAPickersNumberIsSeparateFromItsCaption() throws {
+        try onUIThread {
+            let values = State(wrappedValue: Array(0..<12))
+            let selected = State<Int?>(wrappedValue: nil)
+            let driver = GTKDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                Text("Draft").contextMenu {
+                    Picker(values.wrappedValue, selection: selected.projectedValue) {
+                        $0 == 1 ? "2B" : $0 == 12 ? "B" : "Row \($0)"
+                    }
+                    .id("choice")
+                }
+            }
+            defer { driver.close() }
+            let picker = try XCTUnwrap(tree.root?.first(id: .named("choice")))
+            values.wrappedValue[1] = 12
+            driver.turn()
+
+            let row = try driver.heldRow(1, of: picker)
+            try row.choose()
+            driver.turn()
+            XCTAssertEqual(selected.wrappedValue, 12,
+                           "the menu kept the target of 2B")
+        }
+    }
+
+    /// An item's action is its own in whatever menu it is written, so an entry come before it takes no choice of its.
+    func testAnItemsActionIsItsOwnThoughAnotherComesBeforeIt() throws {
+        try onUIThread {
+            let first = State(wrappedValue: false)
+            var heard: [String] = []
+            let driver = GTKDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                Text("Draft").contextMenu {
+                    if first.wrappedValue { Button("Delete") { heard.append("delete") }.id("delete") }
+                    Button("Copy") { heard.append("copy") }.id("copy")
+                }.id("draft")
+            }
+            defer { driver.close() }
+            let draft = try XCTUnwrap((tree.root?.first(id: .named("draft"))?.native as? GTKElement)?.view)
+            let menu = try XCTUnwrap(draft.contextMenu?.menu)
+            let held = menu.group + "." + (try XCTUnwrap(menu.items.keys.first))
+
+            first.wrappedValue = true
+            driver.turn()
+            XCTAssertEqual(draft.contextMenu?.menu.items.count, 2)
+            _ = gtk_widget_activate_action_variant(draft.widget, held, nil)
+            driver.turn()
+            XCTAssertEqual(heard, ["copy"], "the press on Copy")
+        }
+    }
+
+    /// A row held as another picker's options come to the menu chooses in its own picker.
+    func testAHeldRowBelongsToItsPickerWhenAnotherGroupAppears() throws {
+        try onUIThread {
+            let printers = State(wrappedValue: [String]())
+            let printer = State<String?>(wrappedValue: nil)
+            let document = State<String?>(wrappedValue: nil)
+            let driver = GTKDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                Text("Draft").contextMenu {
+                    Picker(printers.wrappedValue, selection: printer.projectedValue)
+                        .id("printers")
+                    Picker(["A", "B"], selection: document.projectedValue)
+                        .id("documents")
+                }
+            }
+            defer { driver.close() }
+            let picker = try XCTUnwrap(tree.root?.first(id: .named("documents")))
+            let held = try driver.heldRow(1, of: picker)
+
+            printers.wrappedValue = ["Office", "Studio"]
+            driver.turn()
+            try held.choose()
+            driver.turn()
+
+            XCTAssertNil(printer.wrappedValue,
+                         "the document row selected a printer")
+            XCTAssertEqual(document.wrappedValue, "B")
+        }
+    }
+
     /// A toggle's button draws its picture in its words' color, as a button does.
     func testAToggleButtonsPictureStandsInItsWordsColor() {
         onUIThread {

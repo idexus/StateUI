@@ -298,6 +298,11 @@ the widget, so each place a menu stands names its own - a button's menu, a
 context menu, the main menu: two under one name on one widget, a button's
 and its context menu, would run each other's items.
 
+GTK finds an action by its name as an item is chosen, in the group standing on the
+widget then, which a menu written anew replaces. So each entry's action, a picker's
+group's and a submenu's is named by its element (`GTKMenu.name`), never by its place:
+an entry come before it must not take a choice made on the menu as it was.
+
 A view's context menu is a `GtkPopoverMenu` on the view's widget, opened where
 the user clicks with the secondary button or holds a finger, at that point; a
 panel presents it as it lays out. While the view holds the keyboard, Shift+F10
