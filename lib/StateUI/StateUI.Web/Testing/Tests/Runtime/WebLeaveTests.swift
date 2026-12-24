@@ -629,16 +629,20 @@ final class WebLeaveTests: XCTestCase {
         func settle() async { for _ in 0..<6 { host.step(); await Task.yield() } }
         await settle()
 
-        var counts: [Int] = []
-        for _ in 0..<3 {
+        // The pushed page is heard till it has left: each visit is over as the count comes back to what it was.
+        let stood = WebRelay.listenerCount
+        for visit in 1...3 {
             path.wrappedValue = [1]
             await settle()
             path.wrappedValue = []
             await settle()
-            counts.append(WebRelay.listenerCount)
+            for _ in 0..<200 {
+                guard WebRelay.listenerCount != stood else { break }
+                host.step()
+                await Task.yield()
+            }
+            XCTAssertEqual(WebRelay.listenerCount, stood, "listeners after visit \(visit)")
         }
-
-        XCTAssertEqual(Set(counts).count, 1, "listeners after each visit: \(counts)")
         host.finish()
     }
 
