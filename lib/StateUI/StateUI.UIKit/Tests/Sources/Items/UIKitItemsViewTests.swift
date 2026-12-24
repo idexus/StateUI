@@ -70,6 +70,36 @@ private final class Said: @unchecked Sendable {
 
 @MainActor
 final class UIKitItemsViewTests: XCTestCase {
+    /// AN ITEM STANDS AT THE SIZE IT ASKED FOR LAST, HOWEVER OFTEN IT ASKED BEFORE THE DISPLAY'S COMMIT: UIKit hears a
+    /// collection's cells twice before one and lets the rest fall, so an item opened in the line after a scroll to it
+    /// kept the height it had until it changed again.
+    func testAnItemStandsAtItsLastSizeHoweverOftenItAsked() throws {
+        for layout in [ItemsLayout.list(), .row(), .grid(minimumItemWidth: 90)] {
+            let long = State(wrappedValue: 44.0)
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                let length = long.wrappedValue
+                return ItemsView(0..<30) { Text("Item \($0)").width(length).height(length) }.layout(layout).width(300).height(220)
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+            func first() -> Double? {
+                items.collection.cellForItem(at: IndexPath(item: 0, section: 0)).map {
+                    layout.isAcross ? Double($0.frame.width) : Double($0.frame.height)
+                }
+            }
+            host.settle { first() == 44 }
+            XCTAssertEqual(first(), 44, "as made, \(layout)")
+
+            for length in [50.0, 60, 70, 80] {
+                long.wrappedValue = length
+                host.runtime.pump.turn()
+                items.collection.layoutIfNeeded()
+            }
+            host.settle { first() == 80 }
+            XCTAssertEqual(first(), 80, "the last of four before one commit, \(layout)")
+        }
+    }
+
     func testOnlySingleSelectionFollowsKeyboardFocusWhenTheModeChanges() throws {
         let mode = State(wrappedValue: SelectionMode.single)
         let one = State<Int?>(wrappedValue: nil)

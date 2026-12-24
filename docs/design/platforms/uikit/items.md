@@ -85,6 +85,14 @@ the items on screen, and a subtree, which stands in one cell at a time, leaves
 the cell on screen empty. An entry mounting for the first time is measured by
 the cell taking it, so nothing is measured again for it.
 
+The trap: UIKit hears that word twice before the display's commit and lets the
+rest fall, saying nothing, its own guard against a list that never comes to
+rest. A scroll to an item lays the list out twice by itself, so an item opened
+in the line after `scroll(to:alignment:)` kept the height it had until it
+changed again. The list keeps who said it, and once the commit is done
+(`UIUpdateLink`, `.afterCATransactionCommit`) whoever stands at another size
+than it asks for says it again, once: a frame later at most.
+
 The list itself asks for its width and no height: its room is what its
 layout gives it - a height, or a row of a grid that fills.
 

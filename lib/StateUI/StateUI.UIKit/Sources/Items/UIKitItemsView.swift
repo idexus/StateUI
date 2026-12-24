@@ -276,6 +276,27 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         (holders.holder(of: identity) as? UIKitItemHolder)?.forget()
     }
 
+    /// The entries whose cells said, since the display's last commit, that their size may have changed.
+    private var said: Set<String> = []
+
+    /// Runs as a commit of the display is done, while anything was said before it.
+    private lazy var committed: UIUpdateLink = {
+        let link = UIUpdateLink(view: self)
+        link.addAction(to: .afterCATransactionCommit) { [weak self] _, _ in self?.sayAgain() }
+        link.isEnabled = false
+        return link
+    }()
+
+    /// UIKit hears the cells' sizes twice before a commit and lets the rest fall: what still stands at another size than it
+    /// asks for once the commit is done says so again.
+    /// Design: docs/design/platforms/uikit/items.md#a-cell
+    private func sayAgain() {
+        committed.isEnabled = false
+        let asked = said.sorted()
+        said = []
+        for identity in asked { (holders.holder(of: identity) as? UIKitItemHolder)?.sayAgain() }
+    }
+
     // MARK: - The cells
 
     private func makeSource() -> UICollectionViewDiffableDataSource<String, String> {
@@ -307,6 +328,11 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         holder.across = layout.isAcross
         asking = true
         holder.collection = holders
+        holder.said = { [weak self, weak holder] in
+            guard let self, let identity = holder?.identity else { return }
+            said.insert(identity)
+            committed.isEnabled = true
+        }
         holders.hold(identity, in: holder)
         asking = false
     }

@@ -28,6 +28,9 @@ final class UIKitItemHolder: ItemHolder {
     /// The cell, which UIKit measures again when told its size may have changed.
     private weak var cell: UIView?
 
+    /// Told as the cell says its size may have changed, which UIKit may let fall (`UIKitItemsView.sayAgain`).
+    var said: (() -> Void)?
+
     init(in content: UIView, of cell: UIView) {
         self.cell = cell
         itemView.laidOut = { [weak self] in self?.collection?.viewportMoved() }
@@ -60,6 +63,19 @@ final class UIKitItemHolder: ItemHolder {
         itemView.forgetMeasurements()
         itemView.setNeedsLayout()
         cell?.invalidateIntrinsicContentSize()
+        said?()
+    }
+
+    /// Says once more that the cell's size changed, where the cell stands at another than its entry asks for.
+    func sayAgain() {
+        guard let cell, shown != nil, !itemView.items.isEmpty else { return }
+        let stands = across ? cell.bounds.width : cell.bounds.height
+        if abs(extent(in: cell.bounds.size) - stands) > 0.5 { cell.invalidateIntrinsicContentSize() }
+    }
+
+    /// How far the entry reaches along the list in a cell of `size`: a point at least, as no cell stands at none.
+    private func extent(in size: CGSize) -> CGFloat {
+        max(1, across ? itemView.measuredSize(width: nil).width : itemView.measuredSize(width: size.width).height)
     }
 
     /// The size the entry asks for in `attributes`: its height at the cell's width, or its width at the cell's
@@ -70,9 +86,9 @@ final class UIKitItemHolder: ItemHolder {
             return attributes
         }
         if across {
-            fitted.size.width = max(1, itemView.measuredSize(width: nil).width)
+            fitted.size.width = extent(in: attributes.size)
         } else {
-            fitted.size.height = max(1, itemView.measuredSize(width: attributes.size.width).height)
+            fitted.size.height = extent(in: attributes.size)
         }
         return fitted
     }

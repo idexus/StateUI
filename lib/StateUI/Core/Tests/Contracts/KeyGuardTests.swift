@@ -128,7 +128,8 @@ final class KeyGuardTests: XCTestCase {
     private static let keyedByWords: [String: String] = [
         // Identities.
         "ItemsSource.swift": identity,
-        "ItemHolders.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
+        "ItemHolders.swift": identity, "AppKitItemsView.swift": identity, "UIKitItemsView.swift": identity,
+        "WebItemsView.swift": identity,
         "OpenScene.swift": identity + ", and " + file,
         // Files.
         "HostBoundary.swift": file, "OpenScenes.swift": file,

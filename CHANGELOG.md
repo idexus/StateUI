@@ -2132,6 +2132,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A list makes room for an item whose own size turns.** `Text(name).height(tall)` as the whole of an item kept the room
   it first took, on every platform, as `tall` changed. On a Mac an item hidden left a gap, and a header or a footer of a
   list or a section kept its first height. A grid on Windows keeps its rows as tall as its items wherever it is scrolled.
+- **On an iPhone and an iPad an item opened right after a scroll to it takes its room.** A change of an item's size in the
+  line after `scroll(to:alignment:)` was let fall at times, and the item kept its height until it changed again.
 
 ### Tooling
 
