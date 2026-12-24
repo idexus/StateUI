@@ -1177,6 +1177,36 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertNotNil(page.view.window)
         XCTAssertFalse(seventh.isNavigationBarHidden)
     }
+
+    /// An action at the top of a sheet's page in no stack stands nowhere, so its key does nothing; the foot's key acts.
+    func testAHiddenSheetsActionTakesNoShortcut() throws {
+        var heard: [String] = []
+        let driver = UIKitDriver()
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                Text("Draft").id("draft")
+                    .toolbar {
+                        ToolbarButton("Erase").keyboardShortcut("d")
+                            .onClicked { heard.append("erase") }
+                    }
+                    .toolbar(.bottom) {
+                        ToolbarButton("Keep").keyboardShortcut("k")
+                            .onClicked { heard.append("keep") }
+                    }
+            }
+        }
+        defer { driver.close() }
+        let draft = try XCTUnwrap(tree.root?.first(id: .named("draft")))
+        let host = try XCTUnwrap(driver.runtime)
+        host.settle { UIKitDriver.windowRoot(of: draft) != nil }
+
+        try driver.perform(.pressKeys(KeyboardShortcut("d")), on: draft)
+        try driver.perform(.pressKeys(KeyboardShortcut("k")), on: draft)
+        driver.turn()
+        XCTAssertEqual(heard, ["keep"], "the invisible top action ran")
+    }
 }
 
 /// A page that names itself.

@@ -168,7 +168,8 @@
         }
         func walk(_ element: MountedElement) {
             // A view that left states no shortcut, nor does anything under it.
-            guard element.lifecycle == .active else { return }
+            // An item that stands on no bar presses on no key.
+            guard element.lifecycle == .active, !element.standsOnNoBar else { return }
             if acts(element), element.keyboardShortcut != nil, element.standsInSight, stands(element) {
                 found.append(element)
             }

@@ -29,6 +29,15 @@ extension MountedElement {
         standsAlone && enclosing(type: .sheet) != nil && !actions(on: .top).holdsNothing
     }
 
+    /// Whether this is a group of items for the top bar of a sheet's page in no stack, which has none (`losesItsItems`).
+    var standsOnNoBar: Bool {
+        guard type == .toolbarGroup, !standsInAToolbar,
+              value(.barEdge).flatMap(ToolbarEdge.init(memberValue:)) != .bottom,
+              let page = enclosing(type: .sheet)?.children.first?.placed?.visiblePage
+        else { return false }
+        return page.standsAlone
+    }
+
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one
     /// bar - the sidebar view's groups and the other column's page's standing there; none where the page hides its bar, or
     /// stands alone in a sheet.
