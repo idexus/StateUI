@@ -13,9 +13,10 @@ Ending an application resets its motion law. A test window ends the
 previous registration before setting its own law, even on the first
 launch. The driver registers the application with that law in place.
 
-An inset chain stands its views by the host layer's one operation
+A stack, on one line or wrapping, a grid and a `ZStack` place their children by the
+host layer's arithmetic, as every host does. An inset chain stands its views by its one operation
 (`insetChainPlaces`), and an arrangement its insets and its pages by another
-(`arrangementPlaces`), as every host does. A declaration among a view's children - a
+(`arrangementPlaces`). A declaration among a view's children - a
 word of the scroll edge, a toolbar's group - takes no place and no gap.
 
 A `TestWindow` uses StateUI's core and the host layer without a platform

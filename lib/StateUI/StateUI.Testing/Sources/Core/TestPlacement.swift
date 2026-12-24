@@ -47,6 +47,12 @@ extension ToolkitlessDriver {
         element.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:)) ?? .vertical
     }
     var spacing: Double { element.number(StackElementContract.spacing.token) ?? 0 }
+    var lines: StackArithmetic.Lines { StackArithmetic.Lines(read(StackContract.self)) }
+
+    /// The element's values as a host reads them, by its contract.
+    private func read<Contract: ElementContract>(_ contract: Contract.Type) -> ElementValues<Contract> {
+        ElementValues(changed: [], reading: { [element] in element.value($0) })
+    }
     var measure: ((LayoutProposal) -> TestMeasure)? {
         element.string(.accessibilityIdentifier).flatMap { layout?.measurements[$0] }
     }
@@ -61,8 +67,14 @@ extension ToolkitlessDriver {
         } else if element.layoutProgram != nil {
             size = element.programSize(w) ?? .zero
         } else if element.type == .stack {
-            size = StackArithmetic.size(of: children, orientation: orientation, spacing: spacing,
+            size = StackArithmetic.size(of: children, orientation: orientation, spacing: spacing, lines: lines,
                                         padding: padding, width: w, height: h)
+        } else if element.type == .grid {
+            let grid = read(GridContract.self)
+            size = GridArithmetic.size(
+                of: children, rows: grid[GridContract.rows] ?? [], columns: grid[GridContract.columns] ?? [],
+                rowSpacing: grid[GridContract.rowSpacing] ?? 0, columnSpacing: grid[GridContract.columnSpacing] ?? 0,
+                padding: padding, width: w, height: h)
         } else if element.type == .zStack {
             size = ZStackArithmetic.size(of: children, padding: padding, width: w, height: h)
         } else if let inset = element.insetChainSize(
@@ -91,8 +103,8 @@ extension ToolkitlessDriver {
         layOut(in: place.map { Size(width: $0.width, height: $0.height) }, in: runtime)
     }
 
-    /// Lays out what the element holds in a room `room` big, in its own coordinates. A stack's and a ZStack's
-    /// children travel to their places as a host's do (`TravelingPlaces`), laid out meanwhile at the size they are
+    /// Lays out what the element holds in a room `room` big, in its own coordinates. A stack's, a grid's and a
+    /// ZStack's children travel to their places as a host's do (`TravelingPlaces`), laid out meanwhile at the size they are
     /// bound for; a layout's program places its own, and every other holder its child at once.
     /// Design: docs/design/host/testing.md#a-window-with-no-toolkit
     private func layOut(in room: Size?, in runtime: HostRuntime) {
@@ -155,7 +167,14 @@ extension ToolkitlessDriver {
                 }
             case .stack:
                 travels = true
-                places = StackArithmetic.places(of: items, orientation: orientation, spacing: spacing,
+                places = StackArithmetic.places(of: items, orientation: orientation, spacing: spacing, lines: lines,
+                    padding: padding, in: bounds, direction: direction)
+            case .grid:
+                travels = true
+                let grid = read(GridContract.self)
+                places = GridArithmetic.places(
+                    of: items, rows: grid[GridContract.rows] ?? [], columns: grid[GridContract.columns] ?? [],
+                    rowSpacing: grid[GridContract.rowSpacing] ?? 0, columnSpacing: grid[GridContract.columnSpacing] ?? 0,
                     padding: padding, in: bounds, direction: direction)
             case .zStack:
                 travels = true

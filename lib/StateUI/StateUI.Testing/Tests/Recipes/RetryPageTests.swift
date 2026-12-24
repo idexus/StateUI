@@ -18,16 +18,17 @@ import XCTest
         try window.element("result").expect(TextElementContract.text, "Failed")
         try await retry.perform(.activate)
         try window.element("result").expect(TextElementContract.text, "OK")
-        try retry.send(.activate)
-        try retry.send(.activate)
+        let first = Task { try await retry.perform(.activate) }
         for _ in 0..<30 {
             guard pending == nil else { break }
             try await window.flush()
         }
         let reply = try XCTUnwrap(pending)
+        try retry.send(.activate)
+        try await window.flush()
         try await window.element("reset").perform(.activate)
         reply.resume(returning: HTTPResponse(status: 200, body: [88]))
-        for _ in 0..<3 { try await window.flush() }
+        try await first.value
         try window.element("result").expect(TextElementContract.text, "Ready")
         try await window.close()
     }
