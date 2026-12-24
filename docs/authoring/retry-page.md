@@ -2,9 +2,10 @@
 
 <!-- stateui-explain ApplicationSession.send TestResponses.send -->
 
-**The request.** A page fetches a note and says Failed where it cannot. Retry
-asks again; two quick presses ask once. Reset returns the page to Ready, and
-an answer that comes after it changes nothing.
+**The request.** A page fetches a note as it opens, and says Failed where it
+cannot. Retry asks again; two quick presses ask once. Reset returns the page to
+Ready. An answer nobody waits for any more changes nothing: one that comes after
+Reset, or the first one after Retry has brought its own.
 
 ## What to choose
 
@@ -13,15 +14,12 @@ an answer that comes after it changes nothing.
 | is let go: a retry, a save | `.ignoreWhileRunning` |
 | replaces the first: a search | `.cancelPrevious` |
 
-The late answer needs one thing more. Reset is another button, so no policy
-ends the request. `load` keeps the `revision` it began with, Reset raises it,
-and an answer to an older one is dropped. The error is caught where the user
-reads it ([concurrency](../interface/concurrency.md),
+The late answer needs one thing more. The first load, Retry and Reset are three
+handlers, so no policy ends one for another. Every `load` raises the `revision`
+before it asks and keeps the number; Reset raises it too. An answer, or an error,
+with an older number is dropped. The error is caught where the user reads it
+([concurrency](../interface/concurrency.md),
 [requests](../interface/asking-the-platform.md#requests-to-a-server)).
-
-A page that also loads as it appears calls the same `load` from `.onCreated`. That
-is a second source of the same work, with a run of its own: keep a `Gate` for the
-button, and let the `revision` decide whose answer, error and spinner count.
 
 ## The code
 
@@ -41,9 +39,11 @@ struct RetryPage: View {
             Button("Retry", policy: .ignoreWhileRunning, action: load).accessibilityIdentifier("retry")
             Button("Reset") { revision += 1; status = "Ready" }.accessibilityIdentifier("reset")
         }
+        .onCreated { try await load() }
     }
 
     private func load() async throws {
+        revision += 1
         let start = revision
         status = "Loading"
         do {
@@ -62,6 +62,7 @@ struct RetryPage: View {
 | --- | --- |
 | `policy: .runConcurrently` | two requests for two quick presses. The test says *Expected no further requests, received sendRequest* |
 | no `revision` | Ready turns into an old answer a moment after Reset. The test says *expected Optional("Ready"), got Optional("X")* |
+| `revision` raised by Reset alone | the first load, slow and failing, replaces what Retry brought. The test says *expected Optional("OK"), got Optional("Failed")* |
 
 Both compile, and neither shows with a fast server.
 
@@ -83,7 +84,6 @@ import XCTest
         replies.send { _ in await withCheckedContinuation { pending = $0 } }
         let window = try await TestWindow(configuration: .init(responses: replies)) { RetryPage() }
         let retry = try window.element("retry")
-        try await retry.perform(.activate)
         try window.element("result").expect(TextElementContract.text, "Failed")
         try await retry.perform(.activate)
         try window.element("result").expect(TextElementContract.text, "OK")
@@ -101,14 +101,31 @@ import XCTest
         try window.element("result").expect(TextElementContract.text, "Ready")
         try await window.close()
     }
+
+    func testTheFirstLoadComingLateLeavesTheRetrysAnswer() async throws {
+        var replies = TestResponses()
+        var pending: CheckedContinuation<HTTPResponse, Never>?
+        replies.send { _ in await withCheckedContinuation { pending = $0 } }
+        replies.send { _ in HTTPResponse(status: 200, body: [79, 75]) }
+        let window = try await TestWindow(configuration: .init(responses: replies)) { RetryPage() }
+        let reply = try XCTUnwrap(pending)
+        try await window.element("retry").perform(.activate)
+        try window.element("result").expect(TextElementContract.text, "OK")
+        reply.resume(returning: HTTPResponse(status: 500))
+        for _ in 0..<30 { try await window.flush() }
+        try window.element("result").expect(TextElementContract.text, "OK")
+        try await window.close()
+    }
 }
 ```
 
-Three answers are given in order: a failure, a success, and one the test holds
-back until after Reset. `perform(.activate)` ends once its handler has, so the
-test waits for `first` before it reads the page: read sooner, *Ready* would pass
-whether or not the late answer was refused. `send(.activate)` is a press nobody
-waits for, here the second one, and a second request would fail the test by itself.
+In the first test three answers are given in order: a failure as the page opens, a
+success, and one the test holds back until after Reset. `perform(.activate)` ends
+once its handler has, so the test waits for `first` before it reads the page: read
+sooner, *Ready* would pass whether or not the late answer was refused.
+`send(.activate)` is a press nobody waits for, here the second one, and a second
+request would fail the test by itself. The second test holds the first load back
+instead, and lets it fail after Retry has succeeded.
 
 ## Run it
 

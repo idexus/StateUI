@@ -14,9 +14,11 @@ struct RetryPage: View {
             Button("Retry", policy: .ignoreWhileRunning, action: load).accessibilityIdentifier("retry")
             Button("Reset") { revision += 1; status = "Ready" }.accessibilityIdentifier("reset")
         }
+        .onCreated { try await load() }
     }
 
     private func load() async throws {
+        revision += 1
         let start = revision
         status = "Loading"
         do {

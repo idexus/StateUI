@@ -14,7 +14,6 @@ import XCTest
         replies.send { _ in await withCheckedContinuation { pending = $0 } }
         let window = try await TestWindow(configuration: .init(responses: replies)) { RetryPage() }
         let retry = try window.element("retry")
-        try await retry.perform(.activate)
         try window.element("result").expect(TextElementContract.text, "Failed")
         try await retry.perform(.activate)
         try window.element("result").expect(TextElementContract.text, "OK")
@@ -30,6 +29,21 @@ import XCTest
         reply.resume(returning: HTTPResponse(status: 200, body: [88]))
         try await first.value
         try window.element("result").expect(TextElementContract.text, "Ready")
+        try await window.close()
+    }
+
+    func testTheFirstLoadComingLateLeavesTheRetrysAnswer() async throws {
+        var replies = TestResponses()
+        var pending: CheckedContinuation<HTTPResponse, Never>?
+        replies.send { _ in await withCheckedContinuation { pending = $0 } }
+        replies.send { _ in HTTPResponse(status: 200, body: [79, 75]) }
+        let window = try await TestWindow(configuration: .init(responses: replies)) { RetryPage() }
+        let reply = try XCTUnwrap(pending)
+        try await window.element("retry").perform(.activate)
+        try window.element("result").expect(TextElementContract.text, "OK")
+        reply.resume(returning: HTTPResponse(status: 500))
+        for _ in 0..<30 { try await window.flush() }
+        try window.element("result").expect(TextElementContract.text, "OK")
         try await window.close()
     }
 }
