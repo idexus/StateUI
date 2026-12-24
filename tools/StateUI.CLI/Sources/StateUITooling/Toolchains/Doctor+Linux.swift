@@ -12,7 +12,7 @@ extension Doctor {
         let module = { (name: String, library: String, minimum: String, package: String) in
             Check(
                 component: "\(library) \(minimum) or newer, with its headers", neededBy: "GTK", hosts: [.gtk],
-                advice: "Install \(package) (Ubuntu 24.04 or newer has it).") {
+                advice: "Install \(package) (Ubuntu 26.04 or newer has it).") {
                     let version = await ToolOutput.text(.name("pkg-config"), ["--modversion", name])
                     return Self.served(version?.trimmingCharacters(in: .whitespacesAndNewlines), minimum)
                 }
@@ -22,7 +22,9 @@ extension Doctor {
                 Self.present(path.find("pkg-config")?.path)
             },
             module("gtk4", "GTK", "4.20", "libgtk-4-dev"),
-            module("libadwaita-1", "libadwaita", "1.5", "libadwaita-1-dev"),
+            // `AdwToggleGroup`, the tabs' bar, came with 1.7.
+            module("libadwaita-1", "libadwaita", "1.7", "libadwaita-1-dev"),
+            module("libsoup-3.0", "libsoup", "3.0", "libsoup-3.0-dev"),
             Check(
                 component: "WebKitGTK 6.0, with its headers",
                 neededBy: "GTK's web view (lib/Backends/WebView.GTK), the GTK host's tests included", hosts: [],
