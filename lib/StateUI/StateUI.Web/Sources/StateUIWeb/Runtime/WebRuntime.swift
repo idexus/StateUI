@@ -57,6 +57,27 @@ final class WebRuntime {
         return shownWindow
     }
 
+    /// The popovers shown since their pages last stood in sight, by their mounts.
+    private struct ShownPopover {
+        weak var element: WebElement?
+    }
+
+    private var shownPopovers: [UInt64: ShownPopover] = [:]
+
+    func popoverShows(_ popover: WebElement) {
+        shownPopovers[popover.element.mount] = ShownPopover(element: popover)
+    }
+
+    /// Takes down each popover shown whose page is covered now, or whose tab is another: it waits to come back with it.
+    private func hideCoveredPopovers() {
+        for (mount, shown) in shownPopovers.sorted(by: { $0.key < $1.key }) {
+            guard let popover = shown.element else { shownPopovers[mount] = nil; continue }
+            guard popover.popoverLostItsPage else { continue }
+            shownPopovers[mount] = nil
+            popover.configurePopover()
+        }
+    }
+
     /// What is kept of the scenes for the page's next start.
     let scenes = SceneKeeper()
 
@@ -269,6 +290,7 @@ extension WebRuntime: RuntimeToolkit {
         if touchedChrome { showWindows() } else { roster.controllers.first?.adaptSidebar() }
         // What a render wrote may move a view without resizing it, which no observer of the page tells.
         runtime.frames.laidOut()
+        if touchedChrome { hideCoveredPopovers() }
         showWaitingPopovers()
         if let text = scenes.changed(root: runtime.tree.root) { WebKeptValues.writeScenes(text, application: keptUnder) }
     }

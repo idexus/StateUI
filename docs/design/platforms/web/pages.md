@@ -365,7 +365,8 @@ element's layout itself, at the start of the body, placed under its anchor
 and kept in the window by the relay's `show_popover`. A menu or a popover
 opened from one stands in it: the browser takes an open popover down for
 another beside it, and keeps the one the other stands in. A context menu held
-open in one goes with it, which the browser does for its own alone. A click beside it or
+open in one goes with it, which the browser does for its own alone. One shown
+with a page that slides in is placed again where the slide ends. A click beside it or
 Escape takes it down - the browser's light dismissal - which the host hears
 from `toggle` and tells as the user's while it wants the popover shown. The
 layout's grid is written on the element itself, so its look hides it while

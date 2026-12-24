@@ -468,6 +468,32 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertFalse(open.wrappedValue)
     }
 
+    /// Escape closes the popover in front before a field in the one under it hears the key.
+    func testEscapeClosesTheInnerPopoverBeforeAFieldInTheOuter() throws {
+        let hint = State(wrappedValue: false)
+        var discarded = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Filters") {}
+                .popover(isPresented: State(wrappedValue: true).projectedValue) {
+                    TextField("").onKeyPressed([.escape]) { _ in discarded += 1 }
+                        .popover(isPresented: hint.projectedValue) { Text("By name") }
+                }
+        }
+        defer { host.finish() }
+        let open = "document.querySelectorAll('.stateui-popover:popover-open').length"
+        host.settle { (try? WebBrowser.number(open, on: 0)) == 1 }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        hint.wrappedValue = true
+        host.settle { (try? WebBrowser.number(open, on: 0)) == 2 }
+        try WebBrowser.run("e.focus()", on: field.node)
+        XCTAssertEqual(try WebBrowser.number(open, on: 0), 2)
+
+        press("Escape", host)
+        host.settle { !hint.wrappedValue }
+        XCTAssertEqual(discarded, 0, "the field under the hint took its Escape")
+        XCTAssertFalse(hint.wrappedValue)
+    }
+
     /// Of a view's context menu and one of what holds it, the nearest opens alone.
     func testOnlyTheNearestContextMenuOpens() throws {
         var heard: [String] = []

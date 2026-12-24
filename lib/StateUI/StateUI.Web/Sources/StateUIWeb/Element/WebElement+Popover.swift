@@ -13,10 +13,19 @@ extension WebElement {
         guard element.asksToShow else { return popover.close() }
         guard let presenter = element.presenter, let anchor = presenter.web.view else { return }
         // Its anchor is where the user meets it: on the page shown, and drawn - made and put in the page, its sheet's dialog
-        // or the popover around it open.
-        guard presenter.standsInSight, WebRelay.isLaidOut(anchor.node) else { return element.waitForItsWindow() }
+        // or the popover around it open. One already shown goes till it is again.
+        guard presenter.standsInSight, WebRelay.isLaidOut(anchor.node) else {
+            popover.close()
+            return element.waitForItsWindow()
+        }
+        host?.popoverShows(self)
         popover.onClosed = { [weak self] in self?.popoverClosed() }
         popover.show(by: anchor)
+    }
+
+    /// Whether the page this popover stands on is covered, or its tab another now, while it still shows.
+    var popoverLostItsPage: Bool {
+        element.asksToShow && element.presenter?.standsInSight == false
     }
 
     /// The user took the popover away (`reportDismissed`).

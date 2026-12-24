@@ -2271,6 +2271,60 @@ final class WebLookTests: XCTestCase {
             "the new anchor was still detached when its popover opened")
     }
 
+    /// An open popover goes with its page as another covers it, and comes back with it.
+    func testAnOpenPopoverGoesWithItsCoveredPage() throws {
+        let (path, hint) = (State(wrappedValue: [Int]()), State(wrappedValue: true))
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Inbox").popover(isPresented: hint.projectedValue) { Text("Pull to refresh") }
+            } destination: { _ in
+                Text("Message")
+            }
+        }
+        defer { host.finish() }
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        path.wrappedValue = [1]
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == false }
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0), "it stands over a page its anchor is not on")
+        XCTAssertTrue(hint.wrappedValue)
+        path.wrappedValue = []
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+    }
+
+    /// A popover coming with a page that slides in stands by its anchor where the slide ends.
+    func testAPopoverStandsByItsAnchorAsItsPageArrives() throws {
+        let path = State(wrappedValue: [Int]())
+        let host = WebRuntime.running(reducesMotion: false) {
+            NavigationStack(path.projectedValue) {
+                Text("Inbox")
+            } destination: { _ in
+                VStack {
+                    Text("Sort").id("sort").popover(isPresented: State(wrappedValue: true).projectedValue) { Text("New") }
+                }
+            }
+        }
+        defer { host.finish() }
+        // The slide of a page as narrow as a phone's, on this one.
+        try WebBrowser.run("""
+            const slide = document.head.appendChild(document.createElement('style'));
+            slide.id = 'slide';
+            slide.textContent = '.stateui-stack > [data-arriving] { animation: stateui-slide-in 0.35s !important; }';
+            """)
+        defer { try? WebBrowser.run("document.getElementById('slide').remove()") }
+        path.wrappedValue = [1]
+        let panel = "document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+        host.settle { (try? WebBrowser.truth("document.getAnimations().length === 0", on: 0)) == true }
+
+        let anchor = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("sort"))?.native as? WebElement)?.view)
+        let (left, at) = (
+            try XCTUnwrap(WebBrowser.number("\(panel).getBoundingClientRect().left", on: 0)),
+            try XCTUnwrap(WebBrowser.number("Math.max(8, e.getBoundingClientRect().left)", on: anchor.node)))
+        XCTAssertEqual(left, at, accuracy: 2, "it stands where its anchor was as the page came")
+    }
+
     /// A popover on a page another covers waits until the user is back on it.
     func testAPopoverWaitsForItsCoveredPage() throws {
         let (path, hint) = (State(wrappedValue: [1]), State(wrappedValue: true))
