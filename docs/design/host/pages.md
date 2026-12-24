@@ -179,7 +179,11 @@ one page and what it shows keeps its bar and its way back - each arrangement
 from its top page to the page the user sees. Of stacks in stacks - tabs a stack
 pushed, each tab a stack of its own - the innermost with a page to pop goes
 back first (`backStack`), so the page the user sees goes before the tabs around
-it. A system's own Back, which is on no bar, goes back from under a hidden one
+it. A stack at its root in the tab shown keeps the one bar in sight, so its bar's
+Back pops the stack around it (`stackItsBarPops`); a bar the user does not see
+pops nothing around it, and a stack in a sidebar its own pages alone. GTK's back
+button finds the outer stack itself, and each page there says whether it goes. A
+system's own Back, which is on no bar, goes back from under a hidden one
 too. Going back tells the
 stack it is one page shorter, or writes false onto the top sheet's state
 (`HostRuntime.goBack`). Sheets the user took away together have their states
@@ -256,7 +260,9 @@ whether a sheet shown stands as asked - the same page, and on GTK and the Web
 the same native page - and presents and dismisses as its toolkit does.
 
 A sheet has no top bar of its own: a stack on its visible path brings one
-(`bringsABar`). A page alone in a sheet has no actions for one
+(`bringsABar`), with a button closing the sheet unless the page shown says
+not - over tabs or columns on that stack too, the detail's bar alone
+(`offersItsSheetsClose`). A page alone in a sheet has no actions for one
 (`chromeActions`), whatever it declares. Columns in a sheet differ by host: where
 each stands under a bar of its own - GTK, UIKit, Android - that bar shows its
 page's items; where the sheet has one bar, it shows them only as a stack brings
@@ -698,12 +704,17 @@ dismissal - false onto the state, then `isPresentedChanged`; taken away while th
 tree no longer asks, it is the application's own write coming back, heard by
 nobody (`MountedElement.reportDismissed`).
 
+A closed popover keeps what it holds, mounted for the next time: none of it is
+in sight (`MountedElement.shows`), so it takes no shortcut and no Next.
+
 A popover shows only by an anchor standing in a window. One the tree shows
 from the start, or in a page coming, may ask before that window is made: a
 host whose windows are made once the render stands - AppKit, UIKit - lets it
 wait (`waitForItsWindow`) and tries again after the render
 (`MountedTree.takeWaitingPopovers`), each waiting popover once a render, so
-one whose anchor stands nowhere costs nothing. Android, WinUI and GTK wait
+one whose anchor stands nowhere costs nothing. The Web lets a popover made with
+its anchor wait the same way: its anchor is put in the page, or in its sheet's
+dialog, after what it holds is described. Android, WinUI and GTK wait
 for the anchor themselves - attached, loaded, mapped.
 
 A popover written on a view whose branch flips stands on that view's anchor,

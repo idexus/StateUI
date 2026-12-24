@@ -110,4 +110,37 @@ import StateUITesting
         try await window.flush()
         try await window.close()
     }
+
+    /// A popover closed offers none of its shortcuts, before it opened and after it went; open, it does.
+    func testAClosedPopoverOffersNoShortcut() async throws {
+        let open = State(wrappedValue: false)
+        var saved = 0
+        let window = try await TestWindow(motionLaw: .none) {
+            Button("Options") { open.wrappedValue = true }
+                .popover(isPresented: open.projectedValue) {
+                    Button("Save") { saved += 1 }
+                        .keyboardShortcut("s")
+                }
+        }
+        let save = KeyPress("s", modifiers: .primary)
+
+        XCTAssertThrowsError(try window.send(save),
+                             "a closed popover took Save")
+        try await window.flush()
+        XCTAssertEqual(saved, 0)
+
+        open.wrappedValue = true
+        try await window.flush()
+        try await window.perform(save)
+        XCTAssertEqual(saved, 1)
+
+        open.wrappedValue = false
+        try await window.flush()
+        XCTAssertThrowsError(try window.send(save),
+                             "the dismissed popover still took Save")
+        try await window.flush()
+        XCTAssertEqual(saved, 1)
+
+        try await window.close()
+    }
 }

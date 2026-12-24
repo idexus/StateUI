@@ -19,11 +19,12 @@ extension MountedElement {
     }
 
     /// Whether this element shows `child`, one of its own: an arrangement those of `shownChildren` - a tabbed view
-    /// with no tab every one - anything else each child it holds.
+    /// with no tab every one - a popover what it holds while it asks to show, anything else each child it holds.
     public func shows(_ child: MountedElement) -> Bool {
         switch type {
         case .navigationStack, .sidebarView: shownChildren.contains { $0 === child.placed }
         case .tabView: selectedTab.map { $0 === child.placed } ?? true
+        case .popover: asksToShow
         default: true
         }
     }
