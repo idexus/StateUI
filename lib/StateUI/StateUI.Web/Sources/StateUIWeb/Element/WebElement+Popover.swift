@@ -21,7 +21,8 @@ extension WebElement {
         }
         host?.popoverShows(self)
         popover.onClosed = { [weak self] in self?.popoverClosed() }
-        popover.show(element.children.first?.mount, by: anchor)
+        // One a flag shows has one content whatever branch it stands on; one an item shows is named by the item.
+        popover.show(element.driven[.isPresented] == nil ? element.children.first?.id : nil, by: anchor)
     }
 
     /// Whether the page this popover stands on is covered, or its tab another now, while it still shows.

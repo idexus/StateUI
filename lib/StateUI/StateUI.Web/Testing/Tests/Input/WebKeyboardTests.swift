@@ -616,4 +616,161 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertFalse(editing.wrappedValue,
                        "a menu behind the sheet spent its Escape")
     }
+
+    /// Tab out of an open menu closes it: the field it reaches has every key.
+    func testTabOutOfAMenuReturnsTheKeyboardToThePage() throws {
+        let words = State(wrappedValue: "abc")
+        var submitted = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Record").contextMenu { Button("Copy") {} }
+                TextField(words.projectedValue)
+                    .onSubmitted { submitted += 1 }
+            }
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("""
+            document.querySelector('[data-holds-menu]')
+              .dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles: true, cancelable: true, button: 2
+              }))
+            """)
+        press("ArrowDown", host)
+        XCTAssertEqual(try focused(), "Copy")
+
+        for _ in 0..<4 {
+            press("Tab", host)
+            if try WebBrowser.truth("document.activeElement === e",
+                                    on: field.node) { break }
+        }
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === e", on: field.node))
+
+        try WebBrowser.run("e.setSelectionRange(3, 3)", on: field.node)
+        press("Backspace", host)
+        press("Enter", host)
+
+        XCTAssertEqual(words.wrappedValue, "ab",
+                       "the menu kept Backspace after Tab left it")
+        XCTAssertEqual(submitted, 1,
+                       "the menu kept Return after Tab left it")
+        XCTAssertFalse(try WebBrowser.truth(
+            "!!document.querySelector('.stateui-menu:popover-open')",
+            on: 0))
+    }
+
+    /// A menu goes with the page a shortcut covers, and keeps no key from the page that came.
+    func testAKeyboardCommandLeavesNoMenuOnTheCoveredPage() throws {
+        let path = State(wrappedValue: [Int]())
+        var submitted = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                VStack {
+                    Text("Record").contextMenu { Button("Delete") {} }
+                    Button("Edit") { path.wrappedValue = [1] }
+                        .keyboardShortcut("e", modifiers: .shift)
+                }
+            } destination: { _ in
+                TextField("").onSubmitted { submitted += 1 }
+            }
+        }
+        defer { host.finish() }
+
+        let open = "!!document.querySelector('.stateui-menu:popover-open')"
+        try WebBrowser.run("""
+            document.querySelector('[data-holds-menu]')
+              .dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles: true, cancelable: true
+              }))
+            """)
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+
+        try WebBrowser.run("""
+            document.activeElement.dispatchEvent(new KeyboardEvent(
+              'keydown', { key: 'E', code: 'KeyE', shiftKey: true,
+                           bubbles: true, cancelable: true }))
+            """)
+        host.settle { !host.views(WebTextInputView.self).isEmpty }
+        XCTAssertEqual(path.wrappedValue, [1])
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0),
+                       "Delete followed the record onto its editor")
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.focus()", on: field.node)
+        press("Enter", host)
+        XCTAssertEqual(submitted, 1, "the covered page kept Return")
+    }
+
+    /// One held finger opens one menu, and its lift taps nothing.
+    func testOneHeldFingerAsksOnceAndTapsNothing() throws {
+        var taps = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack { Text("Record") }
+                .width(200).height(44)
+                .onTapped { taps += 1 }
+                .contextMenu { Button("Archive") {} }
+                .id("record")
+        }
+        defer {
+            try? WebBrowser.run("""
+                document.querySelectorAll('.stateui-menu:popover-open')
+                  .forEach(m => m.hidePopover())
+                """)
+            host.finish()
+        }
+
+        let row = try XCTUnwrap(
+            (host.runtime.tree.root?.first(id: .named("record"))?
+                .native as? WebElement)?.view)
+        let pointer = """
+            const r = e.getBoundingClientRect();
+            const p = { pointerType: 'touch', pointerId: 7, isPrimary: true,
+              clientX: r.left + 30, clientY: r.top + 20,
+              bubbles: true, cancelable: true };
+            """
+        try WebBrowser.run(pointer + """
+            e.dispatchEvent(new PointerEvent('pointerdown', p))
+            """, on: row.node)
+
+        let count = "document.querySelectorAll('.stateui-menu:popover-open').length"
+        host.settle { (try? WebBrowser.number(count, on: 0)) == 1 }
+        XCTAssertEqual(try WebBrowser.number(count, on: 0), 1)
+
+        try WebBrowser.run(pointer + """
+            e.dispatchEvent(new PointerEvent('contextmenu', p));
+            e.dispatchEvent(new PointerEvent('pointerup', p))
+            """, on: row.node)
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertEqual(try WebBrowser.number(count, on: 0), 1,
+                       "the browser asked again for the same press")
+        XCTAssertEqual(taps, 0, "the menu's release opened the record")
+    }
+
+    /// An open menu takes no key of an input method, told as Safari tells one.
+    func testTheMenuLeavesSafarisCompositionKeyToTheInputMethod() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Menu("Format") { Button("PDF") {} }
+                TextField("")
+            }
+        }
+        defer { host.finish() }
+        let menu = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.click()", on: menu.node)
+        try WebBrowser.run("e.focus()", on: field.node)
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!document.querySelector('.stateui-menu:popover-open')", on: 0))
+
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.dispatchEvent(new KeyboardEvent('keydown', {
+              key: 'Process', keyCode: 229,
+              bubbles: true, cancelable: true
+            }))
+            """, on: field.node), "the menu cancelled the input method's key")
+    }
 }

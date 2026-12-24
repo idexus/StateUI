@@ -721,9 +721,10 @@ in the document, so it lets a popover wait until its anchor is in sight
 (`standsInSight`) and drawn (`WebRelay.isLaidOut`): made with its anchor, its
 sheet's dialog still closed, in a popover not open yet, on a covered page or in
 another tab. It tries again after each frame too, as a state opens a popover
-with no render. One open as its page is covered goes, unheard, and comes back
-with it - a sheet over it covers it too, while a question, which covers no page,
-has the browser close it as the user's press beside it does. Android, WinUI and GTK wait for the anchor themselves -
+with no render. One open as its page is covered, or its view hidden, goes,
+unheard, and comes back with it - a sheet over it covers it too, while a
+question, which covers no page, has the browser close it as the user's press
+beside it does. Android, WinUI and GTK wait for the anchor themselves -
 attached, loaded, mapped.
 
 A popover written on a view whose branch flips stands on that view's anchor,

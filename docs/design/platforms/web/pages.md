@@ -361,56 +361,59 @@ them through itself.
 ## A popover
 
 A view's popover is the document's own (`popover="auto"`): the popover
-element's layout itself, at the start of the body, placed under its anchor
-and kept in the window by the relay's `show_popover`. A menu or a popover
-opened from one stands in it: the browser takes an open popover down for
-another beside it, and keeps the one the other stands in. A context menu held
-open in one goes with it, which the browser does for its own alone. One shown
-with a page that slides in, or a sheet that rises, is placed again where that
-one comes to rest. A click beside it or
-Escape takes it down - the browser's light dismissal - which the host hears
-from `toggle` and tells as the user's while it wants the popover shown. The
-browser tells it a task later than the click that closed it, so by then the
-click has acted: a popover wanted and closed in the page (`isClosedPopover`) is
-on its way out and is not shown again by what the click turned in it - but by
-another value the click asked for, whose content is another. `beforetoggle`,
-which comes before the click, is no way out of it: the state is false by then,
-and the popover's own button, writing true, would open it again. The
-layout's grid is written on the element itself, so its look hides it while
-it is closed with `display: none !important`.
+element's layout itself, at the start of the body, placed under its anchor and
+kept in the window by the relay's `show_popover`. A menu or a popover opened
+from one stands in it: the browser takes an open popover down for another
+beside it, and keeps the one the other stands in. A context menu held open in
+one goes with it, which the browser does for its own alone. One shown with a
+page that slides in, or a sheet that rises, is placed again where that one
+comes to rest. A click beside it or Escape takes it down - the browser's light
+dismissal - which the host hears from `toggle` and tells as the user's while it
+wants the popover shown. The browser tells it a task later than the click that
+closed it, so by then the click has acted: a popover wanted and closed in the
+page (`isClosedPopover`) is on its way out and is not shown again by what the
+click turned in it - but by another value the click asked for, whose content is
+named by it - one a flag shows has the same content whatever branch it stands
+on. `beforetoggle`, which comes before the click, is no way out of it: the
+state is false by then, and the popover's own button, writing true, would open
+it again. The layout's grid is written on the element itself, so its look hides
+it while it is closed with `display: none !important`.
 
 ## Menus
 
-A menu is the host layer's walk of its entries (`MenuEntry`) as a popover
-over everything (`popover="auto"`): an item a button, a separator a line, a
-submenu a button opening its own popover beside it, inside the one it stands
-in so that both stay open. A click beside it or Escape takes it down - the
-browser's own light dismissal - and so does choosing an item, which then
-hears it chosen. A menu goes as any element an entry of it stands for leaves the
-page - an item's or a submenu's: a view's context menu as its menu does, a bar
-item's as the item does, the bar's More as the page whose items and menus it
-lists does, the system's Edit menu a page joins among them, whose entries no
-element stands for - so no entry acts for an element gone. An open menu holds the keyboard: a field's own keys - a
-field taking the arrows, Enter or Escape - pass it by, so its arrows go
-through its items whatever the field takes, and as it goes the browser gives
-the keyboard back to what held it. A popover is kept in the window whole,
-under what opened it, above where there is no room under, at the pointer
-for a context menu.
-Its entries stand in a grid of rows each as tall as it is: WebKit spreads a
-grid held to a maximum height over its rows, and a menu of three stood the
-window's height in Safari.
-Of views in one another each with a context menu, the asking is the nearest's
-that has entries to show, and no other's. A sheet coming over an open one takes it down, as the browser takes down its own.
-A context menu a press still down opens is the page's to close - a held
-finger, or a right click, which a Mac's browser asks for as the button goes
-down: that press went down before the menu stood, so its release comes beside
-the menu, and the browser's light dismissal - a press and a release beside it
-- closed it the moment it lifted (Safari on a phone, and Safari on a Mac for a
-right click). Opened so, the menu stands as `popover="manual"` while it is
-open and closes on a press beside it or Escape, the relay's own - which keeps
-that Escape from the sheet under the menu, as the browser does for its own,
-and leaves it to a submenu open in the menu first; the view it belongs to chooses none of its words by
-the long press and shows no callout of the browser's (`data-holds-menu`).
+A menu is the host layer's walk of its entries (`MenuEntry`) as a popover over
+everything (`popover="auto"`): an item a button, a separator a line, a submenu
+a button opening its own popover beside it, inside the one it stands in so that
+both stay open. A click beside it or Escape takes it down - the browser's own
+light dismissal - and so does choosing an item, which then hears it chosen. A
+menu goes as any element an entry of it stands for leaves the page - an item's
+or a submenu's: a view's context menu as its menu does, a bar item's as the
+item does, the bar's More as the page whose items and menus it lists does, the
+system's Edit menu a page joins among them, whose entries no element stands for
+- so no entry acts for an element gone. An open menu holds the keyboard: a
+field's own keys - a field taking the arrows, Enter or Escape - pass it by, so
+its arrows go through its items whatever the field takes, and as it goes the
+browser gives the keyboard back to what held it. A popover is kept in the
+window whole, under what opened it, above where there is no room under, at the
+pointer for a context menu. Its entries stand in a grid of rows each as tall as
+it is: WebKit spreads a grid held to a maximum height over its rows, and a menu
+of three stood the window's height in Safari. Of views in one another each with
+a context menu, the asking is the nearest's that has entries to show, and no
+other's. A sheet coming over an open one takes it down, as the browser takes
+down its own, and one whose view or page is out of sight goes with it
+(`hideCovered`), so it holds no key of the page that came. A finger held asks
+by the time it is held and, on some browsers, by a `contextmenu` of its own:
+one press opens one menu, and its lift taps nothing. A context menu a press
+still down opens is the page's to close - a held finger, or a right click,
+which a Mac's browser asks for as the button goes down: that press went down
+before the menu stood, so its release comes beside the menu, and the browser's
+light dismissal - a press and a release beside it - closed it the moment it
+lifted (Safari on a phone, and Safari on a Mac for a right click). Opened so,
+the menu stands as `popover="manual"` while it is open and closes on a press
+beside it or Escape, the relay's own - which keeps that Escape from the sheet
+under the menu, as the browser does for its own, and leaves it to a submenu
+open in the menu first; the view it belongs to chooses none of its words by the
+long press and shows no callout of the browser's (`data-holds-menu`).
 
 A bar's action that is a menu opens its entries under it. The actions
 standing behind the bar - its overflow - and the menus the page's path

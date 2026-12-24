@@ -1552,14 +1552,15 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A shortcut on Linux works as soon as its control is shown,** where a toggle or a menu's entry shown later waited for a
   change of the page's title or bar.
 - **A tab that comes later no longer opens by itself** in a `TabView` with no `.selection(_:)` whose selected tab went.
-- **Return on the Web presses the button holding the focus,** not the page's main action; an open menu, a popover and a question
-  keep their keys: Escape discards no edit in the field behind them, and Return submits none.
+- **Return on the Web presses the button holding the focus,** not the page's main action. An open menu keeps Return from
+  submitting a field behind it, Escape closes the front popover before a field behind it discards an edit, and a question
+  keeps its own keys.
 - **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works. Escape
   closes a context menu there without closing the sheet, a menu opened in a popover leaves the popover open, and a popover on a
   view in a closed one, on a covered page or in another tab waits for it, where it opened over the page shown. One open as its page
   is covered goes and comes back with it, and on a phone one coming with a page stands by its view, not across the screen.
-- **The nearest context menu alone opens on the Web,** where a view's opened under its holder's; a sheet coming over an open one
-  takes it down.
+- **The nearest context menu alone opens on the Web,** where a view's opened under its holder's; a sheet or a page coming over an
+  open one takes it down, and a finger held for one opens it once and taps nothing as it lifts.
 - **An arrow on a strip of tabs on the Web changes the tab alone,** not a page's command stating the same arrow too, and a
   shortcut held with Shift runs while a menu is open.
 - **A menu of a Mac's toolbar open while the bar changes runs what it shows,** where an item could run the one that came

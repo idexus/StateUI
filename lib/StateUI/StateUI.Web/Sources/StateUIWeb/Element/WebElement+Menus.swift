@@ -23,7 +23,7 @@ extension WebElement {
         guard let declared = element.children.first(where: { $0.type == .contextMenu }) else { return }
         let menu = WebMenu(MenuEntry.entries(of: declared))
         menuShown = menu
-        menu.show(at: WebRelay.eventPointer.at)
+        menu.show(at: WebRelay.eventPointer.at, of: element)
     }
 
     /// Makes a button holding a menu open it, its entries as they stand then, under the button, as the button
@@ -40,7 +40,7 @@ extension WebElement {
             guard let self, let button else { return }
             let menu = WebMenu(ButtonMenu.entries(of: element))
             menuShown = menu
-            menu.show(under: button)
+            menu.show(under: button, of: element)
         }
         // Asked for a menu, the button's context menu where it takes the asking, else its own.
         button.holdMenu(opening, open: open) { [weak self] in

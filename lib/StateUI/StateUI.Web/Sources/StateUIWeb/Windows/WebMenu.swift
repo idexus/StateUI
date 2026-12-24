@@ -31,6 +31,15 @@ final class WebMenu {
     /// The menus open now, each held until it goes; a menu inside one is held by it.
     private static var open: [ObjectIdentifier: WebMenu] = [:]
 
+    /// The view it was opened from, or for a bar's the page in front as it opened.
+    private weak var source: MountedElement?
+
+    /// Takes down each menu whose view or page is out of sight now.
+    static func hideCovered() {
+        open.values.sorted { $0.popover.node > $1.popover.node }
+            .filter { $0.source?.standsInSight == false }.forEach { $0.takeDown() }
+    }
+
     /// A menu of `entries`; one of none shows nothing.
     init(_ entries: [MenuEntry], in parent: WebMenu? = nil) {
         self.parent = parent
@@ -44,9 +53,10 @@ final class WebMenu {
 
     var isEmpty: Bool { placed == 0 }
 
-    /// Shows the menu under `anchor`'s view, or at `point` in the window.
-    func show(under anchor: WebDOMView? = nil, at point: Point = Point(x: 0, y: 0)) {
+    /// Shows the menu of `source` under `anchor`'s view, or at `point` in the window; a bar's of no view of the tree's.
+    func show(under anchor: WebDOMView? = nil, at point: Point = Point(x: 0, y: 0), of source: MountedElement? = nil) {
         guard !isEmpty else { return }
+        self.source = source ?? WebRuntime.shared?.roster.controllers.first?.shownWindow.frontPage
         Self.open[ObjectIdentifier(self)] = self
         WebRelay.insert(popover.node, into: WebRelay.body, at: 0)
         WebRelay.showPopover(popover.node, under: anchor?.node ?? 0, at: point)

@@ -2514,6 +2514,69 @@ final class WebLookTests: XCTestCase {
                       "the popover never followed its tab into sight")
         XCTAssertTrue(hint.wrappedValue)
     }
+
+    /// A press turning the branch a popover shows dismisses it as any other press beside it.
+    func testChangingTheBranchOfABooleanPopoverDoesNotReopenIt() throws {
+        let shown = State(wrappedValue: true)
+        let unread = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Button("Mark read") { unread.wrappedValue = false }
+                Text("Inbox").popover(isPresented: shown.projectedValue) {
+                    if unread.wrappedValue {
+                        Text("Unread")
+                    } else {
+                        Button("Undo") {}
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+
+        let panel = "document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth("!!\(panel)", on: 0))
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        // The browser's dismissal and the click, before the queued toggle.
+        try WebBrowser.run("\(panel).hidePopover(); e.click()", on: button.node)
+        for _ in 0..<10 { host.step() }
+
+        XCTAssertFalse(unread.wrappedValue)
+        XCTAssertFalse(shown.wrappedValue,
+                       "changing the branch reopened the dismissed popover")
+        XCTAssertFalse(try WebBrowser.truth("!!\(panel)", on: 0))
+    }
+
+    /// An open popover goes as a state hides the view it stands by, with no render, and comes back with it.
+    func testAnOpenPopoverFollowsItsAnchorsBoundVisibility() throws {
+        let visible = State(wrappedValue: true)
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Button("Options") {}
+                    .isVisible(visible.projectedValue)
+                    .popover(isPresented: shown.projectedValue) { Text("Sort") }
+                Text("Other")
+            }
+        }
+        defer { host.finish() }
+
+        let anchor = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+
+        visible.wrappedValue = false
+        host.settle { !anchor.isShown }
+        XCTAssertFalse(anchor.isShown)
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0),
+                       "the popover stayed after its anchor hid")
+        XCTAssertTrue(shown.wrappedValue)
+
+        visible.wrappedValue = true
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the
