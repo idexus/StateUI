@@ -52,9 +52,11 @@ final class UIKitLonePage {
     /// for a moment as if they took none.
     private func readCorners() {
         guard onCornersTakeMore != nil, let navigation, !navigation.isToolbarHidden,
-              let page = navigation.topViewController?.viewIfLoaded, page.window != nil, page.insetsOfARoom.top > cornersTake
+              let page = navigation.topViewController?.viewIfLoaded, page.window != nil
         else { return }
-        let taken = page.insetsOfARoom.top
+        // The corners' alone, past the safe area: what covers the sheet a while is none of its size.
+        let taken = page.insetsOfARoom.top - page.safeAreaInsets.top
+        guard taken > cornersTake else { return }
         cornersTake = taken
         onCornersTakeMore?()
     }

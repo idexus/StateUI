@@ -305,4 +305,27 @@ final class UIKitSheetsTests: XCTestCase {
         XCTAssertFalse(navigation.isToolbarHidden)
         XCTAssertGreaterThan(navigation.preferredContentSize.height, 300, "the bar takes its height beside the page's")
     }
+
+    /// What covers a sheet for a moment is no room its corners take: the size asked for stays the page's and the bar's.
+    @MainActor
+    func testASheetAsksNothingForWhatCoversItAWhile() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                VStack { Text("Draft").width(300).height(300) }.toolbar(.bottom) { Button("Keep") {} }
+            }
+        }
+        defer { host.finish() }
+        let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
+        host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
+        let navigation = try XCTUnwrap(root.presentedViewController as? UINavigationController)
+        let page = try XCTUnwrap(navigation.topViewController)
+        for _ in 0..<5 { host.layOut(); host.frame() }
+        let asked = navigation.preferredContentSize
+
+        for inset in [30.0, 0] {
+            page.additionalSafeAreaInsets.top = inset
+            for _ in 0..<3 { host.layOut(); host.frame() }
+        }
+        XCTAssertEqual(navigation.preferredContentSize, asked, "the sheet kept a room nothing takes any more")
+    }
 }
