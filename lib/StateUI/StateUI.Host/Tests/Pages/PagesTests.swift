@@ -1794,6 +1794,76 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(selection.shown(among: 3), 1,
                        "the new tab took the removed tab's selection")
     }
+
+    /// A sheet's stack offers the sheet's close over tabs at its root, unless the page shown says not.
+    func testASheetsStackOffersCloseOverItsTabs() throws {
+        for offers in [true, false] {
+            let tabs = node("tabs", .tabView, children: [
+                node("first", .page, [.showsCloseButton: .bool(offers)]),
+                node("second", .page),
+            ])
+            let stack = node("stack", .navigationStack, children: [tabs])
+            let sheet = node("sheet", .sheet,
+                             [.isPresented: .bool(true)], children: [stack])
+            let runtime = runtime(node("window", .window, children: [
+                node("under", .page, children: [sheet]),
+            ])) { _ in }
+            let root = try XCTUnwrap(runtime.tree.root)
+            let mounted = try XCTUnwrap(root.first(id: .named("stack")))
+            let page = try XCTUnwrap(mounted.visiblePage)
+
+            XCTAssertTrue(mounted.bringsABar)
+            XCTAssertEqual(page.offersItsSheetsClose, offers,
+                           "the tabs lost the sheet's Close button")
+            XCTAssertEqual(mounted.offersClose, offers)
+        }
+    }
+
+    /// Of a sidebar view on a sheet's stack the detail's bar closes the sheet, never the sidebar's beside it.
+    func testASheetsStackClosesFromTheDetailAlone() throws {
+        let columns = node("columns", .sidebarView, children: [node("list", .page), node("detail", .page)])
+        let sheet = node("sheet", .sheet, [.isPresented: .bool(true)], children: [
+            node("stack", .navigationStack, children: [columns]),
+        ])
+        let runtime = runtime(node("window", .window, children: [node("under", .page, children: [sheet])])) { _ in }
+        let root = try XCTUnwrap(runtime.tree.root)
+
+        XCTAssertEqual(root.first(id: .named("detail"))?.offersItsSheetsClose, true)
+        XCTAssertEqual(root.first(id: .named("list"))?.offersItsSheetsClose, false, "two buttons close one sheet")
+    }
+
+    /// The way back on a stack's bar: its own page, the outer stack's while the inner one stands at its root in the tab
+    /// shown, none in a tab the user does not see - and a stack in a sidebar keeps its own whatever stands around it.
+    func testAStacksBarPopsWhatTheUserSees() throws {
+        func pops(_ id: String, inner: [String], selected: Double = 0, keepsBack: Bool = true) throws -> String? {
+            let tabs = node("tabs", .tabView, [.selectedTab: .number(selected)], children: [
+                node("inner", .navigationStack, children: inner.map {
+                    node($0, .page, [.showsBackButton: .bool(keepsBack)])
+                }),
+                node("other", .navigationStack, children: [node("otherRoot", .page)]),
+            ])
+            let outer = node("outer", .navigationStack, children: [node("home", .page), tabs])
+            let host = runtime(node("window", .window, children: [outer])) { _ in }
+            let root = try XCTUnwrap(host.tree.root)
+            let named = ["outer", "inner", "other"].map { ($0, root.first(id: .named($0))) }
+            let popped = root.first(id: .named(id))?.stackItsBarPops
+            return named.first { popped != nil && $0.1 === popped }?.0
+        }
+
+        XCTAssertEqual(try pops("inner", inner: ["root"]), "outer")
+        XCTAssertEqual(try pops("inner", inner: ["root", "pushed"]), "inner")
+        XCTAssertNil(try pops("inner", inner: ["root"], keepsBack: false), "the page shown refuses the way back")
+        XCTAssertNil(try pops("other", inner: ["root"]), "a tab the user does not see pops nothing around it")
+        XCTAssertNil(try pops("outer", inner: ["root"]), "the inner stack's bar is the one in sight")
+
+        let list = node("list", .navigationStack, children: [node("folders", .page), node("folder", .page)])
+        let columns = node("columns", .sidebarView, children: [list, node("detail", .page)])
+        let host = runtime(node("window", .window, children: [
+            node("around", .navigationStack, children: [node("start", .page), columns]),
+        ])) { _ in }
+        let sidebars = try XCTUnwrap(host.tree.root?.first(id: .named("list")))
+        XCTAssertTrue(sidebars.stackItsBarPops === sidebars, "a sidebar's stack lost its own way back")
+    }
 }
 
 /// A native half that says, as each tabbed view is applied, whether its tabs stand in the window.

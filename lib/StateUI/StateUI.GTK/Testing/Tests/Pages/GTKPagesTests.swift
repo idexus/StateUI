@@ -876,6 +876,44 @@ final class GTKPagesTests: XCTestCase {
             XCTAssertEqual(adw_toolbar_view_get_reveal_top_bars(bars.widget.opaque), 0)
         }
     }
+
+    /// A tab's page refusing the way back refuses GTK's own for the tabs a stack pushed; another tab gives it back.
+    func testAPushedTabsPageCanRefuseTheNativeWayBack() throws {
+        try onUIThread {
+            let path = State(wrappedValue: [1])
+            let tab = State(wrappedValue: 0)
+            let host = GTKRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    Text("Home")
+                } destination: { _ in
+                    TabView([0, 1]) { index in
+                        Text("Step \(index)")
+                            .showsBackButton(index != 0)
+                    }
+                    .selection(tab.projectedValue)
+                }
+            }
+            defer { host.finish() }
+
+            let stack = try XCTUnwrap(
+                host.views(GTKNavigationStackView.self).first)
+            let top = try XCTUnwrap(stack.stack.last)
+
+            XCTAssertFalse(top.bars.chrome.offersBack,
+                           "the tabs restored Back over the page's refusal")
+            XCTAssertEqual(
+                adw_navigation_page_get_can_pop(
+                    top.page.of(AdwNavigationPage.self)), 0,
+                "GTK still permits the pop")
+
+            tab.wrappedValue = 1
+            host.runtime.pump.turn()
+            XCTAssertTrue(top.bars.chrome.offersBack)
+            XCTAssertNotEqual(
+                adw_navigation_page_get_can_pop(
+                    top.page.of(AdwNavigationPage.self)), 0)
+        }
+    }
 }
 
 /// A page with a title, maybe a log of its phases, the actions it puts on its header bar, and whether it hides its

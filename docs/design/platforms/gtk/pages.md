@@ -36,6 +36,10 @@ standing changed - and written on the header bar of each page shown; a render
 that touched no chrome only tells the display's facts, once the first window
 is realized:
 
+- whether its page goes back, on its bar and by the gesture (`can-pop`): the
+  page on top as everything it shows lets it, and not while a stack in it has
+  pages of its own to pop - libadwaita's back button of a stack at its root
+  finds the stack around it;
 - the page's title, at the start of its bar - after the way back and the
   sidebar's toggle, before the leading groups - in libadwaita's window title,
   leaving the middle empty. A header

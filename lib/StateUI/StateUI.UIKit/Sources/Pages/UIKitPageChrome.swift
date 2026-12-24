@@ -27,6 +27,8 @@ struct UIKitPageChrome {
     var actions: [[UIKitToolbarAction]] = []
     /// The groups behind the overflow, each a section of its menu.
     var overflow: [[UIKitToolbarAction]] = []
+    /// What the bar's way back does where a stack around the page's own pops; nil where UIKit's own does.
+    var popsAround: (() -> Void)?
     /// What the bar's close button does, where the page's stack stands in a sheet and offers one; nil for none.
     var closes: (() -> Void)?
     /// The page's search, the search controller the navigation item holds; nil for none. Whether it is the bar's at the
@@ -84,6 +86,13 @@ struct UIKitPageChrome {
         }
         item.hidesBackButton = !offersBack
         if item.backButtonTitle != backButtonTitle { item.backButtonTitle = backButtonTitle }
+        // UIKit makes its back button of the action on a stack's first page too, its arrow drawn by the bar.
+        // Design: docs/design/platforms/uikit/pages.md#the-bar
+        if (item.backAction == nil) != (popsAround == nil) {
+            item.backAction = popsAround.map { pops in
+                UIAction(title: CoreLink().chromeWords.back) { _ in pops() }
+            }
+        }
         // Each group its own background; the leading ones beside the way back.
         // Design: docs/design/platforms/uikit/pages.md#the-bar
         item.leftItemsSupplementBackButton = true

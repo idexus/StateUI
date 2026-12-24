@@ -112,6 +112,12 @@ by their own title, else by the page beneath - which names the window's
 scene too. Every bar in the window is written again as the window is shown,
 so a bar always says what its page says now.
 
+UIKit's back button pops the stack its bar belongs to. On a stack at its root
+in tabs another stack pushed, whose own bar is hidden, the bar's back button is
+the outer stack's (`stackItsBarPops`): the navigation item's `backAction`, of
+which UIKit makes its own back button on a first page too, drawing the arrow
+itself.
+
 A title stands where the page says (`TitlePosition`): in the bar's middle,
 UIKit's navigator layout, or at its start, UIKit's browser layout
 (`UINavigationItem.style`) - right after the way back, the actions at the

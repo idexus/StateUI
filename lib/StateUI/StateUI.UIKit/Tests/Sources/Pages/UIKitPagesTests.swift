@@ -1346,6 +1346,49 @@ final class UIKitPagesTests: XCTestCase {
         driver.turn()
         XCTAssertEqual(heard, ["keep"], "the invisible top action ran")
     }
+
+    /// The one bar in sight, a tab's stack's at its root, offers the way back to the page before the tabs.
+    func testTheInnerRootsBarOffersTheOuterPop() throws {
+        let path = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView([0, 1]) { tab in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(tab)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+
+        let outer = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .navigationStack))
+        let inner = try XCTUnwrap(outer.visibleNavigationStack)
+        let navigation = try XCTUnwrap(
+            (inner.native as? UIKitElement)?.controller
+                as? UIKitNavigationController)
+        host.settle { navigation.viewIfLoaded?.window != nil }
+
+        XCTAssertTrue(outer.visibleBackStack === outer)
+        XCTAssertFalse(inner === outer)
+        XCTAssertEqual(navigation.viewControllers.count, 1)
+        let bar = navigation.navigationBar
+        host.settle { bar.bounds.width > 0 }
+        bar.layoutIfNeeded()
+        let hit = bar.hitTest(CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
+        let back = try XCTUnwrap(
+            sequence(first: hit, next: { $0?.superview }).lazy.compactMap { $0 as? UIControl }.first,
+            "the inner root offers no button for the outer pop")
+        XCTAssertNil(navigation.topViewController?.navigationItem.backAction?.image, "the bar draws the arrow: a second one")
+        back.sendActions(for: .touchUpInside)
+        back.sendActions(for: .primaryActionTriggered)
+        host.runtime.pump.turn()
+        XCTAssertEqual(path.wrappedValue, [], "the bar's way back left the tabs on the outer stack")
+    }
 }
 
 /// A page that names itself.

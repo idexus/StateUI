@@ -43,7 +43,7 @@ extension GTKElement {
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
             if let tabs = view as? GTKTabView { chrome.tabRows.insert(tabs.switcher, at: 0) }
             chrome.showsBar = chrome.showsBar && value(.showsNavigationBar)?.bool != false
-            chrome.offersBack = value(.showsBackButton)?.bool != false
+            chrome.offersBack = chrome.offersBack && value(.showsBackButton)?.bool != false
             (chrome.barBackground, chrome.barForeground) = element.restingBarColors
             return chrome
         }
@@ -80,6 +80,8 @@ extension GTKElement {
             for (index, (page, bars)) in zip(pages, navigation.pageBars).enumerated() {
                 var chrome = page.chrome
                 let isTop = index == pages.count - 1
+                // The page on top goes back where the whole path under it lets it, a stack in it with nothing left to pop.
+                if isTop, index > 0 { chrome.offersBack = element.backStack(underABar: false) === element }
                 // Tabs with a stack in the one shown leave the bar, and what stands on it, to that stack.
                 let passesOn = isTop && chrome.barStandsElsewhere
                 if isTop, !passesOn {

@@ -1684,8 +1684,10 @@ extension AndroidPagesTests {
             XCTAssertFalse(outer.showsBar, "no bar laid over the tabs")
             XCTAssertTrue(tab.showsBar, "the tab's own")
 
-            path.wrappedValue = []
+            XCTAssertEqual(tab.bar.content.navigation, .back, "the only visible bar has no way back")
+            tab.bar.onNavigation?()
             host.runtime.pump.turn()
+            XCTAssertEqual(path.wrappedValue, [], "Back did not take the tabs off the outer stack")
             XCTAssertTrue(outer.showsBar, "the root's bar")
         }
     }

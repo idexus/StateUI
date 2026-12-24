@@ -119,6 +119,12 @@ extension UIKitElement {
         }
     }
 
+    /// The user pressed the way back on this stack's bar where a stack around it pops: that one is a page shorter.
+    private func popAround() {
+        guard let popped = element.stackItsBarPops, let window = element.enclosing(type: .window) else { return }
+        host?.runtime.goBack(.pop(popped), in: window)
+    }
+
     /// The user pressed the bar's close button: the sheet the page's stack stands in goes, false onto its state.
     private func closeItsSheet() {
         guard let way = element.closingItsSheet, let window = element.enclosing(type: .window) else { return }
@@ -183,7 +189,10 @@ extension UIKitElement {
     /// Shows this page's bars, its top one and the one at its foot, where they are its own to compose.
     private func showBars() {
         guard let controller = standingController, composesItsBars else { return }
-        let chrome = chrome
+        var chrome = chrome
+        if let stack = element.placingParent, let popped = stack.stackItsBarPops, popped !== stack {
+            chrome.popsAround = { [weak stack] in stack?.uiKit.popAround() }
+        }
         chrome.show(
             on: controller.navigationItem, in: controller.navigationController?.navigationBar,
             barSize: UIKitNavigationController.barBackground(of: controller),

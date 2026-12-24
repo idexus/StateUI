@@ -163,7 +163,7 @@ extension AndroidElement {
         // where the sidebar view offers the toggle.
         // Design: docs/design/platforms/android/pages.md#the-bar
         let way: AndroidBarView.Navigation =
-            element.visibleBackStack === element ? .back : element.offersClose ? .close : .none
+            element.stackItsBarPops != nil ? .back : element.offersClose ? .close : .none
         if let split = enclosingSplit, !split.sidebarStandsBeside,
            split.element.offersSidebarToggle {
             content.navigation = .sidebar
@@ -240,7 +240,7 @@ extension AndroidElement {
     /// The user pressed a stack's bar's button doing `what`: going back, closing the sheet, or showing the sidebar.
     private func pressed(_ what: AndroidBarView.Navigation) {
         switch what {
-        case .back: host?.goBack(.pop(element))
+        case .back: if let stack = element.stackItsBarPops { host?.goBack(.pop(stack)) }
         case .close: if let way = element.closingItsSheet { host?.goBack(way) }
         case .sidebar:
             guard let split = enclosingSplit else { return }

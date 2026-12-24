@@ -93,12 +93,21 @@ extension MountedElement {
     }
 
     /// Whether this page's bar offers the button closing the sheet its stack stands in: a page of a stack in a sheet,
-    /// saying nothing against it.
+    /// the page of a tab or a detail on one with it, saying nothing against it.
+    /// Design: docs/design/host/pages.md#sheets
     public var offersItsSheetsClose: Bool {
-        guard type == .page, value(.showsCloseButton)?.bool != false,
-              let stack = placingParent, stack.type == .navigationStack
-        else { return false }
-        return stack.enclosing(type: .sheet) != nil
+        guard type == .page, value(.showsCloseButton)?.bool != false else { return false }
+
+        var child = self
+        while let holder = child.placingParent {
+            switch holder.type {
+            case .navigationStack: return holder.enclosing(type: .sheet) != nil
+            case .tabView: child = holder
+            case .sidebarView where holder.arrangedChildren.first !== child: child = holder
+            default: return false
+            }
+        }
+        return false
     }
 
     /// Whether the stack this element stands on shows its bar over it: over a page that keeps its bar, and over an
@@ -146,6 +155,16 @@ extension MountedElement {
 
     /// The visible stack whose top page can go back: more than one page, and a top showing its bar and its way back.
     public var visibleBackStack: MountedElement? { backStack(underABar: true) }
+
+    /// The stack the way back on this stack's bar pops: its own, or while it stands at its root under the visible path
+    /// of a stack around it - in the tab shown of tabs that stack pushed - the one that path pops; nil for none, and
+    /// where the bar in sight is another stack's.
+    /// Design: docs/design/host/pages.md#the-way-back
+    public var stackItsBarPops: MountedElement? {
+        guard type == .navigationStack, visibleNavigationStack === self else { return nil }
+        let outermost = arrangementsAround.first { $0.type == .navigationStack && $0.visibleNavigationStack === self }
+        return (outermost ?? self).visibleBackStack
+    }
 
     /// The innermost stack on the visible path with a page to pop, where what it shows keeps its way back and, `underABar`, its
     /// bar: the page pushed in the tab shown goes before the tabs themselves, which another stack pushed.
