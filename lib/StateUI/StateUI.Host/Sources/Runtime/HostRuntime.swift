@@ -226,7 +226,11 @@
     /// in an order the toolkit chooses - every measurement goes (`MountedTree.textSizeChanged`).
     /// Design: docs/design/host/layout.md#the-users-text-size
     public func textSizeChanged() {
-        Task { @MainActor [weak self] in self?.tree.textSizeChanged() }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            tree.textSizeChanged()
+            if tree.holdsSheets { toolkit?.fitSheets() }
+        }
     }
 
     /// The toolkit told what `window` does now. It settles a turn later, with whatever else the toolkit tells in

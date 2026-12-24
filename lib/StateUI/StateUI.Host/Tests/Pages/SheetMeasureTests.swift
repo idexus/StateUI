@@ -55,6 +55,21 @@ final class SheetMeasureTests: XCTestCase {
         XCTAssertGreaterThan(step(), 0, "words a render wrote")
         form.rows = 3
         XCTAssertGreaterThan(step(), 0, "rows that came")
+        form.tall = true
+        XCTAssertGreaterThan(step(), 0, "a view of another kind in its place")
+    }
+
+    /// Words grown by the size of text the user asks the platform for grow the page as any other.
+    func testTheUsersTextSizeFitsTheSheetAgain() async {
+        let (runtime, _) = shown()
+        let before = toolkit.fitted
+
+        runtime.textSizeChanged()
+        for _ in 0..<100 {
+            guard toolkit.fitted == before else { break }
+            await Task.yield()
+        }
+        XCTAssertGreaterThan(toolkit.fitted, before)
     }
 
     func testWhatMovesNoMeasureOfThePageLeavesTheSheet() {
@@ -80,6 +95,7 @@ final class SheetMeasureTests: XCTestCase {
     @State var words = "Words"
     @State var rows = 1
     @State var takesRoom = false
+    @State var tall = false
 }
 
 private struct FormApplication: Application {
@@ -95,6 +111,7 @@ private struct FormPage: View {
                 Rectangle().height(form.$height).opacity(form.$shade)
                 Text(form.words)
                 ForEach(0..<form.rows) { Text("Row \($0)") }
+                form.tall ? AnyView(Rectangle().height(300)) : AnyView(Text("Short"))
                 if form.takesRoom { ItemsView([1, 2]) { Text("\($0)") } }
             }
             .id("form")

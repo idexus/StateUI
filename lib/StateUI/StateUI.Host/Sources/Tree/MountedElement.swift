@@ -810,6 +810,7 @@
     /// Design: docs/design/host/layout.md#measured-once
     private func heldTurned(measures: Bool) {
         if measures, described, type != .itemsView, !isArrangement { native.invalidateMeasurements() }
+        if measures { measureMoved() }
         chainScrollerTurned()
     }
 

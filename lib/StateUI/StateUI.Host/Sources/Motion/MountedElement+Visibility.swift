@@ -135,6 +135,7 @@ extension MountedElement {
         for layout in parent.measuredUpward().layouts { layout.configureLayoutMotion() }
         parent.native.invalidateMeasurements()
         parent.native.arrangeChildren()
+        parent.measureMoved()
     }
 
     /// The element whose layout places this one: the nearest above it with a view.

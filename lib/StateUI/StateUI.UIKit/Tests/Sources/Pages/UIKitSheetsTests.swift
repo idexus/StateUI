@@ -74,6 +74,33 @@ final class UIKitSheetsTests: XCTestCase {
         XCTAssertFalse(second is UIAlertController)
     }
 
+    /// A sheet closes over a row that faded out of its page, as the page does.
+    func testASheetClosesOverARowThatFadedOut() throws {
+        let details = State(wrappedValue: true)
+        let driver = UIKitDriver()
+        _ = driver.start(clock: nil, reducesMotion: false) {
+            Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                VStack {
+                    Rectangle().width(300).height(200)
+                    Rectangle().width(300).height(120).isVisible(details.projectedValue)
+                }
+                .spacing(0)
+                .toolbar(.bottom) { Button("Keep") {} }
+            }
+        }
+        defer { driver.close() }
+        let host = try XCTUnwrap(driver.runtime)
+        let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
+        host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
+        let sheet = try XCTUnwrap(root.presentedViewController as? UINavigationController)
+        for _ in 0..<5 { driver.step() }
+        let before = sheet.preferredContentSize.height
+
+        details.wrappedValue = false
+        host.settle { sheet.preferredContentSize.height < before - 100 }
+        XCTAssertEqual(sheet.preferredContentSize.height, before - 120, accuracy: 1, "it kept the room of the row that went")
+    }
+
     /// A share sheet ended by its user - shared or not, as UIKit's own completion says - lets what comes after it
     /// pass over the window: the question asked next stands.
     @MainActor
