@@ -2136,6 +2136,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   line after `scroll(to:alignment:)` was let fall at times, and the item kept its height until it changed again.
 - **On an iPhone and an iPad `.onEndReached` waits for the end.** A list a row or two short of it said so as a sidebar moved
   beside the list or the device turned.
+- **On an iPhone and an iPad a list just scrolled to its end stays there as a bar or the keyboard rises.** Its last rows
+  went under the bar where it rose in the moment after the scroll.
 
 ### Tooling
 

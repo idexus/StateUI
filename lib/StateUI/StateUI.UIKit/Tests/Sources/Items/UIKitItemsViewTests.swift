@@ -253,6 +253,37 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
+    /// A LIST STANDS WHERE THE PROGRAM PUT IT, UIKIT'S OWN SETTLING UNDER WAY OR NOT: rows lower than their estimate shorten the
+    /// list, and UIKit takes it back by as much over some frames - from wherever it stands then. A bar growing meanwhile found
+    /// the last row under it.
+    func testAListAtItsEndStaysThereAsItsRowsAreMeasured() throws {
+        for wait in [0, 2, 5] {
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                VStack {
+                    Text("Rows")
+                    ItemsView(0..<60) { Text("Row \($0)").height(30) }.width(300).height(500)
+                }
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+            let list = items.collection
+            host.settle { list.visibleCells.count > 5 }
+            items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end, answering: nil)
+            for _ in 0..<20 where items.holders.scrollTarget != nil {
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.002))
+                host.runtime.pump.turn()
+                host.layOut()
+            }
+            XCTAssertNil(items.holders.scrollTarget, "it stands")
+            for _ in 0..<wait { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.008)) }
+
+            items.keepClear(Clearance(top: 0, left: 0, bottom: 60, right: 0))
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+            let last = try XCTUnwrap(list.layoutAttributesForItem(at: IndexPath(item: 59, section: 0))).frame.maxY
+            XCTAssertEqual(last - list.contentOffset.y, 440, accuracy: 1, "clear of the bar, grown after \(wait) steps")
+        }
+    }
+
     /// The end is not reached by a layout guessing at it: a list short of its end, by many rows or by two, tells none as its
     /// sides turn, though the layout made anew takes each row for a lower one until it is measured.
     func testNoEndIsReachedAsAListsSidesTurn() throws {

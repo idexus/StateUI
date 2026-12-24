@@ -98,6 +98,12 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         // is owed still, and sets out again to its item in the room the inset leaves.
         let glides = gliding || glideOwed
         keeping = true
+        // UIKit may still be taking the list back by what its rows measured short of their estimate, from wherever it stands:
+        // that ends here, and the user's own motion never does.
+        // Design: docs/design/platforms/uikit/items.md#the-layout
+        if !glides, !collection.isTracking, !collection.isDecelerating {
+            collection.setContentOffset(collection.contentOffset, animated: false)
+        }
         let turned = self.sides(of: layout) != sides
         guesses = turned
         if turned { collection.setCollectionViewLayout(madeLayout(layout), animated: false) }
