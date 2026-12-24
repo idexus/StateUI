@@ -14,8 +14,11 @@
     /// Whether the toolkit still has to lay out this cell's entry.
     var needsItemLayout: Bool { get }
 
-    /// Holds the entry of `identity`, showing `item`'s subtree, or nothing until it is built.
-    func hold(_ identity: String, _ item: MountedElement?)
+    /// Holds the entry of `identity`, showing `item`'s subtree, or nothing until it is built - taken as a layout
+    /// takes its child, by its view and what the layout reads of it. Answers whether that is another than it held.
+    /// Design: docs/design/host/items.md#an-entry-turning-in-its-cell
+    @discardableResult
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool
 
     /// Holds nothing, and shows nothing.
     func letGo()
@@ -24,12 +27,6 @@
 @_spi(Host) extension ItemHolder {
     /// A cell that lays out at once has no pending pass.
     public var needsItemLayout: Bool { false }
-
-    /// Whether the cell is to show `item` anew, its view `showing` a subtree or not: another entry than it shows, an
-    /// entry where its view shows nothing, or nothing where its view shows one.
-    public func showsAnew(_ item: MountedElement?, viewShowing showing: Bool) -> Bool {
-        item !== shown || showing != (item != nil)
-    }
 }
 
 /// What a platform's collection holds of one ItemsView, and what it tells the tree - alike on every host: the
@@ -429,16 +426,13 @@
         letGo(identity, from: holder)
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now - one built with the turn under
-    /// way, or built again after the one before was let go. Answers the cells that took another.
+    /// The tree's entries changed: every cell takes its entry as it is now - one built with the turn under way, built
+    /// again after the one before was let go, or saying another size. Answers the cells that hold another for it.
     @discardableResult
     public func childrenChanged() -> [any ItemHolder] {
         var changed: [any ItemHolder] = []
         for (identity, holder) in holders.sorted(by: { $0.key < $1.key }) where holder.identity == identity {
-            let item = item(identity)
-            guard holder.shown !== item else { continue }
-            holder.hold(identity, item)
-            changed.append(holder)
+            if holder.hold(identity, item(identity)) { changed.append(holder) }
         }
         return changed
     }

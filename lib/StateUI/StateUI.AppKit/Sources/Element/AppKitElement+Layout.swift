@@ -168,6 +168,7 @@ extension AppKitElement {
         guard let view = presentableViews.first else { return nil }
         var item = AppKitLayoutChild(view: view)
         item.values = element.layoutValues
+        item.isShown = presentableNode?.element.standsShown ?? true
         item.drawing = presentableDrawing
         item.mount = mount
         item.placed = presentableNode

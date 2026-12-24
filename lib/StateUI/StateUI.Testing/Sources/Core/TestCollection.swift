@@ -12,10 +12,12 @@
         var identity: String?
         weak var shown: MountedElement?
 
-        func hold(_ identity: String, _ item: MountedElement?) {
-            if shown !== item { unplaceShown() }
+        func hold(_ identity: String, _ item: MountedElement?) -> Bool {
             self.identity = identity
+            guard shown !== item else { return false }
+            unplaceShown()
             shown = item
+            return true
         }
         func letGo() {
             unplaceShown()

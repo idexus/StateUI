@@ -65,6 +65,19 @@ private struct ChangingPage: View {
     }
 }
 
+/// How tall each row of a list says it is, which a test turns.
+private enum Taller {
+    nonisolated(unsafe) static var height = 20.0
+}
+
+private struct TallerApplication: Application {
+    var body: some Scene { WindowGroup { TallerPage() } }
+}
+
+private struct TallerPage: View {
+    var body: some View { ItemsView(0..<3) { Text("\($0)").height(Taller.height) } }
+}
+
 /// A native cell as the host layer holds it.
 @MainActor
 private final class Cell: ItemHolder {
@@ -72,9 +85,15 @@ private final class Cell: ItemHolder {
     var shown: MountedElement?
     var needsItemLayout = false
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    /// What the cell placed its entry by, as a host's cell keeps it with the entry's view.
+    var taken: LayoutValues?
+
+    @discardableResult
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
+        let another = shown !== item || taken != item?.layoutValues
         self.identity = identity
-        shown = item
+        (shown, taken) = (item, item?.layoutValues)
+        return another
     }
 
     func letGo() {
@@ -146,20 +165,6 @@ final class ItemHoldersTests: XCTestCase {
             return "<missing item \(position)>"
         }
         return items[position]
-    }
-
-    /// A cell shows an entry anew where it is another than the one it shows, or where its view and the entry
-    /// disagree on whether there is a subtree to show; the same entry already in its view is left alone.
-    func testACellShowsAnEntryAnewOnlyWhereItChanges() throws {
-        let item = try XCTUnwrap(holders.element)
-        let cell = Cell()
-        XCTAssertTrue(cell.showsAnew(item, viewShowing: false), "an entry where none is shown")
-        cell.hold("0", item)
-        XCTAssertFalse(cell.showsAnew(item, viewShowing: true), "the same entry, shown")
-        XCTAssertTrue(cell.showsAnew(item, viewShowing: false), "the same entry, its view emptied")
-        XCTAssertTrue(cell.showsAnew(nil, viewShowing: true), "nothing where a subtree is shown")
-        cell.letGo()
-        XCTAssertFalse(cell.showsAnew(nil, viewShowing: false), "nothing, and nothing shown")
     }
 
     /// A cell keeps, before its entry is measured, the room of a row down a list and of an item across a row - one
@@ -499,6 +504,28 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertTrue(cell.shown === holders.item(token(3, in: holders)))
         XCTAssertEqual(changed.count, 1)
         XCTAssertTrue(holders.childrenChanged().isEmpty, "nothing more to change")
+    }
+
+    /// An entry whose own size turned in its cell is the same entry, and its cell takes it again: what places it is
+    /// another. Design: docs/design/host/items.md#an-entry-turning-in-its-cell
+    func testACellTakesItsEntryAgainAsItSaysAnotherSize() throws {
+        Taller.height = 20
+        TallerApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        let cell = Cell()
+        holders.hold(token(1, in: holders), in: cell)
+        XCTAssertEqual(cell.taken?.height, 20)
+        XCTAssertTrue(holders.childrenChanged().isEmpty, "as it was taken")
+
+        Taller.height = 60
+        Renderer.shared.setNeedsRender()
+        runtime.pump.turn()
+        XCTAssertEqual(holders.childrenChanged().count, 1)
+        XCTAssertEqual(cell.taken?.height, 60)
     }
 
     /// The user's selection reaches the page as the item's id; what the program selects is not told.

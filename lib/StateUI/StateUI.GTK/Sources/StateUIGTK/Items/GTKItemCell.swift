@@ -35,11 +35,10 @@ final class GTKItemCell: GTKSingleChildView, ItemHolder {
     weak var holders: ItemHolders?
     private var named = ""
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !items.isEmpty) else { return }
         shown = item
-        setItems(item?.gtk.layoutItem.map { [$0] } ?? [])
+        return setItems(item?.gtk.layoutItem.map { [$0] } ?? [])
     }
 
     func letGo() {

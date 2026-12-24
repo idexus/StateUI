@@ -38,13 +38,18 @@ final class WebItemCell: WebLayoutView, ItemHolder {
         didSet { if across != oldValue { style(oldValue ? "min-width" : "min-height", nil) } }
     }
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    /// What the cell last placed its entry by.
+    private var taken: LayoutValues?
+
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !children.isEmpty) else { return }
         shown = item
-        let placed = item?.web.placedElement
+        let placed = item?.web.placedElement, values = placed?.element.layoutValues
+        guard placed?.view !== children.first || values != taken else { return false }
+        taken = values
         if placed != nil { keep(nil) }
         setItems(placed.map { item in [(item.view!, { [weak item] in item?.element.layoutValues ?? LayoutValues() })] } ?? [])
+        return true
     }
 
     /// The room the cell took, read before the cells going with it changed anything.
@@ -59,7 +64,7 @@ final class WebItemCell: WebLayoutView, ItemHolder {
     /// The cell lets its entry go, keeping the room it took: the cells after it stand where they stood.
     func letGo() {
         identity = nil
-        shown = nil
+        (shown, taken) = (nil, nil)
         defer { measured = nil }
         guard !children.isEmpty else { return }
         keep(measured ?? WebRelay.size(of: node))

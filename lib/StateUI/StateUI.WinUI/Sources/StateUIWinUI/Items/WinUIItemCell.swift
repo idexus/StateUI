@@ -25,11 +25,10 @@ final class WinUIItemCell: WinUISingleChildView, ItemHolder {
     /// What the row was last named.
     private var named: String?
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !items.isEmpty) else { return }
         shown = item
-        setItems(item?.winUI.layoutItem.map { [$0] } ?? [])
+        return setItems(item?.winUI.layoutItem.map { [$0] } ?? [])
     }
 
     func letGo() {

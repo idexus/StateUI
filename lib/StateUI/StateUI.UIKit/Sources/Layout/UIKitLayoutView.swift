@@ -65,10 +65,11 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// The children, in the tree's order: views that left are taken out - but those kept as they leave - and new
-    /// ones put in.
-    func setItems(_ items: [UIKitLayoutChild]) {
+    /// ones put in. Answers whether they differ from those it held.
+    @discardableResult
+    func setItems(_ items: [UIKitLayoutChild]) -> Bool {
         guard items.count != self.items.count || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
-        else { return }
+        else { return false }
 
         let hosts = [self, box.backdropView?.contentView]
         for gone in self.items
@@ -80,6 +81,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         standChildren()
         forgetMeasurements()
         setNeedsLayout()
+        return true
     }
 
     /// Where the children stand: in the box's interactive glass, so a touch on them is the glass's as well - else in

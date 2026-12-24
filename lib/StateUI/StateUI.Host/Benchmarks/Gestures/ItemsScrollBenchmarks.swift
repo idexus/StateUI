@@ -68,9 +68,9 @@ private final class Cell: ItemHolder {
     var identity: String?
     var shown: MountedElement?
 
-    func hold(_ identity: String, _ item: MountedElement?) {
-        self.identity = identity
-        shown = item
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
+        defer { (self.identity, shown) = (identity, item) }
+        return shown !== item
     }
 
     func letGo() {

@@ -31,13 +31,12 @@ final class AppKitItemHolder: ItemHolder {
         content.addSubview(itemView)
     }
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: itemView.item != nil) else { return }
         taking = true
         defer { taking = false }
         shown = item
-        itemView.setItem(item?.appKit.layoutItem)
+        return itemView.setItem(item?.appKit.layoutItem)
     }
 
     func letGo() {

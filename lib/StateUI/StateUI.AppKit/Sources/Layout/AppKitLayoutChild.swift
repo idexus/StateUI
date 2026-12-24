@@ -14,6 +14,9 @@ struct AppKitLayoutChild: LayoutChild {
     /// What the layout reads of the child.
     var values = LayoutValues()
 
+    /// Whether the element stands shown; one that does not takes no room.
+    var isShown = true
+
     /// The mounted identity of the element the view presents; 0 for a view no element presents.
     var mount: UInt64 = 0
 
@@ -40,8 +43,6 @@ struct AppKitLayoutChild: LayoutChild {
         values.width = width.map(Double.init)
         values.height = height.map(Double.init)
     }
-
-    var isShown: Bool { !view.isHidden }
 
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
@@ -78,9 +79,9 @@ struct AppKitLayoutChild: LayoutChild {
         return NSSize(width: sized.width, height: sized.height)
     }
 
-    /// Whether a parent would place this item as it places `other`: the same view with the same values.
+    /// Whether a parent would place this item as it places `other`: the same view with the same values, shown alike.
     func arranges(like other: AppKitLayoutChild) -> Bool {
-        view === other.view && values == other.values
+        view === other.view && values == other.values && isShown == other.isShown
     }
 
     /// Whether two complete arrangements place the same views the same way.

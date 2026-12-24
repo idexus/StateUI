@@ -12,7 +12,7 @@
     public static let name = "ItemsView"
 
     public static var cases: [ConformanceCase] {
-        gridEnds + [
+        gridEnds + itemSizes + [
             MemberCases.standsAlone("ItemsView"),
             ConformanceCase("anItemFarOutsideReachIsNotBuilt", proves: [
                 VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.itemsReachChanged),

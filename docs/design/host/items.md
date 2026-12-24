@@ -62,10 +62,21 @@ the list's end. So a cell the host measures answers through
 `ItemHolders.contentSize`, which keeps the room an item - not a header or a
 footer - measured, on its own axis. UIKit's and AppKit's layouts keep the
 estimate for an entry not yet measured, and the Web's cells, each its own
-entry's, keep the room their entry took. A cell
-shows its entry anew (`ItemHolder.showsAnew`) only where it is another
-entry, or where its view and the entry disagree on whether there is a
-subtree to show.
+entry's, keep the room their entry took.
+
+## An entry turning in its cell
+
+A cell holds its entry as any layout holds its child: by the entry's view and
+what the layout reads of it - its margin, its stated size, its alignment, its
+visibility. Each time the list's entries change, every cell held is handed
+its entry again (`ItemHolders.childrenChanged`); the cell compares the two
+and answers whether it holds another now, and only such a cell measures and
+places again. An entry whose content changed size inside it is told apart:
+its measure is asked for again from inside (`invalidateMeasurements`).
+
+The trap: the same element is not the same entry. `Text("1").height(tall)` is
+one element at every height, and a cell comparing elements alone kept the
+height it first took, while the same text inside a stack grew.
 
 ## Within reach
 

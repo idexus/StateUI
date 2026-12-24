@@ -37,11 +37,10 @@ final class AndroidItemCell: AndroidSingleChildView, ItemHolder {
         if item { listen(JavaAPI.setOnClickListener) }
     }
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !items.isEmpty) else { return }
         shown = item
-        setItems(item?.android.layoutItem.map { [$0] } ?? [])
+        return setItems(item?.android.layoutItem.map { [$0] } ?? [])
     }
 
     func letGo() {

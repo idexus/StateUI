@@ -63,9 +63,11 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom, AppKitBarredRoom 
         needsLayout = true
     }
 
-    override func setItem(_ item: AppKitLayoutChild?) {
-        super.setItem(item)
+    @discardableResult
+    override func setItem(_ item: AppKitLayoutChild?) -> Bool {
+        let changed = super.setItem(item)
         if footBar.showsAnything, footBar.superview !== self { addSubview(footBar, positioned: .above, relativeTo: nil) }
+        return changed
     }
 
     /// Where the bar at the pane's foot stands; nil where it shows none.

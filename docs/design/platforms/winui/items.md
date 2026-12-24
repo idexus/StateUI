@@ -118,7 +118,10 @@ A grid is a layout of the relay's (`ItemsGrid`), WinUI's own way to give an
 (`ItemsGridArithmetic`), sharing it, and rows as tall as the first item. An item
 stands by its place among the items alone - its row and its column worked out
 from its index - so the items realized are those of the rows in view, and the
-list's extent is exact however far it has scrolled.
+list's extent is exact however far it has scrolled. The first item is laid out in
+every pass beside them, wherever the list is scrolled, and with no bound on its
+height: it is how tall every row stands, and WinUI measures the grid again as it
+grows or shrinks - a caption switched on, larger text.
 
 WinUI's `UniformGridLayout` lays its rows out from an anchor instead: the item
 the scroller holds on to, the one brought into view, or the last of all where

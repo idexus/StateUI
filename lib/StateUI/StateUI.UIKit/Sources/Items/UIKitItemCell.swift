@@ -37,12 +37,12 @@ final class UIKitItemHolder: ItemHolder {
     }
 
     /// Holds the entry of `identity`: its subtree where it is built, and nothing until it is.
-    func hold(_ identity: String, _ item: MountedElement?) {
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !itemView.items.isEmpty) else { return }
         shown = item
-        itemView.setItems(item?.uiKit.layoutItem.map { [$0] } ?? [])
+        guard itemView.setItems(item?.uiKit.layoutItem.map { [$0] } ?? []) else { return false }
         if item != nil { forget() }
+        return true
     }
 
     /// Lets the entry go: its view leaves the cell.
