@@ -181,7 +181,8 @@ with a chevron at its trailing edge, the whole height, set off by a line,
 opening the menu with a tap; the button keeps room for it inside its padding,
 so its words never run under the arrow, which takes the words' color.
 
-VoiceOver meets a split button by its words and, beside them, its arrow - a
+VoiceOver meets a split button by its words - what is said of the button, its
+identifier and its language among it - and, beside them, its arrow - a
 button of UIKit's own named by the platform's word for more
 (`ButtonMenu.arrowWords`), opening the split's menu; a button holding a menu
 left out leaves its words and its arrow out with it.

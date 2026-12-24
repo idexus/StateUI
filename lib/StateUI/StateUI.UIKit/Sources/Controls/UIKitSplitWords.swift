@@ -21,6 +21,16 @@ final class UIKitSplitWords: UIAccessibilityElement {
         set {}
     }
 
+    override var accessibilityIdentifier: String? {
+        get { button?.accessibilityIdentifier }
+        set {}
+    }
+
+    override var accessibilityLanguage: String? {
+        get { button?.accessibilityLanguage }
+        set {}
+    }
+
     override var accessibilityHint: String? {
         get { button?.accessibilityHint }
         set {}

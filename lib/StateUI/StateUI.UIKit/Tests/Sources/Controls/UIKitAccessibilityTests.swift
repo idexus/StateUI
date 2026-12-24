@@ -328,4 +328,48 @@ final class UIKitAccessibilityTests: XCTestCase {
             }
         }
     }
+
+    /// A split button's words carry its identifier and its language.
+    func testASplitButtonsWordsKeepTheirIdentifierAndLanguage() throws {
+        let host = UIKitRuntime.running {
+            Button("Zapisz") {}
+                .menu { Button("Zapisz jako") {} }
+                .accessibilityIdentifier("save")
+        }
+        defer { host.finish() }
+
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let words = try XCTUnwrap(
+            button.accessibilityElement(at: 0) as? UIAccessibilityElement)
+        button.accessibilityLanguage = "pl-PL"
+
+        XCTAssertEqual(words.accessibilityIdentifier, "save",
+                       "the actionable part lost its identifier")
+        XCTAssertEqual(words.accessibilityLanguage, "pl-PL",
+                       "the words lost their language")
+
+        button.accessibilityLanguage = "de-DE"
+        XCTAssertEqual(words.accessibilityLanguage, "de-DE")
+    }
+
+    /// The driver meets a split button by its parts, though it holds its menu's slot.
+    func testTheDriverMeetsASplitButtonThroughItsParts() throws {
+        let host = UIKitRuntime.running {
+            Button("Save") {}
+                .menu { Button("Save as") {} }
+                .id("split")
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(
+            host.runtime.tree.root?.first(id: .named("split")))
+        let native = try XCTUnwrap(element.native as? UIKitElement)
+        let button = try XCTUnwrap(native.view as? UIKitButtonView)
+
+        XCTAssertTrue(button.isSplit)
+        XCTAssertFalse(element.holdsShownElements)
+        XCTAssertEqual(
+            try UIKitDriver.viewHolds(.accessibilityPresence, button, native),
+            AccessibilityPresence.element.memberValue,
+            "the menu slot made a visible split button hidden to the driver")
+    }
 }

@@ -44,7 +44,7 @@ extension UIKitDriver {
         case .accessibilityValue: return met(view).accessibilityValue.memberValue
         case .accessibilityIdentifier: return met(view).accessibilityIdentifier.memberValue
         case .accessibilityPresence:
-            let alike = native?.element.children.isEmpty ?? true
+            let alike = !(native?.element.holdsShownElements ?? false)
             // A control met by its parts - a date's picker, a stepper, a row of choices - is met through them. A button met
             // through its words alone is not.
             let metInside = alike && met(view).isMetByItsParts && !met(view).accessibilityElementsHidden
