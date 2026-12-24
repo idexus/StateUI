@@ -131,8 +131,8 @@ Picker
   icons
   isFontAutoScalingEnabled
   isOpen
+  optionNumbers
   options
-  optionsVersion
   placeholder
   selectedIndex
   shows

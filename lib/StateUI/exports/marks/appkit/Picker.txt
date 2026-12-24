@@ -1,4 +1,4 @@
-# revision 17.2
+# revision 18.2
 Picker: ✅
 Picker.iconSides: ☑️ Over a field's words and under them: AppKit's pop-up button is one line tall. AppKit's segmented control stands a segment's picture before its words.
-Picker.kind: ❌ what the case waited for never came
+Picker.kind: ✅

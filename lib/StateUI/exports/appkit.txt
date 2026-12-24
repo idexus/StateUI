@@ -127,8 +127,8 @@ Picker
   iconSides
   icons
   isOpen
+  optionNumbers
   options
-  optionsVersion
   placeholder
   selectedIndex
   shows

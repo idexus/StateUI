@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 MenuToggle.isOn: ✅
 MenuToggle.offIcon: – GNOME's menus show words alone, no picture beside them.
 MenuToggle.toggled: ✅

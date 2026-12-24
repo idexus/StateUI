@@ -1,11 +1,11 @@
-# revision 9.2
+# revision 10.2
 MenuPicker.icons: ✅
+MenuPicker.optionNumbers: ✅
 MenuPicker.options: ✅
-MenuPicker.optionsVersion: ✅
 MenuPicker.selectedIndex: ✅
 MenuPicker.selectedIndexChanged: ✅
 Picker.icons: ✓ choose on Picker: the host's action called, not the pop-up's
+Picker.optionNumbers: ✓ choose on Picker: the host's action called, not the pop-up's
 Picker.options: ✅
-Picker.optionsVersion: ❌ what the case waited for never came
 Picker.selectedIndex: ✅
 Picker.selectedIndexChanged: ✓ choose on Picker: the host's action called, not the pop-up's

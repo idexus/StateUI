@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Picker: ✅
 Picker.iconSides: ☑️ The browser's `<select>` holds words alone, in its field and in its list.
 Picker.kind: ✅

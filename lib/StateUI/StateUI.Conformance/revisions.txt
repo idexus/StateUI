@@ -46,8 +46,8 @@ FontElement 9
 winui PageElement 2
 DatePicker 8
 TimePicker 7
-Picker 17
-ChoiceElement 9
+Picker 18
+ChoiceElement 10
 Image 10
 Page 12
 PageElement 8
@@ -104,7 +104,7 @@ Slider 5
 Spinner 3
 Capsule 2
 Toggle 2
-ToggleElement 7
+ToggleElement 8
 TextElement 8
 web TextElement 2
 Ellipse 2
@@ -249,6 +249,6 @@ winui ToolbarSearchField 2
 gtk ToolbarSearchField 2
 gtk ToolbarGroup 2
 web Stepper 2
-MenuPicker 5
+MenuPicker 6
 gtk PageElement 2
 gtk IconElement 2

@@ -128,8 +128,8 @@ Picker
   iconSides
   icons
   isFontAutoScalingEnabled
+  optionNumbers
   options
-  optionsVersion
   selectedIndex
   shows
   textColor

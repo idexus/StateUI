@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Picker: ✅
 Picker.iconSides: ☑️ UIKit's segment draws words or a picture, never both. UIKit's tab bar places a tab's picture itself: over its words, and before them where the bar is wide.
 Picker.kind: ☑️ UIKit has no radio buttons: `.radio` is a column of its buttons, each marked by a filled or an empty circle.
