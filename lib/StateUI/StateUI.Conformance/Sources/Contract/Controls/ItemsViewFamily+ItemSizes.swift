@@ -7,7 +7,7 @@
 /// An item whose own size turns where it stands: the list makes room for it as it is now.
 extension ItemsViewFamily {
     @MainActor static var itemSizes: [ConformanceCase] {
-        [listFollowsItsItems, gridRowsFollowTheirItems]
+        [listFollowsItsItems, listFollowsItsHeader, gridRowsFollowTheirItems, gridKeepsItsRowsAsItsFirstItemHides]
     }
 
     /// A list's items stand one after another by the size each says of itself, as that turns: said by the body, tied to
@@ -59,6 +59,44 @@ extension ItemsViewFamily {
         }
     }
 
+    /// A list's items stand under what heads them as tall as it is now - the list's header or its section's - whether
+    /// its own size turned or a part's inside it.
+    @MainActor private static var listFollowsItsHeader: ConformanceCase {
+        ConformanceCase("aListMakesRoomForItsHeaderAsItsSizeTurns", proves: [
+            VerdictSubject(ItemsViewContract.itemsLayout),
+        ]) { s in
+            for (of, inside) in [("the list's", false), ("the list's", true), ("a section's", false), ("a section's", true)] {
+                let tall = State(wrappedValue: 40.0)
+                s.start(reducesMotion: true) {
+                    let head = Head(height: tall.wrappedValue, inside: inside)
+                    return VStack {
+                        if of == "the list's" {
+                            ItemsView(0..<4) { Text("Item \($0)").height(40) }
+                                .header { head }
+                                .id("list").width(300).height(400)
+                        } else {
+                            ItemsView(sections: [
+                                ItemsSection(0..<4) { Text("Item \($0)").height(40) }.header { head },
+                            ])
+                            .id("list").width(300).height(400)
+                        }
+                    }
+                }
+                /// How far below the list's top its first item stands.
+                let under = { () -> Double? in
+                    guard let list = try? s.place(of: s.element("list")), let first = try? s.place(of: item(0, in: s))
+                    else { return nil }
+                    return first.y - list.y
+                }
+                for (said, height) in [("as made", 40.0), ("grown", 90), ("shrunk", 30)] {
+                    tall.wrappedValue = height
+                    s.settle { under().map { abs($0 - height) <= 1 } ?? false }
+                    s.expect(under(), height, within: 1, "\(of), \(inside ? "a part" : "itself") \(said): where the first item stands")
+                }
+            }
+        }
+    }
+
     /// A grid's rows stand as far apart as its items are tall, wherever it is scrolled as they grow and shrink.
     @MainActor private static var gridRowsFollowTheirItems: ConformanceCase {
         ConformanceCase("aGridsRowsFollowTheirItemsWhereverItIsScrolled", proves: [
@@ -92,5 +130,44 @@ extension ItemsViewFamily {
                 s.expect(apart(), height, within: 1, "\(said): how far one row stands from the next")
             }
         }
+    }
+
+    /// A grid stands its rows by the items that take room: its first item hidden, the others stand as tall as they are.
+    @MainActor private static var gridKeepsItsRowsAsItsFirstItemHides: ConformanceCase {
+        ConformanceCase("aGridKeepsItsRowsAsItsFirstItemHides", proves: [
+            VerdictSubject(ItemsViewContract.itemsLayout),
+        ]) { s in
+            let hidden = State(wrappedValue: false)
+            s.start(reducesMotion: true) {
+                let isHidden = hidden.wrappedValue
+                return VStack {
+                    ItemsView(0..<30) { each in
+                        // The others grow as the first goes, which says the grid was laid out since.
+                        Text("Item \(each)").height(isHidden ? 60 : 44).isVisible(each != 0 || !isHidden)
+                    }
+                    .layout(.grid(minimumItemWidth: 90, spacing: 0)).id("list").width(300).height(220)
+                }
+            }
+            /// How far the fifth item stands from the eighth, under it in three columns.
+            let apart = { () -> Double? in
+                guard let one = try? s.place(of: item(4, in: s)), let under = try? s.place(of: item(7, in: s)) else { return nil }
+                return under.y - one.y
+            }
+            for (said, turned, height) in [("as made", false, 44.0), ("hidden", true, 60), ("shown again", false, 44)] {
+                hidden.wrappedValue = turned
+                s.settle { apart() == height }
+                s.expect(apart(), height, within: 1, "its first item \(said): how far one row stands from the next")
+            }
+        }
+    }
+}
+
+/// What heads a list or a section: words of a height, or a stack holding them.
+private struct Head: View {
+    let height: Double
+    let inside: Bool
+
+    var body: some View {
+        if inside { VStack { Text("Head").height(height) } } else { Text("Head").height(height) }
     }
 }

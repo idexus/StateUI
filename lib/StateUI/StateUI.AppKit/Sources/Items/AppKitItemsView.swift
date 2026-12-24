@@ -275,22 +275,45 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
     /// a cell its size changed as it merely places it, and a whole invalidation makes it ask for every cell again.
     /// Design: docs/design/platforms/appkit/items.md#a-cell
     private func resized(_ holder: AppKitItemHolder) {
-        guard let identity = holder.identity, let indexPath = source.indexPath(for: identity),
-              let cell = collection.item(at: indexPath), holder.asksAnotherSize(than: cell.view.frame.size)
+        guard let identity = holder.identity, let place = place(of: identity),
+              holder.asksAnotherSize(than: place.view.frame.size)
         else { return }
         resizing.insert(identity)
         needsLayout = true
     }
 
-    /// Asks the layout again for the cells whose entries changed size.
+    /// Where the entry of `identity` stands now, and in what view: an item in its cell, or a header or a footer in its
+    /// view of `kind`. Nil for one no view on screen holds.
+    private func place(of identity: String) -> (view: NSView, path: IndexPath, kind: String?)? {
+        if let path = source.indexPath(for: identity) { return collection.item(at: path).map { ($0.view, path, nil) } }
+        for kind in AppKitItemsLayout.kinds {
+            for path in collection.indexPathsForVisibleSupplementaryElements(ofKind: kind)
+            where supplement(kind, at: path) == identity {
+                return (collection.supplementaryView(forElementKind: kind, at: path) as? NSView).map { ($0, path, kind) }
+            }
+        }
+        return nil
+    }
+
+    /// Asks the layout again for the views whose entries changed size: an item is measured as it is said to be stale, a
+    /// header or a footer only as the layout is handed the size it asks for.
+    /// Design: docs/design/platforms/appkit/items.md#a-cell
     private func measureResized() {
-        guard !resizing.isEmpty else { return }
-        let paths = Set(resizing.compactMap { source.indexPath(for: $0) })
+        guard !resizing.isEmpty, let layout = collection.collectionViewLayout else { return }
+        let places = resizing.sorted().compactMap { place(of: $0) }
         resizing = []
-        guard !paths.isEmpty else { return }
-        let context = NSCollectionViewLayoutInvalidationContext()
-        context.invalidateItems(at: paths)
-        collection.collectionViewLayout?.invalidateLayout(with: context)
+        let items = Set(places.filter { $0.kind == nil }.map(\.path))
+        if !items.isEmpty {
+            let context = NSCollectionViewLayoutInvalidationContext()
+            context.invalidateItems(at: items)
+            layout.invalidateLayout(with: context)
+        }
+        for place in places {
+            guard let kind = place.kind, let holder = (place.view as? AppKitItemSupplement)?.holder,
+                  let stands = layout.layoutAttributesForSupplementaryView(ofKind: kind, at: place.path) else { continue }
+            layout.invalidateLayout(with: layout.invalidationContext(
+                forPreferredLayoutAttributes: holder.fitting(stands), withOriginalAttributes: stands))
+        }
     }
 
     // MARK: - The cells
@@ -318,10 +341,8 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
     /// Holds the entry of `identity` in a cell, as the host layer keeps one cell an entry.
     private func hold(_ identity: String, in holder: AppKitItemHolder, of view: NSView) {
         holder.across = layoutShape.isAcross
-        if let cellView = view as? AppKitItemCellView {
-            cellView.holder = holder
-            cellView.resized = { [weak self] in self?.resized(holder) }
-        }
+        (view as? AppKitItemCellView)?.holder = holder
+        (view as? AppKitItemStandingView)?.resized = { [weak self, weak holder] in holder.map { self?.resized($0) } }
         holders.hold(identity, in: holder)
     }
 

@@ -511,5 +511,41 @@ final class AppKitItemsViewTests: XCTestCase {
         many.runtime.pump.turn()
         XCTAssertEqual(Opened.items, [], "a list selecting many opens nothing")
     }
+
+    /// A HIDDEN ITEM'S CELL ASKS FOR NO OTHER SIZE THAN IT STANDS AT: no cell stands at none, so its entry's nought is the
+    /// least a cell takes. One that asked would have the list measure it in every pass, and never rest.
+    func testAHiddenItemsCellStandsAtTheSizeItAsksFor() throws {
+        for across in [false, true] {
+            let shown = State(wrappedValue: true)
+            let host = autoreleasepool {
+                AppKitRuntime.running(reducesMotion: true) {
+                    ItemsView(0..<3) { each in
+                        Text("Row \(each)").width(40).height(40).isVisible(each != 1 || shown.wrappedValue)
+                    }
+                    .layout(across ? .row() : .list()).width(300).height(400)
+                }
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
+            func cell() -> AppKitItemCell? { items.collection.item(at: IndexPath(item: 1, section: 0)) as? AppKitItemCell }
+            func extent() -> CGFloat? { cell().map { across ? $0.view.frame.width : $0.view.frame.height } }
+            func settle(until done: () -> Bool) {
+                for _ in 0..<100 {
+                    guard !done() else { break }
+                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+                    host.runtime.pump.turn()
+                    host.windowsForTesting.first?.window?.layoutIfNeeded()
+                }
+            }
+            settle { extent() == 40 }
+            XCTAssertEqual(extent(), 40, "as made, across \(across)")
+
+            shown.wrappedValue = false
+            settle { (extent() ?? 40) < 2 }
+            let hidden = try XCTUnwrap(cell())
+            XCTAssertLessThan(extent() ?? 40, 2, "folded, across \(across)")
+            XCTAssertFalse(hidden.holder.asksAnotherSize(than: hidden.view.frame.size), "at the size it asks for, across \(across)")
+        }
+    }
 }
 #endif

@@ -69,6 +69,15 @@ places it, so the list measures the entry again only where it asks for
 another size than its cell stands at, and invalidates that item alone: a
 whole invalidation makes AppKit ask for every item again, and the measure
 that follows loops until AppKit gives up on the window's constraint passes.
+A cell stands a point long at least, so a hidden item's asks for a point:
+asking for nought it would ask for another size than it stands at in every
+pass, and the list would never rest.
+
+The trap: a header or a footer said to be stale is placed again and not
+measured - a compositional layout asks its view for a size once. The list
+hands the layout the size the view asks for now, by the road AppKit takes
+itself as it first measures one
+(`invalidationContext(forPreferredLayoutAttributes:withOriginalAttributes:)`).
 
 ## A row to accessibility
 

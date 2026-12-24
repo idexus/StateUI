@@ -48,8 +48,13 @@ final class AppKitItemHolder: ItemHolder {
     /// Whether the entry asks for another size than the cell stands at `size` - the side its layout measures.
     func asksAnotherSize(than size: NSSize) -> Bool {
         guard shown != nil, itemView.item != nil else { return false }
-        if across { return abs(itemView.fittingContentSize(width: nil).width - size.width) > 0.5 }
-        return abs(itemView.fittingContentSize(width: size.width).height - size.height) > 0.5
+        return abs(extent(in: size) - (across ? size.width : size.height)) > 0.5
+    }
+
+    /// How far the entry reaches along the list in a cell of `size`: a point at least, as no cell stands at none - a
+    /// hidden item's neither.
+    private func extent(in size: NSSize) -> CGFloat {
+        max(1, across ? itemView.fittingContentSize(width: nil).width : itemView.fittingContentSize(width: size.width).height)
     }
 
     /// The size the entry asks for in `attributes`: its height at the cell's width, or its width at the cell's
@@ -59,20 +64,37 @@ final class AppKitItemHolder: ItemHolder {
         guard shown != nil, itemView.item != nil, let fitted = attributes.copy() as? NSCollectionViewLayoutAttributes
         else { return attributes }
         if across {
-            fitted.size.width = max(1, itemView.fittingContentSize(width: nil).width)
+            fitted.size.width = extent(in: attributes.size)
         } else {
-            fitted.size.height = max(1, itemView.fittingContentSize(width: attributes.size.width).height)
+            fitted.size.height = extent(in: attributes.size)
         }
         return fitted
     }
 }
 
-/// The view of a cell: an entry changing size inside it tells the list - never while the cell takes an entry, which
+/// A view an entry stands in: one changing size inside it tells the list - never while the view takes an entry, which
 /// the layout measures anyway.
 @MainActor
-final class AppKitItemCellView: NSView {
+class AppKitItemStandingView: NSView {
     var resized: (() -> Void)?
+
+    /// What holds the entry standing here; nil before the first.
+    var held: AppKitItemHolder? { nil }
+
+    override var isFlipped: Bool { true }
+
+    override func invalidateIntrinsicContentSize() {
+        super.invalidateIntrinsicContentSize()
+        if held?.taking != true { resized?() }
+    }
+}
+
+/// The view of an item's cell.
+@MainActor
+final class AppKitItemCellView: AppKitItemStandingView {
     weak var holder: AppKitItemHolder?
+
+    override var held: AppKitItemHolder? { holder }
 
     /// Whether the cell's item is selected.
     var selected = false {
@@ -83,13 +105,6 @@ final class AppKitItemCellView: NSView {
     /// (`SelectionHighlight`) where its item is selected; nothing at rest.
     var fill: NSColor? {
         selected ? NSColor.controlAccentColor.withAlphaComponent(SelectionHighlight.opacity) : nil
-    }
-
-    override var isFlipped: Bool { true }
-
-    override func invalidateIntrinsicContentSize() {
-        super.invalidateIntrinsicContentSize()
-        if holder?.taking != true { resized?() }
     }
 
     /// The whole of the view under a transform, which AppKit leaves out of what it takes for visible.
@@ -124,10 +139,10 @@ final class AppKitItemCell: NSCollectionViewItem {
 
 /// A header or a footer of an ItemsView or of one of its sections.
 @MainActor
-final class AppKitItemSupplement: NSView, NSCollectionViewElement {
+final class AppKitItemSupplement: AppKitItemStandingView, NSCollectionViewElement {
     private(set) lazy var holder = AppKitItemHolder(in: self)
 
-    override var isFlipped: Bool { true }
+    override var held: AppKitItemHolder? { holder }
 
     func preferredLayoutAttributesFitting(
         _ attributes: NSCollectionViewLayoutAttributes
