@@ -179,6 +179,17 @@ final class AppsTests: XCTestCase {
         }
     }
 
+    /// Every application begins as HelloWorld's copy, so its Android head may do what the library offers every application: a
+    /// request to a server and a web view fail without the network's permission.
+    func testANewApplicationReachesTheNetworkOnAndroid() throws {
+        let manifest = try String(
+            contentsOf: SourceTree.repository.appendingPathComponent("apps/HelloWorld/Platforms/Android/AndroidManifest.xml"),
+            encoding: .utf8)
+        for permission in ["INTERNET", "ACCESS_NETWORK_STATE"] {
+            XCTAssertTrue(manifest.contains("android.permission.\(permission)\""), "the template asks for no \(permission)")
+        }
+    }
+
     // MARK: - Helpers
 
     /// Every path a manifest names, and whether it names a package - a
