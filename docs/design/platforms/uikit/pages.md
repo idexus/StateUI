@@ -114,9 +114,12 @@ so a bar always says what its page says now.
 
 UIKit's back button pops the stack its bar belongs to. On a stack at its root
 in tabs another stack pushed, whose own bar is hidden, the bar's back button is
-the outer stack's (`stackItsBarPops`): the navigation item's `backAction`, of
-which UIKit makes its own back button on a first page too, drawing the arrow
-itself.
+the outer stack's (`stackItsBarPops`), in the words the page under the tabs
+gives it: the navigation item's `backAction`, of which UIKit makes its own back
+button on a first page too, drawing the arrow itself. A bar in sight takes the
+action's button only as its item shows its back button again, so the item hides
+it as the action is written. A tab the More list shows keeps to the list's own
+way back, on the list's bar over the stack's.
 
 A title stands where the page says (`TitlePosition`): in the bar's middle,
 UIKit's navigator layout, or at its start, UIKit's browser layout

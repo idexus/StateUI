@@ -190,8 +190,10 @@ extension UIKitElement {
     private func showBars() {
         guard let controller = standingController, composesItsBars else { return }
         var chrome = chrome
-        if let stack = element.placingParent, let popped = stack.stackItsBarPops, popped !== stack {
-            chrome.popsAround = { [weak stack] in stack?.uiKit.popAround() }
+        // On the More list the list's own bar, over the stack's, has the way back: to the list.
+        if let stack = element.placingParent, let popped = stack.stackItsBarPops, popped !== stack,
+           (stack.uiKit.controller as? UIKitNavigationController)?.standsOnTheMoreList != true {
+            chrome.popsAround = (popped.backWords, { [weak self] in self?.element.placingParent?.uiKit.popAround() })
         }
         chrome.show(
             on: controller.navigationItem, in: controller.navigationController?.navigationBar,

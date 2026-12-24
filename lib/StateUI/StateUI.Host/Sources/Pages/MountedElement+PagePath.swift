@@ -167,6 +167,12 @@ extension MountedElement {
         return (outermost ?? self).visibleBackStack
     }
 
+    /// What this stack's way back says: the words the page under its top gives it (`.backButtonTitle`), else the
+    /// platform's own.
+    public var backWords: String {
+        arrangedChildren.dropLast().last?.value(.backButtonTitle)?.string ?? tree?.core.chromeWords.back ?? ""
+    }
+
     /// The innermost stack on the visible path with a page to pop, where what it shows keeps its way back and, `underABar`, its
     /// bar: the page pushed in the tab shown goes before the tabs themselves, which another stack pushed.
     /// Design: docs/design/host/pages.md#the-way-back

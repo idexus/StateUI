@@ -32,6 +32,11 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
     /// Design: docs/design/platforms/uikit/pages.md#tabs
     var isLent: Bool { viewControllers.isEmpty && !pages.isEmpty }
 
+    /// Whether the More list of the tabs it stands in shows it, on the list's own stack.
+    var standsOnTheMoreList: Bool {
+        navigationController.map { $0 === tabBarController?.moreNavigationController } ?? false
+    }
+
     /// Whether each page shows the bar, as it says.
     var showsBar: (UIViewController) -> Bool = { _ in true }
 

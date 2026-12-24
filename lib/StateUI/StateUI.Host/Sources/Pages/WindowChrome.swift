@@ -70,10 +70,7 @@
         title = Self.title(of: arrangement?.titledPage, in: window)
         showsTitle = arrangement?.titledPage?.value(.showsTitle)?.bool != false
         titlePosition = arrangement?.titledPage?.titlePosition ?? .automatic
-        back = arrangement?.visibleBackStack.map { stack in
-            (stack, stack.arrangedChildren.dropLast().last?.value(.backButtonTitle)?.string
-                ?? window.tree?.core.chromeWords.back ?? "")
-        }
+        back = arrangement?.visibleBackStack.map { ($0, $0.backWords) }
         if let page { actions = page.chromeActions }
         if let sidebar = arrangement?.sidebarPage { sidebarActions = sidebar.chromeActions }
         search = actions.search ?? sidebarActions.search
