@@ -826,6 +826,74 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(ends, 1)
     }
 
+    /// An item that takes no room is never seen: the end is told as the user sees the last that takes some.
+    func testTheEndIsToldThoughTheLastItemIsHidden() throws {
+        var ends = 0
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([7, 8]) { Text("\($0)").isVisible($0 != 8) }.onEndReached { ends += 1 }
+        })
+        let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cells = items.identities.map { identity in
+            let cell = Cell()
+            items.hold(identity, in: cell)
+            return cell
+        }
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 100, 0, 0, 0, 0]
+        let row = try XCTUnwrap(cells[0].shown?.placed?.native as? NoView)
+        row.frame = [0, 0, 100, 80, 0, 180, 0, 180]
+        items.showing(items.identities)
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertEqual(ends, 0, "the last with room out of view")
+        row.frame = [0, 0, 100, 80, 0, 0, 0, 0]
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertEqual(ends, 1, "nothing more to come to")
+    }
+
+    /// A toolkit laying out names fewer items for a moment: that is no scrolling away, and the end is told no second time.
+    func testAGuessAwayFromTheEndTellsItNoSecondTime() throws {
+        var ends = 0
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([7, 8]) { Text("\($0)") }.onEndReached { ends += 1 }
+        })
+        let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let (first, last) = (try XCTUnwrap(items.identities.first), try XCTUnwrap(items.identities.last))
+        let cell = Cell()
+        items.hold(last, in: cell)
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 100, 0, 0, 0, 0]
+        let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+        func layOut(_ y: Double) {
+            row.frame = [0, 0, 100, 80, 0, y, 0, y]
+            _ = runtime.frames.reportLaidOut()
+        }
+
+        items.showing([last])
+        layOut(20)
+        XCTAssertEqual(ends, 1, "seen")
+
+        items.showing([first])
+        items.showing([last])
+        layOut(20)
+        XCTAssertEqual(ends, 1, "the user never left it")
+
+        items.showing([first])
+        layOut(200)
+        items.showing([last])
+        layOut(20)
+        XCTAssertEqual(ends, 2, "gone and come back")
+    }
+
     /// A cell its toolkit keeps aside stands nowhere, whatever place its view last had: its item is not in view.
     func testAnItemWhoseCellIsKeptAsideIsNotVisible() throws {
         var reports: [[Int]] = []

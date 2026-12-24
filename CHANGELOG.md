@@ -2136,7 +2136,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   line after `scroll(to:alignment:)` was let fall at times, and the item kept its height until it changed again.
 - **`.onEndReached` waits until the user sees the end.** On a Mac, an iPhone, an iPad and the Web a list of tall items said its
   end was reached as it appeared, before its items were measured, and a page loading more loaded its second at once; so did a
-  list near its end as a sidebar moved beside it, or a grid turned into a list.
+  list near its end as a sidebar moved beside it, or a grid turned into a list. A list whose last items are hidden ends by the
+  last that shows, on every platform: on Android, Linux and Windows it never said so.
 - **On Linux `.onVisibleItemsChanged` leaves out the items scrolled away.** Rows GTK keeps aside went on counting.
 - **On an iPhone and an iPad a list just scrolled to its end stays there as a bar or the keyboard rises.** Its last rows
   went under the bar where it rose in the moment after the scroll.

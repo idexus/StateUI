@@ -200,7 +200,6 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
-    /// `count` rows of 80, a footer after them where `footed`.
     /// Scrolls `list` down to its end, which moves away as the items on the way are measured, and never past it.
     private static func scrollToTheEnd(of list: UICollectionView) {
         for _ in 0..<500 {
@@ -211,6 +210,7 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
+    /// `count` rows of 80, a footer after them where `footed`.
     private static func rows(_ count: Int, footed: Bool) -> ItemsView<Int> {
         let rows = ItemsView(Array(0..<count)) { Text("Row \($0)").height(80) }
         return footed ? rows.footer { Text("Loading more") } : rows
@@ -260,6 +260,31 @@ final class UIKitItemsViewTests: XCTestCase {
             for _ in 0..<3 { host.frame() }
             list.layoutIfNeeded()
             XCTAssertEqual(top(), before, "footed \(footed), \(rows) rows")
+        }
+    }
+
+    /// The end told once is told no second time as the list's sides turn there.
+    func testTheEndIsToldOnceThoughTheSidesTurnThere() throws {
+        let reached = State(wrappedValue: 0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Self.rows(60, footed: false).onEndReached { reached.wrappedValue += 1 }
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        items.applyClearance(Clearance(top: 0, left: 0, bottom: 0, right: 0))
+        Self.scrollToTheEnd(of: items.collection)
+        host.settle { host.frame(); return reached.wrappedValue > 0 }
+        XCTAssertEqual(reached.wrappedValue, 1, "its end")
+
+        for left in [90.0, 0] {
+            items.applyClearance(Clearance(top: 0, left: left, bottom: 0, right: 0))
+            for _ in 0..<10 {
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+                host.runtime.pump.turn()
+                host.layOut()
+                host.frame()
+            }
+            XCTAssertEqual(reached.wrappedValue, 1, "still there, beside \(left)")
         }
     }
 

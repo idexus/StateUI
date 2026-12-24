@@ -141,7 +141,10 @@ frame later where there was nothing to lay out (`FrameFollowers.asksForItsEnd`):
 the end is told where an item near it stands in the uncovered viewport and every
 cell of the list has its entry, laid out at its own size (`findEnd`). Until then
 the question stands, asked again with each layout and as a cell takes its entry,
-and no frame is spent on it meanwhile. A toolkit that keeps a cell aside with
+and no frame is spent on it meanwhile. An end told is left the same way: a
+toolkit laying out names fewer items for a moment, and that is no scrolling
+away. A hidden item stands nowhere, so the user sees it with the item before
+it: a list whose last ones are filtered out ends by the last that shows. A toolkit that keeps a cell aside with
 its view at the place it last had says so (`ItemHolder.standsInItsList`).
 
 ## The view moving

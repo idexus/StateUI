@@ -86,6 +86,8 @@
 
     private var positions: [String: Int] = [:]
     private var itemPositions: [String: Int] = [:]
+    /// The items' identities in order, no header or footer among them.
+    private var itemsInOrder: [String] = []
     private var held: Set<String> = []
     private var endWatch = EndReachedWatch()
 
@@ -143,7 +145,8 @@
     private func origin(of id: String, in frame: [Double]) -> Point? {
         let edges = viewportInsets
         guard frame[2] > edges.left + edges.right, frame[3] > edges.top + edges.bottom,
-              let holder = holders[id], holder.standsInItsList, let view = holder.shown?.placed, let box = view.native.frameNumbers(),
+              let holder = holders[id], holder.standsInItsList, let view = holder.shown?.placed, view.standsShown,
+              let box = view.native.frameNumbers(),
               box.count >= 6, box[2] > 0, box[3] > 0 else { return nil }
         let x = box[4] - frame[4], y = box[5] - frame[5]
         guard x < frame[2] - edges.right, x + box[2] > edges.left,
@@ -267,9 +270,8 @@
         if endTold == nil { endTold = identities.last }
         positions = Dictionary(identities.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
         itemPositions = [:]
-        for (position, identity) in now.sections.flatMap(\.items).enumerated() {
-            itemPositions[identity] = position
-        }
+        itemsInOrder = now.sections.flatMap(\.items)
+        for (position, identity) in itemsInOrder.enumerated() { itemPositions[identity] = position }
         if Set(itemPositions.keys) != items { endWatch.itemsCameOrWent() }
         held = held.filter { positions[$0] != nil }
         built = built.filter { positions[$0] != nil }
@@ -552,36 +554,49 @@
         guard let element, let runtime else { return }
         runtime.frames.laidOut()
         guard element.handler(.endReached) != nil else { return }
-        let last = inView.compactMap { itemPositions[$0] }.max() ?? -1
-        // With no toolkit to lay it out, a list stands as it is told; away from the end it may be told again.
-        guard last >= max(nearEnd, 0), runtime.toolkit != nil else { return tellEnd(last: last) }
+        let last = seen(with: inView.compactMap { itemPositions[$0] }.max() ?? -1)
+        // With no toolkit to lay it out, a list stands as it is told. An end told is left only once the layout says so: the
+        // toolkit's word is as much a guess away from it.
+        guard runtime.toolkit != nil, last >= max(nearEnd, 0) || last >= 0 && endWatch.isTold
+        else { return tellEnd(last: last) }
         endAsked = true
         runtime.frames.asksForItsEnd(self)
     }
 
-    /// Whether the toolkit held an item near the end in view, and the list has not said since whether the user sees it: a
-    /// toolkit laying out may name fewer for a moment, so its word alone takes nothing back.
+    /// Whether the user came to the end, or left it, by the toolkit's word, and the list has not said since: a toolkit laying
+    /// out may name fewer items for a moment, so its word alone takes nothing back.
     private var endAsked = false
 
     /// The position the end is reached from: the last item's, less how many may follow the one in view.
     private var nearEnd: Int { itemPositions.count - 1 - max(element?.whole(.endReachedWithin) ?? 0, 0) }
 
-    /// The list is laid out: the end is told where an item near it stands in view, every item in view built and measured.
-    /// Answers whether the question stands: it is asked again with the next layout, or as a cell takes its entry.
+    /// The list is laid out: the end is told where an item near it stands in view, every held item built and measured, and may
+    /// be told again where none does. A hidden item takes no room: the user sees it with the one before it. Answers whether
+    /// the question stands: it is asked again with the next layout, or as a cell takes its entry.
     func findEnd() -> Bool {
         guard endAsked, element?.lifecycle == .active else { return false }
         guard let frame = element?.native.frameNumbers(), frame.count >= 6 else { return true }
-        var (seen, near) = (-1, false)
+        let nearEnd = nearEnd
+        var (last, near) = (-1, false)
         for id in held {
             guard let position = itemPositions[id], let holder = holders[id], holder.standsInItsList else { continue }
-            if holder.shown == nil || holder.needsItemLayout { return true }
-            guard position >= nearEnd else { continue }
-            near = true
-            if origin(of: id, in: frame) != nil { seen = max(seen, position) }
+            guard holder.shown != nil, !holder.needsItemLayout else { return true }
+            near = near || position >= nearEnd
+            if position > last, origin(of: id, in: frame) != nil { last = position }
         }
-        endAsked = near && seen < 0
-        if seen >= 0 { tellEnd(last: seen) }
+        last = seen(with: last)
+        let isThere = last >= max(nearEnd, 0)
+        endAsked = near && !isThere
+        tellEnd(last: isThere ? last : nearEnd - 1)
         return endAsked
+    }
+
+    /// The last item the user sees with the one at `position` in view: the hidden ones after it take no room, and a toolkit
+    /// may not name them.
+    private func seen(with position: Int) -> Int {
+        var last = position
+        while last + 1 < itemsInOrder.count, holders[itemsInOrder[last + 1]]?.shown?.placed?.standsShown == false { last += 1 }
+        return last
     }
 
     /// Tells the end once for `last`, the position of the last item in view.

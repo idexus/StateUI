@@ -10,7 +10,7 @@ extension ItemsViewFamily {
         [
             listFollowsItsItems, listFollowsItsHeader, headerTurnedOutOfSight, headAndFootTurnWithTheItems,
             gridRowsFollowTheirItems, gridKeepsItsRowsAsItsFirstItemHides, noEndIsHeardBeforeItsItemsAreMeasured,
-            noEndIsHeardAsAGridTurnsIntoAList,
+            noEndIsHeardAsAGridTurnsIntoAList, endIsHeardWithTheLastItemsHidden,
         ]
     }
 
@@ -299,6 +299,38 @@ extension ItemsViewFamily {
             s.expect((1...2).contains(seen.wrappedValue.count), true, "a list now: \(seen.wrappedValue)")
             for _ in 0..<5 { s.turn() }
             s.expect(reached.wrappedValue, 0, "a list now, its last items out of sight")
+        }
+    }
+
+    /// A list whose last items are hidden ends by the last the user can see: its end is heard there, once.
+    @MainActor private static var endIsHeardWithTheLastItemsHidden: ConformanceCase {
+        ConformanceCase("theEndIsHeardWithTheLastItemsHidden", proves: [
+            VerdictSubject(ItemsViewContract.endReached),
+        ]) { s in
+            for layout in [ItemsLayout.list(), .grid(minimumItemWidth: 140)] {
+                let reached = State(wrappedValue: 0), seen = State<[Int]>(wrappedValue: [])
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ItemsView(0..<30) { Text("Item \($0)").height(60).isVisible($0 < 28) }
+                            .layout(layout)
+                            .onEndReached { reached.wrappedValue += 1 }
+                            .onVisibleItemsChanged { seen.wrappedValue = $0 }
+                            .id("list").width(300).height(400)
+                    }
+                }
+                s.settle { seen.wrappedValue.first == 0 }
+                for _ in 0..<5 { s.turn() }
+                s.expect(reached.wrappedValue, 0, "\(layout): far from its end")
+                // To the end the list has now, which moves as the items on the way are measured, until the last shown is there.
+                for _ in 0..<12 {
+                    try s.perform(.scroll(to: Point(x: 0, y: 100_000)), on: s.element("list"))
+                    for _ in 0..<5 { s.turn() }
+                    guard reached.wrappedValue == 0 else { break }
+                }
+                s.settle { reached.wrappedValue > 0 && seen.wrappedValue.contains(27) }
+                for _ in 0..<5 { s.turn() }
+                s.expect(reached.wrappedValue, 1, "\(layout): the last shown in view, \(seen.wrappedValue)")
+            }
         }
     }
 }
