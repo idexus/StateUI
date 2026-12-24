@@ -1534,15 +1534,27 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - **VoiceOver meets a button as a button on iPhone and iPad.** A `Button`, a `Link`, a checkbox, a `Picker`, a `Slider` and a
   `TextEditor` with no `.accessibilityLabel` of their own were read as bare words or not at all, and a `Stepper` or a row of
-  choices given a label lost its parts.
+  choices given a label lost its parts. A button with a menu beside its action keeps its `.accessibilityIdentifier`.
+- **A test window places a grid's cell standing behind a branch in its own column,** as the application does.
 - **A long list on iPhone and iPad tells its end and keeps its place** as iOS prepares rows ahead of the ones in sight: the end was
   sometimes never told, and an item scrolled to stood a few points off.
 - **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
   tabs away whole. Android's Back does so from a page hiding its bar in a sheet, too, instead of closing the sheet.
+- **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page has a
+  Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On Linux a
+  tab's page saying `.showsBackButton(false)` keeps the user from leaving, where the button and the gesture let them.
+- **A closed popover takes no shortcut.** A button in one stating `.keyboardShortcut` ran while nothing of it was in sight.
+- **A shortcut on Linux works as soon as its control is shown,** where a toggle or a menu's entry shown later waited for a
+  change of the page's title or bar.
 - **A tab that comes later no longer opens by itself** in a `TabView` with no `.selection(_:)` whose selected tab went.
 - **Return on the Web presses the button holding the focus,** not the page's main action; an open menu and a question keep
   their keys, Escape among them.
-- **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works.
+- **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works. Escape
+  closes a context menu there without closing the sheet, and a menu opened in a popover leaves the popover open.
+- **An arrow on a strip of tabs on the Web changes the tab alone,** not a page's command stating the same arrow too, and a
+  shortcut held with Shift runs while a menu is open.
+- **A menu of a Mac's toolbar open while the bar changes runs what it shows,** where an item could run the one that came
+  into its place.
 - **A toolbar in content with a context menu runs its own actions on Android** after the menu was open.
 - **An iPad's application survives its scene coming back with a popover open,** and the question it asked is answered.
 - **A tab opened from the More list on a phone is heard** after the tabs were few and grew many again.
