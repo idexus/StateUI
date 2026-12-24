@@ -54,7 +54,10 @@ extension AndroidElement {
         }
         let layout = view as? AndroidLayoutView
         layout?.direction = element.layoutDirection
-        (view as? AndroidSidebarView)?.framesDetail = element.arrangedChildren.dropFirst().first?.type == .page
+        if let split = view as? AndroidSidebarView {
+            // A stack brings a bar of its own; a page and tabs stand under the column's.
+            split.framesDetail = element.arrangedChildren.dropFirst().first.map { $0.type == .page || $0.type == .tabView } ?? false
+        }
         if let split = view as? AndroidSplitView {
             split.split = element.splitPresentation
         }

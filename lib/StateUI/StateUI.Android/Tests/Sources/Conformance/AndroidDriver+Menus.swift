@@ -234,29 +234,29 @@ extension AndroidDriver {
         throw DriverCannot("find \(element.type.name) on a bar or in a menu")
     }
 
-    /// The bar of the stack showing the window's visible page; nil where no stack shows it.
+    /// The bar over the page the user sees in `window`, its top sheet's where one stands; nil where none does.
     private static func visibleBar(of window: MountedElement) -> AndroidBarView? {
-        var each = window.children.first { NodeType.pageTypes.contains($0.type) }?.visiblePage
-        while let element = each, element.type != .navigationStack { each = element.parent }
-        return ((each?.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar
+        let shown = (window.native as? AndroidElement)?.host?.runtime.tree.presentedSheets(in: window).last
+            ?? window.children.first { NodeType.pageTypes.contains($0.type) }
+        return shown?.visiblePage.flatMap(bar(over:))
     }
 
-    /// The bars of every stack under `root`, and of every page's foot.
+    /// The bars of every stack and column under `root`, and every page's own: at its top and at its foot.
     static func bars(in root: MountedElement) -> [AndroidBarView] {
         let view = (root.native as? AndroidElement)?.view
         let split = (view as? AndroidSidebarView).map { [$0.drawer.bar] + ($0.framesDetail ? [$0.detailColumn.bar] : []) }
-        let foot = (view as? AndroidPageView)?.toolbar.map { [$0] }
+        let page = (view as? AndroidPageView).map { [$0.actionBar, $0.toolbar].compactMap { $0 } }
         let standing = (view as? AndroidBarView).flatMap { $0.standsInContent ? [$0] : nil }
-        let own = (view as? AndroidNavigationStackView).map { [$0.bar] } ?? split ?? foot ?? standing ?? []
+        let own = (view as? AndroidNavigationStackView).map { [$0.bar] } ?? split ?? page ?? standing ?? []
         return own + (root.children + root.slots).flatMap(bars(in:))
     }
 
-    /// The bar over `page`: its stack's, else its sidebar view's column's - the sidebar's, or the detail's own; nil for
-    /// none.
+    /// The bar over `page`: its own, its stack's, else its sidebar view's column's - the sidebar's, or the detail's own; nil
+    /// for none, as over a sheet's page in no stack.
     static func bar(over page: MountedElement) -> AndroidBarView? {
         if let own = ((page.native as? AndroidElement)?.view as? AndroidPageView)?.actionBar { return own }
         var (child, each) = (page, page.parent)
-        while let found = each {
+        while let found = each, found.type != .sheet {
             let view = (found.native as? AndroidElement)?.view
             if let stack = view as? AndroidNavigationStackView { return stack.bar }
             if let split = view as? AndroidSidebarView {

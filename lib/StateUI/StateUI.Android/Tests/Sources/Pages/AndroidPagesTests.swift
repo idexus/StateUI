@@ -73,6 +73,10 @@ final class AndroidPagesTests: XCTestCase {
             ("testThePageUnderPagesTheProgramTakesDownShowsAgain", testThePageUnderPagesTheProgramTakesDownShowsAgain),
             ("testAnArrangementTheWindowShowsInsteadAppears", testAnArrangementTheWindowShowsInsteadAppears),
             ("testTheWindowsOverlayStandsOverItsPagesAndLetsATouchBesideItThrough", testTheWindowsOverlayStandsOverItsPagesAndLetsATouchBesideItThrough),
+            ("testTabsInTheDetailHaveTheColumnsBar", testTabsInTheDetailHaveTheColumnsBar),
+            ("testAnUnboundTabChangesTheBarOfTheStackAroundIt", testAnUnboundTabChangesTheBarOfTheStackAroundIt),
+            ("testTheStatusBarFollowsOnlyTheTabBarUnderIt", testTheStatusBarFollowsOnlyTheTabBarUnderIt),
+            ("testTheDriverCanPressTheActionItReadsOnALoneTab", testTheDriverCanPressTheActionItReadsOnALoneTab),
         ]
     }
 
@@ -1260,6 +1264,124 @@ final class AndroidPagesTests: XCTestCase {
 
             XCTAssertGreaterThanOrEqual(first, 48, "clear of the cutout")
             XCTAssertLessThanOrEqual(last, 1824, "clear of the navigation buttons")
+        }
+    }
+
+    /// Tabs in a sidebar view's detail stand under the detail column's bar: the shown tab's title and actions, and the way to
+    /// the sidebar.
+    func testTabsInTheDetailHaveTheColumnsBar() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                SidebarView {
+                    Text("Sections")
+                } detail: {
+                    TabView([0, 1]) { number in
+                        Text("Page \(number)")
+                            .pageTitle("Tab \(number)")
+                            .toolbar { Button("Edit \(number)") {} }
+                    }
+                }
+            }
+            defer { driver.close() }
+            let tabs = try XCTUnwrap(tree.root?.first(type: .tabView))
+            for index in [0, 1, 0] {
+                if index != 0 || tabs.selectedTab !== tabs.arrangedChildren[0] {
+                    try driver.perform(.choose(index), on: tabs)
+                }
+                driver.step()
+                let page = try XCTUnwrap(tabs.visiblePage)
+                let bar = try XCTUnwrap(AndroidDriver.bar(over: page),
+                                       "the detail's tab has no top bar")
+                XCTAssertEqual(bar.content.actions.map(\.text), ["Edit \(index)"])
+                XCTAssertEqual(bar.content.title, "Tab \(index)")
+            }
+        }
+    }
+
+    /// A tab the user selects with no state behind it changes the bar of the stack around the tabs, with no render to do it.
+    func testAnUnboundTabChangesTheBarOfTheStackAroundIt() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TabView([0, 1]) { number in
+                        Text("Page \(number)")
+                            .pageTitle("Tab \(number)")
+                            .toolbar { Button("Edit \(number)") {} }
+                    }
+                } destination: { _ in
+                    Text("Next")
+                }
+            }
+            defer { driver.close() }
+            let tabs = try XCTUnwrap(tree.root?.first(type: .tabView))
+            let stack = try XCTUnwrap(
+                driver.runtime?.views(AndroidNavigationStackView.self).first)
+            XCTAssertEqual(stack.bar.content.actions.map(\.text), ["Edit 0"])
+
+            try driver.perform(.choose(1), on: tabs)
+            driver.step()
+            XCTAssertTrue(tabs.selectedTab === tabs.arrangedChildren[1])
+            XCTAssertEqual(stack.bar.content.actions.map(\.text), ["Edit 1"],
+                           "the bar still acts on the tab left behind")
+        }
+    }
+
+    /// The status bar's words follow the bar under them: a tab's own bar where nothing stands above it, on a frame too.
+    func testTheStatusBarFollowsOnlyTheTabBarUnderIt() throws {
+        try onMainActor {
+            let inset = State(wrappedValue: true)
+            let color = State(wrappedValue: Color(red: 0, green: 0, blue: 128))
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                TabView([0]) { _ in
+                    Text("Notes").toolbar { Button("Add") {} }
+                }
+                .barBackground(color.projectedValue)
+                .safeAreaInset(edge: .top) {
+                    Rectangle().fill(.white).height(40).isVisible(inset.wrappedValue)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            driver.standUnderSystemBars(top: 24, bottom: 0)
+            driver.step()
+            XCTAssertEqual(host.statusWords, .platform,
+                           "the tab's bar stands below the inset")
+
+            inset.wrappedValue = false
+            driver.turn()
+            driver.step()
+            XCTAssertEqual(host.statusWords, .light)
+
+            color.wrappedValue = Color(red: 255, green: 230, blue: 0)
+            for _ in 0..<5 { driver.step() }
+            XCTAssertEqual(host.statusWords, .dark,
+                           "the status words kept the old bar's color")
+        }
+    }
+
+    /// The driver presses the action it reads on the bar of a page in no stack.
+    func testTheDriverCanPressTheActionItReadsOnALoneTab() throws {
+        try onMainActor {
+            let heard = Received<Int>()
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                TabView([0]) { _ in
+                    Text("Draft").toolbar {
+                        Button("Save") { heard.values.append(1) }.id("save")
+                    }
+                }
+            }
+            defer { driver.close() }
+            driver.step()
+            let page = try XCTUnwrap(tree.root?.first(type: .tabView)?.visiblePage)
+            XCTAssertTrue(try driver.bar(of: page, at: .top).contains("save"))
+            let save = try XCTUnwrap(tree.root?.first(id: .named("save")))
+            try driver.perform(.activate, on: save)
+            driver.turn()
+            XCTAssertEqual(heard.values, [1])
         }
     }
 }

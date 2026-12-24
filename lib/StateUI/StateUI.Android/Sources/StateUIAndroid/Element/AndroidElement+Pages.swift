@@ -273,25 +273,30 @@ extension AndroidElement {
         bar.onEndButton = { [weak self] in self?.changeSidebarVisibility(to: false) }
     }
 
-    /// Shows on a sidebar view's detail page its own bar, as a stack's top page's: its title or the view standing in for
-    /// it, its colors, the actions of the detail's part and its menus, and first the sidebar's
-    /// toggle while the sidebar does not stand beside it, where the sidebar view offers it.
+    /// Shows on a sidebar view's detail - a page, or the tab shown of tabs - its column's bar, as a stack's top page's: its title
+    /// or the view standing in for it, its colors, the actions of the detail's part and its menus, and first the sidebar's
+    /// toggle while the sidebar does not stand beside it, where the sidebar view offers it. A stack in the tab shown brings the bar
+    /// itself, and the column has none.
     /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
     private func refreshDetailBar() {
         guard let split = view as? AndroidSidebarView, split.framesDetail,
-              let page = arranged.dropFirst().first?.element
+              let detail = element.arrangedChildren.dropFirst().first
         else { return }
+        split.detailColumn.setShowsBar(detail.showsTheStacksBar)
+        guard detail.showsTheStacksBar, let page = detail.visiblePage else {
+            return Self.offer([], on: split.detailColumn.bar)
+        }
         let colors = page.barColors
 
         var content = AndroidBarView.Content()
-        let titled = page.value(.showsTitle)?.bool != false
-        content.title = titled ? page.value(PageElementContract.title.token)?.string ?? "" : nil
+        let named = detail.titledPage ?? page
+        let titled = named.value(.showsTitle)?.bool != false
+        content.title = titled ? named.value(PageElementContract.title.token)?.string ?? "" : nil
         content.background = colors.background
         content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
         let items = Self.fill(&content, with: page.chromeActions, menus: page.chromeMenus.menus)
         content.navigation = !sidebarStandsBeside && element.offersSidebarToggle ? .sidebar : .none
 
-        split.detailColumn.setShowsBar(page.value(.showsNavigationBar)?.bool != false)
         let bar = split.detailColumn.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
         bar.showSearch(page.chromeActions.search?.android.layoutItem?.view)
