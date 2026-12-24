@@ -35,11 +35,16 @@ namespace {
                 callbacks.itemsColumns(wide, minimum, spacing, &columns, &column);
             }
             rows = (count + columns - 1) / columns;
-            // The first item says how tall every row stands, so it is laid out in each pass, whichever rows show: measured
-            // with no bound, it has WinUI measure the grid again as it grows.
-            auto first = context.GetOrCreateElementAt(0);
-            first.Measure(Size(static_cast<float>(column), std::numeric_limits<float>::infinity()));
-            tall = first.DesiredSize().Height;
+            // The first item that takes room says how tall every row stands - a hidden one takes none - so it is laid out
+            // in each pass, whichever rows show: measured with no bound, it has WinUI measure the grid again as it grows.
+            for (first = 0; first < count; ++first) {
+                auto item = context.GetOrCreateElementAt(first);
+                item.Measure(Size(static_cast<float>(column), std::numeric_limits<float>::infinity()));
+                if (auto takes = item.DesiredSize().Height; takes > 0) {
+                    tall = takes;
+                    break;
+                }
+            }
             // The rows WinUI asks for, and those the scroller shows, which WinUI may not have heard of yet.
             std::set<int32_t> places;
             for (auto [from, to] : {shown(window), shown(viewed())}) {
@@ -48,7 +53,7 @@ namespace {
             // An item brought into view from out of it is laid out where it stands, for the scroller to move there.
             if (auto brought = context.RecommendedAnchorIndex(); brought >= 0 && brought < count) places.insert(brought);
             for (auto index : places) {
-                if (index > 0) context.GetOrCreateElementAt(index).Measure(Size(static_cast<float>(column), static_cast<float>(tall)));
+                if (index > first) context.GetOrCreateElementAt(index).Measure(Size(static_cast<float>(column), static_cast<float>(tall)));
             }
             held.assign(places.begin(), places.end());
             return Size(available.Width, static_cast<float>(rows * step() - spacing));
@@ -60,9 +65,11 @@ namespace {
                     static_cast<float>((index % columns) * (column + spacing)), static_cast<float>((index / columns) * step()),
                     static_cast<float>(column), static_cast<float>(tall)));
             };
-            // The first, laid out for its height, stands in its place though no row shown holds it.
-            if (context.ItemCount() > 0 && (held.empty() || held.front() != 0)) place(0);
             for (auto index : held) place(index);
+            // Those measured for a row's height stand in their places though no row shown holds them.
+            for (int32_t index = 0; index <= first && index < context.ItemCount(); ++index) {
+                if (!std::binary_search(held.begin(), held.end(), index)) place(index);
+            }
             return final;
         }
 
@@ -99,8 +106,11 @@ namespace {
         /// How many rows the items make.
         int32_t rows = 0;
 
-        /// How tall every item stands: the first, as the last pass measured it.
-        double tall = 0;
+        /// The first item that takes room, which says how tall every row stands; the count where none does.
+        int32_t first = 0;
+
+        /// How tall every item stands: as the last to say it was measured, and the room an item keeps before any (`ItemHolders.estimatedExtent`).
+        double tall = 44;
 
         /// The items laid out in the last measure, in their order.
         std::vector<int32_t> held;
