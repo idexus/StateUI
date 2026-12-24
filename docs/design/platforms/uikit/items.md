@@ -53,6 +53,11 @@ ends it is the collection's inset. The trap is the layout's own guess: a composi
 layout insets its sections by the safe area unless told otherwise
 (`contentInsetsReference`), so a row under the bars counted them twice.
 
+A layout made anew takes every row for the estimate until it measures it, so
+rows below the list's sight stand in it for a moment. What the user sees is
+told once the list stands in its new layout (`tellShown`), or a list two rows
+short of its end would say its end was reached.
+
 A layout made again guesses every size it had measured, so the offset the list
 stood at is another item's: a list scrolled to its thirtieth row stood at its
 forty-sixth as a phone lay down. So as its sides turn the list is told where it

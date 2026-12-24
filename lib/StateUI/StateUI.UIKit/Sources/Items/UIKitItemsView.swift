@@ -54,7 +54,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         super.layoutSubviews()
         let resized = collection.frame.size != bounds.size
         if collection.frame != bounds { collection.frame = bounds }
-        holders.showing(shownIdentities)
+        tellShown()
         guard resized else { return }
         // At its end it stays there, before its cells are laid out in the room: the last would end showing and come back.
         // The item the program scrolled to stands again.
@@ -99,13 +99,28 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         let glides = gliding || glideOwed
         keeping = true
         let turned = self.sides(of: layout) != sides
+        guesses = turned
         if turned { collection.setCollectionViewLayout(madeLayout(layout), animated: false) }
         let ends = layout.parts(of: clearance).ends
         if glides { kept.inset(ends, on: collection) } else { kept.keep(ends, on: collection) { $0() } }
         keeping = false
         if glides { (gliding, glideOwed) = (false, true) }
-        if turned, !glides, let place, takes(place) { return }
-        roomChanged()
+        let stands = turned && !glides && place.map(takes) == true
+        if !stands { roomChanged() }
+        guard guesses else { return }
+        guesses = false
+        tellShown()
+    }
+
+    /// Whether the layout, made anew, still takes rows for others than they are: what it shows meanwhile is no word of what
+    /// the user sees.
+    private var guesses = false
+
+    /// Tells the tree what the user sees - with `coming`, on its way into sight - and so the end, once it is reached.
+    /// Design: docs/design/platforms/uikit/items.md#the-layout
+    private func tellShown(and coming: String? = nil) {
+        guard !guesses else { return }
+        holders.showing(shownIdentities + (coming.map { [$0] } ?? []))
     }
 
     /// Where the list stands, by what it shows and by no number: at its start, at its end, or its first item in sight and how far
@@ -390,7 +405,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             holder.across = layout.isAcross
             holders.show(identity, in: holder)
         }
-        holders.showing(shownIdentities + [identity])
+        tellShown(and: identity)
     }
 
     func collectionView(
@@ -437,7 +452,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        holders.showing(shownIdentities)
+        tellShown()
         scrollEdgesChanged()
     }
 

@@ -100,6 +100,40 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
+    /// The same of a list whose first cells were held in no window, as a sidebar's are before the user shows it.
+    func testAListLaidOutBeforeItsWindowKeepsItsItemsLastSize() throws {
+        let shown = State(wrappedValue: false), tall = State(wrappedValue: 44.0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            let height = tall.wrappedValue
+            return SidebarView {
+                ItemsView(0..<30) { Text("Item \($0)").height(height) }
+            } detail: {
+                Text("Detail")
+            }
+            .showsSidebar(shown.projectedValue)
+        }
+        defer { host.finish() }
+        func list() -> UICollectionView? { host.views(UIKitItemsView.self).first?.collection }
+        func first() -> Double? {
+            list()?.cellForItem(at: IndexPath(item: 0, section: 0)).map { Double($0.frame.height) }
+        }
+        // A phone's sidebar is made in no window; an iPad's may stand in one, hidden.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertNil(try XCTUnwrap(list()).window, "made, not shown yet")
+        }
+        shown.wrappedValue = true
+        host.settle { list()?.window != nil && first() == 44 }
+        XCTAssertEqual(first(), 44, "as made")
+
+        for height in [50.0, 60, 70, 80] {
+            tall.wrappedValue = height
+            host.runtime.pump.turn()
+            list()?.layoutIfNeeded()
+        }
+        host.settle { first() == 80 }
+        XCTAssertEqual(first(), 80, "the last of four before one commit")
+    }
+
     func testOnlySingleSelectionFollowsKeyboardFocusWhenTheModeChanges() throws {
         let mode = State(wrappedValue: SelectionMode.single)
         let one = State<Int?>(wrappedValue: nil)
@@ -219,25 +253,37 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
-    /// The end is not reached by a layout guessing at it: a list well short of its end tells none as its sides turn.
+    /// The end is not reached by a layout guessing at it: a list short of its end, by many rows or by two, tells none as its
+    /// sides turn, though the layout made anew takes each row for a lower one until it is measured.
     func testNoEndIsReachedAsAListsSidesTurn() throws {
-        let reached = State(wrappedValue: 0)
-        let host = UIKitRuntime.running(reducesMotion: true) {
-            Self.rows(60, footed: false).onEndReached { reached.wrappedValue += 1 }
+        for short in [20.0, 2.5] {
+            let reached = State(wrappedValue: 0)
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                Self.rows(60, footed: false).onEndReached { reached.wrappedValue += 1 }
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+            let list = items.collection
+            items.applyClearance(Clearance(top: 0, left: 0, bottom: 0, right: 0))
+            /// Walks the list down until `rows` of it are left below.
+            func walk(short rows: Double) {
+                let stands = (60 - rows) * 80 - Double(list.bounds.height)
+                for offset in stride(from: Double(list.contentOffset.y), to: stands, by: 80) + [stands] {
+                    list.contentOffset.y = offset
+                    list.layoutIfNeeded()
+                }
+            }
+            walk(short: short)
+            for _ in 0..<3 { host.frame() }
+            XCTAssertEqual(reached.wrappedValue, 0, "\(short) rows short of its end")
+            items.applyClearance(Clearance(top: 0, left: 90, bottom: 0, right: 0))
+            for _ in 0..<5 { host.frame() }
+            XCTAssertEqual(reached.wrappedValue, 0, "\(short) rows short, its end only guessed at")
+
+            walk(short: 0)
+            for _ in 0..<3 { host.frame() }
+            XCTAssertEqual(reached.wrappedValue, 1, "its end, once it is there")
         }
-        defer { host.finish() }
-        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
-        let list = items.collection
-        items.applyClearance(Clearance(top: 0, left: 0, bottom: 0, right: 0))
-        for step in 1...40 {
-            list.contentOffset.y = Double(step) * 80
-            list.layoutIfNeeded()
-        }
-        for _ in 0..<3 { host.frame() }
-        XCTAssertEqual(reached.wrappedValue, 0, "short of its end")
-        items.applyClearance(Clearance(top: 0, left: 90, bottom: 0, right: 0))
-        for _ in 0..<5 { host.frame() }
-        XCTAssertEqual(reached.wrappedValue, 0, "its end only guessed at")
     }
 
     /// A list with entries that UIKit lays out with no room says so once the host rests: one in a column with no height of its own, one whose column was given none. A list given its
