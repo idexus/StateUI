@@ -27,6 +27,37 @@ final class PickerRulesTests: XCTestCase {
         XCTAssertTrue(CalendarArithmetic.range(day(2026, 2, 30), june) == (nil, june), "an end not in the calendar")
     }
 
+    /// The day asked for stays as the range moves over it, the tree's and the user's alike; one not in the calendar, or none,
+    /// asks for nothing.
+    func testTheDayAskedForComesBackAsTheRangeOpens() {
+        let day = { LocalDate(year: 2026, month: 6, day: $0) }
+        var held = HeldDay()
+        XCTAssertNil(held.shown, "nothing asked for yet")
+        held.ask(day(24))
+        XCTAssertTrue(held.bound(earliest: nil, latest: day(10)))
+        XCTAssertEqual(held.shown, day(10), "held at the range's end")
+        XCTAssertFalse(held.bound(earliest: nil, latest: day(10)), "the same range")
+        held.bound(earliest: day(30), latest: day(12))
+        XCTAssertEqual(held.shown, day(24), "within the ends in order")
+        held.ask(nil)
+        held.ask(LocalDate(year: 2026, month: 6, day: 31))
+        XCTAssertEqual(held.shown, day(24), "none and no day of the calendar ask for nothing")
+
+        XCTAssertEqual(held.pick(day(14)), day(14))
+        held.bound(earliest: day(20), latest: nil)
+        XCTAssertEqual(held.shown, day(20))
+        held.bound(earliest: nil, latest: nil)
+        XCTAssertEqual(held.shown, day(14), "the user's day, not the tree's before it")
+
+        held.bound(earliest: nil, latest: day(10))
+        XCTAssertEqual(held.pick(day(25)), day(10), "a day picked past the range is held at its end")
+        held.bound(earliest: nil, latest: nil)
+        XCTAssertEqual(held.shown, day(10), "which is what the user was told")
+        held.clear()
+        XCTAssertNil(held.shown)
+        XCTAssertEqual(HeldDay(day(3)).shown, day(3), "a field showing a day of its own")
+    }
+
     /// A time is added up from midnight and stands within the day: past it from the next one, before it from the
     /// last.
     func testATimeStandsWithinTheDay() {

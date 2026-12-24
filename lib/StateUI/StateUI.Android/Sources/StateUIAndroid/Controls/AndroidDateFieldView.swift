@@ -30,11 +30,8 @@ final class AndroidDateFieldView: AndroidTextualView {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The earliest and the latest day the field holds, in order; nil for none.
-    private var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
-
-    /// The day the field shows, once one was given or chosen.
-    private var shown: LocalDate?
+    /// The day the field holds and its range; no day until one is given or chosen.
+    private var held = HeldDay()
 
     /// Who opened or closed the calendar or clock - only the user's are heard - and whether one shows.
     private var opening = PickerOpening()
@@ -63,13 +60,14 @@ final class AndroidDateFieldView: AndroidTextualView {
 
     /// The day the field shows, held within the range; one not in the calendar, or none, keeps the one it has.
     func setDate(_ date: LocalDate?) {
-        guard let date, let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest) else {
-            return
-        }
-        shown = held
+        held.ask(date)
+        showDay()
+    }
+
+    private func showDay() {
+        guard let day = held.shown else { return }
         Java.call(
-            reference, JavaAPI.setFieldDate, .int(Int32(clamping: held.year)), .int(Int32(held.month)),
-            .int(Int32(held.day)))
+            reference, JavaAPI.setFieldDate, .int(Int32(clamping: day.year)), .int(Int32(day.month)), .int(Int32(day.day)))
     }
 
     /// The time the field shows, added up from midnight around the day; nil keeps the one it has.
@@ -80,18 +78,20 @@ final class AndroidDateFieldView: AndroidTextualView {
             reference, JavaAPI.setFieldTime, .int(Int32(clock.hour)), .int(Int32(clock.minute)), .int(Int32(clock.second)))
     }
 
-    /// The earliest and latest days the calendar offers, in order; nil for no bound. The day shown moves within them.
+    /// The earliest and latest days the calendar offers, in order; nil for no bound. The day shown moves within them. A
+    /// calendar reads them as it opens, so one open as they move closes.
     func setRange(earliest: LocalDate?, latest: LocalDate?) {
-        range = CalendarArithmetic.range(earliest, latest)
+        guard held.bound(earliest: earliest, latest: latest) else { return }
         func day(_ date: LocalDate?) -> [Int32] {
             date.map { [Int32(clamping: $0.year), Int32($0.month), Int32($0.day)] } ?? []
         }
         Java.frame {
             Java.call(
-                reference, JavaAPI.setFieldRange, .object(Java.ints(day(range.earliest))),
-                .object(Java.ints(day(range.latest))))
+                reference, JavaAPI.setFieldRange, .object(Java.ints(day(held.earliest))),
+                .object(Java.ints(day(held.latest))))
         }
-        setDate(shown)
+        if dialogShows { Java.call(reference, JavaAPI.setFieldOpen, .bool(false)) }
+        showDay()
     }
 
     /// How the day or time is written; nil for the platform's.
@@ -134,8 +134,10 @@ final class AndroidDateFieldView: AndroidTextualView {
 
     /// The user's choice, as the Java side hands it.
     func chose(_ first: Int, _ second: Int, _ third: Int) {
-        if kind == .date { shown = LocalDate(year: first, month: second, day: third) }
-        onSelectionChanged?(first, second, third)
+        guard kind == .date else { onSelectionChanged?(first, second, third); return }
+        let picked = LocalDate(year: first, month: second, day: third), day = held.pick(picked)
+        if day != picked { showDay() }
+        onSelectionChanged?(day.year, day.month, day.day)
     }
 
     override func opened() {

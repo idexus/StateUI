@@ -20,11 +20,14 @@ extension AndroidRegistrations {
             return field
         }, members: { field in
             field.property(DatePickerContract.date) { view, date in view.setDate(date) }
-            field.applies(DatePickerContract.minimum, DatePickerContract.maximum) { view, values in
-                view.setRange(earliest: values[DatePickerContract.minimum], latest: values[DatePickerContract.maximum])
+            // The calendar opens on the range it has by then: the two in one write come in this order.
+            field.applies(DatePickerContract.minimum, DatePickerContract.maximum, PopupElementContract.isOpen) { view, values in
+                if values.changed(DatePickerContract.minimum) || values.changed(DatePickerContract.maximum) {
+                    view.setRange(earliest: values[DatePickerContract.minimum], latest: values[DatePickerContract.maximum])
+                }
+                if values.changed(PopupElementContract.isOpen) { view.setOpen(values[PopupElementContract.isOpen] ?? false) }
             }
             field.property(DatePickerContract.format) { view, style in view.setFormat(style) }
-            field.property(PopupElementContract.isOpen) { view, open in view.setOpen(open ?? false) }
             field.applies(TextMembers.lookMembers) { view, values in applyFont(view, values) }
             field.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             field.declares(DatePickerContract.dateChanged)

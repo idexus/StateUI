@@ -19,9 +19,8 @@ final class WinUIDatePickerView: WinUIView {
 
     private var showing = PickerOpening()
 
-    /// The day the tree gave, and the range the calendar offers, as the host layer reads them.
-    private var asked: LocalDate?
-    private var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
+    /// The day the picker holds and its range.
+    private var held = HeldDay()
 
     init() {
         super.init { number in stateui_winui_date_make(number) }
@@ -30,11 +29,20 @@ final class WinUIDatePickerView: WinUIView {
     /// The day shown, within the range (`CalendarArithmetic`); nil for none. A day not in the calendar leaves the
     /// day shown.
     func setDate(_ date: LocalDate?) {
-        asked = date
-        guard let date else { return stateui_winui_date_set(handle, false, 0, 0, 0) }
-        guard let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest) else { return }
-        stateui_winui_date_set(
-            handle, true, Int32(clamping: held.year), Int32(clamping: held.month), Int32(clamping: held.day))
+        guard let date else {
+            held.clear()
+            return stateui_winui_date_set(handle, false, 0, 0, 0)
+        }
+        held.ask(date)
+        show()
+    }
+
+    private func show() {
+        guard let day = held.shown else { return }
+        ProgramWrite.perform {
+            stateui_winui_date_set(
+                handle, true, Int32(clamping: day.year), Int32(clamping: day.month), Int32(clamping: day.day))
+        }
     }
 
     /// The earliest and the latest day the calendar offers; nil for WinUI's own.
@@ -42,12 +50,14 @@ final class WinUIDatePickerView: WinUIView {
         func parts(_ date: LocalDate?) -> [Int32]? {
             date.map { [Int32(clamping: $0.year), Int32(clamping: $0.month), Int32(clamping: $0.day)] }
         }
-        range = CalendarArithmetic.range(earliest, latest)
-        let first = parts(range.earliest), last = parts(range.latest)
-        first.withOptionalBuffer { first in
-            last.withOptionalBuffer { last in stateui_winui_date_set_range(handle, first, last) }
+        held.bound(earliest: earliest, latest: latest)
+        let first = parts(held.earliest), last = parts(held.latest)
+        ProgramWrite.perform {
+            first.withOptionalBuffer { first in
+                last.withOptionalBuffer { last in stateui_winui_date_set_range(handle, first, last) }
+            }
         }
-        if asked != nil { setDate(asked) }
+        show()
     }
 
     /// How much of the day is written out: the long form, else the short.
@@ -71,7 +81,9 @@ final class WinUIDatePickerView: WinUIView {
     }
 
     override func picked(_ first: Int32, _ second: Int32, _ third: Int32) {
-        onSelectionChanged?(LocalDate(year: Int(first), month: Int(second), day: Int(third)))
+        // WinUI says every change of its day, the one it makes as a new range pushes the day in included.
+        guard !ProgramWrite.isWriting else { return }
+        onSelectionChanged?(held.pick(LocalDate(year: Int(first), month: Int(second), day: Int(third))))
     }
 
     override func presented(_ open: Bool) {

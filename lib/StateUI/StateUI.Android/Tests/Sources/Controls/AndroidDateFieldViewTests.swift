@@ -17,6 +17,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
             ("testADialogClosesAsTheFieldShowsAnotherValue", testADialogClosesAsTheFieldShowsAnotherValue),
             ("testTheUsersDayReachesTheStateAndTheHandler", testTheUsersDayReachesTheStateAndTheHandler),
             ("testTheUsersTimeReachesTheStateAndTheHandler", testTheUsersTimeReachesTheStateAndTheHandler),
+            ("testAnOpenCalendarCannotCommitADayPastItsNewLimit", testAnOpenCalendarCannotCommitADayPastItsNewLimit),
         ]
     }
 
@@ -150,6 +151,40 @@ final class AndroidDateFieldViewTests: XCTestCase {
                 XCTAssertFalse(offers(field), "field \(index) still offers a choice for the value before")
             }
             XCTAssertFalse(open.wrappedValue, "whoever keeps it open hears that it closed")
+        }
+    }
+
+    /// A calendar open as its limit moves cannot choose a day past it.
+    func testAnOpenCalendarCannotCommitADayPastItsNewLimit() throws {
+        try onMainActor {
+            let day = State(wrappedValue: LocalDate(year: 2026, month: 6, day: 5))
+            let limit = State(wrappedValue: LocalDate(year: 2026, month: 6, day: 30))
+            let heard = Received<LocalDate>()
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                DatePicker(day.projectedValue)
+                    .maximum(limit.projectedValue)
+                    .onDateChanged { heard.values.append($0) }
+            }
+            defer { driver.close() }
+            let picker = try XCTUnwrap(tree.root?.first(type: .datePicker))
+            try driver.perform(.open, on: picker)
+            driver.step()
+            XCTAssertEqual(try driver.held(.isOpen, on: picker), .bool(true))
+
+            let last = LocalDate(year: 2026, month: 6, day: 10)
+            limit.wrappedValue = last
+            driver.turn()
+            driver.step()
+            if try driver.held(.isOpen, on: picker) == .bool(true) {
+                try driver.perform(
+                    .pickDate(LocalDate(year: 2026, month: 6, day: 25)),
+                    on: picker)
+                for _ in 0..<5 { driver.step() }
+            }
+            XCTAssertLessThanOrEqual(day.wrappedValue, last,
+                                     "the old calendar committed a forbidden day")
+            XCTAssertTrue(heard.values.allSatisfy { $0 <= last })
         }
     }
 }

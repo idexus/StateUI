@@ -13,12 +13,13 @@ final class AppKitDatePickerView: NSDatePicker {
     /// What the picker does as the user picks a day.
     var onChosen: ((LocalDate) -> Void)?
 
-    /// The earliest and the latest day the picker holds, in order; nil for none.
-    private(set) var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
+    /// The day the picker holds and its range.
+    private var held = HeldDay()
 
     init() {
         super.init(frame: .zero)
         dressCivil(.yearMonthDay)
+        held = HeldDay(date)
         target = self
         action = #selector(changed(_:))
     }
@@ -33,25 +34,28 @@ final class AppKitDatePickerView: NSDatePicker {
 
     /// The day shown, held within the range; one not in the calendar, or none, leaves the day shown.
     func setDate(_ date: LocalDate?) {
-        guard let date, let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest),
-              let instant = instant(of: held)
-        else { return }
+        held.ask(date)
+        show()
+    }
+
+    private func show() {
+        guard let instant = held.shown.flatMap(instant(of:)) else { return }
         ProgramWrite.perform { dateValue = instant }
     }
 
     /// The earliest and the latest day the picker holds; the day shown moves within them.
     func setRange(earliest: LocalDate?, latest: LocalDate?) {
-        range = CalendarArithmetic.range(earliest, latest)
+        held.bound(earliest: earliest, latest: latest)
         ProgramWrite.perform {
-            minDate = range.earliest.flatMap(instant(of:))
-            maxDate = range.latest.flatMap(instant(of:))
+            minDate = held.earliest.flatMap(instant(of:))
+            maxDate = held.latest.flatMap(instant(of:))
         }
-        setDate(date)
+        show()
     }
 
     @objc private func changed(_ sender: NSDatePicker) {
         guard !ProgramWrite.isWriting else { return }
-        onChosen?(date)
+        onChosen?(held.pick(date))
     }
 
     /// The earliest and the latest day AppKit's field offers.
@@ -60,8 +64,8 @@ final class AppKitDatePickerView: NSDatePicker {
 
     /// Picks `day` as the user does, held within the range.
     func chooseForTesting(_ day: LocalDate) {
-        guard let held = CalendarArithmetic.held(day, earliest: range.earliest, latest: range.latest),
-              let instant = instant(of: held)
+        guard let day = CalendarArithmetic.held(day, earliest: held.earliest, latest: held.latest),
+              let instant = instant(of: day)
         else { return }
         dateValue = instant
         changed(self)

@@ -13,11 +13,11 @@ final class WebDatePickerView: WebDOMView, WebWordsView {
     /// The user chose a day.
     var onSelectionChanged: (LocalDate) -> Void = { _ in }
 
-    /// The day the picker holds, as last written or chosen.
-    private var shown: LocalDate?
+    /// The day the picker holds and its range.
+    private var held = HeldDay()
 
-    /// The earliest and the latest day the picker holds, in order; nil for none.
-    private var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
+    /// The day the field was last written or read at.
+    private var shown: LocalDate?
 
     init() {
         super.init(tag: "input")
@@ -33,19 +33,22 @@ final class WebDatePickerView: WebDOMView, WebWordsView {
 
     /// The day shown, held within the range; one not in the calendar, or none, leaves the day shown.
     func setDate(_ date: LocalDate?) {
-        guard let date, let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest),
-              held != shown
-        else { return }
-        shown = held
-        WebRelay.setValue(node, held.text)
+        held.ask(date)
+        show()
+    }
+
+    private func show() {
+        guard let day = held.shown, day != shown else { return }
+        shown = day
+        WebRelay.setValue(node, day.text)
     }
 
     /// The earliest and the latest day the picker holds; the day shown moves within them.
     func setRange(earliest: LocalDate?, latest: LocalDate?) {
-        range = CalendarArithmetic.range(earliest, latest)
-        attribute("min", range.earliest?.text)
-        attribute("max", range.latest?.text)
-        setDate(shown)
+        held.bound(earliest: earliest, latest: latest)
+        attribute("min", held.earliest?.text)
+        attribute("max", held.latest?.text)
+        show()
     }
 
     override func setEnabled(_ enabled: Bool) {
@@ -56,10 +59,10 @@ final class WebDatePickerView: WebDOMView, WebWordsView {
     /// the user leaves it, so a year typed digit by digit is not taken from under the user's keys.
     private func picked() {
         guard let typed = LocalDate(WebRelay.value(of: node)) else { return }
-        let held = CalendarArithmetic.held(typed, earliest: range.earliest, latest: range.latest) ?? shown ?? typed
-        guard held != shown else { return }
-        shown = held
-        onSelectionChanged(held)
+        let day = held.pick(typed)
+        guard day != shown else { return }
+        shown = day
+        onSelectionChanged(day)
     }
 
     /// The user left the field: it shows the day the picker holds.

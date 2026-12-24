@@ -16,8 +16,8 @@ final class GTKDatePickerView: GTKPopoverPickerView {
     /// The calendar.
     let calendar: GTKWidget
 
-    /// The earliest and the latest day the picker holds, in order; nil for none.
-    private(set) var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
+    /// The day the picker holds and its range.
+    private(set) var held = HeldDay()
 
     /// Whether the day is written in its long form.
     private var isLong = false
@@ -33,6 +33,7 @@ final class GTKDatePickerView: GTKPopoverPickerView {
                 MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKDatePickerView)?.picked() }
             }
         }
+        held = HeldDay(date)
         write()
     }
 
@@ -47,16 +48,18 @@ final class GTKDatePickerView: GTKPopoverPickerView {
 
     /// The day shown, held within the range; one not in the calendar, or none, leaves the day shown.
     func setDate(_ date: LocalDate?) {
-        guard let date, let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest) else {
-            return
-        }
-        select(held)
+        held.ask(date)
+        show()
+    }
+
+    private func show() {
+        if let day = held.shown { ProgramWrite.perform { select(day) } }
     }
 
     /// The earliest and the latest day the picker holds; the day shown moves within them.
     func setRange(earliest: LocalDate?, latest: LocalDate?) {
-        range = CalendarArithmetic.range(earliest, latest)
-        setDate(date)
+        held.bound(earliest: earliest, latest: latest)
+        show()
     }
 
     /// How much of the day is written out: the long form, else the short.
@@ -75,11 +78,12 @@ final class GTKDatePickerView: GTKPopoverPickerView {
 
     /// The day the user picked: held within the range, then told.
     private func picked() {
+        guard !ProgramWrite.isWriting else { return }
         let picked = date
-        let held = CalendarArithmetic.held(picked, earliest: range.earliest, latest: range.latest) ?? picked
-        if held != picked { ProgramWrite.perform { select(held) } }
+        let day = held.pick(picked)
+        if day != picked { ProgramWrite.perform { select(day) } }
         write()
-        onSelectionChanged?(held)
+        onSelectionChanged?(day)
     }
 
     /// Writes the day on the button.

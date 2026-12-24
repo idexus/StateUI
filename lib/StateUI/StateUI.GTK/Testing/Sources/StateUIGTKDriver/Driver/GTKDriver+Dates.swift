@@ -39,8 +39,8 @@ extension GTKDriver {
         switch (property, picker) {
         case (.isOpen, _): picker.isOpen.memberValue
         case (.date, let dates as GTKDatePickerView): dates.date.memberValue
-        case (DatePickerContract.minimum.token, let dates as GTKDatePickerView): .some(dates.range.earliest?.memberValue)
-        case (DatePickerContract.maximum.token, let dates as GTKDatePickerView): .some(dates.range.latest?.memberValue)
+        case (DatePickerContract.minimum.token, let dates as GTKDatePickerView): .some(dates.held.earliest?.memberValue)
+        case (DatePickerContract.maximum.token, let dates as GTKDatePickerView): .some(dates.held.latest?.memberValue)
         case (DatePickerContract.format.token, let dates as GTKDatePickerView):
             (Self.words(of: dates) == Self.shortForm(of: dates) ? DateFormat.short : .long).memberValue
         case (.time, let times as GTKTimePickerView): times.time.memberValue

@@ -69,6 +69,34 @@
                     try s.held(DatePickerContract.date, on: picker), LocalDate(year: 2026, month: 6, day: 30),
                     "a day past the range stands at its end")
             },
+            ConformanceCase("aWiderCalendarShowsTheDayTheStateStillHolds", proves: [
+                VerdictSubject(DatePickerContract.date),
+                VerdictSubject(DatePickerContract.maximum),
+            ]) { s in
+                let wanted = LocalDate(year: 2026, month: 6, day: 24)
+                let early = LocalDate(year: 2026, month: 6, day: 10)
+                let late = LocalDate(year: 2026, month: 6, day: 30)
+                let day = State(wrappedValue: wanted)
+                let limit = State(wrappedValue: early)
+                let heard = Received<LocalDate>()
+                s.start(reducesMotion: true) {
+                    DatePicker(day.projectedValue)
+                        .maximum(limit.projectedValue)
+                        .onDateChanged { heard.values.append($0) }
+                        .id("date")
+                }
+                let picker = try s.element("date")
+                try s.settle { try s.held(DatePickerContract.date, on: picker) == early }
+                s.expect(try s.held(DatePickerContract.date, on: picker), early)
+
+                limit.wrappedValue = late
+                try s.settle { try s.held(DatePickerContract.date, on: picker) == wanted }
+                s.expect(try s.held(DatePickerContract.date, on: picker), wanted,
+                         "the field kept the old limit instead of the state's day")
+                s.expect(day.wrappedValue, wanted)
+                s.turn()
+                s.expect(heard.values, [], "the limit is nobody's choice")
+            },
             MomentCases.editedByBothItsPickers(
                 proves: [VerdictSubject(DatePickerContract.date), VerdictSubject(DatePickerContract.dateChanged)],
                 needs: [VerdictSubject(TimePickerContract.time), VerdictSubject(TimePickerContract.timeChanged)]),
