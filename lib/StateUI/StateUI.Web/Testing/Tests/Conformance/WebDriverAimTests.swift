@@ -57,7 +57,10 @@ final class WebDriverAimTests: XCTestCase {
         let shown = try driver.box(of: bar, part: toggle)
 
         try driver.perform(.toggle, on: split)
-        for _ in 0..<10 where open.wrappedValue { driver.step() }
+        for _ in 0..<10 {
+            guard open.wrappedValue else { break }
+            driver.step()
+        }
         let measured = try driver.box(of: bar, part: toggle)
 
         try WebBrowser.run("document.getAnimations().forEach((animation) => animation.finish())")

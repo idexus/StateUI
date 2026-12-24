@@ -59,8 +59,10 @@ final class WebDatePickerView: WebDOMView, WebWordsView {
     /// the user leaves it, so a year typed digit by digit is not taken from under the user's keys.
     private func picked() {
         guard let typed = LocalDate(WebRelay.value(of: node)) else { return }
+        let before = held
         let day = held.pick(typed)
-        guard day != shown else { return }
+        // The day shown already is no choice: the one its state asks for stays the one asked for.
+        guard day != shown else { return held = before }
         shown = day
         onSelectionChanged(day)
     }

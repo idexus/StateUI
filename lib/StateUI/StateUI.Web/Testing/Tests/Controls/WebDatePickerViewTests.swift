@@ -47,6 +47,22 @@ final class WebDatePickerViewTests: XCTestCase {
         XCTAssertEqual(WebPage.value(of: picker.node), due.text)
     }
 
+    /// A day typed past the limit the field already stands at chooses nothing: the day its state asks for is still the one it
+    /// goes back to as the limit lifts.
+    func testADayTypedPastTheLimitItStandsAtKeepsTheDayAskedFor() {
+        var told: [LocalDate] = []
+        let picker = picker { told.append($0) }
+        defer { picker.release() }
+        picker.setRange(earliest: nil, latest: LocalDate(year: 2026, month: 6, day: 10))
+        XCTAssertEqual(WebPage.value(of: picker.node), "2026-06-10")
+
+        WebPage.enter("2026-06-25", into: picker.node)
+        WebPage.leave(picker.node)
+        XCTAssertEqual(told, [])
+        picker.setRange(earliest: nil, latest: nil)
+        XCTAssertEqual(WebPage.value(of: picker.node), due.text)
+    }
+
     /// The day the tree writes back after the user's pick is the one shown already: the field is left alone.
     func testTheDayToldIsNotWrittenBack() {
         var told: [LocalDate] = []
