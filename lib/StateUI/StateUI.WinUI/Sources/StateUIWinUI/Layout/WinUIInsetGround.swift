@@ -47,10 +47,14 @@ final class WinUIAcrylicView: WinUIView {
         super.init { _ in stateui_winui_acrylic_make() }
     }
 
-    /// Tints it in `hue`, in `InsetGround.tint`'s share; the theme's own for none.
+    /// Tints it in `hue`; the theme's own for none.
     func tint(_ hue: MemberValue?) {
         let color = hue.flatMap { HostBrush($0).firstColor }?.argb
         let opacity = WinUIWindow.acrylic(InsetGround.blur).opacity
-        stateui_winui_acrylic_tint(handle, color != nil, color ?? 0, opacity, Float(InsetGround.tint))
+        stateui_winui_acrylic_tint(handle, color != nil, color ?? 0, opacity, Self.share(of: color ?? 0))
     }
+
+    /// How much of the color `argb` tints the acrylic: `InsetGround.tint`'s share of what its alpha lets through, as WinUI's
+    /// brush takes a whole color and the share apart.
+    static func share(of argb: UInt32) -> Float { Float(InsetGround.tint) * Float(argb >> 24) / 255 }
 }

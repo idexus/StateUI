@@ -1537,6 +1537,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   into `10/11/2027`, nor the time beside it into a second line.
 - **A sidebar's foot stands still as it first slides in on iOS.** Held by `.safeAreaInset(edge: .bottom)`, it traveled down
   from the top, or up over the home indicator, the first time the sidebar opened.
+- **An inset's ground is tinted by as much of its page's color as the page lets through on Windows.** Over a window
+  blurred in a faint color a sidebar's foot stood as a bright band.
 - **A picker on Linux follows the calendar's arrows.** A month or a year turned took the calendar's own day with it, and
   a click on that day there told nobody: 15 January could not be picked after 15 July.
 - **A value a state refuses is no event.** A control's handler heard a value its state had refused and the control had

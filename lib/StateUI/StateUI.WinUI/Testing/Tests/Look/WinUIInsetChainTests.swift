@@ -11,6 +11,14 @@ import XCTest
 /// An inset chain on WinUI's ZStack holders: what an inset's layer draws beside what its author wrote.
 @MainActor
 final class WinUIInsetChainTests: XCTestCase {
+    /// A PAGE'S HUE TINTS THE GROUND BY WHAT IT LETS THROUGH: a window blurred in a color a third there has a foot tinted by a
+    /// third of the share an opaque page's has, and no brighter band across its sidebar.
+    func testAHueLetThroughTintsTheGroundByAsMuch() {
+        XCTAssertEqual(WinUIAcrylicView.share(of: 0xFF_51_2B_D4), Float(InsetGround.tint), accuracy: 0.001)
+        XCTAssertEqual(WinUIAcrylicView.share(of: 0x55_51_2B_D4), Float(InsetGround.tint) / 3, accuracy: 0.001)
+        XCTAssertEqual(WinUIAcrylicView.share(of: 0), 0)
+    }
+
     /// AN INSET SHOWS ITS GROUND WHILE ROWS PASS UNDER IT: bare at rest, the acrylic its own size under
     /// it and the theme's divider over it once rows are scrolled 10 under, and nothing for no edge or for rows back at
     /// rest.
