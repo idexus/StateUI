@@ -22,4 +22,18 @@ extension MountedElement {
             each = element.parent
         }
     }
+
+    /// This element came to the page of a sheet, or goes from it: a view taking the room it is given turns whether the page asks
+    /// a size of its own (`SheetSizeArithmetic.asks`), so the sheets are presented again - by the chrome, which every host reads
+    /// that as.
+    func roomTakerCameOrWent() {
+        guard NodeType.roomTakingTypes.contains(type), let tree, tree.holdsSheets, !tree.chromeTouched else { return }
+        var each = parent
+        while let holder = each {
+            if holder.type == .sheet { return tree.chromeTouched = true }
+            // In a list or a layout already there it turns nothing.
+            if NodeType.roomTakingTypes.contains(holder.type) { return }
+            each = holder.parent
+        }
+    }
 }

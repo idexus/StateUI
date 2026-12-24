@@ -74,6 +74,51 @@ final class UIKitSheetsTests: XCTestCase {
         XCTAssertFalse(second is UIAlertController)
     }
 
+    /// A sheet as large as its loading page takes the standard size as a list comes to the page, and its page's again as the list
+    /// goes.
+    func testAListArrivingInAFittedSheetRestoresTheStandardSize() throws {
+        struct Results: View {
+            let ready: Binding<Bool>
+
+            var body: some View {
+                VStack {
+                    Text("Results")
+                    if ready.wrappedValue {
+                        ItemsView(0..<50) { Text("Result \($0)") }
+                    }
+                }
+            }
+        }
+
+        let ready = State(wrappedValue: false)
+        let driver = UIKitDriver()
+        _ = driver.start(clock: nil, reducesMotion: true) {
+            Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                VStack {
+                    Results(ready: ready.projectedValue)
+                }
+            }
+        }
+        defer { driver.close() }
+        let host = try XCTUnwrap(driver.runtime)
+        let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
+        host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
+        let sheet = try XCTUnwrap(root.presentedViewController)
+        for _ in 0..<5 { driver.step() }
+        XCTAssertGreaterThan(sheet.preferredContentSize.height, 0)
+
+        ready.wrappedValue = true
+        driver.turn()
+        for _ in 0..<5 { driver.step() }
+        XCTAssertEqual(sheet.preferredContentSize, .zero,
+                       "the list inherited the loading page's fitted size")
+
+        ready.wrappedValue = false
+        driver.turn()
+        host.settle { sheet.preferredContentSize.height > 0 }
+        XCTAssertGreaterThan(sheet.preferredContentSize.height, 0)
+    }
+
     /// A sheet closes over a row that faded out of its page, as the page does.
     func testASheetClosesOverARowThatFadedOut() throws {
         let details = State(wrappedValue: true)

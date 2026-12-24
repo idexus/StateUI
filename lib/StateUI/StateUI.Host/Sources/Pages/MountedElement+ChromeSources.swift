@@ -11,6 +11,7 @@ extension MountedElement {
     /// A render made this element, or lets go of it.
     func madeOrLeftByRender() {
         touchesItsToolbar()
+        roomTakerCameOrWent()
         if Self.chromeTypes.contains(type), !standsInAToolbar, standsOnAPagesPath { tree?.chromeTouched = true }
     }
 

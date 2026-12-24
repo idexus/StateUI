@@ -12,8 +12,9 @@ import XCTest
 final class SheetMeasureTests: XCTestCase {
     private final class Fitting: RuntimeToolkit {
         var fitted = 0
+        var chrome = 0
         func fitSheets() { fitted += 1 }
-        func presentRendered(touchedChrome: Bool) {}
+        func presentRendered(touchedChrome: Bool) { if touchedChrome { chrome += 1 } }
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
         func open(link address: String) {}
@@ -70,6 +71,23 @@ final class SheetMeasureTests: XCTestCase {
             await Task.yield()
         }
         XCTAssertGreaterThan(toolkit.fitted, before)
+    }
+
+    /// A view taking the room it is given, come to the page or gone from it, turns whether the page asks a size of its own: the
+    /// sheets are presented again, on the hosts too whose sheets read it as they are.
+    func testAListComingOrGoingPresentsTheSheetAgain() {
+        let (_, step) = shown()
+
+        for ready in [true, false] {
+            toolkit.chrome = 0
+            form.takesRoom = ready
+            _ = step()
+            XCTAssertGreaterThan(toolkit.chrome, 0, ready ? "a list came" : "the list went")
+        }
+        toolkit.chrome = 0
+        form.rows = 3
+        _ = step()
+        XCTAssertEqual(toolkit.chrome, 0, "a row like the others")
     }
 
     func testWhatMovesNoMeasureOfThePageLeavesTheSheet() {

@@ -278,7 +278,9 @@ faded out as its layout closes over it, not as it begins to fade, and a view mad
 anew in another's place too -, and the
 runtime has the toolkit fit its sheets once after what it presented
 (`RuntimeToolkit.fitSheets`); the user's text size, which moves every measure, asks
-it by itself. It is never asked from a toolkit's own layout
+it by itself. A list, a custom layout, a map or a web view coming to the page or
+going from it turns whether the page asks a size at all, which every host reads as it
+presents its sheets: that touches the chrome (`roomTakerCameOrWent`). The size is never asked from a toolkit's own layout
 pass, where a size asked would lay the sheet out and ask again.
 
 ## An anchor stands as what it holds
