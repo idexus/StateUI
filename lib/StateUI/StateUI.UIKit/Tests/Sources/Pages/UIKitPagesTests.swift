@@ -1682,6 +1682,8 @@ final class UIKitPagesTests: XCTestCase {
         tabs.tabBarController(tabs, didSelect: more)
         host.settle { back(outer) == nil }
         XCTAssertNil(back(outer), "a second Back beside the page still open on the list")
+        host.settle { tabs.selection.selected == 6 }
+        XCTAssertEqual(tabs.selection.selected, 6, "the page in sight is the seventh tab's, the state says another")
 
         more.popToRootViewController(animated: false)
         host.settle { more.viewControllers.count == 1 }

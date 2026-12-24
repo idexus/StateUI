@@ -156,7 +156,10 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     func tabBarController(_ controller: UITabBarController, didSelect selected: UIViewController) {
         defer { followTheList() }
         // The More list takes a page off the navigation controller it stands alone on.
-        guard let tabs = viewControllers, let index = tabs.firstIndex(where: { Self.stands(selected, in: $0) }),
+        // More again, a page still open on its list: that page's tab is the one in sight.
+        let more = moreNavigationController
+        let shown = selected === more ? more.viewControllers.dropFirst().first ?? selected : selected
+        guard let tabs = viewControllers, let index = tabs.firstIndex(where: { Self.stands(shown, in: $0) }),
               let previous = selection.select(index, of: tabs.count)
         else { return }
         onSelection?(previous, index)

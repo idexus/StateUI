@@ -123,7 +123,8 @@ way back, on the list's bar over the stack's (`standsOnAMoreList`), and the
 stack the tabs stand on hides its own Back over a plain page listed so
 (`showsAListedTab`): the bars are written again as the list shows a tab or shows
 it no more, by the user's choice or as the window turns narrow or wide
-(`onListed`). The list offers nobody to edit its order: a tab is told by its
+(`onListed`). More chosen again with a page still open on its list selects that
+page's tab. The list offers nobody to edit its order: a tab is told by its
 place among the application's, which each description says again.
 
 A title stands where the page says (`TitlePosition`): in the bar's middle,

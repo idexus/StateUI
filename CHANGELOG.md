@@ -1535,8 +1535,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **VoiceOver meets a button as a button on iPhone and iPad.** A `Button`, a `Link`, a checkbox, a `Picker`, a `Slider` and a
   `TextEditor` with no `.accessibilityLabel` of their own were read as bare words or not at all, and a `Stepper` or a row of
   choices given a label lost its parts. A button with a menu beside its action keeps its `.accessibilityIdentifier`.
-- **A test window places a grid's cell standing behind a branch in its own column,** and an overlay over the whole window, as the
-  application does.
+- **A test window places a grid's cell standing behind a branch in its own column,** and an overlay and a sheet over the whole window,
+  as the application does.
 - **A long list on iPhone and iPad tells its end and keeps its place** as iOS prepares rows ahead of the ones in sight: the end was
   sometimes never told, and an item scrolled to stood a few points off.
 - **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
@@ -1544,7 +1544,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page has a
   Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On Linux a
   tab's page saying `.showsBackButton(false)` keeps the user from leaving, where the button and the gesture let them. Tabs with
-  none to show keep the bar they stand under, and a plain page opened from an iPhone's More list has one Back, to the list.
+  none to show keep the bar they stand under - a stack's Back, a sidebar's button - and a plain page opened from an iPhone's More list has one Back, to the list.
 - **An iPhone's More list no longer offers to edit the order of the tabs,** which the next change of the page undid.
 - **A list on an iPhone taken to its top by a tap on the status bar stays there** as the keyboard shows or a bar changes.
 - **A closed popover takes no shortcut.** A button in one stating `.keyboardShortcut` ran while nothing of it was in sight.
@@ -1555,7 +1555,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   keep their keys: Escape discards no edit in the field behind them, and Return submits none.
 - **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works. Escape
   closes a context menu there without closing the sheet, a menu opened in a popover leaves the popover open, and a popover on a
-  view in a closed one, on a covered page or in another tab waits for it, where it opened over the page shown.
+  view in a closed one, on a covered page or in another tab waits for it, where it opened over the page shown. One open as its page
+  is covered goes and comes back with it, and on a phone one coming with a page stands by its view, not across the screen.
 - **The nearest context menu alone opens on the Web,** where a view's opened under its holder's; a sheet coming over an open one
   takes it down.
 - **An arrow on a strip of tabs on the Web changes the tab alone,** not a page's command stating the same arrow too, and a
