@@ -11,8 +11,11 @@ import UIKit
 /// stays the host's to say.
 /// Design: docs/design/platforms/uikit/controls.md#a-spinner
 @MainActor
-final class UIKitSpinnerView: UIView {
+final class UIKitSpinnerView: UIView, UIKitAccessibilityPresenting {
     let indicator = UIActivityIndicatorView(style: .medium)
+
+    /// VoiceOver meets UIKit's spinner, which says whether it turns, whatever it is named.
+    var presentedControl: UIView { indicator }
 
     init() {
         super.init(frame: .zero)

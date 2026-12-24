@@ -232,7 +232,12 @@ written back would leave the user a button's words and no button
 (`isMetByItsKind`). A control UIKit makes a container of parts - a stepper's two
 buttons, a row of choices, a date and its time - and a split button, its words
 beside its arrow, is met by them (`isMetByItsParts`): a word said of it names it
-and never makes it one element, which would hide the parts. A kind is a trait, and one said takes
+and never makes it one element, which would hide the parts. A stepper's buttons and
+a split button's words carry the name; a row of choices and a date are a group
+VoiceOver names as it comes to them (`.semanticGroup`). A progress bar and a spinner
+are met as UIKit's own inside the host's view, so a named one still says how far it
+went. Traits are written only where one turns: what is written stands over those
+UIKit works out as the control changes. A kind is a trait, and one said takes
 the place of the traits of a kind the view has of itself, keeping the rest -
 selected, not enabled. Its actions are custom actions, and a view StateUI draws
 that says it is adjustable takes VoiceOver's swipes up and down as its

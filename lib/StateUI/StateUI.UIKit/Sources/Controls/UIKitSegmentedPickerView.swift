@@ -31,6 +31,12 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
         }, for: .valueChanged)
     }
 
+    /// Named, a group VoiceOver says the name of as it comes to a segment; UIKit's own answer leaves the name unsaid.
+    override var accessibilityContainerType: UIAccessibilityContainerType {
+        get { accessibilityLabel == nil ? super.accessibilityContainerType : .semanticGroup }
+        set { super.accessibilityContainerType = newValue }
+    }
+
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("UIKitSegmentedPickerView is made in code")

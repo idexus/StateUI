@@ -188,9 +188,11 @@ extension UIView {
         accessibilityIdentifier = description.identifier
         accessibilityLabel = description.label
         accessibilityHint = description.hint
+        if isNamedAsAGroup { accessibilityContainerType = description.label == nil ? .none : .semanticGroup }
+        // Written only where it turns: what is written stands over the traits UIKit works out as the control changes.
         if description.headingLevel > 0 {
             accessibilityTraits.insert(.header)
-        } else {
+        } else if accessibilityTraits.contains(.header) {
             accessibilityTraits.remove(.header)
         }
         let hidesItsElements = description.presence == .hiddenWithContents
@@ -218,8 +220,15 @@ extension UIView {
             || (self as? UIKitButtonView)?.isSplit == true
     }
 
-    /// Whether VoiceOver meets a view of this kind as UIKit has it: a control and a text view; no other view.
-    var isMetByItsKind: Bool { !isMetByItsParts && (self is UIControl || self is UITextView) }
+    /// Whether VoiceOver meets a view of this kind as UIKit has it: a control, a text view and what shows work; no other view.
+    var isMetByItsKind: Bool {
+        !isMetByItsParts
+            && (self is UIControl || self is UITextView || self is UIProgressView || self is UIActivityIndicatorView)
+    }
+
+    /// Whether VoiceOver speaks this control's name as it comes to its parts, which do not say it: a row of choices, a date
+    /// and its time. A stepper's buttons and a split button's words carry it.
+    private var isNamedAsAGroup: Bool { self is UIDatePicker || self is UIKitChoosing && !(self is UIButton) }
 }
 
 extension UIColor {

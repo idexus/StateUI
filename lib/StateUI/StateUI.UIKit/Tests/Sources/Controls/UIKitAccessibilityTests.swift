@@ -26,7 +26,7 @@ final class UIKitAccessibilityTests: XCTestCase {
         let picker = try XCTUnwrap(host.views(UIKitDatePickerView.self).first)
         let spinner = try XCTUnwrap(host.views(UIKitSpinnerView.self).first)
         XCTAssertTrue(picker.accessibilityElementsHidden, "the picker's parts")
-        XCTAssertTrue(spinner.accessibilityElementsHidden, "the spinner's")
+        XCTAssertTrue(spinner.indicator.accessibilityElementsHidden, "the spinner's")
         let layout = try XCTUnwrap(host.views(UIKitStackView.self).last)
         XCTAssertFalse(layout.accessibilityElementsHidden, "a hidden layout keeps its children met")
     }
@@ -163,7 +163,7 @@ final class UIKitAccessibilityTests: XCTestCase {
             guard !UISlider().isAccessibilityElement else { break }
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
         }
-        let hidden = State(wrappedValue: false)
+        let (hidden, enabled) = (State(wrappedValue: false), State(wrappedValue: true))
         var saved = 0
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
@@ -172,7 +172,7 @@ final class UIKitAccessibilityTests: XCTestCase {
                     .accessibilityLabel("Size").id("segments")
                 Picker(["One", "Two"], selection: State(wrappedValue: "One").projectedValue).kind(.radio)
                     .accessibilityLabel("Color").id("radios")
-                Button("Save") { saved += 1 }.menu { Button("Save as") {} }.accessibilityLabel("Save draft").id("split")
+                Button("Save") { saved += 1 }.menu { Button("Save as") {} }.accessibilityLabel("Save draft").isEnabled(enabled.wrappedValue).id("split")
             }
             .accessibilityPresence(hidden.wrappedValue ? .hiddenWithContents : .hidden)
         }
@@ -191,7 +191,10 @@ final class UIKitAccessibilityTests: XCTestCase {
             ("split", ["Save draft", ButtonMenu.arrowWords(for: .arrow)]),
         ] {
             let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named(name)), name)
-            XCTAssertEqual(parts(try XCTUnwrap((element.native as? UIKitElement)?.view)), met, name)
+            let view = try XCTUnwrap((element.native as? UIKitElement)?.view)
+            XCTAssertEqual(parts(view), met, name)
+            // The name of a group is spoken as VoiceOver comes into it; a stepper's and a split button's parts say theirs.
+            XCTAssertEqual(view.accessibilityContainerType == .semanticGroup, ["segments", "radios"].contains(name), name)
         }
         let split = try XCTUnwrap(host.views(UIKitButtonView.self).first)
         let words = try XCTUnwrap(split.accessibilityElement(at: 0) as? UIAccessibilityElement)
@@ -201,15 +204,64 @@ final class UIKitAccessibilityTests: XCTestCase {
         XCTAssertFalse(words.accessibilityFrameInContainerSpace.isEmpty)
         XCTAssertLessThan(words.accessibilityFrameInContainerSpace.width, split.bounds.width, "clear of the arrow")
 
+        enabled.wrappedValue = false
+        host.settle { !split.isEnabled }
+        XCTAssertTrue(words.accessibilityTraits.contains(.notEnabled), "disabled, said dimmed")
+        XCTAssertFalse(words.accessibilityActivate())
+        XCTAssertEqual(saved, 1, "and doing nothing")
+
         hidden.wrappedValue = true
         host.settle { parts(host.views(UIKitStepperView.self)[0].superview!).isEmpty }
         XCTAssertEqual(parts(host.views(UIKitStepperView.self)[0].superview!), [])
     }
 
+    /// A PROGRESS BAR GIVEN A NAME STILL SAYS HOW FAR IT WENT: VoiceOver meets UIKit's own bar, named or not.
+    @MainActor
+    func testANamedProgressBarStillSaysHowFarItWent() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                ProgressBar(0.4).accessibilityLabel("Upload")
+                Spinner(true).accessibilityLabel("Loading")
+            }
+        }
+        defer { host.finish() }
+        host.settle { UISlider().isAccessibilityElement }
+        let bar = UIKitDriver.met(try XCTUnwrap(host.views(UIKitProgressBarView.self).first))
+        XCTAssertTrue(bar.isAccessibilityElement)
+        XCTAssertEqual(bar.accessibilityLabel, "Upload")
+        XCTAssertNotNil(bar.accessibilityValue, "how far it went is told to nobody")
+        let spinner = UIKitDriver.met(try XCTUnwrap(host.views(UIKitSpinnerView.self).first))
+        XCTAssertTrue(spinner is UIActivityIndicatorView, "UIKit's own spinner is met")
+        XCTAssertEqual(spinner.accessibilityLabel, "Loading")
+    }
+
+    /// WHAT A HOST READS OF A CONTROL EARLY IS NOT KEPT AS ITS OWN: its kind stands as a fresh control's once UIKit's bundles
+    /// are loaded, said and unsaid.
+    @MainActor
+    func testAControlsKindIsAFreshOnesOnceUIKitAnswers() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Slider(State(wrappedValue: 1.0).projectedValue)
+                Button("Save") {}
+                TextField(State(wrappedValue: "Words").projectedValue)
+            }
+        }
+        defer { host.finish() }
+        host.settle { UISlider().isAccessibilityElement }
+        let button = UIButton(configuration: .plain())
+        button.setTitle("Save", for: .normal)
+        for (own, fresh) in [
+            (host.views(UIKitSliderView.self)[0], UISlider()), (host.views(UIKitButtonView.self)[0], button),
+            (host.views(UIKitTextFieldView.self)[0], UITextField()),
+        ] as [(UIView, UIView)] {
+            XCTAssertEqual(own.accessibilityTraits, fresh.accessibilityTraits, "\(type(of: own))")
+        }
+    }
+
     /// A view whose presence the tree stops saying stands as UIKit has its kind again: a control met, a view not.
     @MainActor
     func testAViewTheTreeStopsSayingOfStandsAsItsOwn() {
-        for (view, own) in [(UIView(), false), (UISlider(), true), (UIButton(type: .system), true)] {
+        for (view, own) in [(UIView(), false), (UISlider(), true), (UIButton(type: .system), true), (UIProgressView(), true)] {
             for (presence, wasSaid, met) in [
                 (AccessibilityPresence.element, false, true), (nil, true, own), (.hidden, false, false), (nil, true, own),
             ] {
