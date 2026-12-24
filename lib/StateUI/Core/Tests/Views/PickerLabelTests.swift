@@ -375,6 +375,27 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertTrue(renders.fire(event, with: [.number(1)]))
         XCTAssertEqual([first.speed, second.speed], [1, 2])
     }
+
+    /// A picker of a property of a model that says nothing of its changes writes it, and nobody is told that it does not.
+    func testAPickerOfAPlainModelsPropertyWritesItInSilence() throws {
+        let foot = State(wrappedValue: Foot())
+        let said = SaidOnce.shared.everySaid.count
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Picker([38, 40], selection: foot.projectedValue.size) { "\($0)" }.id("size")
+        }.node)
+        let event = try XCTUnwrap(patch.subtree.first { $0.id == .named("size") }?.events?[.selectedIndexChanged])
+
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual(foot.wrappedValue.size, 40)
+        XCTAssertEqual(SaidOnce.shared.everySaid.dropFirst(said).filter { $0.contains("size") }, [])
+    }
+}
+
+/// A model that says nothing of its changes.
+@MainActor
+private final class Foot {
+    var size = 38
 }
 
 /// A model of somebody else's.

@@ -100,7 +100,7 @@ struct DrivingState {
 
     init<Value>(_ state: Binding<Value>) {
         field = { state.field }
-        sources = { state.storage.conversion?.chain.flatMap(\.sources) ?? [] }
+        sources = { state.standingSource?.conversion?.chain.flatMap(\.sources) ?? [] }
     }
 
     init(axis field: Binding<Double>) {
