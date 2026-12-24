@@ -269,7 +269,7 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertEqual(page.at(.numbered(3), .numbered(4))?.eventNames, ["textChanged"])
     }
 
-    /// A day and a time the user picks: three lanes each, plain, both ways.
+    /// A day and a time the user picks: three lanes and four, plain, both ways.
     func testAPickedDayAndTimeRegisterPlainBothWays() throws {
         let due = State(wrappedValue: LocalDate(year: 2026, month: 8, day: 2))
         let alarm = State(wrappedValue: LocalTime(hour: 9, minute: 30, second: 5))

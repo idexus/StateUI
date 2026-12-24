@@ -311,6 +311,13 @@
     /// Design: docs/design/core/channels.md#the-way-back
     public static func refusals(of state: Int32) -> Int { Renderer.shared.storage(of: state)?.refusals ?? 0 }
 
+    /// Whether the state numbered `state` hears the host now: one whose value came to be another model's hears nothing until
+    /// the host is told, since the host's word is of the model before.
+    /// Design: docs/design/core/state.md#an-observable-model
+    public static func hears(_ state: Int32) -> Bool {
+        Renderer.shared.storage(of: state).map { !$0.speaksOfTheModelBefore() } ?? false
+    }
+
     /// Reports the host-owned position of a moving property state.
     ///
     /// A frame normally updates only `value` and `velocity`. Aiming, stopping

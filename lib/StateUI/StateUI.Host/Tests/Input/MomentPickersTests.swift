@@ -183,6 +183,28 @@ final class MomentPickersTests: XCTestCase {
         XCTAssertEqual(owner.wrappedValue.writes, writes + 2)
     }
 
+    /// A pick for a moment its model's list no longer has is refused, as every control's report of such a place is.
+    func testAPickForAMomentItsListNoLongerHasIsNoChoice() throws {
+        zone = "UTC"
+        report()
+        let owner = State(wrappedValue: ExternalDiary())
+        var heard: [LocalDate] = []
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { DatePicker(owner.projectedValue.visits[0]).onDateChanged { heard.append($0) } }.node
+        }
+        let host = try XCTUnwrap(bench.runtime)
+        report()
+        let picker = try XCTUnwrap(bench.element(.datePicker))
+
+        owner.wrappedValue.visits = []
+        picker.reportUserChange(
+            DatePickerContract.date.token, DatePickerContract.dateChanged.token, day(2026, 6, 3).memberValue, in: host)
+
+        XCTAssertEqual(heard.count, 0, "a day written nowhere")
+        XCTAssertEqual(owner.wrappedValue.visits, [])
+    }
+
     /// A pick through a state its picker is no longer tied to writes nothing and is nobody's choice.
     func testAPickThroughAStateLeftBehindIsNoChoice() throws {
         try start(at: "2026-06-01T07:15:42Z")
@@ -304,6 +326,12 @@ private struct Visit: Codable, Equatable {
 private final class ExternalAppointment {
     var startsAt = Date(timeIntervalSince1970: 0) { didSet { writes += 1 } }
     @ObservationIgnored var writes = 0
+}
+
+/// A model of a class holding several moments.
+@MainActor @Observable
+private final class ExternalDiary {
+    var visits = [Date(timeIntervalSince1970: 0)]
 }
 
 @MainActor

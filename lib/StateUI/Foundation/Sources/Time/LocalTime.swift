@@ -26,8 +26,8 @@ public struct LocalTime: Hashable, Comparable, Sendable {
     public var second: Int
 
     /// The millisecond, 0 to 999, filled in by `now()` so a clock can sleep to
-    /// the next whole second. A time that crosses to a host comes back with 0
-    /// here.
+    /// the next whole second. No picker shows it: a time handed to one keeps
+    /// it, and a time the user picked has 0 here.
     public var millisecond: Int
 
     /// A time of day. Nothing checks that the numbers make one: the host adds

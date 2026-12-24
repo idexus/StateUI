@@ -1542,7 +1542,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A picker on Linux follows the calendar's arrows.** A month or a year turned took the calendar's own day with it, and
   a click on that day there told nobody: 15 January could not be picked after 15 July.
 - **A value a state refuses is no event.** A control's handler heard a value its state had refused and the control had
-  gone back from, and one reported through a state the control was no longer tied to.
+  gone back from, one reported through a state the control was no longer tied to, and one for a model, or a place in its
+  list, that has gone.
 - **A `TimePicker` keeps the millisecond of the time it is given.** A `LocalTime` of a scene or a window lost it as its
   picker was made. A time the user picks has a millisecond of 0.
 - **A picker's `.medium` time shows its seconds on Android,** where it wrote `:00` for any; and an open calendar or clock

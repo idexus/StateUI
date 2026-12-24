@@ -697,7 +697,8 @@ every hand holding the state lets go
 That change crosses whether or not a lane moved - two models may hold the
 same - and until it has, whatever the host reports of the state speaks of the
 model before and is refused (`Renderer.hostReported`): a gesture's word made
-before the swap and committed with the next frame writes nothing. The host's
+before the swap and committed with the next frame writes nothing, and is no
+event of the user's (`HostBoundary.hears`). The host's
 word may arrive before the exchange's own - a model exchanged inside its
 model says so in a job of the UI thread's - so the source is asked for its
 model as the report arrives (`CarriedImage.speaksOfTheModelBefore`). A report

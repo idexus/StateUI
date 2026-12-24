@@ -202,7 +202,8 @@
     /// Takes a channel the host carries at the position the user set; whether it took it.
     @discardableResult
     public func take(_ value: [Double], through attachment: HostStateAttachment) -> Bool {
-        guard stateChannels.take(value, through: attachment) else { return false }
+        // The channel takes whatever it is handed: whether the state hears it is the core's to say, and first.
+        guard core.hears(attachment.state), stateChannels.take(value, through: attachment) else { return false }
         displayCycle.drain(now: clock.now())
         return true
     }

@@ -138,6 +138,8 @@ final class Conversion {
         if candidates.contains(where: { $0.part?.pastAnObject == true }) {
             let sources = candidates.filter { $0.storage.conversion == nil }
             if origin == .user, sources.count == 1 {
+                // A place its list no longer has takes nothing, as from any control.
+                if let why = sources[0].refusal() { return .refused(why) }
                 sources[0].commit(origin)
                 chain.forEach { $0.refresh(asking: true) }
                 return .landed

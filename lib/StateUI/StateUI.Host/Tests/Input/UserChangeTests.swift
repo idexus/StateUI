@@ -8,6 +8,35 @@ import XCTest
 /// How every host carries what the user changes: the value a state takes.
 @MainActor
 final class UserChangeTests: XCTestCase {
+    /// A USER'S REPORT ONE MODEL TOO LATE IS NO EVENT, of a value its host animates as of any: the state holds another
+    /// model's value since, and the control goes back to it.
+    func testAReportOfTheModelBeforeIsNoEvent() throws {
+        let model = Model()
+        held = model
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(LevelApplication())
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+        runtime.pump.turn()
+        let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+        let state = try XCTUnwrap(slider.driven[RangeElementContract.value.token]?.state)
+
+        try XCTUnwrap(Renderer.shared.storage(of: state)).renew()
+        runtime.performUserTransaction {
+            slider.reportUserChange(
+                RangeElementContract.value.token, RangeElementContract.valueChanged.token, .number(0.7), in: runtime)
+        }
+        runtime.pump.turn()
+
+        XCTAssertEqual(model.level, 0.2)
+        XCTAssertEqual(model.heard, [], "a value no state took")
+    }
+
     /// A reported value becomes the value a state carries: words as text, flags, numbers, choices and colors as
     /// lanes - a color's four channels as fractions of full, as a color state lays them.
     func testAReportedValueIsTheValueAStateCarries() {

@@ -120,6 +120,9 @@
     /// How many of the user's values the state numbered `state` refused so far: a report that moved it is no event.
     public func refusals(of state: Int32) -> Int { HostBoundary.refusals(of: state) }
 
+    /// Whether the state numbered `state` hears the host now, its value no other model's since.
+    public func hears(_ state: Int32) -> Bool { HostBoundary.hears(state) }
+
     /// Reports where a host-animated channel stands on the frame at `time`, and who moved it.
     @discardableResult
     public func report(
