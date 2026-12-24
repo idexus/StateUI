@@ -254,20 +254,23 @@ extension AndroidElement {
     /// the toggle hiding the sidebar, where the sidebar view offers it, and the actions of the sidebar's part last.
     /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
     private func refreshSidebarBar() {
-        guard let split = view as? AndroidSidebarView, let page = element.sidebarPage else { return }
-        let area = page.titleArea(applicationName: host?.runtime.core.applicationName ?? "")
-        let colors = page.barColors
+        guard let split = view as? AndroidSidebarView else { return }
+        // Tabs with none to show have the bar for the application's name and the toggle.
+        let page = element.sidebarPage
+        let application = host?.runtime.core.applicationName ?? ""
+        let area = page?.titleArea(applicationName: application)
+        let colors = page?.barColors ?? element.barColors
 
         var content = AndroidBarView.Content()
-        content.title = area.title ?? ""
-        content.mark = area.icon
+        content.title = page == nil ? application : area?.title ?? ""
+        content.mark = area?.icon
         content.background = colors.background
         content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
         content.endButton = element.offersSidebarToggle ? .sidebar : .none
-        let items = Self.fill(&content, with: page.chromeActions, menus: [])
+        let items = Self.fill(&content, with: page?.chromeActions ?? ChromeActions(), menus: [])
         let bar = split.drawer.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
-        bar.showSearch(page.chromeActions.search?.android.layoutItem?.view)
+        bar.showSearch(page?.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onEndButton = { [weak self] in self?.changeSidebarVisibility(to: false) }
     }

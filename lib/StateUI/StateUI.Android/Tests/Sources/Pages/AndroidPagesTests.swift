@@ -35,6 +35,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testAPushAndAPopAreHeardByThePagesInOrder", testAPushAndAPopAreHeardByThePagesInOrder),
             ("testTheBarOpensTheSidebarAndBackClosesIt", testTheBarOpensTheSidebarAndBackClosesIt),
             ("testADetailWhoseLastTabWentKeepsTheSidebarsToggle", testADetailWhoseLastTabWentKeepsTheSidebarsToggle),
+            ("testEmptySidebarTabsLeaveNoOldActions", testEmptySidebarTabsLeaveNoOldActions),
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
             ("testTheDetailsWordsStandWhereTheSidebarRests", testTheDetailsWordsStandWhereTheSidebarRests),
@@ -1532,6 +1533,38 @@ final class AndroidPagesTests: XCTestCase {
             showing.wrappedValue = false
             host.runtime.pump.turn()
             XCTAssertEqual(host.statusWords, .platform)
+        }
+    }
+
+    /// A sidebar of tabs keeps nothing of its last one as it goes: no title, no action, its toggle alone.
+    func testEmptySidebarTabsLeaveNoOldActions() throws {
+        try onMainActor {
+            let documents = State(wrappedValue: [1])
+            let host = AndroidRuntime.running {
+                SidebarView {
+                    TabView(documents.wrappedValue) { _ in
+                        Text("Folders")
+                            .pageTitle("Mail")
+                            .toolbar { Button("Archive") {} }
+                    }
+                } detail: {
+                    Text("Draft")
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            host.layOut(width: 2000, height: 1600)
+            host.runtime.pump.turn()
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            XCTAssertEqual(split.drawer.bar.content.title, "Mail")
+            XCTAssertFalse(split.drawer.bar.items.isEmpty)
+
+            documents.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertNotEqual(split.drawer.bar.content.title, "Mail")
+            XCTAssertTrue(split.drawer.bar.items.isEmpty,
+                          "the sidebar kept the departed tab's actions")
+            XCTAssertTrue(split.drawer.bar.content.actions.isEmpty)
+            XCTAssertEqual(split.drawer.bar.content.endButton, .sidebar)
         }
     }
 }

@@ -44,7 +44,8 @@ extension UIKitElement {
             let page = holdsAStack ? nil : element.selectedTab?.visiblePage
             var chrome = page?.uiKit.chrome ?? UIKitPageChrome()
             // The bar is the tabs' and outlives the page asking for the close; with no tab the stack they stand on says it.
-            let closes = page?.offersItsSheetsClose ?? (!holdsAStack && element.placingParent?.offersClose == true)
+            let holder = element.placingParent?.type == .navigationStack ? element.placingParent : nil
+            let closes = page?.offersItsSheetsClose ?? (!holdsAStack && holder?.offersClose == true)
             chrome.closes = closes ? { [weak self] in self?.closeItsSheet() } : nil
             chrome.title = element.titledPage?.value(PageElementContract.title.token)?.string ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false

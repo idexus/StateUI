@@ -511,4 +511,46 @@ final class UIKitSheetsTests: XCTestCase {
         XCTAssertFalse(shown.wrappedValue,
                        "Close still belonged to the tab that went")
     }
+
+    /// Tabs with none to show in a sidebar take no close from the detail's stack.
+    @MainActor
+    func testEmptySidebarTabsDoNotBorrowTheDetailsClose() throws {
+        let documents = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                SidebarView {
+                    TabView(documents.wrappedValue) { _ in
+                        Text("Folders").pageTitle("Folders")
+                    }
+                } detail: {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Draft")
+                    } destination: { _ in
+                        Text("Next")
+                    }
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+        }
+        defer { host.finish() }
+
+        let split = try XCTUnwrap(host.runtime.tree.root?.first(type: .sidebarView))
+        let tabs = try XCTUnwrap(split.arrangedChildren.first)
+        let sidebar = try XCTUnwrap(
+            (tabs.native as? UIKitElement)?.standingController)
+        let detail = try XCTUnwrap(
+            (split.visiblePage?.native as? UIKitElement)?.standingController)
+        host.settle { UIKitDriver.closeAction(on: detail) != nil }
+        XCTAssertNotNil(UIKitDriver.closeAction(on: detail))
+        XCTAssertNil(UIKitDriver.closeAction(on: sidebar))
+
+        documents.wrappedValue = []
+        host.settle { tabs.arrangedChildren.isEmpty }
+        XCTAssertTrue(tabs.arrangedChildren.isEmpty)
+        XCTAssertNotNil(UIKitDriver.closeAction(on: detail))
+        XCTAssertNil(UIKitDriver.closeAction(on: sidebar),
+                     "the empty sidebar borrowed the detail's Close")
+    }
 }
