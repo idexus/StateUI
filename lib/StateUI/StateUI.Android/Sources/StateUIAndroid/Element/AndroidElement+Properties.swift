@@ -68,6 +68,9 @@ extension AndroidElement {
         }
 
         ProgramWrite.perform {
+            if let field = view as? AndroidDateFieldView {
+                field.shows(element.pickedValue(field.kind == .date ? DatePickerContract.date.token : TimePickerContract.time.token))
+            }
             let taken = AndroidRegistrations.registry.apply(changed, to: view, presenting: element)
 
             let own = changed.subtracting(taken)

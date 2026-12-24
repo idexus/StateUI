@@ -701,7 +701,9 @@ before the swap and committed with the next frame writes nothing, and is no
 event of the user's (`HostBoundary.hears`). The host's
 word may arrive before the exchange's own - a model exchanged inside its
 model says so in a job of the UI thread's - so the source is asked for its
-model as the report arrives (`CarriedImage.speaksOfTheModelBefore`). A report
+model as the report arrives (`CarriedImage.speaksOfTheModelBefore`). A value
+worked out from the property is the model's as well: it asks its sources
+first, and is renewed with them (`renewImages`). A report
 made once the host was told is the user's on the model the control shows. A
 setter that puts another model in its own place is the same case, met inside
 a write: what was written went to the model it was written to, and the new

@@ -408,7 +408,9 @@ shown, one past the bounds stands at the nearer, and a time is added up from
 midnight. The user's choice is written into the field and reported; the
 program's day or time is only written. The field tells every opening and
 closing of its dialog, and only the user's are heard (`PickerOpening`); a
-field that leaves closes its dialog.
+field that leaves, or comes to show another value's day or time
+(`AndroidDateFieldView.shows`), closes its dialog, which keeps a choice until
+its OK.
 
 ## Work under way
 

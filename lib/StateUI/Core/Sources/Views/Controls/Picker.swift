@@ -106,20 +106,18 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, options: [PickerOptionWritten]) {
-        let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, options: options)
+        self.init(items, read: { selection.wrappedValue }, write: { selection.put($0, origin: .user) }, options: options)
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, options: [PickerOptionWritten]) {
-        let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, options: options)
+        self.init(items, read: { selection.wrappedValue }, write: { selection.put(.some($0), origin: .user) }, options: options)
     }
 
     /// The selection crosses as the selected value's place in the list, worked
     /// out again at each build, and a selection reported comes back as its value.
     /// Design: docs/design/views/bindings.md#two-way-controls
     private init<Item: Equatable>(
-        _ items: [Item], read: @escaping @MainActor () -> Item?, write: @escaping @MainActor (Item?) -> Void,
+        _ items: [Item], read: @escaping @MainActor () -> Item?, write: @escaping @MainActor (Item) -> Bool,
         options: [PickerOptionWritten]
     ) {
         node = Node(contract: PickerContract.self)
@@ -134,17 +132,16 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         }
         captions = words
         optionsValues = RaisedNumber(MenuPickerContract.optionsVersion.token, by: items)
-        selectedPlace = { read().flatMap { items.firstIndex(of: $0) } ?? -1 }
-        self = described(
-            .selectedIndex,
-            read: { read().flatMap { items.firstIndex(of: $0) } ?? -1 },
-            write: { place in if items.indices.contains(place) { write(items[place]) } },
-            on: .selectedIndexChanged)
-        // A choice selecting nothing new - the value it holds, at its place or another, or a place no value stands at -
-        // writes nothing and wakes no handler: the event says another value was selected.
+        let place: @MainActor () -> Int = { read().flatMap { items.firstIndex(of: $0) } ?? -1 }
+        selectedPlace = place
+        node.readsWhenDescribed(writing: .selectedIndex, reportedBy: .selectedIndexChanged) {
+            $0.properties[.selectedIndex] = .number(Double(place()))
+        }
+        // The event says another value was selected: a choice of the value it holds, of a place no value stands at, or one its
+        // state takes nowhere - a row gone, a value refused - wakes no handler. The write comes first, so each reads it there.
         node.addAdmission(.selectedIndexChanged) { payload in
-            guard let place = payload?.first?.int else { return true }
-            return items.indices.contains(place) && read() != items[place]
+            guard let place = payload?.first?.int, items.indices.contains(place), read() != items[place] else { return false }
+            return write(items[place])
         }
         let leftOut = Set(options.flatMap(\.leftOut)).sorted()
         if !leftOut.isEmpty {

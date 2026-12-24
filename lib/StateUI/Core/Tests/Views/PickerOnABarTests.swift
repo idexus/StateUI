@@ -104,4 +104,31 @@ final class PickerOnABarTests: XCTestCase {
         let heard = Renders().render(bar(Picker(["S", "M"], selection: size.projectedValue).onOpened {}).node)
         XCTAssertNil(heard.subtree.first { $0.id == .named("size") }, "an opening never heard keeps it off")
     }
+
+    /// A picker with nothing chosen says on a bar the placeholder it was given, and where it has none what assistive
+    /// technologies call it, each written or said by a state, which it follows.
+    func testAnEmptySelectionReadsItsBoundWordsOnABar() throws {
+        let choice = State<String?>(wrappedValue: nil)
+        let prompt = State(wrappedValue: "Choose a size")
+        let renders = Renders()
+        let picker = Picker(["S", "M"], selection: choice.projectedValue) {
+            Label($0, icon: .star)
+        }
+        .placeholder(prompt.projectedValue)
+
+        let first = try item(in: renders.render(bar(picker).node))
+        XCTAssertEqual(first.properties[.text], .string("Choose a size"),
+                       "the bound placeholder was discarded")
+
+        Renderer.shared.clearInvalidation()
+        prompt.wrappedValue = "Choose a different size"
+        let next = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(try item(in: next).properties[.text],
+                       .string("Choose a different size"))
+
+        let named = Picker(["S", "M"], selection: choice.projectedValue)
+            .accessibilityLabel(prompt.projectedValue)
+        XCTAssertEqual(try item(in: Renders().render(bar(named).node))
+            .properties[.text], .string("Choose a different size"))
+    }
 }

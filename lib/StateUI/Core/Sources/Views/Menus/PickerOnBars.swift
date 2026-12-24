@@ -51,12 +51,16 @@ extension Picker {
         (part.created, part.destroying, part.watches) = ([], [], [])
         made.made.children = [Node(contract: ButtonMenuContract.self, children: [part])]
         let (captions, icons) = (captions, icons)
-        let fallback = node.properties[PlaceholderElementContract.placeholder.token]?.string
-            ?? node.properties[VisualElementContract.accessibilityLabel.token]?.string
+        // Written, or said by a state, which is read as the button is described.
+        let said = { @MainActor [node] (property: PropertyKey) -> String? in
+            guard let state = node.driven[property]?.current else { return node.properties[property]?.string }
+            return String(carried: state())
+        }
         let place = selectedPlace
         made.made.readsWhenDescribed(writing: TextElementContract.text.token) { button in
             let (at, captions) = (place(), captions())
-            let words = captions.indices.contains(at) ? captions[at] : fallback ?? ""
+            let words = captions.indices.contains(at) ? captions[at]
+                : said(PlaceholderElementContract.placeholder.token) ?? said(VisualElementContract.accessibilityLabel.token) ?? ""
             if words.isEmpty { complain(Self.namelessOnABar) }
             button.properties[TextElementContract.text.token] = .string(words)
         }

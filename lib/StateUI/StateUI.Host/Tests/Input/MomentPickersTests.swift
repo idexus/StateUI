@@ -313,6 +313,60 @@ final class MomentPickersTests: XCTestCase {
         XCTAssertEqual(
             TimePicker(moment).node.properties[TimePickerContract.time.token], LocalTime(hour: 0, minute: 30).memberValue)
     }
+
+    /// A day chosen after the state came to hold another appointment, before the picker shows it, is of the one before and lands
+    /// on neither, a moment worked out from the model's as the model's own; the next one lands.
+    func testAChoiceBeforeTheNewAppointmentIsShownIsRefused() throws {
+        zone = "UTC"
+        report()
+        let owner = State(wrappedValue: ExternalAppointment())
+        let bench = LayoutBench()
+        var heard: [LocalDate] = []
+        bench.mounted {
+            VStack {
+                DatePicker(owner.projectedValue.startsAt)
+                    .onDateChanged { heard.append($0) }
+            }.node
+        }
+        let host = try XCTUnwrap(bench.runtime)
+        let picker = try XCTUnwrap(bench.element(.datePicker))
+        let next = ExternalAppointment()
+        let before = next.startsAt
+        let writes = next.writes
+
+        owner.wrappedValue = next
+        picker.reportUserChange(
+            DatePickerContract.date.token,
+            DatePickerContract.dateChanged.token,
+            day(1970, 1, 3).memberValue, in: host)
+
+        XCTAssertEqual(next.startsAt, before,
+                       "the previous appointment changed its replacement")
+        XCTAssertEqual(next.writes, writes)
+        XCTAssertEqual(heard, [])
+
+        host.pump.turn()
+        picker.reportUserChange(
+            DatePickerContract.date.token,
+            DatePickerContract.dateChanged.token,
+            day(1970, 1, 4).memberValue, in: host)
+        XCTAssertEqual(next.startsAt.timeIntervalSince1970, 259_200)
+        XCTAssertEqual(heard, [day(1970, 1, 4)])
+    }
+
+    /// A moment the calendar cannot show takes no choice, not even of the day the picker showed before it.
+    func testConfirmingTheOldDayOfAnUnavailableMomentIsNoEdit() throws {
+        try start(at: "2026-06-01T07:15:42Z")
+        let previous = try XCTUnwrap(day())
+
+        model.visit.startsAt = Date(timeIntervalSinceReferenceDate: .infinity)
+        turn()
+        try pick(previous)
+
+        XCTAssertTrue(model.visit.startsAt.timeIntervalSinceReferenceDate.isInfinite)
+        XCTAssertEqual(model.days, [],
+                       "a moment with no day accepted a confirmation")
+    }
 }
 
 /// A model of somebody else's: it knows no interface, and its `Date` is a field like any other.

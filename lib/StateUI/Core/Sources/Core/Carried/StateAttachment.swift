@@ -59,10 +59,10 @@ struct StateAttachment {
     /// The value as this side reads it now, the read noted as a build's; nil where nothing can.
     var current: (() -> CarriedForm)? = nil
 
-    /// Writes the state as the program would - what a menu's entry standing for a control does with the user's
-    /// choice; nil where the property crosses one way.
+    /// Takes the user's choice made on a menu's entry standing for the control; answers whether the state took it. Nil where
+    /// the property crosses one way.
     /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
-    var write: ((CarriedForm) -> Void)? = nil
+    var write: ((CarriedForm) -> Bool)? = nil
 
     /// Which state drives the property, as a reading of the property knows it.
     let driving: DrivingState

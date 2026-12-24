@@ -120,6 +120,9 @@
     /// How many of the user's values the state numbered `state` refused so far: a report that moved it is no event.
     public func refusals(of state: Int32) -> Int { HostBoundary.refusals(of: state) }
 
+    /// How many times what the state numbered `state` holds began anew.
+    public func generation(of state: Int32) -> Int { HostBoundary.generation(of: state) }
+
     /// Whether the state numbered `state` hears the host now, its value no other model's since.
     public func hears(_ state: Int32) -> Bool { HostBoundary.hears(state) }
 

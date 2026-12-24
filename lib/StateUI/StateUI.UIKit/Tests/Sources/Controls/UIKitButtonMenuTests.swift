@@ -217,4 +217,43 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(picker.menu?.children.map { $0.title }, ["Small", "Large"], "opened as the tap ends")
     }
 
+
+    /// UIKit keeps an open menu as it was opened: a row of options that changed since chooses nothing, nor does one of a picker
+    /// disabled since.
+    func testAnOldPickerActionCannotChooseANewValue() throws {
+        let choices = State(wrappedValue: ["A", "B", "C"])
+        let choice = State(wrappedValue: "A")
+        let enabled = State(wrappedValue: true)
+        var heard: [String] = []
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Picker(choices.wrappedValue, selection: choice.projectedValue) {
+                    Label($0, icon: .star)
+                }
+                .isEnabled(enabled.wrappedValue)
+                .onSelectionChanged { heard.append(choice.wrappedValue) }
+            }
+        }
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.views(UIKitPickerView.self).first)
+        let old = try XCTUnwrap(picker.menu?.children[1] as? UIAction)
+        XCTAssertEqual(old.title, "B")
+
+        choices.wrappedValue = ["A", "C", "B"]
+        host.runtime.pump.turn()
+        XCTAssertEqual(picker.menu?.children[1].title, "C")
+        UIButton().sendAction(old)
+        host.runtime.pump.turn()
+        XCTAssertEqual(choice.wrappedValue, "A",
+                       "the action for B selected C")
+        XCTAssertEqual(heard, [])
+
+        let current = try XCTUnwrap(picker.menu?.children[2] as? UIAction)
+        enabled.wrappedValue = false
+        host.runtime.pump.turn()
+        UIButton().sendAction(current)
+        host.runtime.pump.turn()
+        XCTAssertEqual(choice.wrappedValue, "A", "disabled while open")
+        XCTAssertEqual(heard, [])
+    }
 }

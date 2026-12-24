@@ -144,6 +144,11 @@ extension State {
         /// A property of an observable model is asked for its model as the host speaks of it.
         /// Design: docs/design/core/state.md#an-observable-model
         private func tieToItsModel(_ image: CarriedImage) {
+            // One worked out from a model's property hears of another model as its sources are reached.
+            if let conversion {
+                image.catchUp = { [weak conversion] in conversion?.chain.forEach { _ = $0.sources } }
+                return
+            }
             guard partOf?.road.speaker == .object else { return }
 
             image.catchUp = { [weak self] in self?.catchUpWithItsModel() }
@@ -153,10 +158,11 @@ extension State {
         /// does.
         var standBeside: (() -> CarriedImage)?
 
-        /// The value is another model's from here on, on every image the host carries it on.
+        /// The value is another model's from here on, on every image the host carries it on, and so is all worked out from it.
         func renewImages() {
             image?.renew()
             standingImage?.renew()
+            for derived in derivations.values { (derived.state as? any AnyStateStorage)?.renewImages() }
         }
 
         /// How the value is read and written once carried, installed by `carry()` - only
@@ -805,7 +811,7 @@ extension State.Storage where Value: CarriedValue {
             case .refused(let why):
                 image.refusals += 1
                 complain(why)
-            case .readOnly: break
+            case .readOnly: image.refusals += 1
             }
         }
         // What the sources make of it, the round trip's value where the way back is no exact inverse.

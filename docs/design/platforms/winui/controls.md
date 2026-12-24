@@ -293,7 +293,10 @@ as the user's 12- or 24-hour choice writes them, a time past the day added up
 from midnight by the same rule. WinUI's time picker has no
 way to open its face or to hear it open, so a time picker's `isOpen`,
 `onOpened` and `onClosed` are not realized, and a format beyond the user's
-own clock - seconds, a pattern - is not written.
+own clock - seconds, a pattern - is not written. For the same reason a face
+left open as the picker comes to show another value stays: WinUI names no
+picker whose face it is, so what the user confirms there is the choice for the
+value shown by then.
 
 The user's day or time is reported, the program's is only shown.
 

@@ -535,7 +535,9 @@ whose tie can neither read nor write is refused by name (`isOn`) and a panel's
 `…` leaves it out. In content the host carries the value both ways; in a
 menu or on a bar the entry reads it as it is described - words from a state
 too, as a text on a bar reads its own - so a write describes the entry alone again, and a choice
-writes the state before the toggle's own handlers hear it - once, and the
+writes the state before the toggle's own handlers hear it - once, where the
+state takes it ([an event that changes
+nothing](../core/runs.md#an-event-that-changes-nothing)) - and the
 application's write is heard by nobody.
 
 ## A link in a menu or on a bar

@@ -67,7 +67,7 @@ final class UIKitPickerView: UIButton {
 
     /// The user selected the option at `place` in the menu.
     func userSelected(_ place: Int) {
-        guard written.options.indices.contains(place) else { return }
+        guard isEnabled, written.options.indices.contains(place) else { return }
         selectedIndex = place
         showMenu()
         showCaption()
@@ -90,12 +90,14 @@ final class UIKitPickerView: UIButton {
     }
 
     private func showMenu() {
+        let options = options
         // A list is read: its rows say their words whatever the button shows.
-        tapMenu.offer(UIMenu(children: written.options.enumerated().map { place, option in
+        tapMenu.offer(UIMenu(children: options.enumerated().map { place, option in
             UIAction(
                 title: option.words, image: option.picture.flatMap(UIKitRuntime.image), state: place == selectedIndex ? .on : .off
             ) { [weak self] _ in
-                self?.userSelected(place)
+                // UIKit keeps an open menu as it was opened: a row of options changed since stands for none.
+                if let self, self.options == options { userSelected(place) }
             }
         }), on: self, dragged: isDragged)
     }

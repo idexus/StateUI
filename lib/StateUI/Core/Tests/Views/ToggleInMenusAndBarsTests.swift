@@ -291,6 +291,25 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
             }
         }
     }
+
+    /// A setting of a position that is gone takes no turn from a menu, and nobody hears one.
+    func testAMenuSettingCannotTurnAPositionThatIsGone() throws {
+        let values = State(wrappedValue: [false])
+        let loan = values.projectedValue[0]
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.render(Text("Row").contextMenu {
+            Toggle(isOn: loan) { Label("Lock", icon: .lock) }
+                .onToggled { _ in heard += 1 }.id("lock")
+        }.node)
+        let entry = try XCTUnwrap(patch.subtree.first {
+            $0.id == .named("lock")
+        })
+        values.wrappedValue = []
+        XCTAssertTrue(renders.fire(entry.events?[.toggled] ?? -1,
+                                   with: [.bool(true)]))
+        XCTAssertEqual(heard, 0, "the missing setting sent a turn")
+    }
 }
 
 /// Two settings of a view, held as one state.

@@ -40,6 +40,18 @@ final class AndroidDateFieldView: AndroidTextualView {
     private var opening = PickerOpening()
     private var dialogShows = false
 
+    /// Whose day or time the field shows.
+    private var value: PickedValue?
+
+    /// The field shows the day or the time of `value` now. A calendar or a clock keeps the user's choice until they
+    /// confirm it, and that choice is of the value it was opened for: one open as the field turns to another closes.
+    func shows(_ value: PickedValue?) {
+        let before = self.value
+        self.value = value
+        // As the user closes it: whoever hears whether it is open hears this too.
+        if dialogShows, before != value { Java.call(reference, JavaAPI.setFieldOpen, .bool(false)) }
+    }
+
     init(_ kind: Kind) {
         self.kind = kind
         super.init { number in

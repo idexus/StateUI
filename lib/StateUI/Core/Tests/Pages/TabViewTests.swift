@@ -474,4 +474,28 @@ final class TabViewTests: XCTestCase {
         XCTAssertTrue(renders.fire(patch.events?["tabShownInstead"] ?? -1, with: [.number(1)]))
         XCTAssertEqual(source.wrappedValue, 7, "the source's own value kept")
     }
+
+    /// A TAB THE SELECTION CANNOT TAKE IS NO SELECTION: nobody hears it, and the tab the state holds is shown again.
+    func testASelectionThatLandsNowhereIsHeardByNone() throws {
+        let source = State(wrappedValue: 0)
+        let held = State(wrappedValue: [Tab.home])
+        var heard = 0
+        let oneWay = TabView([0, 1]) { Text("\($0)") }
+            .selection(source.projectedValue.convert { $0 }).onSelectionChanged { heard += 1 }
+        let borrowed = TabView(Tab.allCases) { TabPage(tab: $0) }
+            .selection(held.projectedValue[0]).onSelectionChanged { heard += 1 }
+        for (node, before) in [(oneWay.node, {}), (borrowed.node, { held.wrappedValue = [] })] {
+            let renders = Renders()
+            let patch = renders.settled(node)
+            Renderer.shared.clearInvalidation()
+            before()
+
+            XCTAssertTrue(renders.fire(patch.events?[.selectedTabChanged] ?? -1, with: [.number(1)]))
+            XCTAssertEqual(heard, 0)
+            guard source.wrappedValue == 0, held.wrappedValue == [.home] else { continue }
+            let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+            XCTAssertEqual(again.properties[.selectedTab], .number(0), "the tab the state holds")
+        }
+        XCTAssertEqual(held.wrappedValue, [])
+    }
 }

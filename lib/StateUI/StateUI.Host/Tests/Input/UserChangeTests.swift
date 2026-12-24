@@ -111,6 +111,29 @@ final class UserChangeTests: XCTestCase {
         XCTAssertEqual(model.level, 0.7, accuracy: 0.000_1)
         XCTAssertEqual(model.heard.count, 1, "and the event once")
     }
+
+    /// A value worked out one way takes no turn of the user's: the toggle goes back, and nobody hears of one.
+    func testAReadOnlyConversionRaisesNoSuccessfulChange() throws {
+        let source = State(wrappedValue: false)
+        let readOnly = source.projectedValue.convert { $0 }
+        var heard: [Bool] = []
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack {
+                Toggle(isOn: readOnly) { Label("Lock", icon: .lock) }
+                    .kind(.button)
+                    .onToggled { heard.append($0) }
+            }.node
+        }
+        let runtime = try XCTUnwrap(bench.runtime)
+        let toggle = try XCTUnwrap(bench.element(.toggle))
+        toggle.reportUserChange(.isOn, .toggled, .bool(true), in: runtime)
+        runtime.pump.turn()
+
+        XCTAssertFalse(source.wrappedValue)
+        XCTAssertFalse(readOnly.wrappedValue)
+        XCTAssertEqual(heard, [], "the conversion accepted no write")
+    }
 }
 
 /// A level a slider carries, and what its event's handler found.

@@ -5,6 +5,7 @@
 @_spi(Host) import StateUIHost
 @testable import StateUIAndroid
 import StateUIConformance
+import Observation
 import XCTest
 
 final class AndroidDateFieldViewTests: XCTestCase {
@@ -13,6 +14,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
             ("testAFieldWritesItsDayAndTimeAsItsFormatSays", testAFieldWritesItsDayAndTimeAsItsFormatSays),
             ("testAFieldWritesTheSecondsOfItsTime", testAFieldWritesTheSecondsOfItsTime),
             ("testAnOpenDialogGoesToTheValueThatCame", testAnOpenDialogGoesToTheValueThatCame),
+            ("testADialogClosesAsTheFieldShowsAnotherValue", testADialogClosesAsTheFieldShowsAnotherValue),
             ("testTheUsersDayReachesTheStateAndTheHandler", testTheUsersDayReachesTheStateAndTheHandler),
             ("testTheUsersTimeReachesTheStateAndTheHandler", testTheUsersTimeReachesTheStateAndTheHandler),
         ]
@@ -109,4 +111,51 @@ final class AndroidDateFieldViewTests: XCTestCase {
             XCTAssertEqual(heard.values, [570])
         }
     }
+
+    /// A calendar or a clock keeps the user's choice until they confirm it, and that choice is of the value it was opened for:
+    /// it closes as the field comes to show another binding's, or another model's, on the same day and hour, and says so to
+    /// whoever hears whether it is open.
+    func testADialogClosesAsTheFieldShowsAnotherValue() throws {
+        try onMainActor {
+            let day = LocalDate(year: 2026, month: 6, day: 1), hour = LocalTime(hour: 7, minute: 0)
+            let days = [State(wrappedValue: day), State(wrappedValue: day)]
+            let hours = [State(wrappedValue: hour), State(wrappedValue: hour)]
+            let visits = [Visit(), Visit()]
+            let (second, visit, open) = (State(wrappedValue: false), State(wrappedValue: visits[0]), State(wrappedValue: false))
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    DatePicker(days[second.wrappedValue ? 1 : 0].projectedValue).isOpen(open.projectedValue)
+                    TimePicker(hours[second.wrappedValue ? 1 : 0].projectedValue)
+                    DatePicker(visit.projectedValue.day)
+                }
+            }
+            defer { driver.close() }
+            let fields = try XCTUnwrap(driver.runtime).views(AndroidDateFieldView.self)
+            XCTAssertEqual(fields.count, 3)
+            @MainActor func offers(_ field: AndroidDateFieldView) -> Bool {
+                Java.frame { !Java.intsOf(Java.callObject(field.reference, TestJava.offered)!).isEmpty }
+            }
+
+            for (index, field) in fields.enumerated() {
+                if index == 0 { open.wrappedValue = true } else { field.setOpen(true) }
+                for _ in 0..<20 { driver.step() }
+                XCTAssertTrue(offers(field), "field \(index) opens")
+
+                if index == 2 { visit.wrappedValue = visits[1] } else { second.wrappedValue.toggle() }
+                for _ in 0..<20 {
+                    guard offers(field) else { break }
+                    driver.step()
+                }
+                XCTAssertFalse(offers(field), "field \(index) still offers a choice for the value before")
+            }
+            XCTAssertFalse(open.wrappedValue, "whoever keeps it open hears that it closed")
+        }
+    }
+}
+
+/// A day another package's model holds.
+@MainActor @Observable
+private final class Visit {
+    var day = LocalDate(year: 2026, month: 6, day: 1)
 }

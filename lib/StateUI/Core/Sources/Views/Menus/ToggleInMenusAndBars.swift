@@ -43,12 +43,10 @@ extension Toggle {
             }
             made.made.write(ToggleElementContract.isOn, false)
             made.made.readsWhenDescribed(writing: isOn) { $0.write(ToggleElementContract.isOn, Bool(carried: current()) ?? false) }
-            // The choice lands on the state first; the toggle's own handlers hear it after.
+            // The choice lands on the state first; the toggle's own handlers hear it after, where the state took it.
             let handlers = made.made.events[toggled] ?? []
             made.made.events[toggled] = nil
-            made.made.addHandler(toggled) {
-                if let turned = EventBuffer.current.value()?.bool { write(turned.carried) }
-            }
+            made.made.addAdmission(toggled) { $0?.first?.bool.map { write($0.carried) } ?? false }
             made.made.events[toggled, default: []] += handlers
         } else if let written = toggle.properties[isOn] {
             made.made.properties[isOn] = written

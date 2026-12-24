@@ -311,6 +311,10 @@
     /// Design: docs/design/core/channels.md#the-way-back
     public static func refusals(of state: Int32) -> Int { Renderer.shared.storage(of: state)?.refusals ?? 0 }
 
+    /// How many times what the state numbered `state` holds began anew: another model's, or a place come after one lost.
+    /// Design: docs/design/core/state.md#an-observable-model
+    public static func generation(of state: Int32) -> Int { Renderer.shared.storage(of: state)?.generation ?? 0 }
+
     /// Whether the state numbered `state` hears the host now: one whose value came to be another model's hears nothing until
     /// the host is told, since the host's word is of the model before.
     /// Design: docs/design/core/state.md#an-observable-model

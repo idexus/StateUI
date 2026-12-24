@@ -31,5 +31,7 @@ extension DatePicker {
     public init(_ state: Binding<Date>) {
         self = DatePicker().date(state.edited(
             "date", unshown: LocalDate(year: 0, month: 0, day: 0), read: DeviceMoment.day, lay: DeviceMoment.moment(_:on:)))
+        // A moment gone, or one the calendar cannot show, takes no choice, not even of what the picker showed before.
+        node.addAdmission(.dateChanged) { _ in state.reaches() && DeviceMoment.day(at: state.standing) != nil }
     }
 }

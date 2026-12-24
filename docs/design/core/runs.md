@@ -110,7 +110,10 @@ handlers' work to end, rather than a length of time, and the tally's `runs`
 
 An element may say, beside its handlers, which events change nothing it shows: a
 picker's choice of the value it holds - at its own place, or an equal value at
-another - or of a place no value stands at. The say is written with the
+another - or of a place no value stands at. A control that writes its state
+itself writes it in the say, so an event whose value the state takes nowhere -
+a place in a list that has gone, a conversion with no way back - is no event
+either: a picker, a view of tabs, a setting in a menu. The say is written with the
 handlers (`Node.addAdmission`, a `GatedHandler` that runs nothing), so it goes
 wherever they go - onto a composed view's body, into a menu's group - and the
 event's handlers start only where every say of the element admits the payload

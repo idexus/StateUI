@@ -1661,6 +1661,13 @@ closed by the program and by the user, and only the user's are heard
 closing is the echo of that request; the user's closing of what the program
 opened is the user's, and heard.
 
+A calendar or a clock that keeps the user's choice until they confirm it took
+the choice for the value it was opened for (`PickedValue`: the state the
+picker is tied to, and how many times that began anew). Once the picker shows
+another - another state's, or another model's - the choice is nobody's, on the
+same day as well, where no value moves to say so: the host closes the calendar
+as the user would, and whoever hears whether it is open hears this too.
+
 ## The log
 
 What a host says for whoever reads its log rather than its screen is one

@@ -217,7 +217,7 @@ final class ObjectRoad<Whole, Value>: PartRoad<Value> {
     }
 
     override func refusal(of value: Value, in owner: any AnyStateStorage) -> String? {
-        nil
+        whole.get(owner) == nil ? Self.lost : nil
     }
 
     override func gone() -> Value {

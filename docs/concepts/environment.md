@@ -390,8 +390,11 @@ struct WorldClock: View {
 
     var body: some View {
         Text(said).onCreated {
-            let today = try await application.clock.today()
-            let now = try await application.clock.now()
+            var today = try await application.clock.today()
+            var now = try await application.clock.now()
+            // Midnight passed between the two readings: the hour is read anew.
+            let after = try await application.clock.today()
+            if after != today { (today, now) = (after, try await application.clock.now()) }
             let here = try await application.clock.utcOffset()
             let winter = try await application.clock.utcOffset(
                 of: locale.timeZone, on: LocalDate(year: 2027, month: 1, day: 15))
@@ -409,8 +412,7 @@ uses signed minutes, so half-hour and quarter-hour zones need no special
 representation.
 
 `now()` and `today()` are two readings, so around midnight they may fall on two
-days. A view that shows both asks for the day again after the hour, and starts
-over where the day has moved.
+days. A view that shows both asks for the day again after the hour, as above.
 
 These calls throw: for a zone the platform does not know, which a name kept in
 a model may be, and where the host does not implement the act. Say so rather

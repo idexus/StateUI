@@ -240,4 +240,28 @@ final class PickerLabelTests: XCTestCase {
         let node = Picker(Section.allCases, selection: section.projectedValue) { $0.label }.kind(.segmented).shows(.iconOnly).node.built
         XCTAssertEqual(node.properties[TextAndIconElementContract.shows.token], TextAndIconShown.iconOnly.memberValue)
     }
+
+    /// A choice for a borrowed position that is gone lands nowhere, so nobody hears of a selection.
+    func testAChoiceWhoseBorrowedPositionIsGoneRaisesNothing() throws {
+        let values = State(wrappedValue: ["A"])
+        let loan = values.projectedValue[0]
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Picker(["A", "B"], selection: loan) {
+                Label($0, icon: .star)
+            }
+            .onSelectionChanged { heard += 1 }
+            .id("choice")
+        }.node)
+        let picker = try XCTUnwrap(patch.subtree.first {
+            $0.id == .named("choice")
+        })
+        let event = try XCTUnwrap(picker.events?[.selectedIndexChanged])
+
+        values.wrappedValue = []
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual(values.wrappedValue, [])
+        XCTAssertEqual(heard, 0, "a choice written nowhere was announced")
+    }
 }

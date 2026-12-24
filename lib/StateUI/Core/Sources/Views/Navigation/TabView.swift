@@ -80,7 +80,8 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
         return modified { node in
             // The current page as its index among the children, and none where the state names no tab.
             // Design: docs/design/views/pages.md#tabs-report-an-index
-            node.readsWhenDescribed(writing: TabViewContract.selectedTab.token) { node in
+            let changed = TabViewContract.selectedTabChanged.token
+            node.readsWhenDescribed(writing: TabViewContract.selectedTab.token, reportedBy: changed) { node in
                 node.write(TabViewContract.selectedTab, ordered.firstIndex(of: state.wrappedValue) ?? -1)
             }
 
@@ -91,21 +92,14 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
                 _ = state.put(ordered[index], origin: .measurement)
             }
 
-            // The user's selection, as that index: the tab the state holds, chosen again, is heard by none; another
-            // is written before any handler runs, whichever was written first.
-            let changed = TabViewContract.selectedTabChanged.token
+            // The user's selection, as that index: the tab the state holds, chosen again, and one it takes nowhere are
+            // heard by none; another is written before any handler runs, whichever was written first - as the user's: a
+            // converted state's way back takes it as a gesture's, never as a program's write.
             node.addAdmission(changed) { payload in
-                guard let index = payload?.first?.int, ordered.indices.contains(index) else { return false }
-                return ordered[index] != state.wrappedValue
+                guard let index = payload?.first?.int, ordered.indices.contains(index), ordered[index] != state.wrappedValue
+                else { return false }
+                return state.put(ordered[index], origin: .user)
             }
-            node.events[changed, default: []].insert(GatedHandler(step: {
-                guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index),
-                      ordered[index] != state.wrappedValue
-                else { return }
-
-                // The user's: a converted state's way back takes it as a gesture's, never as a program's write.
-                _ = state.put(ordered[index], origin: .user)
-            }), at: 0)
         }
     }
 
