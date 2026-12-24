@@ -310,7 +310,9 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         }
         for place in places {
             guard let kind = place.kind, let holder = (place.view as? AppKitItemSupplement)?.holder,
-                  let stands = layout.layoutAttributesForSupplementaryView(ofKind: kind, at: place.path) else { continue }
+                  let stands = layout.layoutAttributesForSupplementaryView(ofKind: kind, at: place.path),
+                  // The layout may have it so already, the view's frame a pass behind.
+                  holder.asksAnotherSize(than: stands.size) else { continue }
             layout.invalidateLayout(with: layout.invalidationContext(
                 forPreferredLayoutAttributes: holder.fitting(stands), withOriginalAttributes: stands))
         }

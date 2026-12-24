@@ -570,14 +570,24 @@
     }
 
     @MainActor
+    private static func entries(in harness: CaseHarness) throws -> ItemsEntries {
+        let value = try harness.element("list").value(ItemsViewContract.items.token)
+        guard let entries = value.flatMap(ItemsEntries.init(memberValue:)) else { throw StateUIError.noItem("list") }
+        return entries
+    }
+
+    @MainActor
     private static func identity(_ position: Int, in harness: CaseHarness) throws -> String {
-        let list = try harness.element("list")
-        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:)) else {
-            throw StateUIError.noItem("\(position)")
-        }
-        let items = entries.sections.flatMap(\.items)
+        let items = try entries(in: harness).sections.flatMap(\.items)
         guard items.indices.contains(position) else { throw StateUIError.noItem("\(position)") }
         return items[position]
+    }
+
+    /// The list's own header, where the platform holds a cell of it.
+    @MainActor
+    static func header(in harness: CaseHarness) throws -> MountedElement {
+        guard let header = try entries(in: harness).header else { throw StateUIError.noItem("header") }
+        return try harness.item(header, of: harness.element("list"))
     }
 
     @MainActor

@@ -70,7 +70,8 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
             case .row(let spacing): (.row, spacing, 0)
             case .grid(let minimum, let spacing): (.grid, spacing, minimum)
             }
-            stateui_winui_items_set_layout(list.handle, kind, spacing, minimum)
+            stateui_winui_items_set_layout(
+                list.handle, kind, spacing, minimum, ItemHolders.estimatedExtent(across: false))
             invalidateMeasurements()
         }
         write(Selection(

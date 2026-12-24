@@ -19,8 +19,8 @@ namespace {
     /// Rows of as many columns as the host layer counts in the width. An item stands by its place alone, never by the
     /// item laid out before it, so whichever items show stand in their columns.
     struct ItemsGrid : controls::VirtualizingLayoutT<ItemsGrid> {
-        ItemsGrid(controls::ItemsView const &list, double minimum, double spacing)
-            : list(list), minimum(minimum), spacing(spacing) {
+        ItemsGrid(controls::ItemsView const &list, double minimum, double spacing, double estimate)
+            : list(list), minimum(minimum), spacing(spacing), tall(estimate) {
             // The arrows move through the items as they are read: along a row, then to the next.
             SetIndexBasedLayoutOrientation(controls::IndexBasedLayoutOrientation::LeftToRight);
         }
@@ -109,8 +109,8 @@ namespace {
         /// The first item that takes room, which says how tall every row stands; the count where none does.
         int32_t first = 0;
 
-        /// How tall every item stands: as the last to say it was measured, and the room an item keeps before any (`ItemHolders.estimatedExtent`).
-        double tall = 44;
+        /// How tall every item stands: as the last to say it was measured, and the estimate before any.
+        double tall;
 
         /// The items laid out in the last measure, in their order.
         std::vector<int32_t> held;
@@ -136,8 +136,8 @@ namespace {
     };
 }
 
-controls::VirtualizingLayout stateui::itemsGrid(controls::ItemsView const &list, double minimum, double spacing) {
-    return winrt::make<ItemsGrid>(list, minimum, spacing);
+controls::VirtualizingLayout stateui::itemsGrid(controls::ItemsView const &list, double minimum, double spacing, double estimate) {
+    return winrt::make<ItemsGrid>(list, minimum, spacing, estimate);
 }
 
 void stateui::itemsGridViewed(controls::ItemsView const &list) {

@@ -7,7 +7,10 @@
 /// An item whose own size turns where it stands: the list makes room for it as it is now.
 extension ItemsViewFamily {
     @MainActor static var itemSizes: [ConformanceCase] {
-        [listFollowsItsItems, listFollowsItsHeader, gridRowsFollowTheirItems, gridKeepsItsRowsAsItsFirstItemHides]
+        [
+            listFollowsItsItems, listFollowsItsHeader, headerTurnedOutOfSight, headAndFootTurnWithTheItems,
+            gridRowsFollowTheirItems, gridKeepsItsRowsAsItsFirstItemHides,
+        ]
     }
 
     /// A list's items stand one after another by the size each says of itself, as that turns: said by the body, tied to
@@ -92,6 +95,79 @@ extension ItemsViewFamily {
                     tall.wrappedValue = height
                     s.settle { under().map { abs($0 - height) <= 1 } ?? false }
                     s.expect(under(), height, within: 1, "\(of), \(inside ? "a part" : "itself") \(said): where the first item stands")
+                }
+            }
+        }
+    }
+
+    /// A list's header that turned out of sight stands as tall as it is now once it is back.
+    @MainActor private static var headerTurnedOutOfSight: ConformanceCase {
+        ConformanceCase("aHeaderTurnedOutOfSightStandsAsItIsNow", proves: [
+            VerdictSubject(ItemsViewContract.itemsLayout),
+        ]) { s in
+            let tall = State(wrappedValue: 40.0)
+            s.start(reducesMotion: true) {
+                let height = tall.wrappedValue
+                return VStack {
+                    ItemsView(0..<100) { Text("Item \($0)").height(40) }
+                        .header { Text("Head").height(height) }
+                        .id("list").width(300).height(400)
+                }
+            }
+            /// Where the header stands, and the first item under it: read against each other, since a list scrolled by an
+            /// amount over rows it has not measured stands near where it was sent.
+            let head = { () -> Rect? in try? s.place(of: header(in: s)) }
+            let under = { () -> Double? in
+                guard let head = head(), let first = try? s.place(of: item(0, in: s)) else { return nil }
+                return first.y - head.y
+            }
+            s.settle { under().map { abs($0 - 40) <= 1 } ?? false }
+            s.expect(under(), 40, within: 1, "as made: where the first item stands under the header")
+            let list = try s.place(of: s.element("list"))
+            try s.perform(.scroll(to: Point(x: 0, y: 2_000)), on: s.element("list"))
+            s.settle { head().map { $0.y + $0.height < list.y } ?? true }
+            tall.wrappedValue = 90
+            for _ in 0..<5 { s.turn() }
+            try s.perform(.scroll(to: Point(x: 0, y: 0)), on: s.element("list"))
+            s.settle { under().map { abs($0 - 90) <= 1 } ?? false }
+            s.expect(under(), 90, within: 1, "turned out of sight: where the first item stands under the header")
+        }
+    }
+
+    /// A section's header, its items and its footer, turning in one write, each stand as tall as they are now.
+    @MainActor private static var headAndFootTurnWithTheItems: ConformanceCase {
+        ConformanceCase("aListsHeadItsItemsAndItsFootTurnTogether", proves: [
+            VerdictSubject(ItemsViewContract.itemsLayout),
+        ]) { s in
+            let large = State(wrappedValue: false)
+            s.start(reducesMotion: true) {
+                let isLarge = large.wrappedValue
+                return VStack {
+                    ItemsView(sections: [
+                        ItemsSection([0, 1]) { Text("Item \($0)").height(isLarge ? 60 : 40) }
+                            .id("first")
+                            .header { Text("Head").height(isLarge ? 90 : 40) }
+                            .footer { Text("Foot").height(isLarge ? 70 : 30) },
+                        ItemsSection([2, 3]) { Text("Item \($0)").height(isLarge ? 60 : 40) }.id("second"),
+                    ])
+                    .id("list").width(300).height(400)
+                }
+            }
+            /// Where the first item stands from the list's top, the second from the first, and the third, past the
+            /// footer, from the second.
+            let stand = { () -> [Double]? in
+                guard let list = try? s.place(of: s.element("list")) else { return nil }
+                let tops = (0..<3).compactMap { each in (try? s.place(of: item(each, in: s)))?.y }
+                return tops.count == 3 ? [tops[0] - list.y, tops[1] - tops[0], tops[2] - tops[1]] : nil
+            }
+            let turns: [(said: String, large: Bool, stand: [Double])] = [
+                ("as made", false, [40, 40, 70]), ("larger", true, [90, 60, 130]), ("smaller again", false, [40, 40, 70]),
+            ]
+            for turn in turns {
+                large.wrappedValue = turn.large
+                s.settle { stand().map { zip($0, turn.stand).allSatisfy { abs($0 - $1) <= 1 } } ?? false }
+                for (index, part) in ["the first item under the header", "one item from the next", "an item past the footer"].enumerated() {
+                    s.expect(stand()?[index], turn.stand[index], within: 1, "\(turn.said): \(part)")
                 }
             }
         }

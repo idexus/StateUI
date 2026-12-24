@@ -433,18 +433,18 @@ extern "C" void stateui_winui_items_set_entries(
 }
 
 extern "C" void stateui_winui_items_set_layout(
-    StateUIObjectRef handle, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth
+    StateUIObjectRef handle, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth, double estimate
 ) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         winrt::weak_ref<controls::ItemsView> weak = list;
-        cells->change([cells, weak, layoutKind, spacing, minimumItemWidth] {
+        cells->change([cells, weak, layoutKind, spacing, minimumItemWidth, estimate] {
             auto list = weak.get();
             if (!list) return;
             cells->layoutKind = layoutKind;
             if (layoutKind == StateUIItemsLayoutKindGrid) {
-                list.Layout(itemsGrid(list, minimumItemWidth, spacing));
+                list.Layout(itemsGrid(list, minimumItemWidth, spacing, estimate));
             } else {
                 controls::StackLayout stack;
                 stack.Orientation(layoutKind == StateUIItemsLayoutKindRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
