@@ -542,9 +542,10 @@ extern "C" void stateui_winui_items_stand_still(StateUIObjectRef handle) {
         cells->waiting.clear();
         cells->bringing = nullptr;
         // A scroll by nothing ends the glide under way where the screen shows it: the offsets here are the last heard,
-        // behind the glide wherever the thread was busy.
+        // behind the glide wherever the thread was busy. Minding snap points, WinUI would count it from those too.
         if (auto scroller = list.ScrollView()) {
-            scroller.ScrollBy(0, 0, controls::ScrollingScrollOptions(controls::ScrollingAnimationMode::Disabled));
+            scroller.ScrollBy(0, 0, controls::ScrollingScrollOptions(
+                controls::ScrollingAnimationMode::Disabled, controls::ScrollingSnapPointsMode::Ignore));
         }
     } catch (...) {
         report("stopping an ItemsView");

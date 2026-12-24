@@ -82,9 +82,11 @@ scroll ended with where `BringingIntoView` said it would stand, within the
 scroller's reach, and asks the bring again, unanimated, at most three times.
 
 A list that leaves the tree in a glide ends it by a scroll of nothing
-(`ScrollBy(0, 0)`, unanimated). The offsets the thread reads are the last it heard,
-behind the compositor by as long as the thread was busy, so a scroll to them would
-throw the list back in sight of the user.
+(`ScrollBy(0, 0)`, unanimated, snap points ignored). The offsets the thread reads are
+the last it heard, behind the compositor by as long as the thread was busy, so a
+scroll to them would throw the list back in sight of the user. A scroll minding snap
+points, the default, is worked out from those offsets too, however it is asked for;
+ignoring them, it is handed to the compositor as a step from where the list stands.
 
 WinUI brings an item within its scroller's whole viewport, under what stands
 over the list too. So each container hears the request before the scroller
