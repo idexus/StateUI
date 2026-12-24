@@ -63,6 +63,9 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// controller only once it stands, and over none whose sheet is still coming or going.
     /// Design: docs/design/platforms/uikit/pages.md#sheets
     private var waiting: (sheets: [UIViewController], animated: Bool)?
+
+    /// The sheets asked for, whole, while they are presented one by one; nil once the last of them stands.
+    private var requested: [UIViewController]?
     private var appeared = false
 
     /// Whether a presentation or a dismissal this controller asked for has not ended.
@@ -115,6 +118,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// presents over a controller only then.
     func present(_ sheets: [UIViewController], animated: Bool) {
         guard appeared, !moving, standing == nil else { return waiting = (sheets, animated) }
+        requested = sheets
         let change = SheetChange(from: self.sheets, to: sheets) { $0 === $1 }
         let (common, coming) = (change.kept, change.coming)
         guard common < self.sheets.count else { return presentEach(coming, animated: animated) }
@@ -128,7 +132,10 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     }
 
     private func presentEach(_ coming: [UIViewController], animated: Bool) {
-        guard let sheet = coming.first else { return presentPassing() }
+        guard let sheet = coming.first else {
+            requested = nil
+            return presentPassing()
+        }
         let presenter = sheets.last ?? self
         sheet.modalPresentationStyle = .formSheet
         sheet.presentationController?.delegate = self
@@ -213,7 +220,8 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// passes - comes again once the window stands in the next scene, over nothing (`clearWhatStands`).
     func windowLeft() {
         generation += 1
-        let asked = waiting?.sheets ?? sheets
+        let asked = waiting?.sheets ?? requested ?? sheets
+        requested = nil
         if let standing, !standing.answered { passing.insert((standing.controller, standing.dress), at: 0) }
         standing = nil
         sheets = []
@@ -242,6 +250,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
         onSheetDismissed = nil
         sheets = []
         waiting = nil
+        requested = nil
     }
 
     /// The user took the top sheet away - swiped it down: the window hears how many stay.

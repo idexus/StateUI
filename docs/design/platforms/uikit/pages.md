@@ -415,7 +415,9 @@ answer (`passed`): UIKit's own dismissal is let finish, else the root
 dismisses it, and then what waited comes - the sheets first, then the next
 thing passing.
 
-A scene iOS let go of and brought back shows again what had no answer yet. UIKit
+A scene iOS let go of and brought back shows again what had no answer yet, and
+every sheet asked for, those still to come over one on its way among them
+(`requested`). UIKit
 takes what stood away itself, by a transition of its own that goes on past the
 completion of the host's `dismiss`, so the host presents once that one has
 ended. UIKit makes a popover's presentation controller anew for each

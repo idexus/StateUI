@@ -434,4 +434,37 @@ final class UIKitSheetsTests: XCTestCase {
         host.settle { abs(sheet.preferredContentSize.height - before) < 1 }
         XCTAssertEqual(sheet.preferredContentSize.height, before, accuracy: 1)
     }
+
+    /// Sheets asked for together all stand after a scene that left between two of them comes back.
+    func testAReconnectKeepsTheRestOfTheRequestedSheets() throws {
+        let scene = try XCTUnwrap(TestScene.scene)
+        let first = State(wrappedValue: false)
+        let second = State(wrappedValue: true)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            sheetsOver(first, second)
+        }
+        defer { host.finish() }
+        let owner = try XCTUnwrap(host.roster.windows.first?.1)
+        let root = try XCTUnwrap(owner.window?.rootViewController)
+        host.settle { root.viewIfLoaded?.window != nil }
+
+        first.wrappedValue = true
+        host.settle { root.presentedViewController != nil }
+        XCTAssertEqual(owner.shownWindow.sheets.count, 2)
+        let one = try XCTUnwrap(root.presentedViewController)
+        guard one.presentedViewController == nil else {
+            throw XCTSkip("both presentations already completed")
+        }
+
+        host.disconnect(scene)
+        host.connect(scene)
+        host.settle {
+            root.presentedViewController?.presentedViewController?
+                .viewIfLoaded?.window != nil
+        }
+        XCTAssertNotNil(
+            root.presentedViewController?.presentedViewController?
+                .viewIfLoaded?.window,
+            "the second sheet was waiting only in the old completion")
+    }
 }
