@@ -115,19 +115,109 @@ final class UIKitAccessibilityTests: XCTestCase {
         XCTAssertTrue(text.isAccessibilityElement, "met by its words")
     }
 
-    /// A view whose presence the tree stops saying stands as UIKit has it again.
+    /// EVERY CONTROL IS MET AS ITSELF, whatever it was before its words came: a button is no element to UIKit while it shows
+    /// nothing, and a host keeping that answer would leave the user its words and no button.
+    @MainActor
+    func testEveryControlIsMetAsItself() throws {
+        let (words, on, amount) = (State(wrappedValue: "Words"), State(wrappedValue: true), State(wrappedValue: 1.0))
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 12, day: 24))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Button("Button") {}.id("button")
+                Button(action: {}, label: { Label("Pictured", icon: .home) }).id("pictured")
+                Link("Link", address: "https://stateui.dev").id("link")
+                Toggle("Switch", isOn: on.projectedValue).id("switch")
+                Toggle("Check box", isOn: on.projectedValue).kind(.checkbox).id("checkbox")
+                Toggle("Toggle button", isOn: on.projectedValue).kind(.button).id("toggle button")
+                Slider(amount.projectedValue).id("slider")
+                Stepper(amount.projectedValue).id("stepper")
+                Picker(["One", "Two"], selection: State(wrappedValue: "One").projectedValue).id("picker")
+                TextField(words.projectedValue).id("field")
+                TextEditor(words.projectedValue).id("editor")
+                SearchField(words.projectedValue).id("search")
+                DatePicker(day.projectedValue).id("date")
+                Text("Text").id("text")
+            }
+        }
+        defer { host.finish() }
+        // UIKit answers for its controls once its accessibility bundles are loaded, a while after the first page shows.
+        host.settle { UISlider().isAccessibilityElement }
+        for name in [
+            "button", "pictured", "link", "switch", "checkbox", "toggle button", "slider", "stepper", "picker", "field", "editor",
+            "search", "date", "text",
+        ] {
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named(name)), name)
+            let met = UIKitDriver.met(try XCTUnwrap((element.native as? UIKitElement)?.view, name))
+            XCTAssertEqual(met.isAccessibilityElement, !["date", "stepper"].contains(name), "the \(name)")
+            XCTAssertEqual(try UIKitDriver.viewHolds(.accessibilityPresence, met, nil), AccessibilityPresence.element.memberValue, name)
+        }
+    }
+
+    /// A CONTROL MET BY ITS PARTS KEEPS THEM WHATEVER IS SAID OF IT: named, a stepper is still its two buttons and a row of
+    /// choices each of its choices, and a split button its words and its arrow, the words doing what the button does; hidden,
+    /// none is met.
+    @MainActor
+    func testAControlOfPartsKeepsThemNamedAndHidesThemHidden() throws {
+        // UIKit gives a stepper its two elements as it is made, once its accessibility bundles are loaded.
+        for _ in 0..<150 {
+            guard !UISlider().isAccessibilityElement else { break }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+        }
+        let hidden = State(wrappedValue: false)
+        var saved = 0
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Stepper(State(wrappedValue: 1.0).projectedValue).accessibilityLabel("Celsius").id("stepper")
+                Picker(["One", "Two"], selection: State(wrappedValue: "One").projectedValue).kind(.segmented)
+                    .accessibilityLabel("Size").id("segments")
+                Picker(["One", "Two"], selection: State(wrappedValue: "One").projectedValue).kind(.radio)
+                    .accessibilityLabel("Color").id("radios")
+                Button("Save") { saved += 1 }.menu { Button("Save as") {} }.accessibilityLabel("Save draft").id("split")
+            }
+            .accessibilityPresence(hidden.wrappedValue ? .hiddenWithContents : .hidden)
+        }
+        defer { host.finish() }
+        host.layOut()
+        func parts(_ node: NSObject) -> [String] {
+            guard !node.accessibilityElementsHidden, (node as? UIView)?.isHidden != true else { return [] }
+            if node.isAccessibilityElement { return [node.accessibilityLabel ?? ""] }
+            // Asked for one by one, as VoiceOver asks: a stepper makes its elements then.
+            let count = node.accessibilityElementCount()
+            let held = count == NSNotFound ? [] : (0..<count).compactMap { node.accessibilityElement(at: $0) as? NSObject }
+            return (held.isEmpty ? (node as? UIView)?.subviews ?? [] : held).flatMap(parts)
+        }
+        for (name, met) in [
+            ("stepper", ["Celsius, Decrement", "Celsius, Increment"]), ("segments", ["One", "Two"]), ("radios", ["One", "Two"]),
+            ("split", ["Save draft", ButtonMenu.arrowWords(for: .arrow)]),
+        ] {
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named(name)), name)
+            XCTAssertEqual(parts(try XCTUnwrap((element.native as? UIKitElement)?.view)), met, name)
+        }
+        let split = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let words = try XCTUnwrap(split.accessibilityElement(at: 0) as? UIAccessibilityElement)
+        XCTAssertTrue(words.accessibilityTraits.contains(.button))
+        XCTAssertTrue(words.accessibilityActivate())
+        XCTAssertEqual(saved, 1, "a double tap on its words is the button's")
+        XCTAssertFalse(words.accessibilityFrameInContainerSpace.isEmpty)
+        XCTAssertLessThan(words.accessibilityFrameInContainerSpace.width, split.bounds.width, "clear of the arrow")
+
+        hidden.wrappedValue = true
+        host.settle { parts(host.views(UIKitStepperView.self)[0].superview!).isEmpty }
+        XCTAssertEqual(parts(host.views(UIKitStepperView.self)[0].superview!), [])
+    }
+
+    /// A view whose presence the tree stops saying stands as UIKit has its kind again: a control met, a view not.
     @MainActor
     func testAViewTheTreeStopsSayingOfStandsAsItsOwn() {
-        let view = UIView()
-        let own = view.isAccessibilityElement
-        view.accessibility(
-            AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: .element),
-            holdingNoChildren: false, standing: own)
-        XCTAssertTrue(view.isAccessibilityElement)
-
-        view.accessibility(
-            AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil),
-            holdingNoChildren: false, standing: own)
-        XCTAssertEqual(view.isAccessibilityElement, own)
+        for (view, own) in [(UIView(), false), (UISlider(), true), (UIButton(type: .system), true)] {
+            for (presence, wasSaid, met) in [
+                (AccessibilityPresence.element, false, true), (nil, true, own), (.hidden, false, false), (nil, true, own),
+            ] {
+                view.accessibility(
+                    AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: presence),
+                    holdingNoChildren: false, wasSaid: wasSaid)
+                XCTAssertEqual(view.isAccessibilityElement, met, "\(type(of: view)) \(String(describing: presence))")
+            }
+        }
     }
 }

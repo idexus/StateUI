@@ -540,7 +540,9 @@ final class UIKitDriver: HostDriver {
             }
         case (.accessibilityPress, let view?):
             // VoiceOver's double tap on what it meets: its activation, else a tap where it activates.
-            let met = Self.met(view)
+            // A split button is met by its words first.
+            let whole = Self.met(view), words = (whole as? UIKitButtonView)?.isSplit == true ? whole.accessibilityElements?.first : nil
+            let met = words as? NSObject ?? whole
             guard met.isAccessibilityElement, !met.accessibilityActivate() else { break }
             try touch(element) { listening, view in Self.tap(listening, on: view, count: 1) }
         case (.adjust(let step), let view?):

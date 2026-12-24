@@ -224,8 +224,15 @@ sets `selectedColor` and says nothing.
 
 What VoiceOver meets of a view is what the tree says of it - its label, hint,
 kind, value and heading, whether it is met by the host layer's rule - over
-what the view says of itself, read before the tree says anything, to which it
-returns where the tree stops saying. A kind is a trait, and one said takes
+what the view says of itself, to which it returns where the tree stops saying.
+Whether it is met is written only once the tree says: UIKit answers no for a
+button until it shows words, and for a slider until its accessibility bundles
+are loaded, a while after the first page, so an answer read as a view is made and
+written back would leave the user a button's words and no button
+(`isMetByItsKind`). A control UIKit makes a container of parts - a stepper's two
+buttons, a row of choices, a date and its time - and a split button, its words
+beside its arrow, is met by them (`isMetByItsParts`): a word said of it names it
+and never makes it one element, which would hide the parts. A kind is a trait, and one said takes
 the place of the traits of a kind the view has of itself, keeping the rest -
 selected, not enabled. Its actions are custom actions, and a view StateUI draws
 that says it is adjustable takes VoiceOver's swipes up and down as its
@@ -250,8 +257,7 @@ well names itself "Color" as a button, a switch says "0" or "1". The controls
 StateUI makes are subclasses of its own (`UIKitColorPickerView`,
 `UIKitSwitchControl`), which keep what the tree says
 (`UIKitAuthoredAccessibility`) and answer it before UIKit's own; what the
-tree leaves unsaid is UIKit's. A date's or a time's picker is a container of
-its parts under VoiceOver: met through them, it is met. The host's suite runs
+tree leaves unsaid is UIKit's. The host's suite runs
 as VoiceOver does, the simulator's application accessibility on
 (`stateui repo test --suite host:uikit`), so what it proves is what a VoiceOver user meets.
 

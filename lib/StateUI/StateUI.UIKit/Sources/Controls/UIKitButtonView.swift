@@ -279,6 +279,29 @@ final class UIKitButtonView: UIButton {
         arrow.map { !$0.splits } ?? false
     }
 
+    /// Whether an arrow of its own opens the button's menu, its words doing what the button does.
+    var isSplit: Bool { arrow?.splits == true }
+
+    /// A split button's words, as VoiceOver meets them beside its arrow.
+    private lazy var splitWords = UIKitSplitWords(of: self)
+
+    override var isAccessibilityElement: Bool {
+        get { !isSplit && super.isAccessibilityElement }
+        set { super.isAccessibilityElement = newValue }
+    }
+
+    override var accessibilityElements: [Any]? {
+        get { arrow.flatMap { $0.splits ? [splitWords, $0.button] : nil } ?? super.accessibilityElements }
+        set { super.accessibilityElements = newValue }
+    }
+
+    /// The room its words stand in, clear of a split button's arrow.
+    var wordsRoom: CGRect {
+        guard isSplit else { return bounds }
+        let leading = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return bounds.inset(by: UIEdgeInsets(top: 0, left: leading ? Self.arrowWidth : 0, bottom: 0, right: leading ? 0 : Self.arrowWidth))
+    }
+
     /// A split button's arrow: a chevron opening the menu with a tap, and the line setting it off.
     private func makeArrow() -> Arrow {
         var face = UIButton.Configuration.plain()

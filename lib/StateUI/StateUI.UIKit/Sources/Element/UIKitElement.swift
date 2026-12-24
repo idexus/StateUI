@@ -59,8 +59,8 @@ final class UIKitElement: NativeElement {
     /// The popover this element is, while it has been shown.
     var shownPopover: UIKitPopover?
 
-    /// Whether VoiceOver meets the view of itself, read before the tree says anything of it.
-    var accessibilityStanding: Bool?
+    /// Whether the tree has said whether VoiceOver meets the view, which UIKit answers until it does.
+    var accessibilityPresenceSaid = false
     /// The view's own kind among its traits, read before the element first says one.
     var accessibilityOwnKind: UIAccessibilityTraits?
     /// Whether the element said a kind, which then stands in place of its view's own.

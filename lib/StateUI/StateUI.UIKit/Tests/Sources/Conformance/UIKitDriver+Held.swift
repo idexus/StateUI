@@ -45,9 +45,10 @@ extension UIKitDriver {
         case .accessibilityIdentifier: return met(view).accessibilityIdentifier.memberValue
         case .accessibilityPresence:
             let alike = native?.element.children.isEmpty ?? true
-            // UIKit makes a control holding nothing of the tree's - a date's or a time's picker - a container of its
-            // parts under VoiceOver: met through them, it is met.
-            let metInside = alike && !met(view).accessibilityElementsHidden && Self.meetsInside(met(view))
+            // A control met by its parts - a date's picker, a stepper, a row of choices - is met through them. A button met
+            // through its words alone is not.
+            let metInside = alike && met(view).isMetByItsParts && !met(view).accessibilityElementsHidden
+                && Self.meetsInside(met(view))
             guard !met(view).isAccessibilityElement, !metInside else { return AccessibilityPresence.element.memberValue }
             guard met(view).accessibilityElementsHidden else { return AccessibilityPresence.hidden.memberValue }
             // Holding nothing of the tree's, a view hidden alone hides its own parts too: the two read alike, as said.

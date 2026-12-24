@@ -119,9 +119,9 @@ extension UIKitElement {
     func applyAccessibility() {
         guard let view else { return }
         let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
-        if accessibilityStanding == nil { accessibilityStanding = target.isAccessibilityElement }
         let words = element.accessibilityDescription
-        target.accessibility(words, holdingNoChildren: !element.holdsShownElements, standing: accessibilityStanding ?? false)
+        target.accessibility(words, holdingNoChildren: !element.holdsShownElements, wasSaid: accessibilityPresenceSaid)
+        accessibilityPresenceSaid = words.presence != nil
         (view as? UIKitSwitchView)?.authoredLabel = words.label
         // A kind said stands in place of the view's own kind, and a value said over its own: unsaid again, the view's
         // own come back.
@@ -179,12 +179,12 @@ extension UIKitElement {
 }
 
 extension UIView {
-    /// The element's words for assistive technology, as VoiceOver reads a view's: what the tree no longer says
-    /// falls back to the view's own - whether it is met, as it `standing`, or, for a view answering with what the
-    /// tree says, as UIKit answers for it now. A view `holdingNoChildren` of the tree's -
+    /// The element's words for assistive technology, as VoiceOver reads a view's: what the tree no longer says falls back to
+    /// the view's own. Whether it is met is UIKit's to answer while the tree says nothing of it, and `wasSaid` once it says
+    /// nothing again as UIKit has its kind (`isMetByItsKind`). A view `holdingNoChildren` of the tree's -
     /// a picker, a spinner - is one thing to the user, so hidden it hides the parts UIKit offers VoiceOver inside it.
     /// Design: docs/design/platforms/uikit/controls.md#accessibility
-    func accessibility(_ description: AccessibilityDescription, holdingNoChildren: Bool, standing: Bool) {
+    func accessibility(_ description: AccessibilityDescription, holdingNoChildren: Bool, wasSaid: Bool) {
         accessibilityIdentifier = description.identifier
         accessibilityLabel = description.label
         accessibilityHint = description.hint
@@ -198,7 +198,9 @@ extension UIView {
         accessibilityElementsHidden = hidesItsElements
         // A view answering with what the tree says keeps UIKit's own answer untouched beneath it.
         guard let authoring = self as? UIKitAccessibilityAuthoring else {
-            isAccessibilityElement = description.isElement(standing: standing)
+            if !isMetByItsParts, description.presence != nil || wasSaid {
+                isAccessibilityElement = description.isElement(standing: isMetByItsKind)
+            }
             return
         }
         authoring.authored.label = description.label
@@ -207,6 +209,17 @@ extension UIView {
         authoring.authored.isElement = description.presence.map { $0 == .element }
         authoring.authored.hidesItsElements = hidesItsElements
     }
+
+    /// Whether VoiceOver meets this control by its parts, one by one - a stepper's two buttons, a row of choices, a date and
+    /// its time, a split button's words and arrow: a word said of it names it, and would hide them made it one element.
+    /// Design: docs/design/platforms/uikit/controls.md#accessibility
+    var isMetByItsParts: Bool {
+        self is UIDatePicker || self is UIStepper || self is UIKitChoosing && !(self is UIButton)
+            || (self as? UIKitButtonView)?.isSplit == true
+    }
+
+    /// Whether VoiceOver meets a view of this kind as UIKit has it: a control and a text view; no other view.
+    var isMetByItsKind: Bool { !isMetByItsParts && (self is UIControl || self is UITextView) }
 }
 
 extension UIColor {
