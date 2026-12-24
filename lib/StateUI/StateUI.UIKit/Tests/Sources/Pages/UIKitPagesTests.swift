@@ -1178,29 +1178,72 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertFalse(seventh.isNavigationBarHidden)
     }
 
-    /// A TAB TAKEN AWAY LEAVES ITS TAB BAR CONTROLLER, the one open from the More list too: UIKit keeps the parent of a
-    /// tab taken off the list, and one that outlived it would be let go into nothing.
+    /// A TAB TAKEN AWAY WHILE THE MORE LIST SHOWS ONE HAS NO PARENT AND NO PLACE LEFT, a page alone or a stack in its frame,
+    /// some tabs staying, none, or others come: UIKit keeps the parent of a tab taken off the list, and one that outlived it
+    /// would be let go into nothing.
     @MainActor
     func testATabTakenOffTheMoreListHasNoParentLeft() throws {
+        for (stacked, lefts) in [
+            (false, [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3]]), (true, [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3]]),
+            (false, [[], [7, 8]]), (true, [[], [7, 8]]),
+        ] {
+            let (numbers, path) = (State(wrappedValue: Array(0..<7)), State(wrappedValue: [Int]()))
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                TabView(numbers.wrappedValue) { number in
+                    if stacked {
+                        NavigationStack(path.projectedValue) {
+                            Text("Tab \(number)").pageTitle("Tab \(number)")
+                        } destination: { (route: Int) in
+                            Text("Page \(route)")
+                        }
+                    } else {
+                        Text("Tab \(number)").pageTitle("Tab \(number)")
+                    }
+                }
+            }
+            defer { host.finish() }
+            let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+            let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+            guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+            let stood = try XCTUnwrap(tabs.viewControllers)
+            tabs.selectedViewController = tabs.moreNavigationController
+            tabs.moreNavigationController.pushViewController(stood[6], animated: false)
+            host.settle { tabs.selection.selected == 6 }
+
+            for left in lefts {
+                numbers.wrappedValue = left
+                host.settle { (tabs.viewControllers?.count ?? 0) == left.count }
+                for _ in 0..<5 { host.runtime.pump.turn() }
+
+                let said = "\(left.count) tabs now, \(stacked ? "stacks" : "pages alone")"
+                XCTAssertEqual(stood.map { $0.parent != nil }, (0..<7).map(left.contains), said)
+                XCTAssertFalse(stood[6].viewIfLoaded?.window != nil, "\(said): the tab taken away still shows")
+            }
+        }
+    }
+
+    /// The More list is heard after it went and came: UIKit makes it anew as the tabs grow past the fifth again.
+    @MainActor
+    func testATabOpenedFromAMoreListMadeAnewIsHeard() throws {
         let numbers = State(wrappedValue: Array(0..<7))
+        let shown = State(wrappedValue: 0)
         let host = UIKitRuntime.running(reducesMotion: true) {
             TabView(numbers.wrappedValue) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+                .selection(shown.projectedValue)
         }
         defer { host.finish() }
         let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
         let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
         guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
-        let stood = try XCTUnwrap(tabs.viewControllers)
-        tabs.selectedViewController = tabs.moreNavigationController
-        tabs.moreNavigationController.pushViewController(stood[6], animated: false)
-        host.settle { tabs.selection.selected == 6 }
-
-        for left in [6, 4] {
-            numbers.wrappedValue = Array(0..<left)
-            host.settle { tabs.viewControllers?.count == left }
-
-            XCTAssertEqual(stood.map { $0.parent != nil }, (0..<7).map { $0 < left }, "\(left) tabs left")
+        for count in [4, 7] {
+            numbers.wrappedValue = Array(0..<count)
+            host.settle { tabs.viewControllers?.count == count }
         }
+
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(try XCTUnwrap(tabs.viewControllers?.last), animated: false)
+        host.settle { shown.wrappedValue == 6 }
+        XCTAssertEqual(shown.wrappedValue, 6, "the state follows the tab the user opened")
     }
 
     /// An action at the top of a sheet's page in no stack stands nowhere, so its key does nothing; the foot's key acts.

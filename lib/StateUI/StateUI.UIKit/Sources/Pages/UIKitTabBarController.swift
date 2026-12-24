@@ -58,7 +58,15 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         let controllers = tabs.map(\.controller)
         let stood = viewControllers ?? []
         if !stood.elementsEqual(controllers, by: ===) {
+            let more = moreNavigationController
+            // UIKit drops its More list with the tab it shows: one taken away goes back first.
+            if let page = more.topViewController, let open = stood.first(where: { Self.stands(page, in: $0) }),
+               !controllers.contains(where: { $0 === open }) {
+                more.popToRootViewController(animated: false)
+            }
             setViewControllers(controllers, animated: false)
+            // The list is another once the tabs outgrow the bar again.
+            moreNavigationController.delegate = self
         }
         for tab in tabs { tab.controller.tabBarItem.show(tab.tab) }
         let asked = selection.ask(requested, among: tabs.map(\.id))
@@ -121,12 +129,15 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
 
     func tabBarController(_ controller: UITabBarController, didSelect selected: UIViewController) {
         // The More list takes a page off the navigation controller it stands alone on.
-        guard let tabs = viewControllers, let index = tabs.firstIndex(where: {
-            $0 === selected || ($0 as? UIKitNavigationController)?.holds(selected) == true
-        }),
+        guard let tabs = viewControllers, let index = tabs.firstIndex(where: { Self.stands(selected, in: $0) }),
               let previous = selection.select(index, of: tabs.count)
         else { return }
         onSelection?(previous, index)
+    }
+
+    /// Whether `shown` is `tab`, or the page the More list took off it.
+    private static func stands(_ shown: UIViewController, in tab: UIViewController) -> Bool {
+        tab === shown || (tab as? UIKitNavigationController)?.holds(shown) == true
     }
 }
 #endif

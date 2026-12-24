@@ -284,7 +284,10 @@ back (`isLent`). A tab taken away while it stands on that list keeps the tab
 bar controller as its parent, by a reference that owns nothing: let go after
 the tab bar controller, it would write to what is gone. So the host ends the
 parenthood itself, once the tab shown has settled - moving off the taken tab's
-page is what hands it back.
+page is what hands it back. A tab the list shows as it is taken goes back
+before the tabs change: UIKit drops the list whole as five tabs or fewer are
+left, and what it showed would stay its child, on the screen. The list UIKit
+makes as the tabs outgrow the bar again is another, told anew who hears it.
 
 ## A sidebar view
 
