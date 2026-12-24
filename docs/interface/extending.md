@@ -123,29 +123,44 @@ arrange views, compose a `View` or write a [`Layout`](custom-layout.md).
 On a host with no registration for it, the element's name stands in red where
 the view belongs, and the log says once *the host realizes no
 `Gallery.TrafficLight`*. In a [test window](testing.md), read what the view was
-given:
+given. Here is the smallest element whole, with its test:
 
 ```swift
 import StateUI
 import StateUITesting
 
-struct Crossing: View {
-    @State private var signal = TrafficSignal.stop
+enum LampContract: ElementContract {
+    static let nodeType: NodeType = "Lamps.Lamp"
+    static let tiers: [any Tier.Type] = [ViewContract.self]
+    static let isLit = ElementProperty<Self, Bool>("isLit")
+    static let members: [any ContractMember] = [isLit]
+}
+
+struct Lamp: ElementView {
+    var node = Node(contract: LampContract.self)
+
+    func isLit(_ value: Bool) -> Self {
+        setValue(LampContract.isLit, value)
+    }
+}
+
+struct Porch: View {
+    @State private var lit = false
 
     var body: some View {
         VStack {
-            TrafficLight().signal($signal)
-                .accessibilityIdentifier("light")
-            Button("Go") { signal = .go }
-                .accessibilityIdentifier("go")
+            Lamp().isLit(lit)
+                .accessibilityIdentifier("lamp")
+            Button("Light it") { lit = true }
+                .accessibilityIdentifier("switch")
         }
     }
 }
 
-let window = try await TestWindow(motionLaw: .none) { Crossing() }
-try await window.element("go").perform(.activate)
-let shown = try window.element("light").value(TrafficLightContract.signal)
-assert(shown == .go)
+let window = try await TestWindow(motionLaw: .none) { Porch() }
+try await window.element("switch").perform(.activate)
+let shown = try window.element("lamp").value(LampContract.isLit)
+assert(shown == true)
 ```
 
 No act of a test raises an event of your own contract, so check the tap on the
