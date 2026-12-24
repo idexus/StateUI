@@ -203,13 +203,13 @@ takes every key and an open menu every key with no modifier held, wherever the
 focus stands, and an open popover Escape, which closes it. A field behind them
 hears none of these: a bare key meant for a menu submits no field that has the
 focus again, and Escape discards no edit under a popover. Tab that takes the
-focus out of a menu closes it, so the field it reaches has every key. A strip
-of tabs holding the focus takes its arrows, Home and End, which move along it.
-Return presses the button or the link holding the focus, Space the button, or
-turns the box - the browser's own answer to the key going down, which taking
-the key would stop - so Return on Cancel is Cancel's, though the page's main
-action states Return. The other way round, a key a shortcut took moves no tab
-and no menu's entry.
+focus out of a menu closes it as the focus moves, so the field it reaches has
+every key from the next one on. A strip of tabs holding the focus takes its
+arrows, Home and End, which move along it. Return presses the button or the
+link holding the focus, Space the button, or turns the box - the browser's own
+answer to the key going down, which taking the key would stop - so Return on
+Cancel is Cancel's, though the page's main action states Return. The other way
+round, a key a shortcut took moves no tab and no menu's entry.
 
 ## What takes no input
 

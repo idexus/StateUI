@@ -400,20 +400,23 @@ it is: WebKit spreads a grid held to a maximum height over its rows, and a menu
 of three stood the window's height in Safari. Of views in one another each with
 a context menu, the asking is the nearest's that has entries to show, and no
 other's. A sheet coming over an open one takes it down, as the browser takes
-down its own, and one whose view or page is out of sight goes with it
-(`hideCovered`), so it holds no key of the page that came. A finger held asks
-by the time it is held and, on some browsers, by a `contextmenu` of its own:
-one press opens one menu, and its lift taps nothing. A context menu a press
-still down opens is the page's to close - a held finger, or a right click,
-which a Mac's browser asks for as the button goes down: that press went down
-before the menu stood, so its release comes beside the menu, and the browser's
-light dismissal - a press and a release beside it - closed it the moment it
-lifted (Safari on a phone, and Safari on a Mac for a right click). Opened so,
-the menu stands as `popover="manual"` while it is open and closes on a press
-beside it or Escape, the relay's own - which keeps that Escape from the sheet
-under the menu, as the browser does for its own, and leaves it to a submenu
-open in the menu first; the view it belongs to chooses none of its words by the
-long press and shows no callout of the browser's (`data-holds-menu`).
+down its own, and one whose page is out of sight goes with it (`hideCovered`),
+so it holds no key of the page that came. It goes by the page and not by its
+view: a button shown while the editor has the focus, or while the pointer is
+over its row, hides as its menu takes them. A finger held asks by the time it
+is held and, on some browsers, by a `contextmenu` of its own: one press opens
+one menu, and neither its lift nor the click some browsers send after it
+presses anything. A context menu a press still down opens is the page's to
+close - a held finger, or a right click, which a Mac's browser asks for as the
+button goes down: that press went down before the menu stood, so its release
+comes beside the menu, and the browser's light dismissal - a press and a
+release beside it - closed it the moment it lifted (Safari on a phone, and
+Safari on a Mac for a right click). Opened so, the menu stands as
+`popover="manual"` while it is open and closes on a press beside it or Escape,
+the relay's own - which keeps that Escape from the sheet under the menu, as the
+browser does for its own, and leaves it to a submenu open in the menu first;
+the view it belongs to chooses none of its words by the long press and shows no
+callout of the browser's (`data-holds-menu`).
 
 A bar's action that is a menu opens its entries under it. The actions
 standing behind the bar - its overflow - and the menus the page's path

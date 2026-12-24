@@ -704,6 +704,84 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(submitted, 1, "the covered page kept Return")
     }
 
+    /// A menu stays open though its button hides meanwhile: the focus or the pointer it was shown for went to the menu.
+    func testAMenuStaysAsItsButtonHides() throws {
+        let editing = State(wrappedValue: true)
+        var chosen = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Draft")
+                Menu("Format") { Button("Bold") { chosen += 1 } }
+                    .isVisible(editing.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("e.click()", on: button.node)
+        let row = "document.querySelector('.stateui-menu:popover-open [role=menuitem]')"
+        host.settle { (try? WebBrowser.truth("!!\(row)", on: 0)) == true }
+
+        editing.wrappedValue = false
+        host.settle { !button.isShown }
+        for _ in 0..<5 { host.step() }
+        guard try WebBrowser.truth("!!\(row)", on: 0) else { return XCTFail("the menu went with the button it was opened by") }
+        try WebBrowser.run("\(row).click()")
+        host.settle { chosen == 1 }
+        XCTAssertEqual(chosen, 1)
+    }
+
+    /// A finger held on a button opens its context menu, and the click the browser sends as it lifts is the menu's too; the
+    /// next press is the button's again.
+    func testAHeldFingersClickPressesNoButton() throws {
+        var pressed = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Open") { pressed += 1 }.contextMenu { Button("Archive") {} }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let touch = "bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 7, isPrimary: true"
+        let click = "e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))"
+        let open = "!!document.querySelector('.stateui-menu:popover-open')"
+        try WebBrowser.run("e.dispatchEvent(new PointerEvent('pointerdown', { \(touch) }))", on: button.node)
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+        try WebBrowser.run("e.dispatchEvent(new PointerEvent('pointerup', { \(touch) })); \(click)", on: button.node)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(pressed, 0, "the finger that asked for the menu pressed the button")
+
+        press("Escape", host)
+        try WebBrowser.run(
+            "for (const kind of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(kind, { \(touch) })); \(click)",
+            on: button.node)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(pressed, 1, "the next tap is the button's")
+    }
+
+    /// A key pressed after Tab before that one is up is the field's it reached, not the menu's it left.
+    func testAKeyPressedBeforeTabIsUpIsTheFields() throws {
+        let words = State(wrappedValue: "abc")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Menu("Format") { Button("PDF") {} }
+                TextField(words.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let menu = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.click()", on: menu.node)
+        XCTAssertTrue(try WebBrowser.truth("!!document.querySelector('.stateui-menu:popover-open')", on: 0))
+        // Tab going down and the focus it moves; its key is not up yet.
+        try WebBrowser.run("""
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+            e.focus();
+            e.setSelectionRange(3, 3);
+            """, on: field.node)
+        press("Backspace", host)
+        XCTAssertEqual(words.wrappedValue, "ab", "the menu took the key after Tab")
+        XCTAssertFalse(try WebBrowser.truth("!!document.querySelector('.stateui-menu:popover-open')", on: 0))
+    }
+
     /// One held finger opens one menu, and its lift taps nothing.
     func testOneHeldFingerAsksOnceAndTapsNothing() throws {
         var taps = 0
