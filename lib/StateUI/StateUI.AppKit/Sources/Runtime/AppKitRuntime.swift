@@ -283,6 +283,10 @@ extension AppKitRuntime: RuntimeToolkit {
         for controller in windowControllers { controller.followFrame(in: runtime) }
     }
 
+    func fitSheets() {
+        for modal in windowControllers.flatMap(\.modals) { modal.fitPage() }
+    }
+
     func perform(_ call: HostActCall) {
         acts.perform(call)
     }

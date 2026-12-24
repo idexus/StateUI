@@ -888,7 +888,7 @@
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
         if changed.contains(.ignoresSafeArea), described { ignoredEdgeTurned() }
         if changed.contains(.clipsContent), described { windowTurned() }
-        if changed.contains(.isVisible), described { insetBandTurned() }
+        if changed.contains(.isVisible), described, insetBandTurned() { tree.chromeTouched = true }
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
@@ -1345,14 +1345,15 @@
         if changed.contains(.ignoresSafeArea) { ignoredEdgeTurned() }
         if changed.contains(.clipsContent) || changed.contains(.padding)
             || !changed.isDisjoint(with: Self.arrangedProperties) { windowTurned() }
-        if changed.contains(.isVisible) { insetBandTurned() }
+        let turnsTheBars = changed.contains(.isVisible) && insetBandTurned()
         if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background) { pageGroundTurned() }
+        measureMoved(changed)
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
             arrangesParent: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
-            windowChrome: WindowChrome.follows(type, changed: changed))
+            windowChrome: turnsTheBars || WindowChrome.follows(type, changed: changed))
     }
 
     /// The value `property` presents: a running animation's, else the described or bound one - none where it is a

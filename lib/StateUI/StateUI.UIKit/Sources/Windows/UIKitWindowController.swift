@@ -167,10 +167,15 @@ final class UIKitWindowController {
         lonePage.showBars()
         shownWindow.sheets.forEach { $0.uiKit.composeChrome() }
         sheetPages.values.forEach { $0.showBars() }
-        shownWindow.sheets.forEach(askSize)
+        fitSheets()
         window?.windowScene?.title = WindowChrome.title(of: shownWindow.arrangement?.titledPage, in: element)
         // Every page shows the window's background where it paints none of its own, the arrangement in place.
         if changes.traits != nil { window?.rootViewController?.showPageBackgrounds() }
+    }
+
+    /// Asks UIKit for each sheet's size, as its page asks now.
+    func fitSheets() {
+        shownWindow.sheets.forEach(askSize)
     }
 
     /// The controller `sheet` stands as: a page in no stack on a navigation controller, which shows the bar at its foot and

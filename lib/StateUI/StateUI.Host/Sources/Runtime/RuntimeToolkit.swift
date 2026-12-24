@@ -16,6 +16,10 @@
     /// bar's color, a window's frame.
     func presentFrame(movedChrome: Bool)
 
+    /// Stands each sheet as large as its page asks now: the page's own content moved, with nothing on its bars.
+    /// Design: docs/design/host/pages.md#a-sheets-size
+    func fitSheets()
+
     /// The device's clock: how far its zone is from UTC at a moment, which a picker of a `Date` asks at once.
     var localClock: HostLocalClock { get }
 
@@ -50,6 +54,9 @@
 }
 
 extension RuntimeToolkit {
+    /// Nothing: the toolkit sizes a sheet to its page itself.
+    public func fitSheets() {}
+
     /// Each view stands where it is set at once.
     public var laysOutAfterFrame: Bool { false }
 

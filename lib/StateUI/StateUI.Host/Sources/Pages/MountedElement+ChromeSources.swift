@@ -24,6 +24,7 @@ extension MountedElement {
     /// A render changed this element's `changed` values, its handlers or which children it holds.
     func changedByRender(_ changed: Set<PropertyKey>) {
         touchesItsToolbar()
+        measureMoved(changed)
         guard let tree, !tree.chromeTouched else { return }
 
         if makesChrome || changed.contains(.isEnabled) && holdsDeclarations && standsOnAPagesPath { tree.chromeTouched = true }
@@ -33,6 +34,7 @@ extension MountedElement {
     /// of the element, or where the children it kept stand in a new order and one holds a declaration.
     func arrangedByRender(from before: [MountedElement]) {
         touchesItsToolbar(itself: true)
+        measureMoved()
         guard let tree, !tree.chromeTouched else { return }
         guard !makesChrome else {
             tree.chromeTouched = true

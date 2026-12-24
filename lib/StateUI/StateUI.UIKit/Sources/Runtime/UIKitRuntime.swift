@@ -528,6 +528,10 @@ extension UIKitRuntime: RuntimeToolkit {
         if movedChrome { synchronizeWindows() }
     }
 
+    func fitSheets() {
+        roster.controllers.forEach { $0.fitSheets() }
+    }
+
     func perform(_ call: HostActCall) {
         acts.perform(call)
     }

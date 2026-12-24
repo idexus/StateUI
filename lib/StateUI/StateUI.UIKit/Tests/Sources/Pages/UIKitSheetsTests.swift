@@ -328,4 +328,37 @@ final class UIKitSheetsTests: XCTestCase {
         }
         XCTAssertEqual(navigation.preferredContentSize, asked, "the sheet kept a room nothing takes any more")
     }
+
+    /// A sheet as large as its page follows the page as it grows and as it shrinks, with nothing on its bars changing.
+    func testAFittedSheetGrowsWithItsFormWithoutABarChange() throws {
+        let height = State(wrappedValue: 200.0)
+        let driver = UIKitDriver()
+        _ = driver.start(clock: nil, reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                VStack {
+                    Rectangle().width(300).height(height.projectedValue)
+                }
+                .toolbar(.bottom) { Button("Keep") {} }
+            }
+        }
+        defer { driver.close() }
+        let host = try XCTUnwrap(driver.runtime)
+        let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
+        host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
+        let sheet = try XCTUnwrap(root.presentedViewController as? UINavigationController)
+        for _ in 0..<5 { driver.step() }
+        let before = sheet.preferredContentSize.height
+        XCTAssertGreaterThan(before, 200)
+
+        height.wrappedValue = 320
+        host.settle { sheet.preferredContentSize.height >= before + 119 }
+        XCTAssertEqual(sheet.preferredContentSize.height, before + 120,
+                       accuracy: 1, "the sheet kept the old form's height")
+
+        height.wrappedValue = 200
+        host.settle { abs(sheet.preferredContentSize.height - before) < 1 }
+        XCTAssertEqual(sheet.preferredContentSize.height, before, accuracy: 1)
+    }
 }

@@ -295,6 +295,10 @@ extension GTKRuntime: RuntimeToolkit {
         if movedChrome { showWindows() }
     }
 
+    func fitSheets() {
+        roster.controllers.forEach { $0.fitSheets() }
+    }
+
     func perform(_ call: HostActCall) {
         acts.perform(call)
     }

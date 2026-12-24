@@ -64,7 +64,10 @@ final class AndroidRuntime {
     /// the window shows and as a bar is shown again.
     func showStatusWords() {
         let arrangement = shownWindow.arrangement
-        let alone = arrangement?.visiblePage.flatMap { $0.showsItsOwnBar ? $0 : nil }
+        // As a stack's below: past a top inset the bar stands below it.
+        let alone = arrangement?.visiblePage.flatMap {
+            $0.showsItsOwnBar && !$0.standsPastAnArrangementsInset(at: .top) ? $0 : nil
+        }
         let standalone = alone.map { AndroidBarView.Words(on: $0.barColors.background) } ?? .platform
         let words = arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
             // Past a top inset the bar stands below it, the window's own color under the status bar.
@@ -367,6 +370,8 @@ final class AndroidRuntime {
         }
         if let sheets = changes.sheets { self.sheets.present(sheets) }
         if let sheetOverlays = changes.sheetOverlays { sheets.lay(sheetOverlays) }
+        // Another tab in a stack or beside a sidebar brings the bar around it another page's items, with no render.
+        ([shownWindow.arrangement].compactMap { $0 } + shownWindow.sheets).forEach { $0.android.refreshBars() }
         showPageBars(of: window)
         standUnderTheWindowsInsets()
         showStatusWords()
@@ -464,6 +469,7 @@ final class AndroidRuntime {
         shownWindow.sheets.forEach { $0.android.refreshBars() }
         refreshBack()
         showPageBars(of: window)
+        showStatusWords()
     }
 
     /// Each page's bars, its own at the top where it stands alone and the one at its foot, as they stand, and each sheet as
@@ -601,6 +607,10 @@ extension AndroidRuntime: RuntimeToolkit {
 
     func presentFrame(movedChrome: Bool) {
         if movedChrome { showChrome() }
+    }
+
+    func fitSheets() {
+        sheets.standAtTheirSizes()
     }
 
     func perform(_ call: HostActCall) {

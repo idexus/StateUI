@@ -409,6 +409,12 @@
     /// Design: docs/design/host/pages.md#a-render-that-touches-the-chrome
     var chromeTouched = false
 
+    /// Whether what the renders and the frames since the last take changed can move the size of a sheet's page.
+    var sheetMeasured = false
+
+    /// Whether a view declares a sheet.
+    var holdsSheets: Bool { !sheets.isEmpty }
+
     /// The toolbars standing in content whose bar the patches applied since the last take changed, as touched.
     /// Design: docs/design/host/pages.md#a-toolbar-standing-in-content
     private var touchedToolbars: [MountedElement] = []
@@ -600,6 +606,12 @@
     public func takeChromeTouched() -> Bool {
         defer { chromeTouched = false }
         return chromeTouched
+    }
+
+    /// Whether a sheet's page may ask another size since the last take; forgotten as it is taken.
+    func takeSheetMeasured() -> Bool {
+        defer { sheetMeasured = false }
+        return sheetMeasured
     }
 
     /// A patch changed what `toolbar` shows.

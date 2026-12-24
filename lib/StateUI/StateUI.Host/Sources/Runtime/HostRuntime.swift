@@ -345,7 +345,13 @@
         tellingShownInstead = false
         let told = shownInstead
         shownInstead = []
-        for (tabbed, index) in told { tabbed.send(TabViewContract.tabShownInstead.token, [.number(Double(index))], in: self) }
+        for (tabbed, index) in told {
+            // Another tab shown since is told by whoever showed it.
+            guard tabbed.arrangedChildren.indices.contains(index), tabbed.selectedTab === tabbed.arrangedChildren[index] else {
+                continue
+            }
+            tabbed.send(TabViewContract.tabShownInstead.token, [.number(Double(index))], in: self)
+        }
         pump.turnIfWanted()
     }
 
@@ -454,6 +460,7 @@ extension HostRuntime: TurnPresenter {
             return Self.closeHandlers(in: window)
         }
         toolkit?.presentRendered(touchedChrome: touchedChrome)
+        if tree.takeSheetMeasured() { toolkit?.fitSheets() }
         if !tree.frameCollectors.isEmpty { frames.laidOut() }
         // A window that hears links may stand now: what waits for one is given a turn later.
         guard links.isWaiting, !givingLinks else { return }
@@ -483,6 +490,7 @@ extension HostRuntime: FramePresenter {
     func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
         guard let toolkit else { return }
         toolkit.presentFrame(movedChrome: tree.present(states: states, properties: properties).windowChrome)
+        if tree.takeSheetMeasured() { toolkit.fitSheets() }
     }
 
     func renderIfNeeded() {

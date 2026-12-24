@@ -70,7 +70,12 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         window.title = chrome.title ?? node.core.applicationName
         showBar(chrome, in: window)
         showGround()
-        standAtItsSize(node, in: window)
+        fitPage()
+    }
+
+    /// Stands the sheet as its page asks now; the user's own resize stands until the page asks another size.
+    func fitPage() {
+        if let window { standAtItsSize(element.appKit, in: window) }
     }
 
     /// Stands the sheet on its window's background laid over the platform's own sheet (`overlaidGround`): a blur in

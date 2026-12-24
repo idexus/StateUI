@@ -95,18 +95,20 @@ extension MountedElement {
 
     /// This view, one an inset shows, came to show or went: the inset's band opened or closed, though nothing's own size
     /// turned - the view fades where it stands - so what stands by the band lays out again: the chain from its first
-    /// inset, or the arrangement the inset stands around.
+    /// inset, or the arrangement the inset stands around - whose bars the window's chrome follows (true): what they stand
+    /// under turned too.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
-    func insetBandTurned() {
+    func insetBandTurned() -> Bool {
         var layer = parent
         while let each = layer, each.type == .anchor { layer = each.parent }
-        guard let layer, let inset = layer.parent, inset.insetLayer === layer else { return }
+        guard let layer, let inset = layer.parent, inset.insetLayer === layer else { return false }
         if let arrangement = inset.parent, arrangement.isArrangement {
             arrangement.native.layOutAgain()
             for page in arrangement.children.flatMap(\.pages) { page.native.showBarEdges(page.barEdges) }
-            return
+            return true
         }
         inset.insetChainReaching?.native.layOutAgain()
+        return false
     }
 
     /// The room - a page, a popover - whose content this view is, or stands for on its content path; nil for any other:
