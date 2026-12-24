@@ -101,6 +101,9 @@ final class UIKitSidebarViewTests: XCTestCase {
             XCTAssertGreaterThan(stood.count, 5, "the slide was seen, of a \(kind)")
             for each in stood { XCTAssertEqual(each, rests, accuracy: 0.5, "on the way in, of a \(kind)") }
             XCTAssertEqual(traveling, [], "nothing of it on its own way, of a \(kind)")
+            for scroller in Self.scrollers(in: column.view) {
+                XCTAssertEqual(scroller.contentOffset.y, -scroller.adjustedContentInset.top, accuracy: 0.5, "at its start, of a \(kind)")
+            }
         }
     }
 
@@ -645,6 +648,10 @@ final class UIKitSidebarViewTests: XCTestCase {
             XCTAssertFalse(outer.isToolbarHidden, "the page in no stack shows its own")
             XCTAssertEqual(words(outer.topViewController?.toolbarItems), ["Pin"])
         }
+    }
+
+    private static func scrollers(in view: UIView) -> [UIScrollView] {
+        ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollers)
     }
 }
 
