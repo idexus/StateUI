@@ -163,6 +163,10 @@ extension ToolkitlessDriver {
                 }
                 list.items.showing(rows.compactMap { list.items.identity(of: $0.item) })
             }
+            // What is declared on the list and stands over the window goes with the list out of sight.
+            for slot in element.children where [.overlay, .sheet].contains(slot.type) && !over.contains(slot.mount) {
+                standing(slot).stand(at: nil, holder: view, in: runtime)
+            }
             return
         }
         var items = children
@@ -251,13 +255,14 @@ extension TestElement {
         guard let values = element.native.frameNumbers(), values.count >= 6 else {
             throw TestFailure(description: "\(self) has no frame. Supply a TestLayout or a driver with geometry.")
         }
-        var standing: MountedElement? = element
+        // By what each view stands in, as its corner is read: a sheet a row presents stands in the window.
+        var standing = element.native as? ToolkitlessView
         while let view = standing {
-            if (view.native as? ToolkitlessView)?.estimatedRow == true {
+            if view.estimatedRow == true {
                 throw TestFailure(description: "\(self) stands in a row of a list that nothing measures, at the estimated "
                     + "row size. Give the row a height, or a TestLayout measure for its identifier.")
             }
-            standing = view.parent
+            standing = view.holder
         }
         return Rect(x: values[4], y: values[5], width: values[2], height: values[3])
     }

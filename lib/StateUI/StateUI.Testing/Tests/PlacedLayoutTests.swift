@@ -144,4 +144,63 @@ import XCTest
                          "the list skipped its overlay")
         try await window.close()
     }
+
+    /// An overlay declared on a list stands nowhere once its page is out of sight.
+    func testAListsOverlayLosesItsFrameWithItsTab() async throws {
+        let selected = State(wrappedValue: 0)
+        let window = try await TestWindow(
+            configuration: .init(layout: TestLayout(
+                size: Size(width: 320, height: 200))),
+            motionLaw: .none
+        ) {
+            TabView([0, 1]) { tab in
+                if tab == 0 {
+                    ItemsView([1]) { Text("\($0)").height(40) }
+                        .overlays {
+                            Rectangle().accessibilityIdentifier("cover")
+                        }
+                } else {
+                    Text("Other")
+                }
+            }
+            .selection(selected.projectedValue)
+        }
+
+        let cover = try window.element("cover")
+        XCTAssertEqual(try cover.frame().width, 320)
+        selected.wrappedValue = 1
+        try await window.flush()
+        XCTAssertEqual(try window.count("cover", activeOnly: true), 0)
+        XCTAssertThrowsError(try cover.frame(),
+                             "the hidden list's overlay kept the window's frame")
+
+        selected.wrappedValue = 0
+        try await window.flush()
+        XCTAssertEqual(try cover.frame().width, 320)
+        try await window.close()
+    }
+
+    /// A sheet a row presents stands over the window, measured or not as the row is.
+    func testASheetHasAFrameAboveAnUnmeasuredRow() async throws {
+        let shown = State(wrappedValue: false)
+        let window = try await TestWindow(
+            configuration: .init(layout: TestLayout(
+                size: Size(width: 320, height: 200))),
+            motionLaw: .none
+        ) {
+            ItemsView([1]) { _ in
+                Text("Record").accessibilityIdentifier("row")
+                    .sheet(isPresented: shown.projectedValue) {
+                        Rectangle().accessibilityIdentifier("form")
+                    }
+            }
+        }
+
+        XCTAssertThrowsError(try window.element("row").frame())
+        shown.wrappedValue = true
+        try await window.flush()
+        XCTAssertEqual(try window.element("form").frame(),
+                       Rect(x: 0, y: 0, width: 320, height: 200))
+        try await window.close()
+    }
 }
