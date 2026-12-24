@@ -81,6 +81,9 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
             // The current page as its index among the children, and none where the state names no tab.
             // Design: docs/design/views/pages.md#tabs-report-an-index
             let changed = TabViewContract.selectedTabChanged.token
+            // A selection written before gives up its writes with its reading: the later wins, the observers stay.
+            node.events[changed]?.removeAll { $0.admits != nil }
+            node.events[TabViewContract.tabShownInstead.token] = nil
             node.readsWhenDescribed(writing: TabViewContract.selectedTab.token, reportedBy: changed) { node in
                 node.admitsChoices(changed, of: DrivingState(state))
                 node.write(TabViewContract.selectedTab, ordered.firstIndex(of: state.wrappedValue) ?? -1)

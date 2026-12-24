@@ -60,6 +60,24 @@ final class TabViewTests: XCTestCase {
                        [.string("home"), .string("browse"), .string("settings")])
     }
 
+    /// The later `.selection` wins whole: the earlier binding neither takes the user's tab nor refuses it.
+    func testOnlyTheLastTabSelectionWritesOrRefuses() throws {
+        let first = State<Tab>(.browse)
+        let last = State<Tab>(.home)
+        let renders = Renders()
+        let patch = renders.settled(
+            tabs(first.projectedValue).selection(last.projectedValue).node)
+        let event = try XCTUnwrap(patch.events?[.selectedTabChanged])
+
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual(last.wrappedValue, .browse,
+                       "the superseded selection vetoed the current one")
+        XCTAssertTrue(renders.fire(event, with: [.number(2)]))
+        XCTAssertEqual(first.wrappedValue, .browse,
+                       "the superseded selection was written")
+        XCTAssertEqual(last.wrappedValue, .settings)
+    }
+
     /// A tab's caption and its picture are the PAGE's, which is where a host
     /// reads them from - so the view a tab shows says them itself.
     func testATabsCaptionAndIconAreThePages() {
