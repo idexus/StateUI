@@ -59,7 +59,8 @@ which the rest of the page keeps.
 
 The browser tells no long press: the relay waits the view's time, or StateUI's own,
 from a press of a finger, a pen or the mouse's main button, and lets it go
-where the press moves as far as a drag or lifts. A web view's document of the
+where the press moves as far as a drag, lifts or is cancelled, or what holds
+the view scrolls, as it does for a tap's press. A web view's document of the
 page's site is heard too. The long press's click is taken before any view
 hears it, so it is no tap.
 
