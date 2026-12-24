@@ -153,7 +153,8 @@ final class WebElement: NativeElement {
         listenForTheUser()
         offerContextMenu()
         offerButtonMenu()
-        configurePopover()
+        // Made with its anchor, it waits for the render to stand that one in the page, or in its sheet's dialog.
+        if type == .popover, !wasDescribed, element.asksToShow { element.waitForItsWindow() } else { configurePopover() }
         viewFrameReadersChanged()
         if let picture = view as? WebImageView, picture.onSized == nil {
             picture.onSized = { [weak self, weak picture] in

@@ -345,4 +345,94 @@ final class WebKeyboardTests: XCTestCase {
         let sheet = try XCTUnwrap(host.runtime.tree.presentedSheets(in: window).first)
         XCTAssertFalse(sheet.losesItsItemsInASheet, "the sheet holds a stack already")
     }
+
+    /// Escape closes the context menu open over a sheet; the sheet waits for the next.
+    func testEscapeFromAContextMenuKeepsItsSheet() throws {
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(isPresented: shown.projectedValue) {
+                Text("Draft").contextMenu {
+                    Button("Copy") {}
+                }
+            }
+        }
+        defer { host.finish() }
+
+        try WebBrowser.run("""
+            document.querySelector('dialog[open] [data-holds-menu]')
+              .dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles: true, cancelable: true
+              }))
+            """)
+        let menu = ".stateui-menu[popover=manual]:popover-open"
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!document.querySelector('\(menu)')", on: 0)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!document.querySelector('\(menu)')", on: 0))
+
+        press("Escape", host)
+
+        XCTAssertTrue(shown.wrappedValue,
+                      "one Escape dismissed the menu and the draft sheet")
+        XCTAssertFalse(try WebBrowser.truth(
+            "!!document.querySelector('\(menu)')", on: 0))
+
+        press("Escape", host)
+        XCTAssertFalse(shown.wrappedValue)
+    }
+
+    /// An open menu keeps the keys pressed alone, wherever the focus stands, and lets a shortcut held with Shift go on.
+    func testAnOpenMenuKeepsBareKeysAndAllowsShiftShortcuts() throws {
+        var heard: [String] = []
+        let host = WebRuntime.running {
+            VStack {
+                Menu("Format") { Button("PDF") {} }
+                Button("Special") { heard.append("shift") }
+                    .keyboardShortcut("s", modifiers: .shift)
+                Button("Save") { heard.append("save") }.role(.primary)
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("e.click()", on: button.node)
+        try WebBrowser.run("""
+            document.activeElement.dispatchEvent(new KeyboardEvent(
+              'keydown', { key: 'S', code: 'KeyS', shiftKey: true,
+                           bubbles: true, cancelable: true }))
+            """)
+        host.step()
+        XCTAssertEqual(heard, ["shift"], "the menu swallowed Shift+S")
+
+        heard = []
+        try WebBrowser.run("document.activeElement.blur()")
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!document.querySelector('.stateui-menu:popover-open')", on: 0))
+        press("Enter", host)
+        XCTAssertEqual(heard, [], "the page took Return from the open menu")
+    }
+
+    /// An arrow in a row of tabs moves among them alone.
+    func testAnArrowOnTheTabStripDoesNotRunAPageCommand() throws {
+        let selected = State(wrappedValue: 0)
+        var advanced = 0
+        let host = WebRuntime.running {
+            TabView([0, 1]) { tab in
+                Button("Next record") { advanced += 1 }
+                    .keyboardShortcut(.rightArrow, modifiers: [])
+                    .pageTitle("Tab \(tab)")
+            }
+            .selection(selected.projectedValue)
+        }
+        defer { host.finish() }
+        let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
+        try WebBrowser.run(
+            "e.querySelector('[role=tab][aria-selected=true]').focus()",
+            on: tabs.node)
+
+        press("ArrowRight", host)
+        XCTAssertEqual(selected.wrappedValue, 1)
+        XCTAssertEqual(advanced, 0, "the tab arrow also advanced a record")
+    }
 }

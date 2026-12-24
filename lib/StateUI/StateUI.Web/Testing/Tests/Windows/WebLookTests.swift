@@ -2127,6 +2127,79 @@ final class WebLookTests: XCTestCase {
             XCTAssertTrue(shown.wrappedValue, "the menu's finger closed the sheet, held: \(held)")
         }
     }
+
+    /// A menu opened in a popover keeps the popover it stands in, and its entry is chosen there.
+    func testAMenuKeepsThePopoverItWasOpenedIn() throws {
+        let editing = State<Int?>(wrappedValue: 1)
+        var chosen = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Filters") {}
+                .popover(item: editing.projectedValue) { _ in
+                    Menu("Format") {
+                        Button("PDF") { chosen += 1 }
+                    }
+                }
+        }
+        defer { host.finish() }
+
+        let panel = ".stateui-popover:popover-open"
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!document.querySelector('\(panel) button')", on: 0)) == true
+        }
+        try WebBrowser.run("document.querySelector('\(panel) button').click()")
+        for _ in 0..<4 { host.step() }
+
+        XCTAssertEqual(editing.wrappedValue, 1,
+                       "opening Format dismissed Filters")
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!document.querySelector('\(panel)')", on: 0),
+            "the panel disappeared under its own menu")
+
+        let row = ".stateui-menu:popover-open [role=menuitem]"
+        guard try WebBrowser.truth(
+            "!!document.querySelector('\(row)')", on: 0)
+        else { return XCTFail("the choice disappeared with the panel") }
+
+        try WebBrowser.run("document.querySelector('\(row)').click()")
+        host.settle { chosen == 1 }
+        XCTAssertEqual(chosen, 1)
+        XCTAssertEqual(editing.wrappedValue, 1)
+    }
+
+    /// A popover coming with a new view of a sheet already open stands in the sheet's dialog.
+    func testANewAnchorInAnExistingSheetOwnsItsPopover() throws {
+        let extra = State(wrappedValue: false)
+        let problem = State<Int?>(wrappedValue: 1)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                VStack {
+                    Text("Draft")
+                    if extra.wrappedValue {
+                        Text("New field").popover(item: problem.projectedValue) {
+                            _ in Button("Explain") {}
+                        }
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!document.querySelector('dialog.stateui-sheet[open]')",
+                on: 0)) == true
+        }
+
+        extra.wrappedValue = true
+        let panel = "document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth("!!\(panel)", on: 0)) == true }
+
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!\(panel)?.closest('dialog.stateui-sheet[open]')", on: 0),
+            "the new anchor was still detached when its popover opened")
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

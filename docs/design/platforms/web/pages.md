@@ -362,7 +362,9 @@ them through itself.
 
 A view's popover is the document's own (`popover="auto"`): the popover
 element's layout itself, at the start of the body, placed under its anchor
-and kept in the window by the relay's `show_popover`. A click beside it or
+and kept in the window by the relay's `show_popover`. A menu or a popover
+opened from one stands in it: the browser takes an open popover down for
+another beside it, and keeps the one the other stands in. A click beside it or
 Escape takes it down - the browser's light dismissal - which the host hears
 from `toggle` and tells as the user's while it wants the popover shown. The
 layout's grid is written on the element itself, so its look hides it while
@@ -394,7 +396,9 @@ down: that press went down before the menu stood, so its release comes beside
 the menu, and the browser's light dismissal - a press and a release beside it
 - closed it the moment it lifted (Safari on a phone, and Safari on a Mac for a
 right click). Opened so, the menu stands as `popover="manual"` while it is
-open and closes on a press beside it or Escape, the relay's own; the view it belongs to chooses none of its words by
+open and closes on a press beside it or Escape, the relay's own - which keeps
+that Escape from the sheet under the menu, as the browser does for its own,
+and leaves it to a submenu open in the menu first; the view it belongs to chooses none of its words by
 the long press and shows no callout of the browser's (`data-holds-menu`).
 
 A bar's action that is a menu opens its entries under it. The actions
