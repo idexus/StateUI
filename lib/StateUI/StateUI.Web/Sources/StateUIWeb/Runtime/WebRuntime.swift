@@ -269,7 +269,7 @@ extension WebRuntime: RuntimeToolkit {
         if touchedChrome { showWindows() } else { roster.controllers.first?.adaptSidebar() }
         // What a render wrote may move a view without resizing it, which no observer of the page tells.
         runtime.frames.laidOut()
-        for popover in runtime.tree.takeWaitingPopovers() { popover.web.configurePopover() }
+        showWaitingPopovers()
         if let text = scenes.changed(root: runtime.tree.root) { WebKeptValues.writeScenes(text, application: keptUnder) }
     }
 
@@ -277,6 +277,12 @@ extension WebRuntime: RuntimeToolkit {
         if movedChrome { showWindows() }
         // What a frame wrote may move a view without resizing it, which no observer of the page tells.
         runtime.frames.laidOut()
+        // A popover a state alone opened, with no render, holds those waiting for it.
+        showWaitingPopovers()
+    }
+
+    private func showWaitingPopovers() {
+        for popover in runtime.tree.takeWaitingPopovers() { popover.web.configurePopover() }
     }
 
     func perform(_ call: HostActCall) {

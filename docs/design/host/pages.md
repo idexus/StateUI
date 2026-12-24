@@ -261,8 +261,9 @@ the same native page - and presents and dismisses as its toolkit does.
 
 A sheet has no top bar of its own: a stack on its visible path brings one
 (`bringsABar`), with a button closing the sheet unless the page shown says
-not - over tabs or columns on that stack too, the detail's bar alone
-(`offersItsSheetsClose`). A page alone in a sheet has no actions for one
+not - over tabs or columns on that stack too, there on the detail's bar alone
+(`offersItsSheetsClose`). A stack in each column has a button on each, as a
+phone shows one column at a time. A page alone in a sheet has no actions for one
 (`chromeActions`), whatever it declares. Columns in a sheet differ by host: where
 each stands under a bar of its own - GTK, UIKit, Android - that bar shows its
 page's items; where the sheet has one bar, it shows them only as a stack brings
@@ -714,7 +715,9 @@ wait (`waitForItsWindow`) and tries again after the render
 (`MountedTree.takeWaitingPopovers`), each waiting popover once a render, so
 one whose anchor stands nowhere costs nothing. The Web lets a popover made with
 its anchor wait the same way: its anchor is put in the page, or in its sheet's
-dialog, after what it holds is described. Android, WinUI and GTK wait
+dialog, after what it holds is described - and one in a popover until that one
+shows, tried after each frame too, as a state opens a popover with no render.
+Android, WinUI and GTK wait
 for the anchor themselves - attached, loaded, mapped.
 
 A popover written on a view whose branch flips stands on that view's anchor,

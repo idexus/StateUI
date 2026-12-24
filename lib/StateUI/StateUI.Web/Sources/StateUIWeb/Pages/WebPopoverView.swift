@@ -14,6 +14,9 @@ final class WebPopoverView: WebLayoutView {
     /// Whether the program wants the popover shown: a closing while it does is the user's.
     private var wanted = false
 
+    /// Whether it shows now: asked to, and taken down by nobody since.
+    var isOpen: Bool { wanted }
+
     /// Whether the popover stands in the document, over everything.
     private var standing = false
 

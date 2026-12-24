@@ -2160,11 +2160,57 @@ final class WebLookTests: XCTestCase {
         guard try WebBrowser.truth(
             "!!document.querySelector('\(row)')", on: 0)
         else { return XCTFail("the choice disappeared with the panel") }
+        WebBrowser.ask([("key", .words("ArrowDown"))])
+        for _ in 0..<3 { host.step() }
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement.matches('\(row):focus-visible') && getComputedStyle(document.activeElement).boxShadow === 'none'",
+            on: 0), "an entry reached by the arrows wears the panel's ring")
 
         try WebBrowser.run("document.querySelector('\(row)').click()")
         host.settle { chosen == 1 }
         XCTAssertEqual(chosen, 1)
         XCTAssertEqual(editing.wrappedValue, 1)
+    }
+
+  /// A popover on a view in another waits for that one, and comes open in it.
+  func testAPopoverInAClosedPopoverWaitsForIt() throws {
+      let (filters, hint) = (State(wrappedValue: false), State(wrappedValue: true))
+      let host = WebRuntime.running(reducesMotion: true) {
+          Button("Filters") {}
+              .popover(isPresented: filters.projectedValue) {
+                  Text("Sort").popover(isPresented: hint.projectedValue) { Text("New") }
+              }
+      }
+      defer { host.finish() }
+      let open = "document.querySelectorAll('.stateui-popover:popover-open').length"
+      for _ in 0..<5 { host.step() }
+      XCTAssertEqual(try WebBrowser.number(open, on: 0), 0, "the hint stands alone, its anchor in no page")
+
+      filters.wrappedValue = true
+      host.settle { (try? WebBrowser.number(open, on: 0)) == 2 }
+      XCTAssertEqual(try WebBrowser.number(open, on: 0), 2)
+      XCTAssertTrue(hint.wrappedValue, "the browser's closing was taken for the user's")
+  }
+
+    /// A context menu open in a popover the program closes goes with it: left open there unseen, it would keep the page's keys.
+    func testAContextMenuGoesWithItsPopover() throws {
+        let filters = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Filters") {}.popover(isPresented: filters.projectedValue) {
+                Text("Sort").contextMenu { Button("Copy") {} }
+            }
+        }
+        defer { host.finish() }
+        let held = "document.querySelector('.stateui-popover:popover-open [data-holds-menu]')"
+        host.settle { (try? WebBrowser.truth("!!\(held)", on: 0)) == true }
+        try WebBrowser.run("\(held).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))")
+        let open = "!!document.querySelector('.stateui-menu:popover-open')"
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(open, on: 0))
+
+        filters.wrappedValue = false
+        host.settle { (try? WebBrowser.truth("!document.querySelector('.stateui-popover:popover-open')", on: 0)) == true }
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0), "the menu stayed open in a popover nobody sees")
     }
 
     /// A popover coming with a new view of a sheet already open stands in the sheet's dialog.

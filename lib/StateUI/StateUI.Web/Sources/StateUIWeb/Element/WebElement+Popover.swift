@@ -12,6 +12,10 @@ extension WebElement {
         guard type == .popover, let popover = view as? WebPopoverView else { return }
         guard element.asksToShow else { return popover.close() }
         guard let anchor = element.presenter?.web.view else { return }
+        // In another popover its anchor stands in no page until that one shows.
+        if let around = element.parent?.enclosing(type: .popover), (around.web.view as? WebPopoverView)?.isOpen != true {
+            return element.waitForItsWindow()
+        }
         // A sheet it comes with stands no dialog yet, whose own it is once it does.
         if let sheet = element.enclosing(type: .sheet), sheet.children.first?.placed.flatMap({
             host?.roster.controller(of: element)?.presents($0)

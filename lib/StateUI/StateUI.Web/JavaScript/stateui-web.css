@@ -594,7 +594,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 @media (hover: hover) {
   :is(.stateui-menu, .stateui-menu [role="group"]) > button:hover:not(:disabled) { background: var(--stateui-raised); outline: none; }
 }
-:is(.stateui-menu, .stateui-menu [role="group"]) > button:focus-visible { background: var(--stateui-raised); outline: none; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button:focus-visible { background: var(--stateui-raised); outline: none; box-shadow: none; }
 :is(.stateui-menu, .stateui-menu [role="group"]) > button:disabled { opacity: 0.45; cursor: default; }
 :is(.stateui-menu, .stateui-menu [role="group"]) > button[data-destructive] { color: #d92d20; }
 :is(.stateui-menu, .stateui-menu [role="group"]) > button[aria-haspopup]::after { content: "›"; margin-inline-start: auto; opacity: 0.6; }
