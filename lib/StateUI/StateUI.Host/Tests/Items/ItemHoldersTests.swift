@@ -885,6 +885,60 @@ final class ItemHoldersTests: XCTestCase {
         }
     }
 
+    /// A list filtered out may end in hundreds of hidden items: what each word of the toolkit's asks grows with the run, not with
+    /// the run times the entries built. The bound stands between the two, 0.4 seconds and 22 in a debug build.
+    func testALongRunOfHiddenItemsIsWalkedOnceAWord() throws {
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(0..<600) { Text("\($0)").isVisible($0 == 0) }.onEndReached {}
+        })
+        let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cells = items.identities.map { (identity: $0, holder: Cell() as any ItemHolder) }
+        items.hold(cells, endingShowing: [])
+        XCTAssertTrue(cells.allSatisfy { $0.holder.shown != nil }, "every entry built")
+
+        let started = ContinuousClock.now
+        for identity in items.identities { items.showing([identity]) }
+        let took = ContinuousClock.now - started
+        XCTAssertLessThan(took, .seconds(8), "a word for each of six hundred")
+    }
+
+    /// A list covered whole shows the user nothing: its end waits, though hidden items stand at its tail.
+    func testACoveredListTellsNoEnd() throws {
+        var ends = 0
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([7, 8]) { Text("\($0)").isVisible($0 != 8) }.onEndReached { ends += 1 }
+        })
+        let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cells = items.identities.map { identity in
+            let cell = Cell()
+            items.hold(identity, in: cell)
+            return cell
+        }
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 100, 0, 0, 0, 0]
+        try XCTUnwrap(cells[0].shown?.placed?.native as? NoView).frame = [0, 0, 100, 80, 0, 0, 0, 0]
+        items.viewportInsets = Clearance(top: 0, left: 0, bottom: 100, right: 0)
+
+        items.showing(items.identities)
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertEqual(ends, 0, "covered whole")
+
+        items.viewportInsets = .none
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertEqual(ends, 1, "seen once nothing covers it")
+    }
+
     /// A toolkit laying out names fewer items for a moment: that is no scrolling away, and the end is told no second time.
     func testAGuessAwayFromTheEndTellsItNoSecondTime() throws {
         var ends = 0

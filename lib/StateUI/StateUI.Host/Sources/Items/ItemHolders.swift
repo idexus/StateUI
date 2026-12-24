@@ -592,7 +592,8 @@
     /// the question stands: it is asked again with the next layout, or as a cell takes its entry.
     func findEnd() -> Bool {
         guard endAsked, element?.lifecycle == .active else { return false }
-        guard let frame = element?.native.frameNumbers(), frame.count >= 6 else { return true }
+        // A list that stands nowhere, or is covered whole, shows the user nothing yet.
+        guard let frame = element?.native.frameNumbers(), frame.count >= 6, uncovered(of: frame) != nil else { return true }
         let nearEnd = nearEnd
         var (last, ahead, hidden, near) = (-1, Int.max, [Int](), false)
         for id in held {
@@ -618,8 +619,15 @@
     /// The last item the user sees with the one at `position` in view: the hidden ones after it take no room, and a toolkit may
     /// neither name them nor ask a cell for them, though their entries are built.
     private func seen(with position: Int) -> Int {
-        var last = position
-        while last + 1 < itemsInOrder.count, item(itemsInOrder[last + 1])?.placed?.standsShown == false { last += 1 }
+        guard itemsInOrder.indices.contains(position + 1), item(itemsInOrder[position + 1])?.placed?.standsShown == false
+        else { return position }
+        // A list filtered out may end in hundreds of them: its entries are looked through once for all.
+        var entries: [String: MountedElement] = [:]
+        for child in element?.children ?? [] {
+            if case .named(let identity) = child.id { entries[identity] = child }
+        }
+        var last = position + 1
+        while last + 1 < itemsInOrder.count, entries[itemsInOrder[last + 1]]?.placed?.standsShown == false { last += 1 }
         return last
     }
 
