@@ -140,6 +140,7 @@ Picker
   icons
   isFontAutoScalingEnabled
   options
+  optionsVersion
   placeholder
   selectedIndex
   shows

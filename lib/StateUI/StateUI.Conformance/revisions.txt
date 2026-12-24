@@ -21,7 +21,7 @@ appkit TextInput 5
 android TextInput 2
 ToolbarButton 11
 ToolbarToggle 5
-ToolbarGroup 19
+ToolbarGroup 20
 ToolbarSearchField 3
 MenuBar 5
 MenuItem 4
@@ -44,10 +44,10 @@ uikit Button 2
 winui Button 4
 FontElement 9
 winui PageElement 2
-DatePicker 7
+DatePicker 8
 TimePicker 7
-Picker 16
-ChoiceElement 8
+Picker 17
+ChoiceElement 9
 Image 10
 Page 12
 PageElement 8
@@ -249,6 +249,6 @@ winui ToolbarSearchField 2
 gtk ToolbarSearchField 2
 gtk ToolbarGroup 2
 web Stepper 2
-MenuPicker 4
+MenuPicker 5
 gtk PageElement 2
 gtk IconElement 2

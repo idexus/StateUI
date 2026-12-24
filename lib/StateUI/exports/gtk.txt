@@ -129,6 +129,7 @@ Picker
   icons
   isFontAutoScalingEnabled
   options
+  optionsVersion
   selectedIndex
   shows
   textColor

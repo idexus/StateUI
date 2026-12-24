@@ -132,6 +132,7 @@ Picker
   isFontAutoScalingEnabled
   isOpen
   options
+  optionsVersion
   placeholder
   selectedIndex
   shows

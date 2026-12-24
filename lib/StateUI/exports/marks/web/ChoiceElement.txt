@@ -1,9 +1,11 @@
-# revision 8.1
+# revision 9.1
 MenuPicker.icons: ✅
 MenuPicker.options: ✅
+MenuPicker.optionsVersion: ✅
 MenuPicker.selectedIndex: ✅
 MenuPicker.selectedIndexChanged: ✅
 Picker.icons: ☑️ The browser's `<select>` holds words alone, in its field and in its list.
 Picker.options: ✅
+Picker.optionsVersion: ✅
 Picker.selectedIndex: ✅
 Picker.selectedIndexChanged: ✅
