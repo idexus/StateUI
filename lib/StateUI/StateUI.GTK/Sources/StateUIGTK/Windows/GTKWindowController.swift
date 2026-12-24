@@ -37,7 +37,13 @@ final class GTKWindowController {
         shortcuts = GTKWindowShortcuts(on: window.widget)
         keys = GTKWindowKeys(on: window.widget)
         shortcuts.onPressed = { [weak self] in self?.choose(by: $0) == true }
-        keys.onPressed = { [weak self] in self?.take($0) == true }
+        keys.onPressed = { [weak self] pressed in
+            guard let self else { return false }
+            if let pressed, take(pressed) { return true }
+            // The window's shortcuts are those in sight as the key goes down: it reaches their controller next.
+            self.element.map { self.shortcuts.hold(KeyboardShortcuts.stated(under: $0)) }
+            return false
+        }
     }
 
     /// Shows what the element asks for now. The host layer tells the page the user sees and the window made before
@@ -133,7 +139,6 @@ final class GTKWindowController {
         // The bar at a page's foot is a part of its sheet's size.
         fitSheets()
         window.setTitle(WindowChrome(window: element, arrangement: shownWindow.arrangement).title)
-        shortcuts.hold(KeyboardShortcuts.stated(under: element))
     }
 
     /// A key a view takes, sent to it (`KeyPresses`): the view holding the focus, or for Escape a divider the hand

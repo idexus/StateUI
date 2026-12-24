@@ -214,7 +214,10 @@ own. Where the toolkit holds none - AppKit's toolbar item and an entry of a
 button's menu, whose key equivalent there only shows, GTK's menus and header
 bar, Android's bar - the window holds them: AppKit's content view
 after its key equivalents, a GTK shortcut controller on the window (`GTKWindowShortcuts`),
-Android's keys no view takes; the host layer then chooses the item. A toggle
+Android's keys no view takes; the host layer then chooses the item. GTK's is
+given the shortcuts in sight as each key goes down, before the key reaches it:
+a control may come into sight with no render of the window's chrome, and GTK's
+own controller finds a letter on a layout writing no Latin one. A toggle
 goes the same way: AppKit's switch holds no key equivalent and its check box
 takes the switch's road, so one press is one turn whichever form it is made
 as; GTK's window and Android's activity hand it on, UIKit's root offers its

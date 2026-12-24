@@ -260,11 +260,11 @@ final class GTKDriver: HostDriver {
         if case .pressKeys(let shortcut) = act,
            [.toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type)
                || (element.type == .toggle && element.keyboardShortcut == shortcut) {
-            // The window's shortcut for the keys, run as its controller runs it for them.
+            // The keys as the window hears them: its capturing controller, then its shortcuts' own.
             guard let window = runtime?.windows.first(where: { window in
                 window.element.map { owner in element.enclosing(type: .window) === owner } == true
             }) else { throw DriverCannot(act, on: element) }
-            _ = window.shortcuts.runForTesting(shortcut)
+            if !window.keys.pressForTesting(shortcut) { _ = window.shortcuts.runForTesting(shortcut) }
             return
         }
         if case .pressKeys(let shortcut) = act,

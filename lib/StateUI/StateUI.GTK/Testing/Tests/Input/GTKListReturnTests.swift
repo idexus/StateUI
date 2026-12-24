@@ -36,4 +36,40 @@ final class GTKListReturnTests: XCTestCase {
             XCTAssertEqual(actions, ["row \(before)"], "The list takes Return before the window's shortcuts")
         }
     }
+
+    /// A control shown after its window opened takes its shortcut at once, the window's bars untouched.
+    func testAToggleShownLaterTakesItsShortcutAtOnce() throws {
+        try onUIThread {
+            let shown = State(wrappedValue: false)
+            let on = State(wrappedValue: false)
+            let driver = GTKDriver()
+            defer { driver.close() }
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Text("Document")
+                    Toggle("Ruler", isOn: on.projectedValue)
+                        .keyboardShortcut("r")
+                        .isVisible(shown.projectedValue)
+                        .id("ruler")
+                }
+            }
+            let host = try XCTUnwrap(driver.runtime)
+            let ruler = try XCTUnwrap(tree.root?.first(id: .named("ruler")))
+            let window = try XCTUnwrap(tree.root?.first(type: .window))
+            let key = KeyboardShortcut("r")
+
+            // The window come active shows its chrome again, which is no part of what a control shown later changes.
+            host.settle { host.windows.first?.window.isActive == true }
+            for _ in 0..<3 { host.step() }
+            XCTAssertNil(KeyboardShortcuts.target(of: key, under: window))
+            shown.wrappedValue = true
+            host.settle { ruler.standsInSight }
+            XCTAssertTrue(KeyboardShortcuts.target(of: key, under: window) === ruler)
+
+            try driver.perform(.pressKeys(key), on: ruler)
+            driver.turn()
+            XCTAssertTrue(on.wrappedValue,
+                          "the new shortcut waits for an unrelated chrome change")
+        }
+    }
 }
