@@ -28,7 +28,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     /// The user's movement, and its rest.
     private let userScroll = UserScroll()
 
-    let scroller = UIScrollView()
+    let scroller: UIScrollView = UIKitEnteringScroller()
     private(set) lazy var refresh = UIKitRefresh(scroller)
     private let document = UIKitScrollDocument()
 

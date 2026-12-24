@@ -39,6 +39,71 @@ final class UIKitSidebarViewTests: XCTestCase {
         XCTAssertTrue(menuOpen.wrappedValue, "the program's move is not told back as another")
     }
 
+    /// A SIDEBAR SHOWN FOR THE FIRST TIME SLIDES IN WHOLE: its page meets the window's safe area only as UIKit slides it in,
+    /// and what stands by it - the foot over the home indicator, a page's or its arrangement's - stands there from the
+    /// slide's first frame rather than travel to it; nor does the blur UIKit draws under it at the scroller's edge.
+    func testASidebarsFootStandsStillAsItFirstSlidesIn() throws {
+        for kind in ["scroller", "list", "stack"] {
+            let menuOpen = State(wrappedValue: false)
+            let path = State(wrappedValue: [Int]())
+            let host = UIKitRuntime.running {
+                SidebarView {
+                    if kind == "list" {
+                        ItemsView(0..<40) { Text("Row \($0)").height(44) }
+                            .ignoresSafeArea(.all)
+                            .safeAreaInset(edge: .bottom) { Text("Foot").padding(12).id("foot") }
+                    } else if kind == "stack" {
+                        NavigationStack(path.projectedValue) {
+                            Text("Menu")
+                        } destination: { _ in
+                            Text("Next")
+                        }
+                        .safeAreaInset(edge: .bottom) { Text("Foot").padding(12).id("foot") }
+                    } else {
+                        ScrollView {
+                            VStack { ForEach(0..<40) { Text("Row \($0)").height(44) } }
+                        }
+                        .ignoresSafeArea(.all)
+                        .safeAreaInset(edge: .bottom) { Text("Foot").padding(12).id("foot") }
+                    }
+                } detail: {
+                    Text("Detail")
+                }
+                .showsSidebar(menuOpen.projectedValue)
+            }
+            defer { host.finish() }
+            let split = try XCTUnwrap(Self.controller(of: .sidebarView, in: host) as? UISplitViewController)
+            let column = try XCTUnwrap(split.viewController(for: .primary))
+            let foot = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("foot"))?.native as? UIKitElement)?.view)
+            var inset: UIView = foot
+            while let above = inset.superview, above.bounds.height < 300 { inset = above }
+            // The hidden column is laid out where no window gives it a safe area.
+            host.settle { split.view.window != nil && foot.bounds.height > 0 }
+            for _ in 0..<10 { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.02)) }
+
+            menuOpen.wrappedValue = true
+            host.runtime.pump.turn()
+            var stood: [CGFloat] = []
+            var traveling: Set<String> = []
+            func look(_ layer: CALayer, under name: String) {
+                let name = layer.delegate.map { "\(type(of: $0))" } ?? name + "'s \(type(of: layer))"
+                let moves = (layer.animationKeys() ?? []).filter { $0.hasPrefix("position") || $0.hasPrefix("bounds") }
+                if !moves.isEmpty { traveling.insert("\(name) \(moves) \(layer.frame)") }
+                for each in layer.sublayers ?? [] { look(each, under: name) }
+            }
+            for _ in 0..<20 {
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.02))
+                for each in inset.layer.superlayer?.sublayers ?? [] { look(each, under: "") }
+                guard let shown = foot.layer.presentation(), let page = column.view.layer.presentation() else { continue }
+                stood.append(shown.convert(shown.bounds, to: page).minY)
+            }
+            let rests = foot.convert(foot.bounds, to: column.view).minY
+            XCTAssertGreaterThan(stood.count, 5, "the slide was seen, of a \(kind)")
+            for each in stood { XCTAssertEqual(each, rests, accuracy: 0.5, "on the way in, of a \(kind)") }
+            XCTAssertEqual(traveling, [], "nothing of it on its own way, of a \(kind)")
+        }
+    }
+
     /// A sidebar beside the detail is a column beside its page, no part of what the page runs under: content ignoring
     /// the safe area on every edge stands from the sidebar's edge, and runs under the bars and out to the window's
     /// other edges.

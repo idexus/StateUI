@@ -42,6 +42,16 @@ final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
         UIKitKeyboardPlace.follow(view)
     }
 
+    /// In its window, its safe area known: its insets stand there at once, and UIKit's slide moves it whole.
+    /// Design: docs/design/platforms/uikit/layout.md#an-inset-arriving
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        UIView.performWithoutAnimation {
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+        }
+    }
+
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         leftScreen?()

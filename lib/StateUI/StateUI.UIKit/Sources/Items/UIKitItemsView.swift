@@ -31,7 +31,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
         self.holders = holders
         self.reducesMotion = reducesMotion
-        collection = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+        collection = UIKitEnteringCollection(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
         super.init(frame: .zero)
         collection.backgroundColor = .clear
         // What it keeps clear of the bars over it is the page's word (`keepClear`), never UIKit's own guess.

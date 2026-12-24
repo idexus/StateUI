@@ -119,3 +119,25 @@ from the page's top. So a chain in which a view arrives stands its views, and
 lays out everything in them, outside any animation
 (`UIKitZStackView.arrange(in:)`); one moving with its page moves as the page
 does.
+
+A sidebar hidden since the launch was laid out too, though in no window: with no
+bar over it and no home indicator under it. The window's safe area comes to it
+inside UIKit's first slide, and the foot, standing already, would travel to its
+place - from the page's top where its arrangement holds it. So a page and an
+arrangement stand laid out as they appear, outside any animation
+(`viewIsAppearing`): UIKit has put them in the window by then and told the safe
+area, but marked nothing for layout, so they mark themselves. What slides after
+that is the column, whole.
+
+The blur UIKit draws at a scroller's edge, under the foot and under the bar, is
+UIKit's own view, and it makes it later still: in the scroller's layout inside the
+slide, where it grew from nothing to its place, its layers after it. A scroller
+new in its window therefore stands its blur as each of its layouts ends, until the
+turn does (`UIKitWindowEntry`): the blur's own layers are laid out at once and the
+travel UIKit gave them is taken away. From the next turn on they move as UIKit
+moves them - with the keyboard, with a room that turns.
+
+The layout itself stays UIKit's. A collection whose first layout in its window
+runs outside the animation loses its place as its cells are measured and comes to
+stand at its last items, and a view laid out from inside a collection's own layout
+takes away the cells it is bringing.

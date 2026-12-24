@@ -129,7 +129,13 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
-        showBackground()
+        // In its window, its safe area known: it stands there at once, and UIKit's slide or push moves it whole.
+        // Design: docs/design/platforms/uikit/layout.md#an-inset-arriving
+        UIView.performWithoutAnimation {
+            showBackground()
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+        }
     }
 
     /// The safe area the page's content stands in: clear of the screen's bars, the notch, the keyboard, and the
