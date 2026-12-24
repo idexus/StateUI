@@ -469,11 +469,15 @@ extension ControlDictionary {
             }
             ```
 
-            A popover stands by its view, so it is away while that view is hidden. A button shown only while something else has the
-            keyboard hides as the popover opens, and takes it along: keep it shown, `.isVisible(isEditing || shown)`.
+            Keep the view a popover stands by shown while the popover is: `.isVisible(isEditing || shown)` for a button that shows
+            only while something else has the keyboard, which the popover may take.
 
             A list of commands is a [Menu](ButtonMenu.md), a word as the pointer rests `.tooltip("…")`, and a whole page a
             [Sheet](Sheet.md).
+
+            ## Where platforms differ
+
+            - On the Web a popover is away while the view it stands by is hidden, and comes back with it.
             """#),
     ]
 }
