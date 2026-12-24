@@ -254,15 +254,6 @@ extension Binding {
         if case .part(let part) = lending { return part.write(newValue, origin: origin) }
         return storage.take(newValue, as: .written(origin))
     }
-
-    /// Takes the value the user chose among those a control offers, and answers whether it landed. It is a destination, as the
-    /// application's write is - what the state drives travels there - where a value a hand moves stands at once; a value
-    /// worked out from others goes back to them as the user's.
-    /// Design: docs/design/views/bindings.md#a-value-chosen
-    func choose(_ value: Value) -> Bool {
-        let worked = if case .part(let part) = lending { part.whole.derived } else { storage.conversion != nil }
-        return put(value, origin: worked ? .user : .program)
-    }
 }
 
 extension Binding where Value: CarriedValue {

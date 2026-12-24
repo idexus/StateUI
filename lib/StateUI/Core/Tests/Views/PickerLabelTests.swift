@@ -281,4 +281,22 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertEqual(lanes.destination, 300)
         XCTAssertEqual(lanes.value, 100, "the width jumped, its law passed over")
     }
+
+    /// A value chosen through a conversion is a destination too: what its source drives travels there.
+    func testAValueChosenThroughAConversionTravelsToo() throws {
+        let width = State(wrappedValue: 100.0)
+        let steps = width.projectedValue.convert { Int($0) } back: { Double($0) }
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Picker([100, 300], selection: steps) { "\($0)" }.id("choice")
+            Rectangle().width(width.projectedValue)
+        }.motionLaw(.spring(), for: width.projectedValue).node)
+        let picker = try XCTUnwrap(patch.subtree.first { $0.id == .named("choice") })
+
+        XCTAssertTrue(renders.fire(try XCTUnwrap(picker.events?[.selectedIndexChanged]), with: [.number(1)]))
+
+        let lanes = try XCTUnwrap(width.storage.channelLanes)
+        XCTAssertEqual(lanes.destination, 300)
+        XCTAssertEqual(lanes.value, 100, "the width jumped, its law passed over")
+    }
 }

@@ -98,7 +98,7 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
             node.addAdmission(changed) { payload in
                 guard let index = payload?.first?.int, ordered.indices.contains(index), ordered[index] != state.wrappedValue
                 else { return false }
-                return state.choose(ordered[index])
+                return state.put(ordered[index], origin: .choice)
             }
         }
     }

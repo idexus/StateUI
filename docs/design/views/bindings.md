@@ -239,10 +239,11 @@ it too, and none runs where the state took it nowhere.
 A hand that moves a value has it stand under it: a slider's report lands, value
 and destination at once. A value chosen among others - a picker's, a tab, an item
 of a list, a setting in a menu - was never moved there, so it is a destination
-as the application's write is (`Binding.choose`), and what the state drives
+as the application's write is (`WriteOrigin.choice`), and what the state drives
 travels to it under its law: `Picker([100, 200], selection: $width)` beside
-`.width($width)` glides. A value worked out from others goes back to them as the
-user's ([the way back](../core/channels.md#the-way-back)).
+`.width($width)` glides, and so does one over a conversion of it. The way back of
+a value worked out from others takes it as the user's all the same, round trip
+or none ([the way back](../core/channels.md#the-way-back)).
 
 ## Feeds
 

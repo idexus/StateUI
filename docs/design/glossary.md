@@ -44,7 +44,7 @@ and this table maps the two.
 | track (`tracking:`) | follow continuously | an engine that follows and keeps running on the next cycles while it answers `.again` |
 | conversion (`convert`) | derived binding | a binding whose destination is worked out from other states' destinations, with a way back where one is given |
 | way back (`back:`) | inverse mapping | what a write into a conversion's result writes to its sources |
-| origin (`WriteOrigin`) | change source | who wrote a state: the user, the program, an animation's frame, a measurement, a conversion |
+| origin (`WriteOrigin`) | change source | who wrote a state: the user moving a value or choosing one, the program, an animation's frame, a measurement, a conversion |
 | lender, lent | source storage | what a binding borrows: the state's storage, and which part of it where it lends one |
 | road (`PartRoad`, `PartPath`) | lens path | every step from a state to one part of it - a property, an element - and how the part is read out and written back |
 | reading (`.samples`) | throttled copy | what one view shows of one property, read by its key into ordinary state or a closure at a pace |

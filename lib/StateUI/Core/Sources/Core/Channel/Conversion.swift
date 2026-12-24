@@ -137,7 +137,7 @@ final class Conversion {
         // Design: docs/design/core/channels.md#the-way-back
         if candidates.contains(where: { $0.part?.pastAnObject == true }) {
             let sources = candidates.filter { $0.storage.conversion == nil }
-            if origin == .user, sources.count == 1 {
+            if origin == .user || origin == .choice, sources.count == 1 {
                 // A place its list no longer has takes nothing, as from any control.
                 if let why = sources[0].refusal() { return .refused(why) }
                 sources[0].commit(origin)
@@ -228,8 +228,12 @@ final class Conversion {
 /// Who wrote a value: what decides whether a way back runs and whether a handler hears it.
 /// Design: docs/design/core/channels.md#the-way-back
 @_spi(Host) public enum WriteOrigin: Equatable, Sendable {
-    /// The user, through a native control.
+    /// The user, moving a value through a native control: it stands where they put it.
     case user
+
+    /// The user, choosing one value among those a control offers: a destination, as the application's write is.
+    /// Design: docs/design/views/bindings.md#a-value-chosen
+    case choice
 
     /// The application.
     case program

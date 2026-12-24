@@ -213,7 +213,7 @@ extension ItemsView {
         copy.selectionBinding = SelectionBinding(
             mode: .single,
             selected: { state.wrappedValue.map { [$0] } ?? [] },
-            write: { ids in ids.first == state.wrappedValue || state.choose(ids.first) })
+            write: { ids in ids.first == state.wrappedValue || state.put(ids.first, origin: .choice) })
         return copy
     }
 
@@ -223,7 +223,7 @@ extension ItemsView {
         copy.selectionBinding = SelectionBinding(
             mode: .multiple,
             selected: { Array(state.wrappedValue) },
-            write: { ids in Set(ids) == state.wrappedValue || state.choose(Set(ids)) })
+            write: { ids in Set(ids) == state.wrappedValue || state.put(Set(ids), origin: .choice) })
         return copy
     }
 
