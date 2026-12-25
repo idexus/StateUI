@@ -61,7 +61,7 @@ extension MountedElement {
 
     /// Sets the preceding pane's length through the same adjustment as dragging or using an arrow key.
     public func setSplitDividerValue(_ value: Double, in runtime: HostRuntime) {
-        guard lifecycle == .active, isTarget, let info = splitDividerInfo else { return }
+        guard acceptsAction, isDrawnAtASize, let info = splitDividerInfo else { return }
         parent?.splitPresentation?.step(self, by: value - info.value, in: runtime)
     }
 }

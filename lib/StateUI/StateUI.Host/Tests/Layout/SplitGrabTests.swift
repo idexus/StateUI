@@ -174,6 +174,46 @@ final class SplitGrabTests: XCTestCase {
             XCTAssertEqual(split.slots[0]?.width ?? 0, 120, accuracy: 0.01, "it sprang back, \(said)")
         }
     }
+
+    /// A DIVIDER BEHIND A FOLD TAKES NO ADJUSTMENT, assistive technology's either.
+    func testAnAdjustmentCannotResizeAnInnerSplitBehindAFold() throws {
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal) {
+                SplitView(.vertical) {
+                    Rectangle().id("top")
+                    Rectangle().id("bottom")
+                }
+                .dividerThickness(8)
+                .splitLength(.fixed(0))
+                .id("inner")
+
+                Rectangle().id("preview")
+            }
+            .id("outer")
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let outer = try XCTUnwrap(runtime.tree.root?.first(id: .named("outer")))
+        let inner = try XCTUnwrap(outer.first(id: .named("inner")))
+        let divider = try XCTUnwrap(inner.first(type: .splitDivider))
+        let outside = try XCTUnwrap(outer.splitPresentation)
+        let inside = try XCTUnwrap(inner.splitPresentation)
+
+        _ = outside.places(in: Rect(x: 0, y: 0, width: 300, height: 208))
+        _ = inside.places(in: Rect(x: 0, y: 0, width: 0, height: 208))
+
+        XCTAssertTrue(outside.shuts(inner.id))
+        XCTAssertFalse(divider.standsInSight)
+        XCTAssertEqual(divider.splitDividerInfo?.isAdjustable, true)
+
+        divider.setSplitDividerValue(120, in: runtime)
+        runtime.pump.turn()
+
+        XCTAssertNil(inner.value(SplitViewContract.adjustments.token),
+                     "a folded panel accepted an accessibility resize")
+    }
 }
 
 /// A panel of an application's own, its list named and its lifetime heard.
