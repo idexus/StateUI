@@ -226,7 +226,7 @@ enum JavaAPI {
         "(Landroid/content/Context;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/String;)V")
 
     static let drags = Java.findClass("stateui/android/StateUIDrags")
-    static let offerDrag = Java.staticMethod(drags, "offer", "(Landroid/view/View;JLjava/lang/String;ZZZZ)V")
+    static let takeDrops = Java.staticMethod(drags, "take", "(Landroid/view/View;JZZZ)V")
     static let startPart = Java.staticMethod(drags, "startPart", "(Landroid/view/View;JFF)Z")
     static let startDrag = Java.staticMethod(drags, "start", "(Landroid/view/View;JLjava/lang/String;)Z")
 

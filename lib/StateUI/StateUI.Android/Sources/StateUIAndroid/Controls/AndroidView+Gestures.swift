@@ -115,7 +115,7 @@ extension AndroidView {
         onHeard?(.notch(notches)) ?? false
     }
 
-    /// Tells the view's drag listener what a drag of it carries and whether it takes drops, `heard` hearing them.
+    /// Keeps what a drag of the view carries and tells its drag listener what drops it takes, `heard` hearing both.
     /// Design: docs/design/platforms/android/controls.md#a-drag-between-views
     func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false, _ heard: @escaping (HeardInput) -> Void) {
         onDragHeard = offered == .none && !carriesPart ? nil : heard
@@ -124,23 +124,20 @@ extension AndroidView {
         if carriesPart, !self.carriesPart, listening == .nothing { watchTouches([]) }
         self.offered = offered
         self.carriesPart = carriesPart
-        updateDragOffer()
+        updateDrops()
         longPressChanged()
     }
 
     func takeLocalValues(_ take: Bool) {
         guard take != takesLocalValues else { return }
         takesLocalValues = take
-        updateDragOffer()
+        updateDrops()
     }
 
-    private func updateDragOffer() {
-        Java.frame {
-            Java.callStatic(
-                JavaAPI.drags, JavaAPI.offerDrag, .object(reference), .long(number),
-                .object(offered.words.flatMap(Java.string)), .bool(offered.takesWords), .bool(offered.takesFiles),
-                .bool(carriesPart), .bool(takesLocalValues))
-        }
+    private func updateDrops() {
+        Java.callStatic(
+            JavaAPI.drags, JavaAPI.takeDrops, .object(reference), .long(number),
+            .bool(offered.takesWords), .bool(offered.takesFiles), .bool(takesLocalValues))
     }
 
     /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - none for an

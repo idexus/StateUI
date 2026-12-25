@@ -94,10 +94,13 @@ on a long press - Android's gesture for it, as the host decides one
 plain text, its shadow the view, the view's number its local state; a view
 that takes drops takes a drag of plain text as it starts. The listener tells
 the host the drag over the view at each of Android's entering and moving,
-its leaving, the drop with the clip's text, and - for the view whose own
-drag it is - its end, wherever it ended; the long press tells its start as
-the drag begins. The host layer's rule makes over once and no leave after a
-drop. The clip's description alone says as a drag starts who takes it: words
+its leaving and the drop with the clip's text; the long press tells a drag's
+start as it begins. Its end the view's window hears, wherever it ended, and not
+the view: Android tells no end to a view taken off its window meanwhile - its
+page covered by the folder a drag over it opened, or a kept view given to
+another column - nor to a disabled one, and the view would go on offering what
+that drag began with. The host layer's rule makes over once and no leave after
+a drop. The clip's description alone says as a drag starts who takes it: words
 as plain text, documents as anything but. The drop has the items: one with an
 address is a document, a text document too, and goes to a view taking files -
 the drop asks the activity for leave to read it, kept while the application

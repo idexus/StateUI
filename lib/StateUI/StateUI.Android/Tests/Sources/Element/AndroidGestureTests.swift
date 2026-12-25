@@ -16,6 +16,8 @@ final class AndroidGestureTests: XCTestCase {
             ("testAReleaseCannotReplaceTheLastPreview", testAReleaseCannotReplaceTheLastPreview),
             ("testAPlainTextDocumentIsNoEmptyText", testAPlainTextDocumentIsNoEmptyText),
             ("testAPrivateCardIsLiftedWhereTheFingerPressed", testAPrivateCardIsLiftedWhereTheFingerPressed),
+            ("testADragEndsThoughItsPageWasCovered", testADragEndsThoughItsPageWasCovered),
+            ("testACardMovedInItsSurfaceIsDraggedToItsEnd", testACardMovedInItsSurfaceIsDraggedToItsEnd),
             ("testASwipePastItsThresholdSaysItsDirection", testASwipePastItsThresholdSaysItsDirection),
             ("testAPinchSaysItsScaleAndWhereItIsCentered", testAPinchSaysItsScaleAndWhereItIsCentered),
             ("testAPinchIsNoTapAndACancelledOneIsCancelled", testAPinchIsNoTapAndACancelledOneIsCancelled),
@@ -540,6 +542,81 @@ final class AndroidGestureTests: XCTestCase {
             XCTAssertEqual(first.at.x, 40, accuracy: 1, "the card was lifted by its middle")
             XCTAssertEqual(first.at.y, 80, accuracy: 1)
             XCTAssertEqual(heard.last?.phase, .ended)
+        }
+    }
+
+    /// A DRAG ENDS THOUGH ITS PAGE WAS COVERED MEANWHILE, and the view offers what is said of it since.
+    func testADragEndsThoughItsPageWasCovered() throws {
+        try onMainActor {
+            let path = State<[Int]>(wrappedValue: [])
+            let (words, draggable) = (State(wrappedValue: "Before"), State(wrappedValue: true))
+            var said: [String] = []
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    VStack {
+                        Rectangle().fill(.red).width(160).height(100)
+                            .dragText(words.wrappedValue).isDraggable(draggable.wrappedValue)
+                            .onDragStarting { said.append("start") }
+                            .onDragEnded { said.append("end") }
+                            .id("card")
+                    }
+                } destination: { _ in
+                    Text("Folder")
+                }
+            }
+            defer { host.finish() }
+            let finger = try Finger(host, on: "card")
+            finger.down { said == ["start"] }
+            path.wrappedValue = [1]
+            var steps = 0
+            finger.moves { steps += 1; return steps == 10 }
+            finger.up { said.count == 2 }
+            XCTAssertEqual(said, ["start", "end"], "Android told the covered view no end")
+
+            words.wrappedValue = "After"
+            path.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertEqual(finger.view.offered.words, "After", "it drags the words of a drag long over")
+            draggable.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertNil(finger.view.offered.words, "turned off, it is dragged still")
+        }
+    }
+
+    /// A CARD GIVEN TO ANOTHER COLUMN OF ITS SURFACE AS IT IS DRAGGED IS LET GO THERE, once.
+    func testACardMovedInItsSurfaceIsDraggedToItsEnd() throws {
+        try onMainActor {
+            let area = LocalDrag<Int>()
+            let moved = State(wrappedValue: false)
+            var (phases, ends): ([GesturePhase], Int) = ([], 0)
+            @MainActor func card() -> some View {
+                VStack {
+                    Rectangle().fill(.red).width(160).height(100).dragValue(7, in: area).onDragEnded { ends += 1 }.id("face")
+                }
+                .id("card")
+            }
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {
+                    HStack {
+                        VStack { if !moved.wrappedValue { card() } }
+                        VStack { if moved.wrappedValue { card() } }
+                    }
+                }
+                .onLocalDropUpdated(in: area) {
+                    phases.append($0.phase)
+                    if $0.phase == .changed { moved.wrappedValue = true }
+                }
+                .identityScope(keeping: ["card"])
+            }
+            defer { host.finish() }
+            let finger = try Finger(host, on: "face")
+            finger.down { phases == [.began] }
+            finger.moves { phases.contains(.changed) }
+            XCTAssertTrue(moved.wrappedValue, "the native drag never moved")
+            host.runtime.pump.turn()
+            finger.up { ends > 0 }
+            XCTAssertEqual(phases.last, .ended, "the lift told nothing")
+            XCTAssertEqual(ends, 1)
         }
     }
 

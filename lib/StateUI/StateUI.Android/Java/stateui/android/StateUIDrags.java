@@ -15,12 +15,13 @@ import android.view.DragEvent;
 import android.view.View;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 
 /**
  * A view's drags, as Android's own drag and drop: a long press starts a drag carrying the view's words as plain text,
  * its shadow the view; a view that takes drops hears a drag of plain text - or of another application's documents -
- * come, stay, go and be let go. One drag listener a view tells the host each, by the view's number; the leave to read
- * a document dropped lasts while the application runs.
+ * come, stay, go and be let go. One drag listener a view tells the host each, by the view's number, and one of the
+ * window the end of a drag that began in it; the leave to read a document dropped lasts while the application runs.
  */
 final class StateUIDrags {
     private StateUIDrags() {}
@@ -47,21 +48,32 @@ final class StateUIDrags {
     /** The leave to read the documents dropped, kept while the application runs. */
     private static final ArrayList<DragAndDropPermissions> granted = new ArrayList<>();
 
-    /**
-     * The view's drag carries `words` - null where it cannot be dragged - and it takes words dropped where `takesWords`,
-     * documents where `takesFiles`. A drag starts as the host decides a long press starts one (`start`).
-     */
-    static void offer(View view, long number, String words, boolean takesWords, boolean takesFiles, boolean part, boolean localTarget) {
-        boolean source = words != null || part;
-        view.setOnDragListener(!source && !takesWords && !takesFiles && !localTarget ? null
+    /** The view takes words dropped where `takesWords`, documents where `takesFiles`, a part of its own where `localTarget`. */
+    static void take(View view, long number, boolean takesWords, boolean takesFiles, boolean localTarget) {
+        view.setOnDragListener(!takesWords && !takesFiles && !localTarget ? null
             : (target, event) -> {
-                // A private value is no text and no document: its surface takes it, or the card it left, which stands in
-                // that surface always (`localDropTarget`) and hears the drag's end; nobody else does.
-                if (event.getAction() != DragEvent.ACTION_DRAG_ENDED && carriesPart(event.getClipDescription())) {
-                    return (localTarget || carriedView.get() == target) && localDrop(target, event);
-                }
-                return heard(target, number, source, part, takesWords, takesFiles, event);
+                // A private value is no text and no document: its surface alone takes it.
+                if (carriesPart(event.getClipDescription())) return localTarget && localDrop(target, event);
+                return heard(target, number, takesWords, takesFiles, event);
             });
+    }
+
+    /**
+     * Starts a drag of the view, `ended` told whether a view took what it carries. The window hears that end: Android
+     * tells none to a view taken off it meanwhile, its page covered or its parent another, nor to a disabled one.
+     */
+    private static boolean start(View view, long number, ClipData clip, View.DragShadowBuilder shadow, Consumer<Boolean> ended) {
+        View window = view.getRootView();
+        window.setOnDragListener((target, event) -> {
+            if (event.getAction() == DragEvent.ACTION_DRAG_ENDED) {
+                target.setOnDragListener(null);
+                ended.accept(event.getResult());
+            }
+            return event.getAction() == DragEvent.ACTION_DRAG_STARTED;
+        });
+        if (view.startDragAndDrop(clip, shadow, number, 0)) return true;
+        window.setOnDragListener(null);
+        return false;
     }
 
     /**
@@ -79,7 +91,11 @@ final class StateUIDrags {
         carried = number;
         carriedView = new WeakReference<>(view);
         droppedX = droppedY = Float.NaN;
-        if (!view.startDragAndDrop(kind, shadow, number, 0)) {
+        // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
+        if (!start(view, number, kind, shadow, taken -> {
+            carried = 0;
+            StateUIHost.partDragged(number, taken ? Part.ENDED : Part.CANCELLED, droppedX, droppedY);
+        })) {
             carried = 0;
             return false;
         }
@@ -90,7 +106,6 @@ final class StateUIDrags {
     }
 
     /** The view, a local drop surface, takes a part of its own dragged over it, telling the part where it stands. */
-
     private static boolean localDrop(View surface, DragEvent event) {
         View part = carriedView.get();
         boolean mine = carried != 0 && part != null && within(part, surface);
@@ -128,7 +143,8 @@ final class StateUIDrags {
     /** Starts the view's drag, carrying `words`, its shadow the view: whether it started. */
     static boolean start(View view, long number, String words) {
         ClipData carried = ClipData.newPlainText("StateUI", words);
-        return view.startDragAndDrop(carried, new View.DragShadowBuilder(view), number, 0);
+        return start(view, number, carried, new View.DragShadowBuilder(view),
+            taken -> StateUIHost.dragHeard(number, ENDED, null));
     }
 
     /** Whether a drag carries a part of a surface, which only a local drop surface takes. */
@@ -153,17 +169,13 @@ final class StateUIDrags {
         return false;
     }
 
-    private static boolean heard(View view, long number, boolean source, boolean part, boolean takesWords,
-                                 boolean takesFiles, DragEvent event) {
+    private static boolean heard(View view, long number, boolean takesWords, boolean takesFiles, DragEvent event) {
         boolean takes = takesWords || takesFiles;
-        boolean own = event.getLocalState() instanceof Long && (Long) event.getLocalState() == number;
         switch (event.getAction()) {
             case DragEvent.ACTION_DRAG_STARTED: {
-                // The view hears the end of its own drag, takes a drag of plain text where it takes words, and of
-                // documents where it takes files.
+                // The view takes a drag of plain text where it takes words, and of documents where it takes files.
                 ClipDescription carried = event.getClipDescription();
-                return (source && own)
-                    || (takesWords && carried != null && carried.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN))
+                return (takesWords && carried != null && carried.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN))
                     || (takesFiles && documents(carried));
             }
             case DragEvent.ACTION_DRAG_ENTERED:
@@ -190,15 +202,6 @@ final class StateUIDrags {
                 return true;
             }
             case DragEvent.ACTION_DRAG_ENDED:
-                if (part && own) {
-                    // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
-                    if (carried == number) {
-                        carried = 0;
-                        StateUIHost.partDragged(number, event.getResult() ? Part.ENDED : Part.CANCELLED, droppedX, droppedY);
-                    }
-                    return true;
-                }
-                if (source && own) StateUIHost.dragHeard(number, ENDED, null);
                 return true;
             default:
                 return false;
