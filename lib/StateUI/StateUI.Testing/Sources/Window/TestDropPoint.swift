@@ -45,7 +45,7 @@ public enum TestDropResult: Sendable, Equatable {
 extension TestElement {
     /// Presses this source, moves to the target, and releases if the same target still stands there.
     public func drag(to target: TestElement, at point: TestDropPoint = .center) async throws -> TestDropResult {
-        guard window === target.window, window.driver is ToolkitlessDriver else {
+        guard window === target.window, let driver = window.driver as? ToolkitlessDriver else {
             throw TestFailure(code: .unsupportedAction, description: "A model drag needs two elements of the same window.")
         }
         let source = try mounted(), destination = try target.mounted()
@@ -65,14 +65,18 @@ extension TestElement {
         }
         let to = Point(x: over.x - from.x + p.x, y: over.y - from.y + p.y)
         guard down != to else { throw TestFailure(description: "The drag has no movement") }
+        // The card it began on, whatever it is called since; a press that ended by itself is over.
+        func letGo() {
+            try? window.diagnostics.observing { try driver.perform(.cancelPress, on: source) }
+            window.pressedAt = nil
+        }
         try send(.pressDown(at: down))
         do {
             try send(.drag(to: to))
             try await window.flush()
             guard (try? mounted()) === source, (try? target.mounted()) === destination, destination.acceptsContact,
                   source.isDraggingLocalValue, source.localDropTarget === surface, destination.drawnFrame == over else {
-                try? send(.cancelPress)
-                window.pressedAt = nil
+                letGo()
                 try await window.flush()
                 return .cancelled
             }
@@ -86,7 +90,7 @@ extension TestElement {
             try await window.flush()
             return lands ? .delivered : .cancelled
         } catch {
-            if window.pressedAt != nil { try? send(.cancelPress) }
+            letGo()
             throw error
         }
     }

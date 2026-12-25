@@ -12,8 +12,10 @@ struct ToolkitlessPress {
     weak var element: MountedElement?
     /// Where the press went down.
     let down: Point
-    /// The value's drag it became; nil while it is a press.
-    var value: ValuePress?
+    /// The value the view carries, held where the press went down, and what tells its drag began - told as the press moves.
+    var value: (press: ValuePress, began: HeardInput)?
+    /// Whether the press became the value's drag.
+    var dragsValue = false
     var drag = DragRecognition(distance: .radius(0))
     var hand = HandRecognition(distance: .radius(0))
 }
@@ -31,6 +33,7 @@ extension ToolkitlessDriver {
             throw DriverCannot("pressDown on \(element.type.name)", because: "it listens for no press")
         }
         var made = ToolkitlessPress(element: element, down: point)
+        if element.carriesLocalValue { made.value = Self.valueHeld(at: point, on: element) }
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerPressed, point), in: runtime) }
         if hearing.contains(.drags) { made.drag.pressed(at: point) }
         if hearing.contains(.hand), case .began(let at) = made.hand.down(0, at: point, inView: point) {
@@ -39,24 +42,31 @@ extension ToolkitlessDriver {
         press = made
     }
 
+    /// The value `element` carries, held at `point` of it; nil where the element stands nowhere.
+    private static func valueHeld(at point: Point, on element: MountedElement) -> (press: ValuePress, began: HeardInput)? {
+        guard element.drawnFrame != nil else { return nil }
+        var press = ValuePress()
+        return press.heard(.pressDown(at: point), on: element).map { (press, $0) }
+    }
+
     /// The press under way on `element` moved to `point`.
     func drag(to point: Point, on element: MountedElement, in runtime: HostRuntime) throws {
         guard var made = press, made.element === element else {
             throw DriverCannot("drag on \(element.type.name)", because: "no press went down on it")
         }
-        if made.value != nil || point != made.down && element.localDropTarget != nil {
-            if made.value == nil, element.localDropTarget?.native.frameNumbers() == nil || element.native.frameNumbers() == nil {
+        if made.dragsValue || point != made.down && element.localDropTarget != nil {
+            if !made.dragsValue, element.localDropTarget?.native.frameNumbers() == nil || element.native.frameNumbers() == nil {
                 guard let surface = element.localDropTarget else { throw PressRefused("The drag surface left") }
                 try endPress(at: nil, on: element, in: runtime)
                 throw PressRefused("Dragging from \(Self.named(element)) to \(Self.named(surface)) requires frames. Supply a TestLayout.")
             }
-            var value = made.value ?? ValuePress()
-            if made.value == nil, let began = value.heard(.pressDown(at: made.down), on: element) {
-                made.value = value
+            guard var value = made.value ?? Self.valueHeld(at: made.down, on: element) else { return }
+            if !made.dragsValue {
+                (made.value, made.dragsValue) = (value, true)
                 press = made
-                element.hear(began, in: runtime)
+                element.hear(value.began, in: runtime)
             }
-            if let moved = value.heard(.drag(to: point), on: element) { element.hear(moved, in: runtime) }
+            if let moved = value.press.heard(.drag(to: point), on: element) { element.hear(moved, in: runtime) }
             return
         }
         let hearing = element.hearing
@@ -86,7 +96,7 @@ extension ToolkitlessDriver {
                                because: "no press went down on it")
         }
         press = nil
-        if var value = made.value {
+        if made.dragsValue, var value = made.value?.press {
             if let end = value.heard(point.map { .lift(at: $0) } ?? .cancelPress, on: element) { element.hear(end, in: runtime) }
             return
         }

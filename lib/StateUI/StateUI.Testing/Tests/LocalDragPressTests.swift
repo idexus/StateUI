@@ -110,6 +110,85 @@ final class LocalDragPressTests: XCTestCase {
         }
     }
 
+    /// A CARD MOVED BETWEEN ITS PRESS AND ITS DRAG IS HELD WHERE IT WAS PRESSED.
+    func testAValuePressKeepsTheCornerItWentDownAt() async throws {
+        let area = LocalDrag<Int>()
+        let across = State(wrappedValue: 0.0)
+        var heard: [LocalDropUpdate<Int>] = []
+
+        let window = try await TestWindow(
+            configuration: .init(
+                layout: TestLayout(size: Size(width: 100, height: 80))),
+            motionLaw: .none
+        ) {
+            ZStack {
+                Rectangle().fill(.red)
+                    .area(.absolute(Rect(x: 0, y: 0, width: 40, height: 40)))
+                    .translationX(across.wrappedValue)
+                    .dragValue(1, in: area)
+                    .accessibilityIdentifier("card")
+            }
+            .layoutDirection(.leftToRight)
+            .onLocalDropUpdated(in: area) { heard.append($0) }
+        }
+
+        let card = try window.element("card")
+        try card.send(.pressDown(at: Point(x: 10, y: 10)))
+        across.wrappedValue = 30
+        try await window.flush()
+        XCTAssertEqual(try card.presentation().translation.x, 30)
+        XCTAssertTrue(heard.isEmpty)
+
+        try card.send(.drag(to: Point(x: 90, y: 10)))
+        try card.send(.lift)
+        try await window.flush()
+
+        XCTAssertEqual(heard.map { $0.at.x }, [10, 90, 90])
+        XCTAssertEqual(heard.last?.phase, .ended)
+        try await window.close()
+    }
+
+    /// A DRAG GIVEN UP LETS GO OF THE CARD IT BEGAN ON, whatever that one is called since.
+    func testTheHelperCancelsTheMountWhoseNameChanged() async throws {
+        let area = LocalDrag<Int>()
+        let renamed = State(wrappedValue: false)
+        var phases: [GesturePhase] = []
+
+        let window = try await TestWindow(
+            configuration: .init(
+                layout: TestLayout(size: Size(width: 200, height: 100))),
+            motionLaw: .none
+        ) {
+            ZStack {
+                Rectangle().fill(.red)
+                    .area(.absolute(Rect(x: 0, y: 0, width: 40, height: 40)))
+                    .dragValue(1, in: area)
+                    .accessibilityIdentifier(
+                        renamed.wrappedValue ? "held" : "card")
+                    .id("same-card")
+                Rectangle().fill(.blue)
+                    .area(.absolute(Rect(x: 100, y: 0, width: 40, height: 40)))
+                    .accessibilityIdentifier("well")
+            }
+            .onLocalDropUpdated(in: area) {
+                phases.append($0.phase)
+                if $0.phase == .changed { renamed.wrappedValue = true }
+            }
+        }
+
+        let card = try window.element("card")
+        let generation = try card.presentation().generation
+        let result = try await card.drag(to: window.element("well"))
+        XCTAssertEqual(result, .cancelled)
+
+        let held = try window.element("held")
+        XCTAssertEqual(try held.presentation().generation, generation)
+        XCTAssertEqual(phases, [.began, .changed, .cancelled])
+        try held.send(.pressDown(at: Point(x: 10, y: 10)))
+        try held.send(.cancelPress)
+        try await window.close()
+    }
+
     /// The decision follows the targets as they stand at the lift: one taken away while the drag moves, or two
     /// changing places, gives at the same point a decision other than the one previewed - the lift is refused and
     /// nothing runs; the targets left alone, the one previewed is performed once.
