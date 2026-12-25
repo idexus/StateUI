@@ -123,4 +123,34 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(ended, 1)
     }
 
+
+    /// A SOURCE ITS DESCRIPTION TURNS OFF ENDS ITS DRAG, as one a state turns off does.
+    func testDescribingTheSourceOffEndsItsDrag() throws {
+        let draggable = State(wrappedValue: true)
+        Renderer.shared.setApplication(OneWindowApplication { [self] in
+            ZStack {
+                Text("note").id("source").dragValue(Note(number: 7), in: self.area)
+                    .onDragEnded { self.ended += 1 }
+                    .isDraggable(draggable.wrappedValue)
+            }
+            .onLocalDropUpdated(in: self.area) { [self] in heard.append(($0.value, $0.phase, $0.at, $0.layoutDirection)) }
+            .id("area")
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        for (id, x, y, width, height) in [("source", 145.0, 250.0, 20.0, 20.0), ("area", 100, 200, 320, 180)] {
+            let element = try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
+            (element.native as? NoView)?.frame = [0, 0, width, height, x, y, x, y]
+        }
+        let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+
+        draggable.wrappedValue = false
+        runtime.pump.turn()
+
+        XCTAssertNil(runtime.tree.localDrag)
+        XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled], "the surface keeps a preview nobody ends")
+        XCTAssertEqual(ended, 1)
+    }
 }

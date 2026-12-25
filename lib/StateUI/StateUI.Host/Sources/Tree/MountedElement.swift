@@ -901,6 +901,10 @@
         if changed.contains(.isVisible), described, insetBandTurned() { tree.chromeTouched = true }
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
+        // Taking the native source away can take away the call that would end its drag.
+        if described, changed.contains(ViewContract.isDraggable.token) || changed.contains(ViewContract.localDragScope.token) {
+            cancelUnownedDrag()
+        }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if described, changed.contains(ZStackContract.localDropScope.token) { for child in held { child.localReceiverTurned() } }
         described = true
