@@ -95,7 +95,8 @@ extension ControlDictionary {
 
             ## Drag and drop
 
-            A view with a `.dragText` can be dragged, to other applications too. One with `.onDropped` takes words, or files:
+            A view with a `.dragText` can be dragged to another view, and to another application but on Android, where a drag
+            stays in its window. One with `.onDropped` takes words, or files:
 
             ```swift
             struct Board: View {

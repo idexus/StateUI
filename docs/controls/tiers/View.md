@@ -100,7 +100,8 @@ drop](../../interface/gestures.md) has each of them.
 
 ## Drag and drop
 
-A view with a `.dragText` can be dragged, to other applications too. One with `.onDropped` takes words, or files:
+A view with a `.dragText` can be dragged to another view, and to another application but on Android, where a drag
+stays in its window. One with `.onDropped` takes words, or files:
 
 ```swift
 struct Board: View {
@@ -200,7 +201,7 @@ How each of them realizes these members is on its own page.
 | `dragEntered` | `.onDragEntered` |  | A drag came over the view, not yet let go. |
 | `dragExited` | `.onDragExited` |  | A drag left the view without being let go. |
 | `dragStarting` | `.onDragStarting` |  | A drag of the view is starting. |
-| `dragText` | `.dragText(_:)` | `String` | The text a drag of the view carries; a view carrying none is not dragged. |
+| `dragText` | `.dragText(_:)` | `String` | The text a drag of the view carries, where it carries no local value. |
 | `textDropped` | `.onDropped` | `String` | Something was dropped on the view, with the text it carried. |
 | `droppedFileTypes` | `.onDropped(files:_:)` | `[FileType]` | The kinds of file the view takes when the user drops files on it from the system - any file where it lists none; it takes no files where it says nothing. |
 | `dragEnded` | `.onDragEnded` |  | A drag that started on the view ended, wherever it ended. |
@@ -215,7 +216,7 @@ How each of them realizes these members is on its own page.
 | `longPressDuration` | `.onLongPressed(minimum:_:)` | `Double` | How long a press stands still before it is a long press, in milliseconds; unwritten, the platform's own. |
 | `horizontalAlignment` | `.alignment(horizontal:)` `.alignment(horizontal:vertical:)` | `HorizontalAlignment`: `.center`, `.end`, `.fill`, `.start` | How the view uses the width its layout offers. |
 | `interaction` | `.interaction(_:)` |  | What the user's hand moves on the view, and how: numbers of states the host holds under the hand, moves and lets go by. |
-| `isDraggable` | `.isDraggable(_:)` | `Bool` | Whether the view carrying `dragText` can be dragged now - true unless said. |
+| `isDraggable` | `.isDraggable(_:)` | `Bool` | Whether a drag of the view's text or local value can begin - true unless said. |
 | `localDragScope` | `.dragValue(_:in:)` | `Int` | The number of the local area this view offers a private drag value to. |
 | `margin` | `.margin(_:)` | `Insets` | The space kept outside the view, between it and its neighbors. |
 | `panTouchCount` | `.onPanUpdated(touchCount:_:)` | `Int` | How many pointers a pan must have. |

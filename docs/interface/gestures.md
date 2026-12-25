@@ -385,7 +385,8 @@ struct Coordinates: View {
 
 ## Drag and drop
 
-A drag can offer text to other views and applications:
+A drag can offer text to other views, and to other applications - but on
+Android, where a drag stays in the window it began in:
 
 ```swift
 struct Item {

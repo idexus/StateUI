@@ -25,13 +25,13 @@ public enum ViewContract: Tier {
     /// A drag of the view is starting.
     public static let dragStarting = ElementEvent<Self, Void>("dragStarting", layer: .native)
 
-    /// Whether the view carrying `dragText` can be dragged now - true unless said.
+    /// Whether a drag of the view's text or local value can begin - true unless said.
     public static let isDraggable = ElementProperty<Self, Bool>("isDraggable", layer: .native, cleared: false)
 
     /// The number of the local area this view offers a private drag value to.
     public static let localDragScope = ElementProperty<Self, Int>("localDragScope", layer: .structure, travels: false)
 
-    /// The text a drag of the view carries; a view carrying none is not dragged.
+    /// The text a drag of the view carries, where it carries no local value.
     public static let dragText = ElementProperty<Self, String>("dragText", layer: .native, cleared: false)
 
     /// Something was dropped on the view, with the text it carried.

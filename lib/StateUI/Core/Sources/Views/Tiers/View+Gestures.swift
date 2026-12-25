@@ -354,19 +354,20 @@ extension View {
         setValue(ViewContract.dragText, value)
     }
 
-    /// `dragText` from a state, `$x`: the host writes each new text, and no view is rebuilt for it.
+    /// `dragText` from a state, `$x`: the next drag carries its text as it stands, and no view is rebuilt for it.
     public func dragText(_ state: Binding<String>) -> Modified {
         words(ViewContract.dragText, by: state)
     }
 
-    /// Whether the view carrying `dragText` can be dragged now - true unless said.
+    /// Whether a drag of the view - of its `dragText`, or its `dragValue` - can begin, true unless said. One under way goes on to
+    /// its end.
     ///
     ///     Text(item).dragText(item).isDraggable(!editing)
     public func isDraggable(_ value: Bool) -> Modified {
         setValue(ViewContract.isDraggable, value)
     }
 
-    /// `isDraggable` from a state, `$x`: the host sets each new value as it stands, and no view is rebuilt for it.
+    /// `isDraggable` from a state, `$x`: it says whether the next drag can begin, and no view is rebuilt for it.
     public func isDraggable(_ state: Binding<Bool>) -> Modified {
         twin(ViewContract.isDraggable, by: state)
     }
