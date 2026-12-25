@@ -12,11 +12,12 @@ extension View {
     /// What the content says of its page - its title, its phases - stays the page's.
     public func identityScope<ID: Hashable>(keeping keys: [ID]) -> some View {
         wrappingContent("identityScope(keeping:)") {
-            var scope = ZStack { self }
+            // Both stacks are StateUI's own: they wear no style of the application's.
+            var scope = ZStack { self }.style(.platform)
             scope.node.identityKeys = keys.map { AuthoredIdentity(AnyHashable($0)) }
             // Hidden, and nothing more: a view set aside stands as the scope does, and is told only what its branch had otherwise.
             // Its own key: a stack the content comes to be is another. Design: docs/design/core/identity-and-diffing.md#identity-across-branches
-            var hidden = ZStack().isVisible(false).accessibilityPresence(.hiddenWithContents)
+            var hidden = ZStack().style(.platform).isVisible(false).accessibilityPresence(.hiddenWithContents)
             hidden.node.key = PathNumber().appending("identityScope.parking")
             hidden.node.parksScopedViews = true
             scope.node.children.append(hidden.node)

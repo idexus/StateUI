@@ -37,8 +37,8 @@ final class ScopedIdentities {
     }
 
     var parked: [Node] {
-        keys.compactMap { key in
-            guard !claimed.contains(key), let entry = previous[key] else { return nil }
+        // The outermost first: a kept view in one of them is set aside with it, where it stands.
+        keys.compactMap { claimed.contains($0) ? nil : previous[$0] }.sorted { $0.parent.count < $1.parent.count }.map { entry in
             var written = entry.written
             written.environments.insert(contentsOf: entry.providers, at: 0)
             return written

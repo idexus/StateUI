@@ -30,6 +30,8 @@ extension Differ {
         let written = Node.numberingDeclarations(node.children)
 
         for index in written.indices {
+            // Set aside already, in a kept view that holds it.
+            if node.parksScopedViews, let key = written[index].identity?.written, identityScopes.last?.current[key] != nil { continue }
             guard let work = childWork(written, at: index, matching: matching, under: patch.id, placer: placer,
                                        atPageRoot: index == pageRoot, inANewParent: previous == nil) else { continue }
             let complete = describeAll

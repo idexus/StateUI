@@ -585,6 +585,104 @@ final class AnchorTests: XCTestCase {
             XCTAssertEqual(editor.id, original.id)
         }
     }
+
+    /// WHAT SHOWS A KEPT VIEW HAS IT, wherever it is written: the parking place takes what is left.
+    func testAnOverlayWrittenAfterTheScopeGetsItsEditorFirst() throws {
+        let draft = State(wrappedValue: "Unsaved")
+        let renders = Renders()
+
+        func tree() -> Node {
+            VStack { Text("Workspace") }
+                .identityScope(keeping: ["floating-draft"])
+                .overlays {
+                    TextField(draft.projectedValue).id("floating-draft")
+                }
+                .node
+        }
+
+        let first = renders.render(tree())
+        let original = try XCTUnwrap(first.subtree.first {
+            $0.type == .textField
+        })
+
+        let whole = renders.renderFromScratch(tree())
+        let overlay = try XCTUnwrap(whole.subtree.first {
+            $0.type == .overlay
+        })
+        let field = try XCTUnwrap(overlay.subtree.first {
+            $0.type == .textField
+        }, "the scope parked the overlay's visible editor")
+
+        XCTAssertEqual(field.id, original.id)
+        XCTAssertFalse(hasComplained(
+            "the identity \"floating-draft\" in two places"),
+            "there is only one declaration")
+    }
+
+    /// A KEPT VIEW IN A KEPT VIEW STAYS IN IT as both are set aside.
+    func testParkingAPanelKeepsItsReservedChildInsideIt() throws {
+        for keys in [["kept-draft", "kept-panel"],
+                     ["kept-panel", "kept-draft"]] {
+            let renders = Renders()
+            let draft = State(wrappedValue: "Draft")
+
+            func tree(_ showing: Bool) -> Node {
+                VStack {
+                    if showing {
+                        VStack {
+                            TextField(draft.projectedValue).id("kept-draft")
+                        }
+                        .layoutDirection(.rightToLeft)
+                        .id("kept-panel")
+                    }
+                }
+                .identityScope(keeping: keys).node
+            }
+
+            renders.render(tree(true))
+            let original = try XCTUnwrap(renders.elements.first {
+                $0.type == .textField
+            })
+            renders.render(tree(false))
+
+            let scope = try XCTUnwrap(renders.elements.first {
+                $0.scopedEntries != nil
+            })
+            let parking = try XCTUnwrap(scope.children.first {
+                $0.properties[.isVisible] == .bool(false)
+            })
+
+            XCTAssertEqual(parking.children.count, 1,
+                           "the document was taken out of its panel, \(keys)")
+            XCTAssertEqual(parking.children.first?.children.first?.id,
+                           original.id, "the panel lost its document")
+            XCTAssertFalse(hasComplained(
+                "the identity \"kept-draft\" in two places"),
+                "parking invented a duplicate")
+        }
+    }
+
+    /// A SCOPE IS NO STACK OF THE AUTHOR'S: a style of every ZStack dresses none of its own.
+    func testAnIdentityScopeWearsNoImplicitStackStyle() throws {
+        let sheet = StyleSheet { Style<ZStack>().opacity(0.5) }
+        let renders = Renders()
+        renders.render(
+            ZStack { Text("Document").id("draft") }
+                .identityScope(keeping: ["draft"]).node,
+            styles: sheet)
+
+        let scope = try XCTUnwrap(renders.elements.first {
+            $0.scopedEntries != nil
+        })
+        let authored = try XCTUnwrap(scope.children.first)
+        let parking = try XCTUnwrap(scope.children.last)
+
+        XCTAssertEqual(authored.properties[.opacity], .number(0.5))
+        XCTAssertNil(scope.properties[.opacity],
+                     "the identity modifier dimmed the document again")
+        XCTAssertNil(parking.properties[.opacity],
+                     "the application's style reached the parking place")
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.

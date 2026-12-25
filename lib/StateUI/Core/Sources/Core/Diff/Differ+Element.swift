@@ -65,6 +65,10 @@ extension Differ {
             let scope = ScopedIdentities(keys: keys, before: work.previous)
             work.scoped = scope
             identityScopes.append(scope)
+            // Its parking place is walked last: what is written on the scope itself, an overlay or a sheet, claims first.
+            if let index = work.node.children.firstIndex(where: \.parksScopedViews), index < work.node.children.count - 1 {
+                work.node.children.append(work.node.children.remove(at: index))
+            }
         }
         if work.node.parksScopedViews { work.node.children = identityScopes.last?.parked ?? [] }
     }
