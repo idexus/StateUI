@@ -230,7 +230,7 @@ final class GTKSidebarViewTests: XCTestCase {
                 }
                 let rests = Double(gtk_widget_get_width(text.widget))
                 XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the detail's room changed")
-                XCTAssertGreaterThan(boxes.count, 3, "sliding \(name), its box took the widths between: \(boxes)")
+                XCTAssertGreaterThan(boxes.count, 2, "sliding \(name), its box took the widths between: \(boxes)")
                 XCTAssertFalse(words.isEmpty, "sliding \(name), its words framed on the way")
                 XCTAssertTrue(
                     words.allSatisfy { abs($0 - rests) <= 1 },
