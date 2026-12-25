@@ -126,11 +126,16 @@ final class WebBottomToolbar: WebDOMView {
         search.show((actions.search?.native as? WebElement)?.view, collapses: actions.search?.alwaysCollapses == true)
         runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         WebBarGroup.release(&pool, &buttons, standingForNoneOf: runs)
+        let spaces = (actions.start + actions.end).compactMap { if case .space(let room) = $0 { room } else { nil } }
+        roomPool.removeAll { view in
+            let goes = !spaces.contains { $0 === view.room }
+            if goes { view.release() }
+            return goes
+        }
         let ending = place(actions.end, on: trailing, from: &pool, rooms: &roomPool, keeping: &kept)
         parts = place(actions.start, on: leading, from: &pool, rooms: &roomPool, keeping: &kept) + ending
         groups = parts.compactMap { $0.view as? WebBarGroup }
         rooms = parts.compactMap { $0.view as? WebBarRoom }
-        for gone in roomPool { gone.release() }
         buttons = kept
         placed = actions.overflowSections
         attribute("data-placed-overflow", placed.isEmpty ? nil : "")
@@ -140,7 +145,7 @@ final class WebBottomToolbar: WebDOMView {
     }
 
     /// Stands `parts` on `edge` - a group of buttons, the one of `pool` standing for it, an item's button the one
-    /// standing for the item, each item's button joining `kept`; the bar's room, one of `rooms` before one is made;
+    /// standing for the item, each item's button joining `kept`; the bar's room, the one of `rooms` standing for it;
     /// the parts standing.
     private func place(
         _ parts: [BarPart], on edge: WebDOMView, from pool: inout [WebBarGroup], rooms: inout [WebBarRoom],
@@ -152,7 +157,7 @@ final class WebBottomToolbar: WebDOMView {
                 WebRelay.insert(search.part.node, into: edge.node, at: place)
                 return Placed(view: search.part, edge: edge)
             case .space(let room):
-                let view = rooms.isEmpty ? WebBarRoom() : rooms.removeFirst()
+                let view = rooms.firstIndex { $0.room === room }.map { rooms.remove(at: $0) } ?? WebBarRoom()
                 view.show(room)
                 WebRelay.insert(view.node, into: edge.node, at: place)
                 return Placed(view: view, edge: edge)

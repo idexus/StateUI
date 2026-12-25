@@ -547,4 +547,34 @@ final class WebToolbarViewTests: XCTestCase {
             XCTAssertEqual(try WebBrowser.number("window.barMoves", on: 0), 0, "Save was taken out, window's bar \(onTheWindowsBar)")
         }
     }
+
+    /// WHAT STAYS ON A TOOLBAR IS NOT TAKEN OUT as the room before it goes.
+    func testWhatStaysOnAToolbarIsNotTakenOutAsRoomBeforeItGoes() throws {
+        let spaced = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    if spaced.wrappedValue { Spacer() }
+                    ToolbarGroup { Button("Save") {}.id("save") }.id("end")
+                }.width(500)
+            }
+        }
+        defer { host.finish() }
+        let room = { (try? WebBrowser.truth("!!document.querySelector('.stateui-bar-room')", on: 0)) == true }
+        host.settle { room() }
+        XCTAssertTrue(room())
+        try WebBrowser.run("""
+            const save = document.querySelector('button[aria-label=Save]');
+            window.barMoves = 0;
+            new MutationObserver((all) => all.forEach((each) => {
+              if ([...each.removedNodes].some((gone) => gone.contains(save))) window.barMoves++;
+            })).observe(document.body, { childList: true, subtree: true });
+            """, on: 0)
+        defer { try? WebBrowser.run("delete window.barMoves", on: 0) }
+
+        spaced.wrappedValue = false
+        host.settle { !room() }
+        XCTAssertFalse(room())
+        XCTAssertEqual(try WebBrowser.number("window.barMoves", on: 0), 0, "Save was taken out as the room before it went")
+    }
 }

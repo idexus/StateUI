@@ -18,8 +18,12 @@ final class WebBarRoom: WebDOMView {
     /// Whether it takes the free room of its part: flexible room does.
     private(set) var flexes = true
 
+    /// The room it stands for.
+    private(set) weak var room: MountedElement?
+
     /// Stands as `room` says: `width` points wide where it says one, else flexible.
     func show(_ room: MountedElement) {
+        self.room = room
         let width = room.number(ToolbarSpacerContract.width.token)
         flexes = width == nil
         attribute("data-width", width.map { _ in "" })
