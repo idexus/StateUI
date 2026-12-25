@@ -161,8 +161,14 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
 
     // MARK: - A drag over the view
 
+    /// Whether the drag carries a value of the application's own: no words and no file.
+    private func carriesPart(_ session: any UIDropSession) -> Bool {
+        session.items.contains { ($0.localObject as? String) == Self.partKind }
+    }
+
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool {
-        (offered.takesWords && session.canLoadObjects(ofClass: NSString.self))
+        guard !carriesPart(session) else { return false }
+        return (offered.takesWords && session.canLoadObjects(ofClass: NSString.self))
             || (offered.takesFiles && carriesFiles(session))
     }
 
@@ -182,6 +188,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
+        guard !carriesPart(session) else { return }
         if offered.takesFiles, carriesFiles(session) {
             let providers = session.items.map(\.itemProvider)
             Task { @MainActor [weak self] in

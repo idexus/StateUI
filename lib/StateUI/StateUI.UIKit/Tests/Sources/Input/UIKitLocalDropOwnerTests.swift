@@ -31,4 +31,56 @@ final class UIKitLocalDropOwnerTests: XCTestCase {
         XCTAssertEqual(inside.localDropTarget.operation(carrying: view), .move)
         XCTAssertEqual(outside.localDropTarget.operation(carrying: view), .forbidden)
     }
+
+    private final class PartSession: NSObject, UIDragSession, UIDropSession {
+        var items: [UIDragItem] = []
+        var localContext: Any?
+        var localDragSession: (any UIDragSession)? { self }
+        var progressIndicatorStyle: UIDropSessionProgressIndicatorStyle = .none
+        nonisolated let progress = Progress(totalUnitCount: 1)
+        let allowsMoveOperation = true
+        let isRestrictedToDraggingApplication = true
+
+        func location(in view: UIView) -> CGPoint { .zero }
+
+        func hasItemsConforming(
+            toTypeIdentifiers identifiers: [String]
+        ) -> Bool { false }
+
+        func canLoadObjects(
+            ofClass type: any NSItemProviderReading.Type
+        ) -> Bool { false }
+
+        func loadObjects(
+            ofClass type: any NSItemProviderReading.Type,
+            completion: @escaping ([any NSItemProviderReading]) -> Void
+        ) -> Progress {
+            completion([])
+            return progress
+        }
+    }
+
+    /// A VALUE DRAGGED IN THE APPLICATION IS NO FILE of one that takes words and files.
+    func testAMixedImportAreaDoesNotTakeAPrivateValue() {
+        let source = UIView()
+        let well = UIView()
+        let drag = UIKitDragAndDrop(view: source) { _ in }
+        let drop = UIKitDragAndDrop(view: well) { _ in }
+        drag.offer(.none, carriesPart: true)
+        drop.offer(DragAndDropOffer(
+            words: nil, takesWords: true, fileTypes: []))
+
+        let session = PartSession()
+        session.items = drag.dragInteraction(
+            UIDragInteraction(delegate: drag),
+            itemsForBeginning: session)
+
+        XCTAssertEqual(session.items.count, 1)
+        XCTAssertEqual(session.items.first?.localObject as? String,
+                       UIKitDragAndDrop.partKind)
+        XCTAssertFalse(drop.dropInteraction(
+            UIDropInteraction(delegate: drop), canHandle: session),
+            "a private value was accepted as a file")
+        withExtendedLifetime((source, well)) {}
+    }
 }
