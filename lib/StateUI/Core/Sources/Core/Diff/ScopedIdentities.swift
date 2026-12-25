@@ -46,7 +46,7 @@ final class ScopedIdentities {
     }
 
     func keeps(_ node: RenderedNode) -> Bool {
-        guard let key = node.identity, reserved.contains(key) else { return false }
+        guard let key = node.identity?.written, reserved.contains(key) else { return false }
         return previous[key]?.rendered === node
     }
 }

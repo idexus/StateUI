@@ -18,7 +18,7 @@ extension Differ {
         pagePlacer: NodeType? = nil,
         splitSizes: SplitSizeRecord? = nil
     ) -> [RenderedNode] {
-        let matching = ChildMatching(previous?.children ?? [], under: node.type)
+        let matching = ChildMatching(previous?.children ?? [], under: node.type, known: node.identity)
         // What stands its children where a page stands: itself, or for an anchor what stands the anchor there.
         let placer = NodeType.pagePositions.contains(node.type) ? node.type : node.type == .anchor ? pagePlacer : nil
         // Where a page's view stands, the first child alone stands there too: the view, an anchor's or a wrapper's.
@@ -67,7 +67,9 @@ extension Differ {
         // A bar holds its items in native views of its own: no scope carries a group, or an item of one, to another bar.
         // Design: docs/design/core/identity-and-diffing.md#identity-across-branches
         let isABars = matching.isABarsGroup || written.type == .toolbarGroup
-        if !isABars, let scope = identityScopes.last, let key = written.identity, scope.reserves(key) {
+        // A view on an anchor is kept with it, under the one key: the anchor claims it, and the view it holds goes with it.
+        if !isABars, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
+           key != matching.anchored {
             guard scope.claim(key) else { return nil }
             let old = scope.previous[key]
             let id = old?.rendered.id ?? .numbered(allocateElementId())
@@ -210,9 +212,7 @@ extension Differ {
     /// Says a repeated identity once: one value written twice among siblings.
     /// Design: docs/design/core/identity-and-diffing.md#repeated-ids
     static func sayRepeated(_ identity: AuthoredIdentity) {
-        // An anchor's is made from the one the author wrote on the view it holds.
-        let identity = (identity.value.base as? AnchorIdentity)?.held ?? identity
-        complain("two siblings share the identity \"\(Node.described(identity))\": the second is told apart by where "
+        complain("two siblings share the identity \"\(Node.described(identity.written))\": the second is told apart by where "
             + "it stands, not by what it is; give each its own (`id:`).", code: .repeatedIdentity)
     }
 }
@@ -232,14 +232,18 @@ final class ChildMatching {
     /// Whether they are the items of a bar's group.
     let isABarsGroup: Bool
 
+    /// The identity the view under an anchor was given, where they are that anchor's children.
+    let anchored: AuthoredIdentity?
+
     var claimed: Set<ElementID> = []
     var used: Set<ElementID> = []
     var unkeyedSoFar = 0
     var identitiesSeen: [AuthoredIdentity: Int] = [:]
 
-    init(_ rendered: [RenderedNode], under parent: NodeType) {
+    init(_ rendered: [RenderedNode], under parent: NodeType, known identity: AuthoredIdentity?) {
         self.rendered = rendered
         isABarsGroup = parent == .toolbarGroup
+        anchored = parent == .anchor ? identity?.written : nil
         unkeyed = rendered.filter {
             $0.key == nil && $0.identity == nil && (parent != .splitView || $0.type != .splitDivider)
         }

@@ -220,7 +220,7 @@ final class Differ {
         walking: Bool = true,
         standingAlready: Bool = false
     ) -> (node: RenderedNode, patch: HostPatch) {
-        if !standingAlready, let scoped = identityScopes.last, let key = rendered.identity,
+        if !standingAlready, let scoped = identityScopes.last, let key = rendered.identity?.written,
            let old = scoped.previous[key], old.rendered === rendered, scoped.reserves(key) {
             _ = scoped.claim(key)
             let result = continuing(rendered) { revisitContents(rendered, walking: walking, standingAlready: false) }

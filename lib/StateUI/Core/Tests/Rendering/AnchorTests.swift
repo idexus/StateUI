@@ -442,6 +442,42 @@ final class AnchorTests: XCTestCase {
         }.node)
         XCTAssertTrue(hasComplained("share the identity \"twice-said\""))
     }
+
+    /// A ROW A SCOPE KEEPS IS KEPT WITH ITS LIFETIME: hidden, it is not destroyed, and shown again it is not created anew.
+    func testAParkedForEachRowKeepsItsAnchorAndItsLifetime() {
+        var log: [String] = []
+
+        func tree(_ rows: [String], named: Bool, second: Bool, keeping: [String]) -> Node {
+            func row(_ name: String) -> some View {
+                branches(false)
+                    .onCreated { log.append("created") }
+                    .onDestroying { log.append("destroyed") }
+            }
+            return VStack {
+                VStack { if named { ForEach(second ? [] : rows) { row($0).id($0) } } else { ForEach(second ? [] : rows) { row($0) } } }
+                VStack { if named { ForEach(second ? rows : []) { row($0).id($0) } } else { ForEach(second ? rows : []) { row($0) } } }
+            }
+            .identityScope(keeping: keeping).node
+        }
+
+        for named in [false, true] {
+            log = []
+            let renders = Renders()
+            func shows(_ rows: [String], second: Bool = false, keeping: [String] = ["note"]) {
+                renders.render(tree(rows, named: named, second: second, keeping: keeping))
+            }
+            shows(["note"])
+            XCTAssertEqual(log, ["created"])
+            shows([])
+            XCTAssertEqual(log, ["created"], "parking the row destroyed its anchor, named \(named)")
+            shows(["note"])
+            XCTAssertEqual(log, ["created"], "the parked row was created twice, named \(named)")
+            shows(["note"], second: true)
+            XCTAssertEqual(log, ["created"], "moved to the other container it is the same, named \(named)")
+            shows([], second: true, keeping: [])
+            XCTAssertEqual(log, ["created", "destroyed"], "kept no more, it goes once, named \(named)")
+        }
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.
