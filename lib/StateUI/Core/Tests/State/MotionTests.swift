@@ -1004,4 +1004,24 @@ final class MotionTests: XCTestCase {
         XCTAssertEqual(patch.describedMotions[.opacity]?.law, .standard,
                        "the application passed on an unresolved law")
     }
+
+    /// A LAW FOR ALL IS A LAW FOR A VALUE OF NO GROUP TOO.
+    func testAllIncludesProgressWhichHasNoNarrowerGroup() {
+        let renders = Renders()
+
+        func bar(_ progress: Double) -> Node {
+            ProgressBar(progress)
+                .motionLaw(.none, .all)
+                .motionLaw(.spring(), .opacity)
+                .id("progress").node
+        }
+
+        renders.render(bar(0.2))
+        let changed = renders.render(bar(0.8))
+        let key = ProgressBarContract.progress.token
+
+        XCTAssertEqual(changed.properties[key], .number(0.8))
+        XCTAssertNil(changed.describedMotions[key],
+                     "all overlooked the ungrouped progress fraction")
+    }
 }

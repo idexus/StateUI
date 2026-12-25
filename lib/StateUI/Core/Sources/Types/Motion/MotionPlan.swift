@@ -11,9 +11,9 @@ struct MotionPlan: Equatable, Sendable {
     /// The exceptions, in writing order; the last one naming a value wins.
     var laws: [(values: MotionValues, law: MotionLaw)] = []
 
-    /// How one kind of value animates, or nothing where this plan says.
+    /// How one kind of value animates, or nothing where this plan says. A law for all is one for a value of no kind too.
     func motion(for values: MotionValues) -> MotionLaw? {
-        for law in laws.reversed() where !law.values.isDisjoint(with: values) {
+        for law in laws.reversed() where law.values == .all || !law.values.isDisjoint(with: values) {
             return law.law
         }
 
