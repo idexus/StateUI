@@ -247,4 +247,40 @@ final class AppKitBarSearchTests: XCTestCase {
             XCTAssertNotNil(field.currentEditor(), "\(collapse): and keeps the keyboard")
         }
     }
+
+    /// AN OPENING IS FORGOTTEN AS THE SEARCH STOPS COLLAPSING: asked to collapse again, empty, it is a magnifier again.
+    @MainActor
+    func testTheTopSearchForgetsAnOpeningInAutomaticMode() throws {
+        let query = State(wrappedValue: "")
+        let mode = State(wrappedValue: SearchCollapse.always)
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Notes").toolbar {
+                    SearchField(query.projectedValue)
+                        .collapses(mode.wrappedValue).id("search")
+                }
+            } destination: { _ in Text("Next") }
+        }
+        defer { host.finish() }
+        settle(host)
+        let bar = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
+        bar.performForTesting(AppKitWindowToolbar.searchButton)
+        settle(host)
+        let item = try XCTUnwrap(
+            bar.itemForTesting(AppKitWindowToolbar.search)
+                as? NSSearchToolbarItem)
+        let window = try XCTUnwrap(item.searchField.window)
+        XCTAssertTrue(window.makeFirstResponder(item.searchField))
+
+        mode.wrappedValue = .automatic
+        settle(host)
+        window.makeFirstResponder(nil)
+        settle(host)
+        XCTAssertNil(item.searchField.currentEditor())
+
+        mode.wrappedValue = .always
+        settle(host)
+        XCTAssertNotNil(bar.itemForTesting(AppKitWindowToolbar.searchButton),
+                        "an opening before automatic mode survived")
+    }
 }

@@ -47,9 +47,9 @@ final class WinUIHeadSearch: SearchHolding {
 
     /// Whether it stands as its magnifier.
     var isFolded: Bool {
-        guard collapses, let search else { return false }
+        guard let search else { return false }
         return fold.standing(
-            room: 0, least: 0, holdingWords: !search.text.isEmpty, isEdited: search.isEdited, collapses: true) == .folded
+            room: 0, least: 0, holdingWords: !search.text.isEmpty, isEdited: search.isEdited, collapses: collapses) == .folded
     }
 
     /// Stands its box on the head, unless it is folded.

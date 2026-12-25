@@ -397,4 +397,43 @@ final class WinUIToolbarViewTests: XCTestCase {
             XCTAssertTrue(stateui_winui_focused(box.handle), "in a toolbar in content")
         }
     }
+
+    /// AN OPENING IS FORGOTTEN AS THE SEARCH STOPS COLLAPSING: asked to collapse again, empty, it is a magnifier again.
+    func testTheHeadForgetsAnOpeningInAutomaticMode() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "")
+            let mode = State(wrappedValue: SearchCollapse.always)
+            let otherHeard = State(wrappedValue: false)
+            let host = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TextField("").isFocused(into: otherHeard.projectedValue).id("other").toolbar {
+                        SearchField(query.projectedValue)
+                            .collapses(mode.wrappedValue).id("search")
+                    }
+                } destination: { _ in Text("Next") }
+            }
+            defer { host.finish() }
+            let bar = try XCTUnwrap(host.window).titleBar
+            let box = try XCTUnwrap(host.view(id: .named("search")))
+            let other = try XCTUnwrap(host.view(id: .named("other")))
+            host.settle { bar.drawn.count == 1 }
+            bar.chose(0)
+            host.settle { stateui_winui_focused(box.handle) }
+            XCTAssertTrue(stateui_winui_focused(box.handle))
+
+            mode.wrappedValue = .automatic
+            host.runtime.pump.turn()
+            _ = stateui_winui_focus(other.handle, true)
+            // WinUI tells a focus moved after it moved: the box lets the keyboard go before the other field hears it has it.
+            host.settle { otherHeard.wrappedValue }
+            XCTAssertTrue(otherHeard.wrappedValue)
+            XCTAssertFalse(stateui_winui_focused(box.handle))
+
+            mode.wrappedValue = .always
+            host.runtime.pump.turn()
+            host.settle { bar.drawn.count == 1 }
+            XCTAssertEqual(bar.drawn.map(\.title), [CoreLink().chromeWords.search],
+                           "an opening before automatic mode survived")
+        }
+    }
 }

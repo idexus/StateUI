@@ -258,9 +258,10 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
 
     /// Whether the search of `chrome` stands as its magnifier.
     private func foldsSearch(of chrome: AppKitWindowChrome) -> Bool {
-        guard chrome.searchCollapses, let field = chrome.search as? AppKitSearchFieldView else { return false }
+        guard let field = chrome.search as? AppKitSearchFieldView else { return false }
         return searchFold.standing(
-            room: 0, least: 0, holdingWords: !field.stringValue.isEmpty, isEdited: field.isEdited, collapses: true) == .folded
+            room: 0, least: 0, holdingWords: !field.stringValue.isEmpty, isEdited: field.isEdited,
+            collapses: chrome.searchCollapses) == .folded
     }
 
     /// The button a collapsed search stands as: it stands the toolbar's own search item in its place, opened.

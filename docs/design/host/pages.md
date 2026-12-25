@@ -536,7 +536,8 @@ collapses into its magnifier, GTK's search bar stands behind its toggle, and
 UIKit's search controller stands where the system puts it. AppKit's search item
 and WinUI's title bar have no word for a search that always collapses: there a
 magnifier among the bar's actions stands for it by the same fold, and gives its
-place to the platform's own field as it opens.
+place to the platform's own field as it opens. The fold is asked of a search that
+collapses no more too, with room for its field, so an opening is forgotten there.
 
 A search standing open for the words it began with was opened by nobody, so its
 last letter taken off would fold it under the hand. A host says whether its
