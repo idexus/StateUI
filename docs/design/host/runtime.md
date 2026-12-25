@@ -843,7 +843,7 @@ bound to as a frame lands it - every element in it presents its own again
 (`enablementTurned`), so a native control in the branch is disabled and
 enabled with it. A view an identity scope keeps with no branch showing it stands
 in the scope's parking place, which is hidden and not disabled: no hand reaches
-what is hidden, while a field told there that it is disabled gives up the
+what is hidden, one already down on it is heard cancelled (`isShownThroughout`), while a field told there that it is disabled gives up the
 keyboard for good, and a sheet its view still shows would answer nothing. So it
 has the scope's enablement and direction there, as any view has its parent's,
 and a kept view going from one parent to another is told them where they are

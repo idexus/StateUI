@@ -33,6 +33,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testAnEditorMovedToAnotherPanelKeepsItsFocus", testAnEditorMovedToAnotherPanelKeepsItsFocus),
             ("testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus", testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus),
             ("testAnEditorSqueezedAndKeptAsideTakesBackItsFocus", testAnEditorSqueezedAndKeptAsideTakesBackItsFocus),
+            ("testAnEditorSetAsideGivesUpItsFocus", testAnEditorSetAsideGivesUpItsFocus),
             ("testAnEditorInAScrollerSqueezedTakesBackItsFocus", testAnEditorInAScrollerSqueezedTakesBackItsFocus),
             ("testAnEditorTakesBackTheFocusAndroidHandedOn", testAnEditorTakesBackTheFocusAndroidHandedOn),
             ("testFocusingABarSearchReachesItsExpandedField", testFocusingABarSearchReachesItsExpandedField),
@@ -847,6 +848,27 @@ final class AndroidTextInputViewTests: XCTestCase {
                 XCTAssertTrue(AndroidDriver.isInWindow(field),
                               "\(act) reached a search behind its magnifier")
             }
+        }
+    }
+
+    /// An editor its scope sets aside gives up the keyboard: nothing is typed out of sight.
+    func testAnEditorSetAsideGivesUpItsFocus() throws {
+        try onMainActor {
+            let shows = State(wrappedValue: true)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("First") {}
+                    if shows.wrappedValue { VStack { TextEditor("AB").height(80).id("draft") } }
+                }
+                .identityScope(keeping: ["draft"])
+            }
+            defer { driver.close() }
+            let editor = try XCTUnwrap(try XCTUnwrap(driver.runtime).views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            shows.wrappedValue = false
+            for _ in 0..<10 { driver.step() }
+            XCTAssertFalse(Java.callBool(editor.reference, TestJava.hasFocus), "it types on out of sight")
         }
     }
 }

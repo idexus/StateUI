@@ -34,6 +34,9 @@ extension MountedElement {
         type == .sheet || type == .popover ? nil : standsOn
     }
 
+    /// Whether neither the view nor anything it is drawn in is hidden.
+    var isShownThroughout: Bool { standsShown && drawnIn?.isShownThroughout != false }
+
     /// Whether the view is drawn at a size: its own scale and the scale of every element holding it are numbers
     /// other than nought. One drawn at none is under no hand.
     /// Design: docs/design/host/runtime.md#a-view-drawn-at-no-size

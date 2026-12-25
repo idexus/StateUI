@@ -62,8 +62,8 @@ extension MountedElement {
             if step.phase != .changed { takenAway.remove(step.gesture) }
             if step.phase != .began { return false }
         }
-        guard isTarget else {
-            // A view that is no target hears no beginning: what began on it ends there, as cancelled, at the
+        guard isTarget, isShownThroughout else {
+            // A view that is no target, or stands hidden, hears no beginning: what began on it ends there, as cancelled, at the
             // first step it hears - and takes nothing.
             // Design: docs/design/host/runtime.md#a-disabled-branch
             if let ending = ending(of: input) {

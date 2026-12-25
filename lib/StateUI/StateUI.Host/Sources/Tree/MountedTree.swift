@@ -556,7 +556,8 @@
             intake.drifted("a sparse message describes a root '\(patch.id)' the tree does not hold")
         }
         for (element, finish) in transfers {
-            finish(element.lifecycle == .active && element.isEffectivelyEnabled)
+            // A field standing hidden holds no keyboard. Design: docs/design/host/runtime.md#the-focus
+            finish(element.lifecycle == .active && element.isEffectivelyEnabled && element.isShownThroughout)
         }
         LeftOutAmongViews.complain(in: root, after: patch)
     }

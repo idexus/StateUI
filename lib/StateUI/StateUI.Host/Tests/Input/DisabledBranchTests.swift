@@ -204,6 +204,7 @@ final class DisabledBranchTests: XCTestCase {
         heard = []
         told = []
         born = []
+        offered = []
         application.register()
         let runtime = HostRuntime(
             clock: StillClock(), reducesMotion: { false }, makeNative: { TellingView($0) }, log: { _ in })
@@ -279,6 +280,41 @@ final class DisabledBranchTests: XCTestCase {
                       "the complete message brought back a disabled sheet")
         XCTAssertEqual(again.layoutDirection, live.layoutDirection, "the two hosts read it in two directions")
     }
+
+    /// A VIEW SET ASIDE IS OFFERED NO KEYBOARD: it stands hidden, and is offered it again as it comes back.
+    func testAViewSetAsideIsOfferedNoKeyboard() throws {
+        KeptApplication.steps = [.aside, .plain]
+        let runtime = running(KeptApplication.self)
+        let kept = try XCTUnwrap(runtime.tree.root?.first(type: .text))
+        offered = []
+        for step in 1...2 {
+            try element("next", in: runtime).hear(.tap(run: step), in: runtime)
+            settle(runtime)
+        }
+        XCTAssertEqual(offered.filter { $0.id == kept.id }.map(\.keyboard), [false, true])
+    }
+
+    /// WHAT A HAND BEGAN ON A VIEW ENDS CANCELLED as its scope sets the view aside under it.
+    func testADragOnAViewSetAsideEndsCancelled() throws {
+        let shown = State(wrappedValue: true)
+        var phases: [GesturePhase] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if shown.wrappedValue { Text("Card").onPanUpdated { phases.append($0.phase) }.id("card") }
+            }
+            .identityScope(keeping: ["card"])
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .text))
+        card.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        card.hear(.drag(.changed, x: 20, y: 0, from: .zero), in: runtime)
+        shown.wrappedValue = false
+        runtime.pump.turn()
+        card.hear(.drag(.ended, x: 40, y: 0, from: .zero), in: runtime)
+        XCTAssertEqual(phases.last, .cancelled, "a view no one sees took the drag to its end")
+    }
 }
 
 /// What the views heard of the user's hand, in order.
@@ -289,6 +325,9 @@ final class DisabledBranchTests: XCTestCase {
 
 /// The views told their `isEnabled` as they were made.
 @MainActor private var born: [ElementID] = []
+
+/// What each view was told of the keyboard as it finished a native move.
+@MainActor private var offered: [(id: ElementID, keyboard: Bool)] = []
 
 /// A native half that notes each later `isEnabled` it is told.
 @MainActor
@@ -303,6 +342,7 @@ private final class TellingView: NativeElement {
     private(set) var isEnabled = true
     private(set) var isMirrored = false
     init(_ element: MountedElement) { (id, self.element) = (element.id, element) }
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? { { [id] in offered.append((id, $0)) } }
     func directionChanged() { isMirrored = element?.layoutDirection == .rightToLeft }
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     func animates(_ property: PropertyKey) -> Bool { false }
