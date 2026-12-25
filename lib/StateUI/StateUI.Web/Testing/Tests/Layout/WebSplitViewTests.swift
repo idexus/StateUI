@@ -306,4 +306,147 @@ final class WebSplitViewTests: XCTestCase {
                            "the editor kept its previous panel's direction")
         }
     }
+
+    /// AN EDITOR THAT CAME WHERE ITS LOADING STOOD is kept as it moves: unsaved words and all.
+    func testAnEditorThatReplacesLoadingCanStillMove() throws {
+        let loaded = State(wrappedValue: false)
+        let right = State(wrappedValue: false)
+
+        @ViewBuilder func opening() -> some View {
+            if loaded.wrappedValue {
+                WebView(html: "<input id='draft' value='original'>")
+                    .id("document")
+            } else {
+                Text("Loading").id("document")
+            }
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            HStack {
+                VStack { if !right.wrappedValue { opening() } }
+                VStack { if right.wrappedValue { opening() } }
+            }
+            .identityScope(keeping: ["document"])
+        }
+        defer { host.finish() }
+
+        loaded.wrappedValue = true
+        host.step()
+        let editor = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        let ready = "!!e.querySelector('iframe').contentDocument?.querySelector('#draft')"
+        host.settle { (try? WebBrowser.truth(ready, on: editor.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(ready, on: editor.node))
+
+        try WebBrowser.run("""
+            e.draft = e.querySelector('iframe').contentDocument;
+            e.draft.querySelector('#draft').value = 'unsaved';
+            """, on: editor.node)
+
+        right.wrappedValue = true
+        host.step()
+        host.step()
+
+        let moved = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        XCTAssertIdentical(moved, editor,
+                           "the replacement was never registered with its scope")
+        XCTAssertTrue(try WebBrowser.truth("""
+            !!e.draft && e.querySelector('iframe').contentDocument === e.draft
+                && e.draft.querySelector('#draft').value === 'unsaved'
+            """, on: moved.node), "the loaded document was discarded")
+    }
+
+    /// A DOCUMENT GOES ON as its panel takes another place in the split, the keyboard elsewhere.
+    func testReorderingPanesKeepsAnUnfocusedEditedDocument() throws {
+        let first = State(wrappedValue: false)
+        func document() -> some View {
+            WebView(html: "<input id='draft' value='original'>")
+                .id("document")
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            SplitView(.horizontal) {
+                if first.wrappedValue { document() }
+                Text("Files").id("files")
+                if !first.wrappedValue { document() }
+            }
+            .identityScope(keeping: ["document"])
+        }
+        defer { host.finish() }
+
+        let editor = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        let ready = "!!e.querySelector('iframe').contentDocument?.querySelector('#draft')"
+        host.settle { (try? WebBrowser.truth(ready, on: editor.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(ready, on: editor.node))
+
+        try WebBrowser.run("""
+            const frame = e.querySelector('iframe');
+            e.original = frame.contentDocument;
+            e.original.querySelector('#draft').value = 'unsaved';
+            document.activeElement?.blur();
+            """, on: editor.node)
+        XCTAssertFalse(try WebBrowser.truth(
+            "e.contains(document.activeElement)", on: editor.node))
+
+        first.wrappedValue = true
+        host.step()
+        host.step()
+
+        XCTAssertIdentical(host.views(WebIFrameView.self).first, editor)
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.closest('[id^="stateui-split-pane-"]').previousElementSibling === null
+            """, on: editor.node), "the document did not move to the first pane")
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.querySelector('iframe').contentDocument === e.original
+              && e.original.querySelector('#draft').value === 'unsaved'
+            """, on: editor.node), "reordering the panes discarded the draft")
+    }
+
+    /// A PANEL SHUT TO NOTHING KEEPS NO KEYBOARD and takes none, and takes it again once it is open.
+    func testAShutPaneCannotKeepOrTakeTheKeyboard() throws {
+        let sizes = State(wrappedValue: SplitViewLayout())
+        let draft = State(wrappedValue: "Original")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal, layout: sizes.projectedValue) {
+                    TextField(draft.projectedValue).id("files")
+                    Text("Preview").id("preview")
+                }
+                .dividerThickness(8).width(408).height(100)
+            }
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        let divider = try XCTUnwrap(host.views(WebSplitDivider.self).first)
+        let width = "Number(e.getAttribute('aria-valuenow'))"
+        host.settle {
+            (try? WebBrowser.number(width, on: divider.node)) == 200
+        }
+        try WebBrowser.run("e.focus()", on: field.node)
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === e", on: field.node))
+
+        var closed = SplitViewLayout()
+        closed[panel: .text("files"), along: .horizontal] =
+            SplitPanelAdjustment(declared: .fill, value: .proportional(0))
+        sizes.wrappedValue = closed
+        host.settle {
+            (try? WebBrowser.number(width, on: divider.node)) == 0
+        }
+        host.step()
+        XCTAssertEqual(try WebBrowser.number(width, on: divider.node), 0)
+
+        try WebBrowser.run("e.blur(); e.focus()", on: field.node)
+        XCTAssertFalse(try WebBrowser.truth(
+            "document.activeElement === e", on: field.node),
+            "the closed panel still takes the keyboard")
+
+        sizes.wrappedValue = SplitViewLayout()
+        host.settle {
+            (try? WebBrowser.number(width, on: divider.node)) == 200
+        }
+        try WebBrowser.run("e.focus()", on: field.node)
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === e", on: field.node))
+    }
 }
