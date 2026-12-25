@@ -28,9 +28,12 @@ final class ScopedIdentities {
 
     func reserves(_ key: AuthoredIdentity) -> Bool { reserved.contains(key) }
 
+    /// Whether what the scope sets aside is walked: it gives way to what shows, and nobody wrote it twice.
+    var isParking = false
+
     func claim(_ key: AuthoredIdentity) -> Bool {
         guard claimed.insert(key).inserted else {
-            complain("an identity scope shows the identity \"\(Node.described(key))\" in two places")
+            if !isParking { complain("an identity scope shows the identity \"\(Node.described(key))\" in two places") }
             return false
         }
         return true

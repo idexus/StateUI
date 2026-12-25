@@ -70,7 +70,10 @@ extension Differ {
                 work.node.children.append(work.node.children.remove(at: index))
             }
         }
-        if work.node.parksScopedViews { work.node.children = identityScopes.last?.parked ?? [] }
+        if work.node.parksScopedViews, let scope = identityScopes.last {
+            scope.isParking = true
+            work.node.children = scope.parked
+        }
     }
 
     @inline(never)
