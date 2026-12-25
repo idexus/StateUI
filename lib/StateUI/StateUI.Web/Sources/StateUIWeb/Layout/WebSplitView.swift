@@ -115,7 +115,8 @@ final class WebSplitView: WebLayoutView {
                               hasDecoration: !child.arrangedChildren.isEmpty)
                 handle.placeDOMFrame(frame)
             } else if let slot = split.slots[index] {
-                panes[child.mount]?.place(slot: SplitPanePlacement.viewport(in: slot, showing: frame), childFrame: frame)
+                panes[child.mount]?.place(slot: SplitPanePlacement.viewport(in: slot, showing: frame), childFrame: frame,
+                                          inARoom: size.width > 0 && size.height > 0)
             }
         }
         if let current = oldScroll {

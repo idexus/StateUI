@@ -449,4 +449,32 @@ final class WebSplitViewTests: XCTestCase {
         XCTAssertTrue(try WebBrowser.truth(
             "document.activeElement === e", on: field.node))
     }
+
+    /// A FIELD IN A PANEL KEEPS THE KEYBOARD through a moment its split has no room, as a field anywhere does.
+    func testAFieldInAPaneKeepsTheKeyboardThroughAMomentWithoutRoom() throws {
+        let (room, draft) = (State(wrappedValue: 100.0), State(wrappedValue: "Original"))
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    TextField(draft.projectedValue).id("files")
+                    Text("Preview").id("preview")
+                }
+                .dividerThickness(8).width(408).height(room.wrappedValue)
+            }
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        let split = try XCTUnwrap(host.views(WebSplitView.self).first)
+        func stands(_ height: Double) {
+            host.settle { (try? WebBrowser.number("e.offsetHeight", on: split.node)) == height }
+            for _ in 0..<3 { host.step() }
+        }
+        stands(100)
+        try WebBrowser.run("e.focus()", on: field.node)
+        for height in [0.0, 100] {
+            room.wrappedValue = height
+            stands(height)
+        }
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === e", on: field.node), "it lost the keyboard for good")
+    }
 }

@@ -27,11 +27,12 @@ final class WebSplitPane: WebDOMView {
         listen("scroll", onScroll)
     }
 
-    func place(slot: Rect, childFrame: Rect) {
+    /// `inARoom`: whether the split has any room; a split with none, for a moment or not laid out yet, shuts no panel.
+    func place(slot: Rect, childFrame: Rect, inARoom: Bool) {
         let pane = SplitPanePlacement(slot: slot, child: childFrame)
         let oldScroll = pane.offset != previousOffset && WebRelay.isLaidOut(node) ? WebRelay.scroll(of: node) : nil
         // A panel shut to nothing keeps no keyboard and takes none.
-        let isShut = slot.width <= 0 || slot.height <= 0
+        let isShut = inARoom && (slot.width <= 0 || slot.height <= 0)
         attribute("inert", isShut ? "" : nil)
         let overflows = pane.extent.width > slot.width || pane.extent.height > slot.height
         style("overflow", isShut ? "hidden" : overflows ? "auto" : "visible")

@@ -274,8 +274,8 @@ stays to undo (`WebTextUndoTests`). Firefox keeps a stack for each field and
 drops it as a script writes the field's value, so the move finds nothing
 there. The trap is the browser with no `moveBefore`: it keeps the steps -
 Safari's engine replays them as Chrome does, and a field taken out and put
-back there drops none and loses its focus. A move of a view the host makes itself (`begin_move`) drops the steps
-of the fields it carries the same way.
+back there drops none and loses its focus. A move of a view the host makes itself - to another holder
+(`begin_move`), or among its siblings (`insert`) - drops the steps of the fields it carries the same way.
 
 ## Toggles
 
