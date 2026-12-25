@@ -87,7 +87,7 @@ final class WebPlacingRunTests: XCTestCase {
                 bounds: Rect(x: 0, y: 0, width: 100, height: 100), translationX: 0, translationY: 0, rotation: 0,
                 scaleX: 1, scaleY: 1, opacity: 0.5, zIndex: 0, shade: 0),
         ], direction: .leftToRight))
-        let drawn = { Double(WebPage.style(of: card.node, "opacity") ?? "1") ?? -1 }
+        let drawn = { Double(WebPage.style(of: card.node, "opacity")) ?? -1 }
         XCTAssertEqual(drawn(), 0.4, accuracy: 0.001, "the run's over the card's own")
         card.setOpacity(0.4)
         XCTAssertEqual(drawn(), 0.2, accuracy: 0.001, "the card's own turned under the run standing")
@@ -106,7 +106,7 @@ final class WebPlacingRunTests: XCTestCase {
                 bounds: Rect(x: 30, y: 40, width: 100, height: 100), translationX: 0, translationY: 0, rotation: 0,
                 scaleX: 1, scaleY: 1, opacity: 0.5, zIndex: 0, shade: 0),
         ], direction: .leftToRight))
-        let drawn = { Double(WebPage.style(of: card.node, "opacity") ?? "1") ?? -1 }
+        let drawn = { Double(WebPage.style(of: card.node, "opacity")) ?? -1 }
         XCTAssertEqual(drawn(), 0.2, accuracy: 0.001, "under the run")
 
         layout.setItems([])
