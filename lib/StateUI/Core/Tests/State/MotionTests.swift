@@ -840,4 +840,78 @@ final class MotionTests: XCTestCase {
         XCTAssertEqual(MotionLaw.spring(damping: 0).kind, .spring(milliseconds: 300, damping: 0.05))
         XCTAssertEqual(MotionLaw.spring(damping: .nan).kind, .spring(milliseconds: 300, damping: 1))
     }
+
+    /// A SPLIT AND AN INSET SAY WHICH PARTS OF A PLACE TRAVEL, as a stack does.
+    func testSplitsAndInsetsSayWhichPartsOfAPlaceTravel() {
+        let split = SplitView(.horizontal) {
+            Text("Files")
+            Text("Draft")
+        }
+        let inset = Text("Draft")
+            .safeAreaInset(edge: .bottom) { Text("Tools") }
+
+        for node in [
+            split.motionLaw(.none, .size).node,
+            inset.motionLaw(.none, .size).node,
+        ] {
+            let patch = Renders().render(node)
+            XCTAssertEqual(patch.lanes, .place,
+                           "\(node.type) ignored the size law")
+        }
+    }
+
+    /// A SPLIT WHOSE LAW IS WITHDRAWN MOVES BY THE INHERITED ONE again.
+    func testASplitCanGiveUpItsOwnMotion() {
+        let renders = Renders()
+        let split = SplitView(.horizontal) {
+            Text("Files")
+            Text("Draft")
+        }
+        renders.render(split.motionLaw(.none).node)
+        let again = renders.render(split.node)
+
+        XCTAssertEqual(again.layoutMotion?.law, MotionLaw.inherited,
+                       "the split kept the withdrawn law")
+    }
+
+    /// A LAYOUT GONE TO ANOTHER PARENT IS TOLD ITS LAW AS IT IS SAID AGAIN.
+    func testAScopedMoveResetsTheRememberedLayoutLaw() throws {
+        let renders = Renders()
+
+        func tree(_ stage: Int) -> Node {
+            HStack {
+                VStack {
+                    if stage == 0 {
+                        Grid { Text("Draft") }
+                            .motionLaw(.none).id("panel")
+                    }
+                }
+                VStack {
+                    if stage != 0 {
+                        Grid { Text("Draft") }
+                            .motionLaw(stage == 1 ? .inherited : .none)
+                            .id("panel")
+                    }
+                }
+            }
+            .identityScope(keeping: ["panel"]).node
+        }
+
+        renders.render(tree(0))
+        let move = renders.render(tree(1))
+        let moved = try XCTUnwrap(move.subtree.first { $0.type == .grid })
+        XCTAssertTrue(moved.scopedIdentity)
+        XCTAssertNil(moved.layoutMotion)
+
+        let remembered = try XCTUnwrap(
+            renders.elements.first { $0.type == .grid })
+        XCTAssertEqual(remembered.law, MotionLaw.inherited)
+        XCTAssertEqual(remembered.lanes, .all)
+
+        let next = renders.render(tree(2))
+        XCTAssertEqual(next.subtree.first {
+            $0.type == .grid
+        }?.layoutMotion?.law, MotionLaw.none,
+                       "the grid was never told to stop animating")
+    }
 }

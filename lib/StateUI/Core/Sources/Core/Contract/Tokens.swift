@@ -11,7 +11,7 @@ extension NodeType {
     /// Elements whose host arranges children from native measurement - the ones that
     /// may say how their children animate.
     static let places: Set<NodeType> = [
-        .stack, .grid, .zStack,
+        .stack, .grid, .zStack, .splitView, .safeAreaInset,
     ]
 
     /// Elements that always say a layout motion: child-placing layouts and the

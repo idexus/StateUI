@@ -6,13 +6,15 @@ extension Differ {
     @inline(never)
     func finish(_ work: ElementWork, children: [RenderedNode]) -> (node: RenderedNode, patch: HostPatch) {
         let node = work.node
+        // Described whole, it is told no law it inherits: the one before is not remembered as told.
+        let told = work.patch.fresh ? nil : work.previous
         let result = RenderedNode(
             id: work.id,
             type: node.type,
             properties: node.properties,
             events: work.events,
-            law: work.patch.layoutMotion?.law ?? work.previous?.law ?? .inherited,
-            lanes: work.patch.layoutMotion?.lanes ?? work.previous?.lanes ?? .all,
+            law: work.patch.layoutMotion?.law ?? told?.law ?? .inherited,
+            lanes: work.patch.layoutMotion?.lanes ?? told?.lanes ?? .all,
             key: work.key,
             views: work.views,
             placeholder: work.placeholder,
