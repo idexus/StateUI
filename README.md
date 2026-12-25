@@ -47,23 +47,21 @@ from that.
 [stateui.dev](https://stateui.dev).
 
 <p>
-  <img src="docs/assets/appkit.jpg" alt="The Gallery's home page on a Mac" width="67.0%"
-  ><img src="docs/assets/uikit-ipad.jpg" alt="The Gallery's home page on an iPad" width="32.8%">
+  <img src="docs/assets/appkit.jpg" alt="The Gallery's home page on a Mac" width="50.39%">
+  <img src="docs/assets/gtk.jpg" alt="The Gallery's OpenGL sample on GNOME" width="47.01%">
 </p>
 <p>
-  <img src="docs/assets/gtk.jpg" alt="The Gallery's OpenGL sample on GNOME" width="74.4%"
-  ><img src="docs/assets/android.jpg" alt="The Gallery's State and bindings sample on Android" width="25.4%">
+  <img src="docs/assets/winui.jpg" alt="The Gallery's Transforms sample on Windows" width="50.88%">
+  <img src="docs/assets/web.jpg" alt="The Gallery's list of tiles on the Web, in Safari" width="46.52%">
 </p>
 <p>
-  <img src="docs/assets/web.jpg" alt="The Gallery's list of tiles on the Web, in Safari" width="77.0%"
-  ><img src="docs/assets/uikit-iphone.jpg" alt="The Gallery's Metal sample on an iPhone" width="22.8%">
-</p>
-<p>
-  <img src="docs/assets/winui.jpg" alt="The Gallery's Transforms sample on Windows" width="100%">
+  <img src="docs/assets/uikit-ipad.jpg" alt="The Gallery's home page on an iPad" width="42.80%">
+  <img src="docs/assets/uikit-iphone.jpg" alt="The Gallery's Metal sample on an iPhone" width="26.28%">
+  <img src="docs/assets/android.jpg" alt="The Gallery's State and bindings sample on Android" width="27.79%">
 </p>
 
-One Swift module, on a Mac, an iPad, GNOME, Android, the Web, an iPhone and
-Windows.
+One Swift module, on a Mac, GNOME, Windows, the Web, an iPad, an iPhone and
+Android.
 
 ## Where it runs
 
