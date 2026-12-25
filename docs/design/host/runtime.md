@@ -844,11 +844,14 @@ bound to as a frame lands it - every element in it presents its own again
 enabled with it. A view an identity scope keeps with no branch showing it stands
 in the scope's parking place, which is hidden and not disabled: no hand reaches
 what is hidden, one already down on it is heard cancelled, at its next step or
-the next frame a waiting press asks for (`isShownThroughout`), while a field told there that it is disabled gives up the
+the next frame a waiting press asks for (`isInReach`, which asks of a split's
+panel shut to nothing too), while a field told there that it is disabled gives up the
 keyboard for good, and a sheet its view still shows would answer nothing. So it
 has the scope's enablement and direction there, as any view has its parent's,
 and a kept view going from one parent to another is told them where they are
-others (`inheritedBeforeMove`). And what the hand begins on a control - a click, a press
+others (`inheritedBeforeMove`). The end of its move offers the keyboard back by
+another question (`isShownThroughout`): a panel opening in the same message is
+still shut as its split was last laid out. And what the hand begins on a control - a click, a press
 (`MountedElement.send`, `handBeginnings`) - reaches no handler from a view no
 input reaches, whatever its toolkit said; a release always does, ending a press
 begun before the branch turned, so the control is never left pressed. A host reads a view's members through `presented`, never

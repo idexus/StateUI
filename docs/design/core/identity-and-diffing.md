@@ -396,7 +396,9 @@ it read. The controls holding a view are part of what it compares
 (`BranchKey`): one disabled by a stated value or enabled as a bound state
 says, and a toggle holding it in its content, on or off by a stated value or
 as a bound state says - another key describes the views in it again, a bound
-state's writes reaching its readers by their reads.
+state's writes reaching its readers by their reads. A view holding one its
+identity scope has shown elsewhere in this walk is not carried either
+(`ScopedIdentities.wouldRepeat`): it is built again without that one.
 
 ## What a view was built with
 
