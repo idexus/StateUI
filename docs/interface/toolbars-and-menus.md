@@ -171,9 +171,9 @@ Without it, an action declared for the top shows nowhere, its shortcut does
 nothing, and the log says `A sheet has no bar of its own: the toolbar of a page
 in it stands nowhere until the sheet holds a NavigationStack`. In a sheet holding
 a sidebar view, an iPhone, an iPad, Android and GNOME show each half's actions on
-that half's own bar. Elsewhere a stack has to bring the sheet its bar: the Web
-shows both halves' actions there, a Mac and Windows those of the page beside the
-sidebar alone. `.showsNavigationBar(false)` on a page hides the bar at its top
+that half's own bar. Elsewhere a stack beside the sidebar has to bring the sheet its
+bar, one in the sidebar brings none: the Web shows both halves' actions there, a Mac
+and Windows those of the page beside the sidebar alone. `.showsNavigationBar(false)` on a page hides the bar at its top
 with its items, and leaves the one at its foot.
 
 Items at one edge stand by their `order:`, lower first. At the same order, what
@@ -293,7 +293,9 @@ written on. How, is the platform's:
 
 A field in the free room parts the items as they are written: those before it
 are before it, those after it after. A magnifier opens the field across the
-whole bar, until the field gives up the keyboard holding no words.
+whole bar, until the field gives up the keyboard holding no words - the
+platform's own search, on Android and at the top on an iPhone, an iPad and GNOME,
+until the user closes it.
 
 `.toolbar(.searchEdge)` chooses the edge by the device, never by the window's
 width, and everything in its block goes there. To choose by a rule of your own,
@@ -388,7 +390,7 @@ the entries inside it.
 | You see | Why | Write |
 | --- | --- | --- |
 | a button missing from the bar; the log says `it stands on no bar` | it has neither words nor a picture, or a gesture, a handle or another event's handler is written on it | the action alone in the button, the rest on the page |
-| no action on a sheet's bar | the sheet holds no stack | a `NavigationStack` in it, or `.toolbar(.bottom)` |
+| no action on a sheet's bar | no stack around the page shown brings the sheet a bar | a `NavigationStack` around it, or `.toolbar(.bottom)` |
 | an action declared in a list's row on no bar | a row belongs to no page | `.toolbar` on the list |
 | a search that does not appear | `.onTextChanged` on it, or another search on the page's other bar | the state it writes, read; one search a page |
 | no menus on Android | the page has no bar: in no stack, with no action | a `NavigationStack` around it |

@@ -46,7 +46,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options { offer(shown, after: before) }
         if write.writesSelection { mark(write.selectedIndex) }
-        // The keyboard on a value gone comes to the one selected: the arrows go on from there.
+        // The keyboard on a value gone comes to the one selected.
         guard heldTheKeyboard, !holdsTheKeyboard, !options.isEmpty else { return }
         _ = WebRelay.focus(pressed[pressed.indices.contains(selectedIndex) ? selectedIndex : 0].node)
     }
