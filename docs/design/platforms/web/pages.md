@@ -77,7 +77,9 @@ color and font - stands on the item's own element as inline style over the
 stylesheet's look for the bar's buttons (`barButtonStyle`): a button's box and
 words (`showBarLook`, the same box a control draws, `WebBox`, and the words a
 text draws, `WebCSS.font`), a group's box on its group's element
-(`WebBarGroup`), with the room between its buttons its `gap`. The room
+(`WebBarGroup`), with the room between its buttons its `gap`. A group keeps its
+element as others come and go, on either edge: a button moved to another would let
+the keyboard go. The room
 between the bar's groups and its own buttons is the bar's
 `--stateui-bar-spacing` (`barGroupSpacing`), else the stylesheet's. What it leaves unsaid
 stays as the stylesheet has it, so an outline alone keeps the stylesheet's
@@ -129,13 +131,15 @@ magnifier button it folds into: the bar stands it by the host layer's rule
 ([a search with no room](../../host/pages.md#a-search-with-no-room)), the
 field while it fits beside every group, else the magnifier, which opens the
 field across the bar beside the way back (`data-search="opened"`) until it
-lets the keyboard go holding no words. A search field matches the buttons on
+lets the keyboard go holding no words; a sheet's button closing it stays beside
+the field (`data-closes`). A search field matches the buttons on
 the bar. A glass bar gives it a capsule as tall as they are, flat among rounded
 ones, on a plain button's ground among plain ones, its magnifier at its
 start. The room's fields' look stands in the room alone, and the bar is not
 in it. The bar at a page's foot and a toolbar in content hold the same
 (`WebBarSearch`) among their parts, the field there taking the strip's free
-room, no narrower than 160 pixels.
+room, no narrower than 160 pixels; opened, it takes the strip whole, and asks
+for no least width of its own, as a field in a page's room does.
 
 ## The bar at the foot
 
@@ -585,7 +589,8 @@ one - the window bar's own look where nothing is said - so under the window's
 bar it stands as one with it; its words, as the window bar's, are the color
 the tree writes, else light on a dark band and dark on a light one
 (`BandTextColor`). Each tab is a button with the role of a tab - its page's picture, where
-it has one, beside its name - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
+it has one, beside its name - its own wherever the tab comes to stand, so a press
+begun on it, or the keyboard on it, is never another's - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
 as they stood, scrolled where the user left them. A covered page is laid out
 unseen, everything in it hidden with it whatever its own rule shows - it takes
 no touch, no keyboard and no assistive technology - so a

@@ -406,4 +406,99 @@ final class WebToolbarViewTests: XCTestCase {
         host.settle { bar.search.standing == .folded }
         XCTAssertEqual(bar.search.standing, .folded)
     }
+
+    /// AN OPENED SEARCH STANDS WITHIN ITS TOOLBAR, however narrow: a field in a page's room asks for a least width of its own.
+    func testAnOpenedSearchFitsInsideANarrowToolbar() throws {
+        let query = State(wrappedValue: "a")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    SearchField(query.projectedValue).collapses(.always)
+                }.width(180)
+            }
+        }
+        defer { host.finish() }
+
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        host.settle {
+            bar.search.standing == .opened &&
+            (try? self.box(bar, "width")) == 180
+        }
+        XCTAssertEqual(bar.search.standing, .opened)
+        XCTAssertEqual(try box(bar, "width"), 180)
+
+        let inside = """
+            (() => {
+              const b = e.getBoundingClientRect();
+              const f = e.querySelector('input[type=search]').getBoundingClientRect();
+              return f.width > 0 && f.left >= b.left - 0.5 &&
+                f.right <= b.right + 0.5;
+            })()
+            """
+        XCTAssertTrue(try WebBrowser.truth(inside, on: bar.node),
+                      "the opened field is wider than its toolbar")
+    }
+
+    /// A BUTTON KEEPS THE KEYBOARD as an action at the toolbar's other end changes: each group keeps its end.
+    func testChangingTheOtherEndKeepsTheFocusedButton() throws {
+        let enabled = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Edit") {}.placement(at: .start)
+                    Button("Save") {}.isEnabled(enabled.wrappedValue)
+                }.width(500)
+            }
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let edit = "e.querySelector('button[aria-label=Edit]')"
+        let focused = "document.activeElement === \(edit)"
+        try WebBrowser.run("\(edit).focus()", on: bar.node)
+        XCTAssertTrue(try WebBrowser.truth(focused, on: bar.node))
+
+        enabled.wrappedValue = true
+        let changed = "!e.querySelector('button[aria-label=Save]').disabled"
+        host.settle { (try? WebBrowser.truth(changed, on: bar.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(changed, on: bar.node))
+        XCTAssertTrue(try WebBrowser.truth(focused, on: bar.node),
+                      "enabling Save took the keyboard from Edit")
+    }
+
+    /// A BUTTON KEEPS THE KEYBOARD as a group comes before its own on a bar - a toolbar in content, the window's bar: each
+    /// group keeps the view standing for it.
+    func testAGroupComingBeforeKeepsTheFocusedButton() throws {
+        for onTheWindowsBar in [false, true] {
+            let more = State(wrappedValue: false)
+            let host = WebRuntime.running(reducesMotion: true) {
+                if onTheWindowsBar {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").pageTitle("Page").toolbar {
+                            if more.wrappedValue { ToolbarGroup { Button("New") {} }.placement(at: .start).id("new") }
+                            ToolbarGroup { Button("Save") {}.id("save") }.id("end")
+                        }
+                    } destination: { _ in Text("Next") }
+                } else {
+                    VStack {
+                        Toolbar {
+                            if more.wrappedValue { ToolbarGroup { Button("New") {} }.placement(at: .start).id("new") }
+                            ToolbarGroup { Button("Save") {}.id("save") }.id("end")
+                        }.width(500)
+                    }
+                }
+            }
+            defer { host.finish() }
+            let save = "document.querySelector('button[aria-label=Save]')"
+            host.settle { (try? WebBrowser.truth("!!\(save)", on: 0)) == true }
+            try WebBrowser.run("\(save).focus()", on: 0)
+            let focused = "document.activeElement === \(save)"
+            XCTAssertTrue(try WebBrowser.truth(focused, on: 0))
+
+            more.wrappedValue = true
+            let came = "!!document.querySelector('button[aria-label=New]')"
+            host.settle { (try? WebBrowser.truth(came, on: 0)) == true }
+            XCTAssertTrue(try WebBrowser.truth(came, on: 0))
+            XCTAssertTrue(try WebBrowser.truth(focused, on: 0), "a new group took the keyboard, window's bar \(onTheWindowsBar)")
+        }
+    }
 }

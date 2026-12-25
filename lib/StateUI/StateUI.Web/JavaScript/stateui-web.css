@@ -274,18 +274,23 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 /* The page's search at the bar's end: a field as wide as a search box stands, folded into its magnifier where the
    bar has no room for it, and - opened from there - in the room of the title and the actions, beside the way back:
    the end's part takes the title's column through the bar's end, the title and the other actions leave the line
-   while the field holds it, so nothing of the bar stands under the field (pages.md#a-search-with-no-room). */
+   while the field holds it, so nothing of the bar stands under the field (pages.md#a-search-with-no-room). A
+   sheet's button closing it stays beside the field: it is the way out of the sheet. */
 .stateui-bar-search, .stateui-bar-search-part { display: flex; align-items: center; min-width: 0; }
 .stateui-bar-search > .stateui-field { width: 200px; min-width: 0; }
 .stateui-bar[data-search="opened"] .stateui-bar-title { display: none; }
 .stateui-bar[data-search="opened"] > .stateui-bar-actions { grid-column: 2 / -1; justify-self: stretch; min-width: 0; }
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] > .stateui-bar-actions > :not(.stateui-bar-search-part) { display: none; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] > .stateui-bar-actions > :not(.stateui-bar-search-part, [data-closes]) { display: none; }
 :is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] :is(.stateui-bar-search, .stateui-bar-search-part) { flex: 1 1 auto; }
 :is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] .stateui-bar-search > .stateui-field { width: 100%; }
 /* On a strip the field takes the free room, no narrower than a few words. */
 .stateui-bottom-toolbar[data-search="field"] .stateui-bar-search-part { flex: 1 1 160px; min-width: 160px; }
 .stateui-bottom-toolbar[data-search="field"] .stateui-bar-search { flex: 1 1 auto; }
 .stateui-bottom-toolbar[data-search="field"] .stateui-bar-search > .stateui-field { width: 100%; }
+/* It asks for no least width of its own, as a field in a page's room does; opened, the other end leaves it the strip. */
+.stateui-bottom-toolbar[data-search] .stateui-bar-search > input.stateui-field { min-width: 0; field-sizing: fixed; }
+.stateui-bottom-toolbar[data-search="opened"] > .stateui-bar-actions { flex: 1 1 0; }
+.stateui-bottom-toolbar[data-search="opened"] > .stateui-bar-actions:not(:has(> .stateui-bar-search-part)) { display: none; }
 
 /* With a sidebar view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
    leads the detail, the title, the trailing actions, and a last part as wide as the first while the sidebar is

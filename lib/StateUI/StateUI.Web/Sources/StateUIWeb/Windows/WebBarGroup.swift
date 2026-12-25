@@ -27,4 +27,13 @@ final class WebBarGroup: WebDOMView {
         showBarLook { group?.value($0) }
         style("gap", WebCSS.pixels(group?.value(ToolbarGroupContract.spacing.token)?.number))
     }
+
+    /// The view standing for the group of `items`, taken out of `pool`; one made where none does. A group keeps its view, so
+    /// a button in it keeps the keyboard as other groups come and go.
+    static func standing(for items: [MountedElement], from pool: inout [WebBarGroup]) -> WebBarGroup {
+        let group = items.first?.parent
+        let view = pool.firstIndex { $0.group === group }.map { pool.remove(at: $0) } ?? WebBarGroup()
+        view.show(group)
+        return view
+    }
 }

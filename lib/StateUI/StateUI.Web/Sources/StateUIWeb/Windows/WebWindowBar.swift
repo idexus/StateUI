@@ -115,6 +115,7 @@ final class WebWindowBar: WebDOMView {
             WebMenu(sideBehind).show(under: sideMore, of: sideUnder)
         }
         closer.setShown(false)
+        closer.attribute("data-closes", "")
         for button in [toggle, back, closer, more, sideMore] { own.follow(button) }
         toggle.listen("click") { [weak self] in self?.onToggle() }
         back.listen("click") { [weak self] in self?.onBack() }
@@ -254,15 +255,14 @@ final class WebWindowBar: WebDOMView {
         attribute("data-side-edge", side?.linedHard == true ? "hard" : nil)
     }
 
-    /// Stands `runs` on `edge`, each a group of buttons - a group of `pool` taken before one is made, an item's
-    /// button the one standing for it - each item's button joining `kept`; the groups standing.
+    /// Stands `runs` on `edge`, each a group of buttons - the one of `pool` standing for it, an item's button the
+    /// one standing for the item - each item's button joining `kept`; the groups standing.
     private func place(
         _ runs: [[MountedElement]], on edge: WebDOMView, from pool: inout [WebBarGroup],
         keeping kept: inout [ObjectIdentifier: WebBarButton]
     ) -> [WebBarGroup] {
         runs.enumerated().map { place, items in
-            let group = pool.isEmpty ? WebBarGroup() : pool.removeFirst()
-            group.show(items.first?.parent)
+            let group = WebBarGroup.standing(for: items, from: &pool)
             WebRelay.insert(group.node, into: edge.node, at: place)
             for (index, item) in items.enumerated() {
                 // A button opens its item's menu one way for good: an item opening it another way is another.

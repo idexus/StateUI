@@ -2609,6 +2609,50 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(
             "\(panel)?.textContent.trim()", on: 0), "Backup")
     }
+
+    /// A SHEET'S CLOSE BUTTON STAYS IN REACH while the search on its bar is open: it is the sheet's way out, no action of the page.
+    func testAnOpenedSearchLeavesTheSheetsCloseButtonInReach() throws {
+        let shown = State(wrappedValue: true)
+        let query = State(wrappedValue: "tea")
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(isPresented: shown.projectedValue) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Results").pageTitle("Find").toolbar {
+                        SearchField(query.projectedValue).collapses(.always)
+                    }
+                } destination: { _ in Text("Next") }
+            }
+        }
+        defer { host.finish() }
+
+        let close = """
+            document.querySelector(
+              'dialog.stateui-sheet[open] > .stateui-bar[data-search=opened] \
+            button:has(> [data-glyph=close])')
+            """
+        host.settle {
+            (try? WebBrowser.truth("!!\(close)", on: 0)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth("!!\(close)", on: 0))
+
+        let reachable = """
+            ((b) => {
+              const r = b.getBoundingClientRect();
+              return r.width > 0 && r.height > 0 &&
+                b.contains(document.elementFromPoint(
+                  r.left + r.width / 2, r.top + r.height / 2));
+            })(\(close))
+            """
+        host.settle {
+            (try? WebBrowser.truth(reachable, on: 0)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth(reachable, on: 0),
+                      "the opened search took away the sheet's Close button")
+        XCTAssertEqual(query.wrappedValue, "tea")
+        try WebBrowser.run("\(close).click()", on: 0)
+        host.settle { !shown.wrappedValue }
+        XCTAssertFalse(shown.wrappedValue, "it closes the sheet")
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

@@ -140,8 +140,8 @@ final class WebBottomToolbar: WebDOMView {
         fit()
     }
 
-    /// Stands `parts` on `edge` - a group of buttons, a group of `pool` taken before one is made, an item's button
-    /// the one standing for it, each item's button joining `kept`; the bar's room, one of `rooms` before one is made;
+    /// Stands `parts` on `edge` - a group of buttons, the one of `pool` standing for it, an item's button the one
+    /// standing for the item, each item's button joining `kept`; the bar's room, one of `rooms` before one is made;
     /// the parts standing.
     private func place(
         _ parts: [BarPart], on edge: WebDOMView, from pool: inout [WebBarGroup], rooms: inout [WebBarRoom],
@@ -158,8 +158,7 @@ final class WebBottomToolbar: WebDOMView {
                 WebRelay.insert(view.node, into: edge.node, at: place)
                 return Placed(view: view, edge: edge)
             case .group(let items):
-                let group = pool.isEmpty ? WebBarGroup() : pool.removeFirst()
-                group.show(items.first?.parent)
+                let group = WebBarGroup.standing(for: items, from: &pool)
                 WebRelay.insert(group.node, into: edge.node, at: place)
                 for (index, item) in items.enumerated() {
                     let button = WebBarButton.standing(for: item, from: &buttons)

@@ -219,8 +219,7 @@ extension WebDriver {
             return (atStart ? TitlePosition.start : .automatic).memberValue
         case (.page, .showsCloseButton):
             guard let bar = try? sheetBar(over: element) else { return nil }
-            return try WebBrowser.truth(
-                "!e.hidden && !e.querySelector('button:has(> [data-glyph=close])').hidden", on: bar).memberValue
+            return try WebBrowser.truth("e.querySelector('[data-closes]').getClientRects().length > 0", on: bar).memberValue
         case (.page, .showsBackButton):
             guard let bar = try? bar(over: element) else { return nil }
             return try WebBrowser.truth("!e.hidden && !e.querySelector('button:has(> [data-glyph=back])').hidden", on: bar).memberValue
