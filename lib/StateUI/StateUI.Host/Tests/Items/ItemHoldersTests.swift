@@ -1346,6 +1346,80 @@ final class ItemHoldersTests: XCTestCase {
         items.reportVisible()
         XCTAssertEqual(shifts, [45], "the row read goes back where the user left it")
     }
+
+    /// A RECORD NAMED AS A KEPT VIEW IS THE LIST'S OWN: the scope's view and the row both stand.
+    func testAListsInternalEntryCannotClaimAnEditorsIdentity() throws {
+        for showingEditor in [false, true] {
+            let draft = State(wrappedValue: "Unsaved")
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    if showingEditor {
+                        TextEditor(draft.projectedValue).id("Plan")
+                    }
+                    ItemsView(["Plan"]) { Text($0) }
+                }
+                .identityScope(keeping: ["Plan"])
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+            let items = ItemHolders(list, in: runtime)
+            items.takeEntries()
+            let cell = Cell()
+            items.hold("Plan", in: cell)
+            runtime.pump.turn()
+            items.childrenChanged()
+
+            XCTAssertEqual(cell.shown?.id, .named("Plan"),
+                           "the reservation swallowed the record, editor \(showingEditor)")
+            if showingEditor {
+                XCTAssertNotNil(runtime.tree.root?.first(type: .textEditor))
+            }
+        }
+    }
+
+    /// A HEADER THE USER SCROLLED TO IS WHAT IS READ: records that come bring back no row left behind.
+    func testAHeaderFillingTheViewportLeavesNoPreviousRowToRestore() throws {
+        let data = State(wrappedValue: ["A", "B"])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text($0) }
+                .header { Text("Introduction").height(200) }
+                .preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let heading = try XCTUnwrap(items.entries.header)
+        let (header, row) = (Cell(), Cell())
+        items.hold(heading, in: header)
+        items.hold("A", in: row)
+        let room = try XCTUnwrap(list.native as? NoView)
+        let h = try XCTUnwrap(header.shown?.placed?.native as? NoView)
+        let a = try XCTUnwrap(row.shown?.placed?.native as? NoView)
+        room.frame = [0, 0, 100, 120, 0, 0, 0, 0]
+        h.frame = [0, 0, 100, 200, 0, -100, 0, 0]
+        a.frame = [0, 0, 100, 52, 0, 100, 0, 0]
+        var brought: [String] = []
+        items.bringItem = { brought.append($0) }
+        items.reportVisible()
+
+        items.userScrolled()
+        h.frame = [0, 0, 100, 200, 0, -40, 0, 0]
+        a.frame = [0, 0, 100, 52, 0, 160, 0, 0]
+        XCTAssertTrue(items.isVisible(heading))
+        XCTAssertFalse(items.isVisible("A"))
+
+        data.wrappedValue.insert("Z", at: 0)
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        items.reportVisible()
+        XCTAssertEqual(brought, [],
+                       "reading the header brought back the earlier row")
+    }
 }
 
 private struct PlainListApplication: Application {

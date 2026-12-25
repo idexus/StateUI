@@ -18,9 +18,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Where the list stood as the program's item was last stood, while the list has moved nowhere since.
     private var stoodAt: CGPoint?
 
-    /// The entry held in its place since the records changed, how far past the list's offset it begins, and that offset - while
-    /// the list has moved nowhere since.
-    private var keptEntry: (identity: String, past: Double, offset: CGPoint)?
+    /// The entry held in its place since the records changed: how far past the list's offset it is to begin, where in the content
+    /// it began and the offset then - while nobody but UIKit has moved the list since.
+    private var keptEntry: (identity: String, past: Double, begins: Double, offset: Double)?
     private(set) lazy var refresh = UIKitRefresh(collection)
     private var source: UICollectionViewDiffableDataSource<String, String>!
     private var layout = ItemsLayout.list()
@@ -224,7 +224,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             }
             holders.keptEntryStands = { [weak self] identity in
                 guard let self else { return }
-                keptEntry = identity.flatMap { identity in past(identity).map { (identity, $0, self.collection.contentOffset) } }
+                keptEntry = nil
+                if let identity, let begins = begins(identity) { holdPlace(of: identity, past: begins - offset) }
             }
         }
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
@@ -263,12 +264,18 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         // A group's header or footer added or taken away changes the layout's shape; nothing else drops what the
         // layout measured. Design: docs/design/platforms/uikit/items.md#the-layout
         let groupsFramed = holders.entries.sections.flatMap { [$0.header != nil, $0.footer != nil] }
+        let read = groupsFramed != self.groupsFramed ? read : nil
         if groupsFramed != self.groupsFramed {
             self.groupsFramed = groupsFramed
             collection.collectionViewLayout.invalidateLayout()
         }
         if asking { appliedWhileAskingForTesting += 1 }
         source.apply(snapshot, animatingDifferences: !changes.isEmpty && !reducesMotion())
+        // What a group comes or goes after is held where it is, though the sizes before it are guessed and measured again.
+        if let read, holders.stands(read.identity, after: changes) {
+            holdPlace(of: read.identity, past: read.past)
+            standAgain()
+        }
     }
 
     /// Selects what the tree says is selected, as the program: nothing is told back.
@@ -541,17 +548,41 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         guard !gliding, !glideOwed else { return }
         if let target = holders.roomChanged() {
             if stoodAt == collection.contentOffset { stand(target, animated: false) }
-        } else if let keptEntry, keptEntry.offset == collection.contentOffset, let now = past(keptEntry.identity),
-                  abs(now - keptEntry.past) > 0.5 {
-            holders.shiftContent?(now - keptEntry.past)
-            self.keptEntry?.offset = collection.contentOffset
+        } else if let held = keptEntry, let begins = begins(held.identity) {
+            // UIKit moves the list by what it measured before the entry, or by a part of it; any other move is the user's or the
+            // program's, and lets the entry go.
+            let (measured, moved) = (begins - held.begins, offset - held.offset)
+            guard moved >= min(0, measured) - 0.5, moved <= max(0, measured) + 0.5 else { return keptEntry = nil }
+            let away = begins - offset - held.past
+            if abs(away) > 0.5 { holders.shiftContent?(away) }
+            holdPlace(of: held.identity, past: held.past)
         }
     }
 
-    /// How far past the list's offset the entry of `identity` begins, as its layout holds it now.
-    private func past(_ identity: String) -> Double? {
-        guard let frame = frame(of: identity) else { return nil }
-        return layout.isAcross ? frame.minX - collection.contentOffset.x : frame.minY - collection.contentOffset.y
+    /// Holds the entry of `identity` as far past the list's offset as `past` says, from where both stand now.
+    private func holdPlace(of identity: String, past: Double) {
+        keptEntry = begins(identity).map { (identity, past, $0, offset) }
+    }
+
+    /// The list's offset along its content.
+    private var offset: Double { layout.isAcross ? collection.contentOffset.x : collection.contentOffset.y }
+
+    /// Where along the content the entry of `identity` begins, as the layout holds it now.
+    private func begins(_ identity: String) -> Double? {
+        frame(of: identity).map { layout.isAcross ? $0.minX : $0.minY }
+    }
+
+    /// The first entry in sight past what the list keeps clear, and how far past the list's offset it begins.
+    private var read: (identity: String, past: Double)? {
+        let top = start
+        let kinds = [UIKitItemsLayout.listHeader, UIKitItemsLayout.header, UIKitItemsLayout.footer, UIKitItemsLayout.listFooter]
+        let framing = kinds.flatMap { kind in
+            collection.indexPathsForVisibleSupplementaryElements(ofKind: kind).compactMap { supplement(kind, at: $0) }
+        }
+        let shown = (shownIdentities + framing).compactMap { identity in frame(of: identity).map { (identity, $0) } }
+        let first = shown.filter { (layout.isAcross ? $1.maxX : $1.maxY) > top }
+            .min { layout.isAcross ? $0.1.minX < $1.1.minX : $0.1.minY < $1.1.minY }
+        return first.map { ($0, (layout.isAcross ? $1.minX : $1.minY) - offset) }
     }
 
     /// Where the layout holds the entry of `identity`: an item, or a header or a footer the list shows.

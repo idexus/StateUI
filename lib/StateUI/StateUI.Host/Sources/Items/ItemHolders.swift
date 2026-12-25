@@ -196,9 +196,17 @@
     /// Design: docs/design/host/items.md#the-visible-rows
     func recordsWillChange() {
         guard restoring == nil, scrollTarget == nil, let element, element.frameRequest?.preserveItem == true, element.standsInSight,
-              let frame = element.native.frameNumbers(), frame.count >= 6, let first = itemsInSight(in: frame).first else { return }
-        anchor = (first.id, first.offset)
+              let frame = element.native.frameNumbers(), frame.count >= 6 else { return }
+        if let first = itemsInSight(in: frame).first {
+            anchor = (first.id, first.offset)
+        } else if firstInSight(in: frame) != nil {
+            // A header or a footer alone in sight: no item is read.
+            anchor = nil
+        }
     }
+
+    /// Whether the list keeps what is read in its place as its records change.
+    public var keepsPlace: Bool { element?.frameRequest?.preserveItem == true }
 
     func reportVisible() {
         guard let element, let request = element.frameRequest, request.items != nil || request.preserveItem,

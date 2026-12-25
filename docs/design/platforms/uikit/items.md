@@ -42,9 +42,10 @@ list gains or loses one. A section gaining or losing a header or a footer
 changes the layout's shape, which the snapshot does not say when its items
 stay, so the layout is invalidated then - and only then: an invalidation
 drops every size the layout measured, and the items a change moves would
-travel towards places estimated, then jump to the places measured. Far down a
-list UIKit leaves the row read where it is all the same, as a group comes at its
-end or the last group gains a footer, so nothing brings it back there.
+travel towards places estimated, then jump to the places measured. As a group
+comes after what is read, or the last group gains a footer, the entry read is
+held in its place (`standAgain`): UIKit measures the rows before it again in its
+own time, and moves the list by a part of what they turned out to be.
 
 What the list keeps clear at its sides ([between the
 sides](../../host/items.md#between-the-sides)) is its sections' and its own
@@ -165,7 +166,12 @@ list's room brings it back no more. The item a list keeps in its place as record
 come before it (`.preservesScrollPosition(true)`) is stood again the same way, by how
 far past the list's offset it began as the list was moved to it (`ItemHolders.keptEntryStands`):
 the ten rows UIKit makes ahead above it, each twelve points shorter than its estimate,
-moved it three rows of forty points.
+moved it three rows of forty points. UIKit moves the list too as it measures, by what
+the rows before the item turned out to be or by a part of it - 22 points of 44, 28 of
+252 - within a layout and outside one, on an iPad where an iPhone holds. So the item is
+held while the list's move lies between nothing and the item's own move in the content;
+a list that went farther, or while the item stood where it was, was moved by the user or
+the program, and the item is let go.
 
 The list a page scrolls by - its content, or the one its content holds alone
 - keeps the bars over it clear as a ScrollView does

@@ -92,7 +92,6 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
             self, selector: #selector(userScrolls), name: NSScrollView.willStartLiveScrollNotification, object: scroller)
         NotificationCenter.default.addObserver(
             self, selector: #selector(userScrolled), name: NSScrollView.didEndLiveScrollNotification, object: scroller)
-        // A mouse's wheel stands in no live scroll: AppKit says its move alone.
         NotificationCenter.default.addObserver(
             self, selector: #selector(userMoved), name: NSScrollView.didLiveScrollNotification, object: scroller)
         addSubview(scroller)
@@ -238,7 +237,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
                 }
             }
             source.apply(snapshot, animatingDifferences: changes?.isEmpty == false && !reducesMotion())
-            if let read, let changes, holders.stands(read.identity, after: changes) { leave(read) }
+            if let read, let changes, holders.keepsPlace || holders.stands(read.identity, after: changes) { leave(read) }
         }
         if mode != self.mode {
             self.mode = mode
@@ -319,7 +318,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         for kind in AppKitItemsLayout.kinds {
             for path in collection.indexPathsForVisibleSupplementaryElements(ofKind: kind)
             where supplement(kind, at: path) == identity {
-                return (collection.supplementaryView(forElementKind: kind, at: path) as? NSView).map { ($0, path, kind) }
+                return (collection.supplementaryView(forElementKind: kind, at: path) as NSView?).map { ($0, path, kind) }
             }
         }
         return nil
@@ -523,9 +522,9 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         userTakes()
     }
 
-    @objc private func userMoved() {
-        if !isScrolledLive { userTakes() }
-    }
+    /// The user moved the list, a step of a live scroll or a notch of a wheel, which stands in none: what was on its way back is
+    /// given up, and stands where the records' coming left it at once (`leave`).
+    @objc private func userMoved() { userTakes() }
 
     /// The user takes the list: where it stands is theirs.
     private func userTakes() {
