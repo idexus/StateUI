@@ -160,13 +160,13 @@ extension MountedElement {
                     0..<4, with: [own.destination.x, own.destination.y, own.destination.width, own.destination.height])
             }
         }
-        var above = parent
+        var above = layoutDrawnIn
         while let layout = above {
             if let carried = layout.travel {
                 across += carried.destination.x - carried.standing.x
                 down += carried.destination.y - carried.standing.y
             }
-            above = layout.parent
+            above = layout.layoutDrawnIn
         }
         guard across != 0 || down != 0 else { return (frame, false) }
         frame[4] += across
@@ -261,7 +261,7 @@ extension MountedElement {
     }
 
     /// The layout this one is drawn in, the nearest above it with a view; nil for what stands elsewhere whatever view declared it -
-    /// a sheet's page, a popover, an overlay - whose corner its toolkit says.
+    /// a sheet's page, a popover, an overlay - whose corner its toolkit says. `layoutParent` is the one that places it.
     private var layoutDrawnIn: MountedElement? {
         guard type != .overlay, let holder = drawnIn else { return nil }
         return holder.native.presentsView ? holder : holder.layoutDrawnIn

@@ -74,6 +74,37 @@ final class TravelingReadingCycleTests: XCTestCase {
         XCTAssertEqual(read.drawn.count, 11, "at rest, then the ten frames of the way: \(read.drawn.map(\.y))")
     }
 
+    /// WHAT A SHEET SHOWS GOES NOWHERE AS THE VIEW IT IS SHOWN FROM TRAVELS: its layout's rectangle is its own window's.
+    func testASheetStandsStillAsTheViewShowingItTravels() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Rectangle().sheet(isPresented: State(wrappedValue: true).projectedValue) { VStack { Text("Inside").id("inside") } }
+            }
+        })
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false }, makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let inside = try XCTUnwrap(runtime.tree.root?.first(id: .named("inside")))
+        for y in [20.0, 180] {
+            runtime.travelingLayouts.place(
+                try XCTUnwrap(card.native as? PlacedHalf), mount: card.mount, at: Rect(x: 10, y: y, width: 100, height: 60),
+                stated: [], words: .none, natural: { _ in Size(width: 100, height: 60) }, enter: nil,
+                in: ArrangementMotion(law: .eased(.milliseconds(160), curve: .linear), lanes: .all, joins: true), room: nil)
+            clock.time += 16
+            runtime.displayCycle.frame(now: clock.time)
+        }
+        XCTAssertNotNil(card.travel, "the card arrived at once")
+        let stands = [0.0, 0, 40, 20, 50, 60, 50, 60]
+        XCTAssertEqual(inside.layoutFrame(from: stands).frame, stands, "what the card had left to go was added")
+    }
+
     /// A PASS THAT SAYS NOTHING STARVES NO READING: on a toolkit that lays out after its frame, a place whose pass never
     /// came is read on the frame after, not first where its way ends.
     func testAPlaceWhosePassSaysNothingIsReadOnTheNextFrame() throws {

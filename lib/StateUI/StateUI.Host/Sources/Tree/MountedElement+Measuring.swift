@@ -23,13 +23,6 @@ extension MountedElement {
         .horizontalAlignment, .verticalAlignment, .gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan,
     ]
 
-    /// The layout that draws the element: its nearest ancestor showing a view of its own.
-    var drawingLayout: MountedElement? {
-        var holder = parent
-        while let each = holder, !each.native.presentsView { holder = each.parent }
-        return holder
-    }
-
     /// The properties drawn without changing any measurement; any other one measures the element again.
     public static let unmeasuredProperties = Set<PropertyKey>([
         .opacity, .background, .textColor, .placeholderColor, .tint, .isEnabled,

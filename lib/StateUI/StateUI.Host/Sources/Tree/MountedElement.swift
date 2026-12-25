@@ -1310,7 +1310,7 @@
 
                 // A child's place a bound member chose anew is carried there under its layout's motion, as a patch's.
                 // Design: docs/design/host/motion.md#layout-motion
-                if !changed.isDisjoint(with: Self.placeChoiceProperties) { element.drawingLayout?.configureLayoutMotion() }
+                if !changed.isDisjoint(with: Self.placeChoiceProperties) { element.layoutParent?.configureLayoutMotion() }
                 let own = changed.isEmpty ? FrameImpact.none : element.presentFrame(changed)
                 // A branch its bound state turns turns the views in it, as a branch described anew does.
                 // Design: docs/design/host/runtime.md#a-disabled-branch
