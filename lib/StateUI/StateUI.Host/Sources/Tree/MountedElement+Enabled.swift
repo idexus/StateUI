@@ -28,10 +28,10 @@ extension MountedElement {
         return true
     }
 
-    /// What this element is drawn in: its parent, but for a layer standing over its window whatever view declared it - a sheet or
-    /// a popover in none, an overlay over the page.
+    /// What this element is drawn in: its parent, but for what stands elsewhere whatever view declared it - a sheet, a popover or a
+    /// bar's group in none, an overlay over the page.
     private var drawnIn: MountedElement? {
-        type == .sheet || type == .popover ? nil : standsOn
+        type == .sheet || type == .popover || type == .toolbarGroup && !standsInAToolbar ? nil : standsOn
     }
 
     /// Whether neither the view nor anything it is drawn in is hidden.

@@ -315,6 +315,20 @@ final class DisabledBranchTests: XCTestCase {
         card.hear(.drag(.ended, x: 40, y: 0, from: .zero), in: runtime)
         XCTAssertEqual(phases.last, .cancelled, "a view no one sees took the drag to its end")
     }
+
+    /// A BAR'S ITEM IS UNDER THE POINTER ON ITS BAR, though the view declaring it stands hidden.
+    func testABarsItemOfAHiddenViewHearsThePointer() throws {
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Text("No files").isVisible(false).toolbar { Button("Add") {}.id("add") }
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let add = try element("add", in: runtime)
+        XCTAssertTrue(add.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime), "the bar shows it")
+    }
 }
 
 /// What the views heard of the user's hand, in order.
