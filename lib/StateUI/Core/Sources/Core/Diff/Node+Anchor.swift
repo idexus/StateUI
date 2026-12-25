@@ -215,3 +215,8 @@ struct AnchorIdentity: Hashable, CustomStringConvertible {
 
     var description: String { "\(String(describing: held.value.base))\u{1D}anchor" }
 }
+
+extension AuthoredIdentity {
+    /// The identity as the author wrote it: an anchor's is the one of the view it holds.
+    var written: AuthoredIdentity { (value.base as? AnchorIdentity)?.held ?? self }
+}

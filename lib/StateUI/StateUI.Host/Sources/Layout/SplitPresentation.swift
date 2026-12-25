@@ -97,7 +97,7 @@
         takeCommittedState()
         guard let owner else { return .zero }
         let items = panes(of: owner.arrangedChildren)
-        return SplitArithmetic.size(of: items, ids: items.map(\.element.id), lengths: items.map(\.length),
+        return SplitArithmetic.size(of: items, ids: items.map(\.element.placedID), lengths: items.map(\.length),
             orientation: orientation, divider: thickness, sizing: sizing, padding: padding, width: width, height: height)
     }
 
@@ -107,7 +107,7 @@
         guard let owner else { return [] }
         let children = owner.arrangedChildren
         let items = panes(of: children)
-        let ids = items.map(\.element.id)
+        let ids = items.map(\.element.placedID)
         let lengths = items.map(\.length)
         let axis = orientation
         let reading = owner.layoutDirection

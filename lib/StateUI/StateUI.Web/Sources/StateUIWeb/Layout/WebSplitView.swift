@@ -100,7 +100,7 @@ final class WebSplitView: WebLayoutView {
         document.style("width", WebCSS.signedPixels(split.extent.width))
         document.style("height", WebCSS.signedPixels(split.extent.height))
         var namedPanes: [ElementID: String] = [:]
-        for child in owner.arrangedChildren { namedPanes[child.id] = panes[child.mount]?.name }
+        for child in owner.arrangedChildren { namedPanes[child.placedID] = panes[child.mount]?.name }
         for (index, child) in owner.arrangedChildren.enumerated() {
             guard let frame = frames[index] else {
                 if let pane = panes[child.mount] {

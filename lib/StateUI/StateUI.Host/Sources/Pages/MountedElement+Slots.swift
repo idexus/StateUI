@@ -33,6 +33,14 @@ extension MountedElement {
         type == .anchor ? arrangedChildren.first : self
     }
 
+    /// The id this element has where it stands among its parent's children: that of the anchor holding it, else its own. Two
+    /// views in anchors of their own may share a name.
+    public var placedID: ElementID {
+        var child = self
+        while let holder = child.parent, holder.type == .anchor { child = holder }
+        return child.id
+    }
+
     /// The element placing this one among its arranged children: its parent, past an anchor standing between.
     public var placingParent: MountedElement? {
         guard let parent else { return nil }

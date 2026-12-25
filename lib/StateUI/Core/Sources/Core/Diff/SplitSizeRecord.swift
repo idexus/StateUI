@@ -90,8 +90,10 @@ final class SplitSizeRecord {
     func reconcile(_ children: [RenderedNode], orientation: Orientation) {
         self.orientation = orientation
         panels = children.enumerated().map { index, child in
-            (child.id, SplitPanelKey(child.identity?.value, position: index),
-             child.properties[ViewContract.splitLength.token].flatMap(GridLength.init(memberValue:)) ?? .fill)
+            // A panel on an anchor is known by the name of the view it holds, which says its length too.
+            let view = child.type == .anchor ? child.children.first ?? child : child
+            return (child.id, SplitPanelKey(child.identity?.written.value, position: index),
+                    view.properties[ViewContract.splitLength.token].flatMap(GridLength.init(memberValue:)) ?? .fill)
         }
     }
 

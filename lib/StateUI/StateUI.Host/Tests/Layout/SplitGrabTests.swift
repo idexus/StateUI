@@ -71,4 +71,62 @@ final class SplitGrabTests: XCTestCase {
         _ = split.places(in: room)
         XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100], "the panes as the record keeps them")
     }
+
+    /// A PANEL ON AN ANCHOR IS A PANEL AS ANY: the divider after it is dragged.
+    func testAnAnchoredPanelKeepsAnAdjustableDivider() throws {
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal) {
+                ItemsView(["A"]) { Text($0) }
+                    .id("files")
+                    .onCreated {}
+                Text("Preview").id("preview")
+            }
+            .dividerThickness(8)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let owner = try XCTUnwrap(runtime.tree.root?.first(type: .splitView))
+        let divider = try XCTUnwrap(owner.first(type: .splitDivider))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let room = Rect(x: 0, y: 0, width: 208, height: 60)
+
+        _ = split.places(in: room)
+        XCTAssertEqual(divider.splitDividerInfo?.isAdjustable, true,
+                       "the divider could not find the anchored panel")
+
+        divider.setSplitDividerValue(120, in: runtime)
+        runtime.pump.turn()
+        _ = split.places(in: room)
+        XCTAssertEqual(split.slots[0]?.width ?? 0, 120, accuracy: 0.01)
+    }
+
+    /// ONE COMPONENT STANDS IN TWO PANELS, the name it gives its own view the same in both.
+    func testTwoPanelsCanHaveTheSameNameInsideTheirOwnAnchors() throws {
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal) {
+                Files()
+                Files()
+            }
+            .dividerThickness(8)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let owner = try XCTUnwrap(runtime.tree.root?.first(type: .splitView))
+        let panels = owner.children.filter { $0.type != .splitDivider }
+        XCTAssertEqual(panels.count, 2)
+        XCTAssertEqual(Set(panels.map(\.id)).count, 2)
+
+        let split = try XCTUnwrap(owner.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 208, height: 60))
+        XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100])
+    }
+}
+
+/// A panel of an application's own, its list named and its lifetime heard.
+private struct Files: View {
+    var body: some View {
+        ItemsView(["One"]) { Text($0) }.id("files").onCreated {}
+    }
 }
