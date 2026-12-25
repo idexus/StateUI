@@ -501,4 +501,50 @@ final class WebToolbarViewTests: XCTestCase {
             XCTAssertTrue(try WebBrowser.truth(focused, on: 0), "a new group took the keyboard, window's bar \(onTheWindowsBar)")
         }
     }
+
+    /// WHAT STAYS ON A BAR IS NOT TAKEN OUT as a group, or a button beside it, goes: a press on it goes on.
+    func testWhatStaysOnABarIsNotTakenOutAsAnotherGoes() throws {
+        for onTheWindowsBar in [false, true] {
+            let full = State(wrappedValue: true)
+            let host = WebRuntime.running(reducesMotion: true) {
+                if onTheWindowsBar {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").pageTitle("Page").toolbar {
+                            if full.wrappedValue { ToolbarGroup { Button("New") {} }.id("new") }
+                            ToolbarGroup {
+                                if full.wrappedValue { Button("Copy") {}.id("copy") }
+                                Button("Save") {}.id("save")
+                            }.id("end")
+                        }
+                    } destination: { _ in Text("Next") }
+                } else {
+                    VStack {
+                        Toolbar {
+                            if full.wrappedValue { ToolbarGroup { Button("New") {} }.id("new") }
+                            ToolbarGroup {
+                                if full.wrappedValue { Button("Copy") {}.id("copy") }
+                                Button("Save") {}.id("save")
+                            }.id("end")
+                        }.width(500)
+                    }
+                }
+            }
+            defer { host.finish() }
+            let there = { (name: String) in (try? WebBrowser.truth("!!document.querySelector('button[aria-label=\(name)]')", on: 0)) == true }
+            host.settle { there("New") && there("Copy") && there("Save") }
+            try WebBrowser.run("""
+                const save = document.querySelector('button[aria-label=Save]');
+                window.barMoves = 0;
+                new MutationObserver((all) => all.forEach((each) => {
+                  if ([...each.removedNodes].some((gone) => gone.contains(save))) window.barMoves++;
+                })).observe(document.body, { childList: true, subtree: true });
+                """, on: 0)
+            defer { try? WebBrowser.run("delete window.barMoves", on: 0) }
+
+            full.wrappedValue = false
+            host.settle { !there("New") && !there("Copy") }
+            XCTAssertFalse(there("New") || there("Copy"))
+            XCTAssertEqual(try WebBrowser.number("window.barMoves", on: 0), 0, "Save was taken out, window's bar \(onTheWindowsBar)")
+        }
+    }
 }

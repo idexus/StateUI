@@ -121,4 +121,29 @@ final class WebTabStripTests: XCTestCase {
         host.settle { selected.wrappedValue == "A" }
         XCTAssertEqual(selected.wrappedValue, "A")
     }
+
+    /// A TAB THAT STAYS IS NOT MOVED as the one before it goes: a press on it goes on.
+    func testATabThatStaysIsNotTakenOutAsAnotherGoes() throws {
+        let choices = State(wrappedValue: ["A", "B"])
+        let selected = State(wrappedValue: "B")
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView(choices.wrappedValue) { tab in Text(tab).pageTitle(tab) }.selection(selected.projectedValue)
+        }
+        defer { host.finish() }
+        let strip = try XCTUnwrap(host.views(WebTabView.self).first).strip
+        try WebBrowser.run("""
+            const b = e.children[1];
+            window.tabMoves = 0;
+            new MutationObserver((all) => all.forEach((each) => {
+              if ([...each.removedNodes].includes(b)) window.tabMoves++;
+            })).observe(e, { childList: true });
+            """, on: strip.node)
+        defer { try? WebBrowser.run("delete window.tabMoves") }
+
+        choices.wrappedValue = ["C", "B"]
+        let words = "[...e.children].map(t => t.textContent.trim()).join(' ')"
+        host.settle { (try? WebBrowser.evaluate(words, on: strip.node)) == "C B" }
+        XCTAssertEqual(try WebBrowser.evaluate(words, on: strip.node), "C B")
+        XCTAssertEqual(try WebBrowser.number("window.tabMoves", on: 0), 0, "the tab that stayed was taken out")
+    }
 }

@@ -28,6 +28,23 @@ final class WebBarGroup: WebDOMView {
         style("gap", WebCSS.pixels(group?.value(ToolbarGroupContract.spacing.token)?.number))
     }
 
+    /// Lets go of the `groups` and the `buttons` standing for nothing of `runs`, a bar's groups of items - before what stays is
+    /// stood, which would be moved past them and let go of a press on it.
+    static func release(
+        _ groups: inout [WebBarGroup], _ buttons: inout [ObjectIdentifier: WebBarButton], standingForNoneOf runs: [[MountedElement]]
+    ) {
+        let items = Set(runs.joined().map(ObjectIdentifier.init))
+        for (item, button) in buttons where !items.contains(item) {
+            button.release()
+            buttons[item] = nil
+        }
+        groups.removeAll { group in
+            let goes = !runs.contains { $0.first?.parent === group.group }
+            if goes { group.release() }
+            return goes
+        }
+    }
+
     /// The view standing for the group of `items`, taken out of `pool`; one made where none does. A group keeps its view, so
     /// a button in it keeps the keyboard as other groups come and go.
     static func standing(for items: [MountedElement], from pool: inout [WebBarGroup]) -> WebBarGroup {

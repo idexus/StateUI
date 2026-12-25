@@ -124,15 +124,14 @@ final class WebBottomToolbar: WebDOMView {
         var roomPool = rooms
         var kept: [ObjectIdentifier: WebBarButton] = [:]
         search.show((actions.search?.native as? WebElement)?.view, collapses: actions.search?.alwaysCollapses == true)
+        runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
+        WebBarGroup.release(&pool, &buttons, standingForNoneOf: runs)
         let ending = place(actions.end, on: trailing, from: &pool, rooms: &roomPool, keeping: &kept)
         parts = place(actions.start, on: leading, from: &pool, rooms: &roomPool, keeping: &kept) + ending
         groups = parts.compactMap { $0.view as? WebBarGroup }
         rooms = parts.compactMap { $0.view as? WebBarRoom }
-        for (key, button) in buttons where kept[key] == nil { button.release() }
-        for gone in pool { gone.release() }
         for gone in roomPool { gone.release() }
         buttons = kept
-        runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         placed = actions.overflowSections
         attribute("data-placed-overflow", placed.isEmpty ? nil : "")
         WebRelay.insert(more.node, into: trailing.node, at: ending.count)

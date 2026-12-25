@@ -79,7 +79,9 @@ words (`showBarLook`, the same box a control draws, `WebBox`, and the words a
 text draws, `WebCSS.font`), a group's box on its group's element
 (`WebBarGroup`), with the room between its buttons its `gap`. A group keeps its
 element as others come and go, on either edge: a button moved to another would let
-the keyboard go. The room
+the keyboard go. What goes is let go of before what stays is stood
+(`WebBarGroup.release`): moved past it, a button would let go of a press begun on
+it too. The room
 between the bar's groups and its own buttons is the bar's
 `--stateui-bar-spacing` (`barGroupSpacing`), else the stylesheet's. What it leaves unsaid
 stays as the stylesheet has it, so an outline alone keeps the stylesheet's
@@ -589,8 +591,8 @@ one - the window bar's own look where nothing is said - so under the window's
 bar it stands as one with it; its words, as the window bar's, are the color
 the tree writes, else light on a dark band and dark on a light one
 (`BandTextColor`). Each tab is a button with the role of a tab - its page's picture, where
-it has one, beside its name - its own wherever the tab comes to stand, so a press
-begun on it, or the keyboard on it, is never another's - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
+it has one, beside its name - its own wherever the tab comes to stand, the
+tabs gone taken out first, so a press begun on it, or the keyboard on it, is never another's - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
 as they stood, scrolled where the user left them. A covered page is laid out
 unseen, everything in it hidden with it whatever its own rule shows - it takes
 no touch, no keyboard and no assistive technology - so a

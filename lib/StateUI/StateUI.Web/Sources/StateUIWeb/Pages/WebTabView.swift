@@ -68,13 +68,15 @@ final class WebTabView: WebDOMView {
     @discardableResult
     func show(_ shown: [ShownChoice], requested: Int?, among elements: [ElementID]) -> Int? {
         var before = names
-        names = zip(elements, shown).enumerated().map { index, tab in
-            let name = before.firstIndex { $0.tab == tab.0 }.map { before.remove(at: $0) } ?? name(of: tab.0)
-            name.face.show(tab.1)
-            WebRelay.insert(name.button.node, into: strip.node, at: index)
-            return name
+        names = elements.prefix(shown.count).map { tab in
+            before.firstIndex { $0.tab == tab }.map { before.remove(at: $0) } ?? name(of: tab)
         }
+        // Those gone go first: one that stays, moved past them, would let go of a press on it.
         for gone in before { gone.release() }
+        for (index, name) in names.enumerated() {
+            name.face.show(shown[index])
+            WebRelay.insert(name.button.node, into: strip.node, at: index)
+        }
         let asked = selection.ask(requested, among: elements)
         showSelected()
         return asked.tell
