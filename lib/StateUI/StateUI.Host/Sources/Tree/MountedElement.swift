@@ -442,6 +442,9 @@
     /// A drag between views over the element's view, as the element tells it.
     var dragOver = DragOver()
 
+    /// What the view's own drag under way was offered with, and whether it carries a value of the application's; nil while none is.
+    var ownDrag: (offer: DragAndDropOffer, carriesValue: Bool)?
+
     /// The hand over the element, where it is a layout a hand moves.
     var handReading = HandReading()
 
@@ -902,7 +905,8 @@
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
         // Taking the native source away can take away the call that would end its drag.
-        if described, changed.contains(ViewContract.isDraggable.token) || changed.contains(ViewContract.localDragScope.token) {
+        if described, tree.appliesCompleteMessage || changed.contains(ViewContract.isDraggable.token)
+            || changed.contains(ViewContract.localDragScope.token) {
             cancelUnownedDrag()
         }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }

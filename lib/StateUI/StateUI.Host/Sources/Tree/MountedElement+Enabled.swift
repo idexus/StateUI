@@ -86,6 +86,7 @@ extension MountedElement {
 
     /// The branch's enablement turned: every element in it presents again what follows its enablement.
     func enablementTurned() {
+        cancelUnownedDrag()
         for child in children + slots {
             child.native.applied(changed: child.followingEnablement, wasDescribed: true)
             child.enablementTurned()

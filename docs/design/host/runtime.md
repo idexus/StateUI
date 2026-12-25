@@ -1135,6 +1135,14 @@ let go and never after a drop, dropped with its words as it is let go. The
 view dragged hears its drag start, and end once wherever it ended. A host
 that realizes it declares `everyElementDragsAndDrops`.
 
+What a drag was offered with stands until it ends (`MountedElement.ownDrag`),
+whatever the application says meanwhile: a source that turns itself off as it is
+dragged, or gives itself other words, would have its host take the native source
+away, and the end with it. What was said is offered once the drag ended. A drag
+no longer its view's own - the view disabled, its value given to no surface around
+it any more, or moved out of the one it set out in - ends at once, cancelled
+(`cancelUnownedDrag`), and an end the toolkit tells later is heard no second time.
+
 ## Files dropped on a view
 
 A view takes files dragged from the system where `droppedFileTypes` is

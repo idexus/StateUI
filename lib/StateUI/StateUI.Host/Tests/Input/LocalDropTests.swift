@@ -153,4 +153,130 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled], "the surface keeps a preview nobody ends")
         XCTAssertEqual(ended, 1)
     }
+
+    /// A CARD TAKEN OUT OF ITS SURFACE, OR DISABLED WITH IT, IS DRAGGED NO MORE: its surface and it hear so at once, and once.
+    func testAChangeAboveTheSourceEndsAnUnownedDrag() throws {
+        for move in [true, false] {
+            let area = LocalDrag<Int>()
+            let changed = State(wrappedValue: false)
+            var phases: [GesturePhase] = []
+            var endings = 0
+
+            func card() -> some View {
+                VStack {
+                    Text("Card")
+                        .dragValue(7, in: area)
+                        .onDragEnded { endings += 1 }
+                        .id("face")
+                }
+                .id("card")
+            }
+
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    ZStack {
+                        if !move || !changed.wrappedValue { card() }
+                    }
+                    .onLocalDropUpdated(in: area) {
+                        phases.append($0.phase)
+                    }
+                    .isEnabled(move || !changed.wrappedValue)
+                    .id("board")
+                }
+                .identityScope(keeping: ["card"])
+            })
+
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+
+            let source = try XCTUnwrap(
+                runtime.tree.root?.first(id: .named("face")))
+            let board = try XCTUnwrap(
+                runtime.tree.root?.first(id: .named("board")))
+
+            (source.native as? NoView)?.frame =
+                [0, 0, 40, 40, 10, 10, 10, 10]
+            (board.native as? NoView)?.frame =
+                [0, 0, 200, 100, 0, 0, 0, 0]
+
+            source.hear(.drag(.began, x: 0, y: 0, from: .zero),
+                        in: runtime)
+            XCTAssertEqual(phases, [.began])
+
+            changed.wrappedValue = true
+            runtime.pump.turn()
+
+            XCTAssertIdentical(
+                runtime.tree.root?.first(id: .named("face")), source)
+            XCTAssertNil(runtime.tree.localDrag,
+                         "the old drag survived, moved \(move)")
+            XCTAssertEqual(phases, [.began, .cancelled])
+            XCTAssertEqual(endings, 1)
+
+            source.hear(.drag(.ended, x: 20, y: 0, from: .zero),
+                        in: runtime)
+            XCTAssertEqual(endings, 1, "the late lift ended it twice")
+        }
+    }
+
+    /// WHAT A DRAG WAS OFFERED WITH STANDS UNTIL IT ENDS; what was said meanwhile is offered then. Its end is heard once, a view
+    /// disabled meanwhile hearing it at once.
+    func testADragsOfferStandsUntilItEnds() throws {
+        for disables in [false, true] {
+            let words = State(wrappedValue: "Before"), enabled = State(wrappedValue: true)
+            var ends = 0
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack { Text("note").dragText(words.wrappedValue).onDragEnded { ends += 1 }.id("source") }
+                    .isEnabled(enabled.wrappedValue)
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+            source.hear(.dragStarted, in: runtime)
+            words.wrappedValue = "After"
+            runtime.pump.turn()
+            XCTAssertEqual(source.dragAndDropOffer.words, "Before", "the drag under way lost its source")
+            if disables {
+                enabled.wrappedValue = false
+                runtime.pump.turn()
+                XCTAssertEqual(ends, 1, "a disabled view is told no more by its toolkit")
+            }
+            source.hear(.dragEnded, in: runtime)
+            runtime.pump.turn()
+            XCTAssertEqual(ends, 1)
+            XCTAssertEqual(source.dragAndDropOffer.words, "After")
+        }
+    }
+
+    /// A CARD MOVED WITHIN ITS OWN SURFACE AS IT IS DRAGGED IS DRAGGED ON.
+    func testACardMovedInItsSurfaceIsDraggedOn() throws {
+        let area = LocalDrag<Int>()
+        let moved = State(wrappedValue: false)
+        var phases: [GesturePhase] = []
+        func card() -> some View { VStack { Text("Card").dragValue(7, in: area).id("face") }.id("card") }
+        Renderer.shared.setApplication(OneWindowApplication {
+            ZStack {
+                VStack { if !moved.wrappedValue { card() } }
+                VStack { if moved.wrappedValue { card() } }
+            }
+            .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+            .id("board")
+            .identityScope(keeping: ["card"])
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        for (id, width) in [("face", 40.0), ("board", 200)] {
+            (runtime.tree.root?.first(id: .named(id))?.native as? NoView)?.frame = [0, 0, width, 100, 0, 0, 0, 0]
+        }
+        let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("face")))
+        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        moved.wrappedValue = true
+        runtime.pump.turn()
+        source.hear(.drag(.changed, x: 20, y: 0, from: .zero), in: runtime)
+        source.hear(.drag(.ended, x: 20, y: 0, from: .zero), in: runtime)
+        XCTAssertEqual(phases, [.began, .changed, .ended])
+    }
 }

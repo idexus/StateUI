@@ -74,12 +74,29 @@
 }
 
 extension MountedElement {
-    /// What the element's view offers and takes of a drag, as its properties say.
-    public var dragAndDropOffer: DragAndDropOffer {
+    /// What the element's view offers and takes of a drag, as its properties say - or as they said when its own drag under way
+    /// began: a toolkit given another source as it drags one loses that drag's end, so a change since is offered once it ends.
+    /// Design: docs/design/host/runtime.md#a-drag-between-views
+    public var dragAndDropOffer: DragAndDropOffer { ownDrag?.offer ?? offerSaid }
+
+    private var offerSaid: DragAndDropOffer {
         DragAndDropOffer(
             words: value(.isDraggable)?.bool == false ? nil : value(.dragText)?.string,
             takesWords: value(.allowsDrop)?.bool == true,
             fileTypes: value(.droppedFileTypes).flatMap([FileType].init(memberValue:)))
+    }
+
+    /// The view's own drag began, carrying a value of the application's or words. One whose end never came gives way to it.
+    func ownDragBegan(carriesValue: Bool) {
+        ownDrag = (offerSaid, carriesValue)
+    }
+
+    /// The view's own drag ended: what was said meanwhile is offered now.
+    func ownDragEnded() {
+        guard let ended = ownDrag else { return }
+        ownDrag = nil
+        guard lifecycle == .active, ended.offer != offerSaid || ended.carriesValue != carriesLocalValue else { return }
+        native.applied(changed: [ViewContract.isDraggable.token, ViewContract.dragText.token], wasDescribed: true)
     }
 
     /// Every element in this subtree whose view takes words or files dropped on it, in the tree's order: what a toolkit asks for under a

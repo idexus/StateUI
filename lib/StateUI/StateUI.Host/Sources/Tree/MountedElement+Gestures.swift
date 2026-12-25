@@ -210,8 +210,12 @@ extension MountedElement {
             }
             return heard.taken
         case .dragStarted:
+            ownDragBegan(carriesValue: false)
             send(.dragStarting, [], in: runtime)
         case .dragEnded:
+            // An end told late, its drag ended here already, is no other's.
+            guard ownDrag?.carriesValue == false else { return false }
+            ownDragEnded()
             send(.dragEnded, [], in: runtime)
         case .dragOver:
             if dragOver.over() { send(.dragEntered, [], in: runtime) }

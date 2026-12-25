@@ -24,6 +24,7 @@ final class LocalDropSession {
     /// The source or surface left while it was held. Only a surface that still stands hears the cancellation.
     func cancel(in tree: MountedTree) {
         tree.localDrag = nil
+        source?.ownDragEnded()
         if let target, target.lifecycle == .active, let sink = target.handler(ZStackContract.localDropUpdated.token) {
             tree.raise(sink, MemberValues.encode(GesturePhase.cancelled, at, target.layoutDirection))
         }
@@ -69,15 +70,26 @@ extension MountedElement {
         if whole(ZStackContract.localDropScope.token) == nil { for child in held { child.localReceiverTurned() } }
     }
 
-    /// Ends the drag this view is the source of, where its surface is no more the one it set out in: taking the native source away can
-    /// take away the call that would have ended it.
+    /// Ends the drag this view is the source of, where the view is disabled or its surface is no more the one it set out in: a toolkit
+    /// tells a disabled view, or one whose native source is taken away, nothing more.
     func cancelUnownedDrag() {
-        guard let tree, let drag = tree.localDrag, drag.source === self else { return }
-        if drag.target !== localDropTarget || drag.scope != whole(ViewContract.localDragScope.token) { drag.cancel(in: tree) }
+        guard let own = ownDrag, let tree else { return }
+        guard own.carriesValue else {
+            guard !isEffectivelyEnabled else { return }
+            ownDragEnded()
+            if let end = handler(.dragEnded) { tree.raise(end, []) }
+            return
+        }
+        guard let drag = tree.localDrag, drag.source === self else { return }
+        if !isEffectivelyEnabled || drag.target !== localDropTarget || drag.scope != whole(ViewContract.localDragScope.token) {
+            drag.cancel(in: tree)
+        }
     }
 
     /// The enclosing surface this view offers its private drag to; nil where it offers none.
     public var localDropTarget: MountedElement? {
+        // Dragged for its words, the view is no source of its value until that drag ends.
+        if ownDrag?.carriesValue == false { return nil }
         guard let scope = whole(ViewContract.localDragScope.token), value(.isDraggable)?.bool != false else { return nil }
         var ancestor = parent
         while let each = ancestor {
@@ -100,6 +112,7 @@ extension MountedElement {
             let start = Point(x: nativeSource[4] + from.x, y: nativeSource[5] + from.y)
             let at = Point(x: start.x - surface[4], y: start.y - surface[5])
             tree.localDrag = LocalDropSession(source: self, target: target, scope: scope, start: start, at: at)
+            ownDragBegan(carriesValue: true)
             runtime.performUserTransaction {
                 send(.dragStarting, [], in: runtime)
                 target.send(ZStackContract.localDropUpdated.token, MemberValues.encode(phase, at, target.layoutDirection), in: runtime)
@@ -123,6 +136,7 @@ extension MountedElement {
         let payload = MemberValues.encode(step, at, target.layoutDirection)
         if step == .ended || step == .cancelled {
             tree.localDrag = nil
+            ownDragEnded()
             runtime.performUserTransaction {
                 target.send(event, payload, in: runtime)
                 send(.dragEnded, [], in: runtime)
