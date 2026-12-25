@@ -810,6 +810,47 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(renders.words(), [], "the parked panel made the closed draft")
         XCTAssertEqual(life, ["created", "destroyed"])
     }
+
+    /// A PANEL SET ASIDE MAKES NO CLOSED VIEW it came to ask for while it was aside.
+    func testAParkedPanelRemembersAChildItHadToLeaveOut() {
+        let renders = Renders()
+        let wantsEditor = State(wrappedValue: false)
+        var life: [String] = []
+
+        func draft() -> some View {
+            Text("Draft").id("draft")
+                .onCreated { life.append("created") }
+                .onDestroying { life.append("destroyed") }
+        }
+
+        func tree(_ stage: Int) -> Node {
+            VStack {
+                if stage == 0 {
+                    VStack {
+                        if wantsEditor.wrappedValue { draft() }
+                    }
+                    .id("panel")
+                }
+                if stage < 2 { draft() }
+            }
+            .identityScope(keeping: stage < 2
+                ? ["panel", "draft"] : ["panel"]).node
+        }
+
+        renders.render(tree(0))
+        wantsEditor.wrappedValue = true
+        renders.render(tree(1), changed: Renderer.shared.pendingChanges)
+
+        XCTAssertEqual(renders.words(), ["Draft"])
+        XCTAssertEqual(life, ["created"])
+
+        for stage in [2, 3, 4] {
+            renders.render(tree(stage))
+            XCTAssertEqual(renders.words(), [],
+                           "the parked panel recreated the closed editor")
+            XCTAssertEqual(life, ["created", "destroyed"])
+        }
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.

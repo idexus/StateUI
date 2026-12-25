@@ -79,7 +79,7 @@ extension Differ {
             let old = scope.previous[key]
             if let depth = scope.parkingDepth {
                 if standing.count == depth { scope.parkedReservations = old?.reservations ?? [] }
-                else if old?.parent.contains(standing[depth]) != true { return nil }
+                else if old?.parent.contains(standing[depth]) != true { scope.met(key); return nil }
             }
             guard scope.claim(key) else { return nil }
             let id = old?.rendered.id ?? .numbered(allocateElementId())
