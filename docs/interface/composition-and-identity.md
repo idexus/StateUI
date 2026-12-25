@@ -286,6 +286,9 @@ selection. Without the scope it starts from zero on the other side.
 - Show an id in one place at a time. The second is left out, and the log says
   *an identity scope shows the identity "counter" in two places*.
 - A scope on each side would give each side a counter of its own.
+- Write the view's sheet, popover, `.onCreated`, `.onDestroying`, `.onChanged` and
+  `.onHostEvent` alike in both places. A list, or a view whose `body` chooses with an
+  `if`, starts anew where one place has them and the other none.
 
 **While an id stays in `keeping:`, a view shown once stays alive, shown or not.**
 So tabs keep what was typed in them when the scope is given every open tab, and
