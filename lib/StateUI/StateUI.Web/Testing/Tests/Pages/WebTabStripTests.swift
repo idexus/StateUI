@@ -57,4 +57,68 @@ final class WebTabStripTests: XCTestCase {
             XCTAssertEqual(words(), "rgb(255 255 255 / 1)", onTheStack ? "on the stack" : "on the tabs")
         }
     }
+
+    /// A PRESS BEGUN ON A TAB SELECTS NONE THAT TAKES ITS PLACE before it lifts.
+    func testAPressDoesNotSelectAReplacementTab() throws {
+        let choices = State(wrappedValue: ["A", "B"])
+        let selected = State(wrappedValue: "B")
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView(choices.wrappedValue) { tab in
+                Text(tab).pageTitle(tab)
+            }
+            .selection(selected.projectedValue)
+        }
+        defer { host.finish() }
+
+        let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
+        let first = "e.querySelector('[role=tab]')"
+        let x = try XCTUnwrap(WebBrowser.number(
+            "\(first).getBoundingClientRect().left + 10", on: tabs.strip.node))
+        let y = try XCTUnwrap(WebBrowser.number(
+            "\(first).getBoundingClientRect().top + 10", on: tabs.strip.node))
+        func mouse(_ event: String) {
+            WebBrowser.ask([
+                ("mouse", .words(event)), ("x", .number(x)), ("y", .number(y))
+            ])
+        }
+
+        mouse("mousePressed")
+        choices.wrappedValue = ["C", "B"]
+        let caption = "\(first).textContent.trim()"
+        host.settle {
+            (try? WebBrowser.evaluate(caption, on: tabs.strip.node)) == "C"
+        }
+        XCTAssertEqual(try WebBrowser.evaluate(caption, on: tabs.strip.node), "C")
+        mouse("mouseReleased")
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(selected.wrappedValue, "B",
+                       "a press on tab A selected its replacement C")
+    }
+
+    /// A TAB KEEPS ITS OWN BUTTON as another comes before it: the keyboard stays on it, and a click on it selects it.
+    func testATabKeepsItsButtonAsAnotherComesBeforeIt() throws {
+        let choices = State(wrappedValue: ["A", "B"])
+        let selected = State(wrappedValue: "B")
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView(choices.wrappedValue) { tab in
+                Text(tab).pageTitle(tab)
+            }
+            .selection(selected.projectedValue)
+        }
+        defer { host.finish() }
+        let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
+        func words() -> String? {
+            (try? WebBrowser.evaluate("[...e.children].map(t => t.textContent.trim()).join(' ')", on: tabs.strip.node)) ?? nil
+        }
+        try WebBrowser.run("e.children[0].focus()", on: tabs.strip.node)
+
+        choices.wrappedValue = ["C", "A", "B"]
+        host.settle { words() == "C A B" }
+        XCTAssertEqual(words(), "C A B")
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === e.children[1]", on: tabs.strip.node),
+                      "the keyboard left the tab it was on")
+        try WebBrowser.run("e.children[1].click()", on: tabs.strip.node)
+        host.settle { selected.wrappedValue == "A" }
+        XCTAssertEqual(selected.wrappedValue, "A")
+    }
 }
