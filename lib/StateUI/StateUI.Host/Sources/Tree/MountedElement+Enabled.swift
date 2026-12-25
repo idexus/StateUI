@@ -30,7 +30,7 @@ extension MountedElement {
 
     /// What this element is drawn in: its parent, but for what stands elsewhere whatever view declared it - a sheet, a popover or a
     /// bar's group in none, an overlay over the page.
-    private var drawnIn: MountedElement? {
+    var drawnIn: MountedElement? {
         type == .sheet || type == .popover || type == .toolbarGroup && !standsInAToolbar ? nil : standsOn
     }
 

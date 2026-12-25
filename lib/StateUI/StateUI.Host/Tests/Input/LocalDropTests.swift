@@ -337,4 +337,32 @@ final class LocalDropTests: XCTestCase {
             XCTAssertEqual(heard, [Point(x: 95, y: 5), Point(x: 115, y: 6)], "told from its frame: \(byFrame)")
         }
     }
+
+    /// AN OVERLAY STANDS OVER THE PAGE, unmoved by the view declaring it.
+    func testAnOverlaysSurfaceIsNotMovedByTheViewDeclaringIt() throws {
+        let area = LocalDrag<Int>()
+        var heard: [Point] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Text("Page")
+                    .overlays {
+                        ZStack { Text("Card").dragValue(7, in: area).id("card") }
+                            .onLocalDropUpdated(in: area) { heard.append($0.at) }
+                            .id("board")
+                    }
+                    .translationX(80)
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        for id in ["card", "board"] {
+            let native = try XCTUnwrap(runtime.tree.root?.first(id: .named(id))?.native as? NoView)
+            native.frame = [0, 0, 400, 100, 0, 0, 0, 0]
+            native.pressStandsOverItsFrame = true
+        }
+        let card = try XCTUnwrap(runtime.tree.root?.first(id: .named("card")))
+        card.hear(.drag(.began, x: 0, y: 0, from: Point(x: 5, y: 5)), in: runtime)
+        XCTAssertEqual(heard, [Point(x: 5, y: 5)])
+    }
 }

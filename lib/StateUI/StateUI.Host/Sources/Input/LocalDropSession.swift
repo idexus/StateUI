@@ -112,8 +112,7 @@ extension MountedElement {
         while let view = each {
             let drawing = view.drawnTransform
             (frame.x, frame.y) = (frame.x + drawing.translationX, frame.y + drawing.translationY)
-            // A sheet and a popover stand over what they are shown from, unmoved by it.
-            each = view.type == .sheet || view.type == .popover ? nil : view.parent
+            each = view.drawnIn
         }
         return frame
     }
