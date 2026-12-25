@@ -75,8 +75,9 @@ extension Differ {
         // A view on an anchor is kept with it, under the one key: the anchor claims it, and the view it holds goes with it.
         if !isABars, !isAnEntry, placer == nil, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
            key != matching.anchored {
-            guard scope.claim(key) else { return nil }
             let old = scope.previous[key]
+            if let depth = scope.parkingDepth, standing.count > depth, let old, !old.parent.contains(standing[depth]) { return nil }
+            guard scope.claim(key) else { return nil }
             let id = old?.rendered.id ?? .numbered(allocateElementId())
             matching.claimed.insert(id)
             // A parent made anew, under its old name too, holds nothing of what stood in the one before.

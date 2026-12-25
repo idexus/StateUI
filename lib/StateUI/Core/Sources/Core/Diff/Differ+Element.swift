@@ -71,7 +71,7 @@ extension Differ {
             }
         }
         if work.node.parksScopedViews, let scope = identityScopes.last {
-            scope.isParking = true
+            scope.parkingDepth = standing.count
             work.node.children = scope.parked
         }
     }

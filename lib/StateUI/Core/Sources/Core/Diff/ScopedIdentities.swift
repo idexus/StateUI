@@ -37,12 +37,13 @@ final class ScopedIdentities {
         }
     }
 
-    /// Whether what the scope sets aside is walked: it gives way to what shows, and nobody wrote it twice.
-    var isParking = false
+    /// How deep the parking place stands, while what it takes is walked: it gives way to what shows, and nobody wrote it twice. A view
+    /// in it holds only what it held before - one shown elsewhere since is kept by what that place said of it.
+    var parkingDepth: Int?
 
     func claim(_ key: AuthoredIdentity) -> Bool {
         guard claimed.insert(key).inserted else {
-            if !isParking { complain("an identity scope shows the identity \"\(Node.described(key))\" in two places") }
+            if parkingDepth == nil { complain("an identity scope shows the identity \"\(Node.described(key))\" in two places") }
             return false
         }
         return true

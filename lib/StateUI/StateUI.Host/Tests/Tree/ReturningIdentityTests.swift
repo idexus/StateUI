@@ -304,4 +304,64 @@ final class ReturningIdentityTests: XCTestCase {
             XCTAssertEqual(editor.standsInSight, next != 1)
         }
     }
+
+    /// AN EDITOR SET ASIDE KEEPS THE DOCUMENT IT SHOWED LAST, whatever a panel that once held it still says.
+    func testParkingAnEditorDoesNotRestoreItsFormerPanelsSource() throws {
+        let stage = State(wrappedValue: 0)
+        let document = State(wrappedValue: "<p>Loading</p>")
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                let html = document.wrappedValue
+
+                if stage.wrappedValue == 0 {
+                    VStack {
+                        WebView(html: html).id("draft")
+                    }
+                    .id("panel")
+                }
+
+                if stage.wrappedValue == 1 {
+                    VStack {
+                        WebView(html: html).id("draft")
+                    }
+                }
+            }
+            .identityScope(keeping: ["draft", "panel"])
+        })
+
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let editor = try XCTUnwrap(
+            runtime.tree.root?.first(type: WebViewContract.nodeType))
+        let source = WebViewContract.source.token
+        let loading = try XCTUnwrap(editor.properties[source])
+
+        stage.wrappedValue = 1
+        runtime.pump.turn()
+        document.wrappedValue = "<input id='draft' value='original'>"
+        runtime.pump.turn()
+
+        let loaded = try XCTUnwrap(editor.properties[source])
+        XCTAssertNotEqual(loaded, loading)
+        let native = try XCTUnwrap(editor.native as? NoView)
+        native.appliedChanges = []
+
+        for next in [2, 1] {
+            stage.wrappedValue = next
+            runtime.pump.turn()
+
+            XCTAssertIdentical(
+                runtime.tree.root?.first(type: WebViewContract.nodeType),
+                editor)
+            XCTAssertEqual(editor.properties[source], loaded,
+                           "parking restored the former panel's document")
+        }
+
+        XCTAssertFalse(native.appliedChanges.contains {
+            $0.changed.contains(source)
+        }, "the edited document was loaded again")
+    }
 }
