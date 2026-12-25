@@ -87,7 +87,9 @@ final class OperationTests: XCTestCase {
         let messages = try await client.messages()
 
         XCTAssertEqual(messages.map { $0["error"]?["code"] }, [.number(-32602), .number(-32602)])
-        XCTAssertEqual(messages[1]["error"]?["message"], .string("test/work takes no /extra."))
+        // Each request is answered as it ends: the second may be first.
+        let second = messages.first { $0["id"] == .string("2") }
+        XCTAssertEqual(second?["error"]?["message"], .string("test/work takes no /extra."))
     }
 
     /// A running operation asked to stop goes through cancelling to cancelled; asking again changes nothing.
