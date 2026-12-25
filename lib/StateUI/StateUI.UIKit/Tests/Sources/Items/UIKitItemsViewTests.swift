@@ -1325,4 +1325,36 @@ final class UIKitItemsViewTests: XCTestCase {
             XCTAssertEqual(try stands(50), stood, accuracy: 1, "the record read, motion reduced \(still), one change \(together)")
         }
     }
+
+    /// A BAR COMING OVER THE LIST AS A ROW IS ON ITS WAY BACK is no move of the user's.
+    func testAClearanceAfterTheFirstBringIsNoUsersMove() throws {
+        let kept = try KeptRow()
+        defer { kept.host.finish() }
+
+        let items = try XCTUnwrap(kept.host.views(UIKitItemsView.self).first)
+        let list = kept.collection
+        let hold = try XCTUnwrap(items.holders.keptEntryStands)
+        var changed = false
+        var abandoned = false
+
+        items.holders.keptEntryStands = { identity in
+            hold(identity)
+            guard identity != nil else {
+                if changed { abandoned = true }
+                return
+            }
+            guard !changed else { return }
+            changed = true
+            items.applyClearance(Clearance(
+                top: 24, left: 0, bottom: 0, right: 0))
+            list.setNeedsLayout()
+            list.layoutIfNeeded()
+        }
+
+        kept.records.wrappedValue = Array(0..<130)
+        kept.host.settle { changed }
+        XCTAssertTrue(changed, "the first correction was exercised")
+        XCTAssertFalse(abandoned,
+                       "the bar's clearance was heard as a user's scroll")
+    }
 }

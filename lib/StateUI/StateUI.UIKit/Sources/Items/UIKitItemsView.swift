@@ -547,7 +547,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// by what they turn out to be. A list anything else moved since is left where it is.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
     private func standAgain() {
-        guard !gliding, !glideOwed else { return }
+        // A bar come over the list moves its offset and nothing of what is read.
+        guard !keeping, !gliding, !glideOwed else { return }
         if let target = holders.roomChanged() {
             if stoodAt == collection.contentOffset { stand(target, animated: false) }
         } else if let held = keptEntry, let begins = begins(held.identity) {
@@ -567,8 +568,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         keptEntry = begins(identity).map { (identity, past, $0, offset) }
     }
 
-    /// The list's offset along its content.
-    private var offset: Double { layout.isAcross ? collection.contentOffset.x : collection.contentOffset.y }
+    /// The list's offset along its content, past what it keeps clear.
+    private var offset: Double { along(kept.standing(of: collection)) }
 
     /// Where along the content the entry of `identity` begins, as the layout holds it now.
     private func begins(_ identity: String) -> Double? {

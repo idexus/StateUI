@@ -180,13 +180,13 @@
         return element?.layoutDirection == .rightToLeft ? box.x + box.width <= view.x : box.x >= view.x + view.width
     }
 
-    /// The items in the list's view, the list standing at `frame`, in order, each with where it begins.
+    /// The items in the list's view, the list standing at `frame`, in order, each with where it begins past what the list keeps clear.
     private func itemsInSight(in frame: [Double]) -> [(index: Int, id: String, offset: Double)] {
         let across = layout.isAcross
         var hits: [(index: Int, id: String, offset: Double)] = []
         for id in held {
             guard let index = itemPositions[id], let point = visibleOrigin(of: id, in: frame) else { continue }
-            hits.append((index, id, across ? point.x : point.y))
+            hits.append((index, id, across ? point.x - viewportInsets.left : point.y - viewportInsets.top))
         }
         return hits.sorted { $0.index < $1.index }
     }

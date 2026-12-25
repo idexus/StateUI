@@ -1420,6 +1420,43 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(brought, [],
                        "reading the header brought back the earlier row")
     }
+
+    /// A ROW IS KEPT WHERE IT STANDS PAST WHAT THE LIST KEEPS CLEAR, whatever comes to be kept clear meanwhile.
+    func testTheKeptOffsetIsFromTheUncoveredViewport() throws {
+        let data = State(wrappedValue: ["A", "B"])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text($0) }
+                .preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold("A", in: cell)
+        try XCTUnwrap(list.native as? NoView).frame =
+            [0, 0, 100, 120, 0, 0, 0, 0]
+        let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+        row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
+        var shifts: [Double] = []
+        items.bringItem = { _ in XCTFail("the row is in sight") }
+        items.shiftContent = { shifts.append($0) }
+        items.reportVisible()
+
+        data.wrappedValue.insert("Z", at: 0)
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+
+        items.viewportInsets = Clearance(
+            top: 24, left: 0, bottom: 0, right: 0)
+        row.frame = [0, 0, 100, 52, 0, 7, 0, 0]
+        items.reportVisible()
+
+        XCTAssertEqual(shifts, [],
+                       "the row is still seventeen points above the clear edge")
+    }
 }
 
 private struct PlainListApplication: Application {
