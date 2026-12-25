@@ -83,4 +83,38 @@ final class UIKitLocalDropOwnerTests: XCTestCase {
             "a private value was accepted as a file")
         withExtendedLifetime((source, well)) {}
     }
+
+    /// A CARD THAT BEGINS TO CARRY A VALUE GIVES UP ITS PAN, and has it again as it carries none.
+    func testEnablingALocalDragTakesOffTheOrdinaryPan() throws {
+        let area = LocalDrag<Int>()
+        let enabled = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ZStack {
+                Rectangle().width(60).height(60)
+                    .onPanUpdated { _ in }
+                    .dragValue(1, in: area)
+                    .isDraggable(enabled.wrappedValue)
+                    .id("card")
+            }
+            .onLocalDropUpdated(in: area) { _ in }
+        }
+        defer { host.finish() }
+        host.layOut()
+
+        let element = try XCTUnwrap(
+            host.runtime.tree.root?.first(id: .named("card")))
+        let native = try XCTUnwrap(element.native as? UIKitElement)
+        XCTAssertTrue(native.listening?.hearing.contains(.drags) == true)
+
+        enabled.wrappedValue = true
+        host.runtime.pump.turn()
+
+        XCTAssertTrue(native.dragAndDrop?.carriesPart == true)
+        XCTAssertFalse(native.listening?.hearing.contains(.drags) == true,
+                       "the private source kept its ordinary pan")
+
+        enabled.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertTrue(native.listening?.hearing.contains(.drags) == true)
+    }
 }

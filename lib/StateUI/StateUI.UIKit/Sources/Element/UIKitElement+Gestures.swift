@@ -11,7 +11,8 @@ import UIKit
 extension UIKitElement {
     func configureGestures() {
         guard let view else { return }
-        let hearing = element.hearing
+        // A private value is dragged as UIKit's own drag and drop, its picture lifted under the finger.
+        let hearing = element.carriesLocalValue ? element.hearing.subtracting([.drags]) : element.hearing
         defer {
             listening?.wait(element.longPressDuration)
             listening?.countsRuns = element.countsTapRuns
@@ -26,8 +27,7 @@ extension UIKitElement {
         listening.handWay = { [weak self] in self?.element.handWay }
         listening.takesHand = { [weak self] first in self?.element.takesHand(first: first) ?? false }
         listening.handSpace = { [weak self] in (self?.element.handSpace?.native as? UIKitElement)?.view }
-        // A private value is dragged as UIKit's own drag and drop, its picture lifted under the finger.
-        listening.listen(for: element.carriesLocalValue ? hearing.subtracting([.drags]) : hearing)
+        listening.listen(for: hearing)
         self.listening = hearing.isEmpty ? nil : listening
     }
 
