@@ -96,6 +96,7 @@ final class SplitGrabTests: XCTestCase {
                        "the divider could not find the anchored panel")
 
         divider.setSplitDividerValue(120, in: runtime)
+        XCTAssertNotNil(owner.value(SplitViewContract.adjustments.token), "the resize is recorded")
         runtime.pump.turn()
         _ = split.places(in: room)
         XCTAssertEqual(split.slots[0]?.width ?? 0, 120, accuracy: 0.01)
@@ -123,16 +124,26 @@ final class SplitGrabTests: XCTestCase {
         XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100])
     }
 
-    /// A PANEL'S LENGTH IS ITS VIEW'S, however many anchors it stands on and whoever says it: the divider after it is dragged.
-    func testAnAnchoredPanelsDividerIsDraggedWhateverSaysItsLength() throws {
-        for turned in [false, true] {
+    /// A PANEL'S LENGTH IS ITS VIEW'S, however many anchors it stands on and whoever says it: the divider after it is dragged, and
+    /// stays where it was let go.
+    func testAnAnchoredPanelsDividerIsDraggedWhateverSaysItsLength() async throws {
+        for (anchored, turned) in [(false, false), (false, true), (true, false), (true, true)] {
+            let said = "anchored \(anchored), from a state \(turned)"
             let length = State(wrappedValue: GridLength.fill)
             Renderer.shared.setApplication(OneWindowApplication {
                 SplitView(.horizontal) {
-                    if turned {
-                        Files().splitLength(length.projectedValue)
+                    if anchored {
+                        if turned {
+                            Files().splitLength(length.projectedValue)
+                        } else {
+                            Files().splitLength(.proportional(3)).onCreated {}
+                        }
                     } else {
-                        Files().splitLength(.proportional(3)).onCreated {}
+                        if turned {
+                            Text("Files").splitLength(length.projectedValue)
+                        } else {
+                            Text("Files").splitLength(.proportional(3))
+                        }
                     }
                     Text("Preview").id("preview")
                 }
@@ -150,12 +161,17 @@ final class SplitGrabTests: XCTestCase {
             let split = try XCTUnwrap(owner.splitPresentation)
             let room = Rect(x: 0, y: 0, width: 208, height: 60)
             _ = split.places(in: room)
-            XCTAssertEqual(split.slots[0]?.width ?? 0, 150, accuracy: 0.01)
+            XCTAssertEqual(split.slots[0]?.width ?? 0, 150, accuracy: 0.01, said)
 
             divider.setSplitDividerValue(120, in: runtime)
-            runtime.pump.turn()
+            XCTAssertNotNil(owner.value(SplitViewContract.adjustments.token), "refused: no record, \(said)")
+            // A refusal is told in a task of its own, and puts the panes back.
+            for _ in 0..<5 {
+                runtime.pump.turn()
+                await Task.yield()
+            }
             _ = split.places(in: room)
-            XCTAssertEqual(split.slots[0]?.width ?? 0, 120, accuracy: 0.01, "it sprang back, turned \(turned)")
+            XCTAssertEqual(split.slots[0]?.width ?? 0, 120, accuracy: 0.01, "it sprang back, \(said)")
         }
     }
 }

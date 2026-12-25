@@ -342,7 +342,9 @@ final class Differ {
         if !changedChildren.isEmpty {
             patch.children = .changed(changedChildren)
             if let sizes = rendered.splitSizes,
-               changedChildren.contains(where: { $0.properties[.splitLength] != nil || $0.clearedProperties.contains(.splitLength) || $0.replace }) {
+               // An anchor's patch holds its view's: what it says of the length is read off the view.
+               changedChildren.contains(where: { $0.type == .anchor || $0.properties[.splitLength] != nil
+                   || $0.clearedProperties.contains(.splitLength) || $0.replace }) {
                 let panels = rendered.children.filter { $0.type != .splitDivider && !NodeType.slotTypes.contains($0.type) }
                 let axis = rendered.properties[SplitViewContract.orientation.token].flatMap(Orientation.init(memberValue:)) ?? .horizontal
                 sizes.reconcile(panels, orientation: axis)
