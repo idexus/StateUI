@@ -592,7 +592,8 @@ bar it stands as one with it; its words, as the window bar's, are the color
 the tree writes, else light on a dark band and dark on a light one
 (`BandTextColor`). Each tab is a button with the role of a tab - its page's picture, where
 it has one, beside its name - its own wherever the tab comes to stand, the
-tabs gone taken out first, so a press begun on it, or the keyboard on it, is never another's - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
+tabs gone taken out first, so a press begun on it, or the keyboard on it, is never another's;
+the keyboard on a tab gone comes to the one shown - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
 as they stood, scrolled where the user left them. A covered page is laid out
 unseen, everything in it hidden with it whatever its own rule shows - it takes
 no touch, no keyboard and no assistive technology - so a

@@ -42,10 +42,19 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
 
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title words: String?) {
         let before = written.options
+        let heldTheKeyboard = holdsTheKeyboard
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options { offer(shown, after: before) }
         if write.writesSelection { mark(write.selectedIndex) }
+        // The keyboard on a value gone comes to the one selected: the arrows go on from there.
+        guard heldTheKeyboard, !holdsTheKeyboard, !options.isEmpty else { return }
+        _ = WebRelay.focus(pressed[pressed.indices.contains(selectedIndex) ? selectedIndex : 0].node)
     }
+
+    /// What the user presses, and the keyboard stands on: each segment, or each radio button.
+    private var pressed: [WebDOMView] { inARow ? self.options : inputs }
+
+    private var holdsTheKeyboard: Bool { pressed.contains { WebRelay.holdsFocus($0.node) } }
 
     /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it. A value standing where
     /// it stood `before` keeps its element, and the keyboard with it; another in its place gets its own, so a press begun on

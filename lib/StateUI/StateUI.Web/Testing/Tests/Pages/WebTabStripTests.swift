@@ -146,4 +146,41 @@ final class WebTabStripTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(words, on: strip.node), "C B")
         XCTAssertEqual(try WebBrowser.number("window.tabMoves", on: 0), 0, "the tab that stayed was taken out")
     }
+
+    /// A TAB IS KNOWN BY ITS VALUE, whatever identity its page's own arrangement has.
+    func testAnAnchoredTabsInnerNameIsNoOtherTabsKey() throws {
+        let selected = State(wrappedValue: "home")
+        let path = State(wrappedValue: [Int]())
+
+        @ViewBuilder func work(_ recent: Bool) -> some View {
+            if recent {
+                NavigationStack(path.projectedValue) {
+                    Text("Recent")
+                } destination: { _ in Text("Log") }
+            } else {
+                NavigationStack(path.projectedValue) {
+                    Text("Work")
+                } destination: { _ in Text("Note") }
+            }
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView(["home", "work"]) { tab in
+                if tab == "home" {
+                    Text("First").pageTitle("Home")
+                } else {
+                    work(false).id("home").onCreated {}.pageTitle("Work")
+                }
+            }
+            .selection(selected.projectedValue)
+        }
+        defer { host.finish() }
+
+        let strip = try XCTUnwrap(host.views(WebTabView.self).first).strip
+        XCTAssertEqual(try WebBrowser.number("e.children.length", on: strip.node), 2)
+        try WebBrowser.run("e.children[1].click()", on: strip.node)
+        host.settle { selected.wrappedValue == "work" }
+        XCTAssertEqual(selected.wrappedValue, "work",
+                       "the inner name selected the other tab")
+    }
 }

@@ -155,6 +155,26 @@ final class WebChoiceTests: XCTestCase {
         XCTAssertEqual(selected.wrappedValue, "B",
                        "a press on A chose its replacement C")
     }
+
+    /// THE KEYBOARD STAYS IN THE GROUP as the value holding it is replaced: it comes to the value selected.
+    func testReplacingTheFocusedChoiceLeavesTheKeyboardInTheGroup() throws {
+        for kind in [PickerKind.segmented, .radio] {
+            let choices = State(wrappedValue: ["A", "B", "C"])
+            let selected = State(wrappedValue: "C")
+            let host = WebRuntime.running(reducesMotion: true) {
+                VStack { Picker(choices.wrappedValue, selection: selected.projectedValue).kind(kind) }
+            }
+            defer { host.finish() }
+            let group = try XCTUnwrap(host.views(WebChoiceGroupView.self).first)
+            let own = kind == .segmented ? "button" : "input"
+            try WebBrowser.run("e.querySelectorAll('\(own)')[0].focus()", on: group.node)
+
+            choices.wrappedValue = ["D", "B", "C"]
+            host.settle { (try? WebBrowser.truth("e.textContent.includes('D')", on: group.node)) == true }
+            XCTAssertTrue(try WebBrowser.truth("document.activeElement === e.querySelectorAll('\(own)')[2]", on: group.node),
+                          "the keyboard left the group with the value, \(kind)")
+        }
+    }
 }
 
 /// A filter a summary chooses.

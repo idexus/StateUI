@@ -1016,4 +1016,33 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertTrue(try WebBrowser.truth(space, on: field.node),
                       "a removed tap listener still took Space")
     }
+
+    /// THE KEYBOARD STAYS ON THE STRIP as the tab holding it goes: it comes to the tab shown.
+    func testClosingTheFocusedTabLeavesTheKeyboardOnTheTabShown() throws {
+        let offered = State(wrappedValue: ["A", "B", "C"])
+        let host = WebRuntime.running(reducesMotion: true) {
+            TabView(offered.wrappedValue) { Text($0).pageTitle($0) }
+        }
+        defer { host.finish() }
+
+        let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
+        try WebBrowser.run("e.children[0].focus()", on: tabs.strip.node)
+        press("ArrowRight", host)
+        XCTAssertEqual(try focused(), "B")
+
+        offered.wrappedValue = ["A", "C"]
+        let selected = "e.querySelector('[aria-selected=true]')"
+        host.settle {
+            (try? WebBrowser.evaluate(
+                "\(selected)?.textContent.trim()", on: tabs.strip.node)) == "C"
+        }
+        XCTAssertEqual(try WebBrowser.evaluate(
+            "\(selected)?.textContent.trim()", on: tabs.strip.node), "C")
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === \(selected)", on: tabs.strip.node),
+            "the keyboard left the strip with the tab")
+
+        press("ArrowLeft", host)
+        XCTAssertEqual(try focused(), "A")
+    }
 }

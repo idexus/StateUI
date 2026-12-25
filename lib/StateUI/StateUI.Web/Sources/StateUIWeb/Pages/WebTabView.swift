@@ -72,6 +72,7 @@ final class WebTabView: WebDOMView {
             before.firstIndex { $0.tab == tab }.map { before.remove(at: $0) } ?? name(of: tab)
         }
         // Those gone go first: one that stays, moved past them, would let go of a press on it.
+        let heldTheKeyboard = before.contains { WebRelay.holdsFocus($0.button.node) }
         for gone in before { gone.release() }
         for (index, name) in names.enumerated() {
             name.face.show(shown[index])
@@ -79,6 +80,8 @@ final class WebTabView: WebDOMView {
         }
         let asked = selection.ask(requested, among: elements)
         showSelected()
+        // The keyboard on a tab gone comes to the tab shown: the arrows go on from there.
+        if heldTheKeyboard, let next = selection.shown(among: names.count) { _ = WebRelay.focus(names[next].button.node) }
         return asked.tell
     }
 
