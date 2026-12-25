@@ -60,4 +60,59 @@ final class WebLocalDropOwnerTests: XCTestCase {
         try WebBrowser.run("window.codexDrag(\(source), 'dragend'); delete window.codexDrag; delete window.codexEffect")
         XCTAssertEqual(result, "none after none", "The outer surface does not own the inner drag")
     }
+
+    /// A VALUE DRAGGED IN THE APPLICATION IS NO TEXT: a view taking text from outside hears nothing of it.
+    func testAPrivateDropDoesNotDeliverEmptyText() throws {
+        let area = LocalDrag<Int>()
+        var draft = "Unsaved words"
+        var received: [String] = []
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                HStack {
+                    Text("Tab")
+                        .dragValue(7, in: area)
+                        .accessibilityIdentifier("source")
+                    ZStack { Text("Import text") }
+                        .width(140).height(60)
+                        .onDropped { words in
+                            received.append(words)
+                            draft = words
+                        }
+                        .accessibilityIdentifier("well")
+                }
+            }
+            .width(300).height(100)
+            .onLocalDropUpdated(in: area) { _ in }
+        }
+        defer { host.finish() }
+
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const source = document.querySelector('[data-identifier=source]');
+            const well = document.querySelector('[data-identifier=well]');
+            const transfer = new DataTransfer();
+            const send = (node, type) => {
+                const box = node.getBoundingClientRect();
+                return node.dispatchEvent(new DragEvent(type, {
+                    bubbles: true, cancelable: true,
+                    clientX: box.left + 5, clientY: box.top + 5,
+                    dataTransfer: transfer
+                }));
+            };
+            send(source, 'dragstart');
+            if (![...transfer.types].includes('application/x-stateui-local-value')
+                || [...transfer.types].includes('text/plain'))
+                throw new Error('the source did not begin a private drag');
+            if (send(well, 'dragover'))
+                throw new Error('the enclosing surface did not accept the drag');
+            send(well, 'drop');
+            send(source, 'dragend');
+            """)
+        host.step()
+
+        XCTAssertEqual(received, [], "a private value was delivered as text")
+        XCTAssertEqual(draft, "Unsaved words", "a tab erased the draft")
+    }
 }
