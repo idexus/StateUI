@@ -35,6 +35,34 @@ final class LocalPressTests: XCTestCase {
 
     // MARK: - A view no layout program places
 
+    /// A VIEW A PRESS MOVES STANDS WHERE IT IS LAID OUT: its toolkit's corner has the move in it.
+    func testAPressedViewsCornerIsWhereItIsLaidOut() throws {
+        bench.mounted { VStack { Rectangle().width(100).height(40).interaction(Self.pulled(16)) }.node }
+        let card = try XCTUnwrap(bench.element(.rectangle))
+        let corner = { card.cornerInWindow(toolkit: { $0 === card ? Point(x: 8, y: 0) : .zero }, place: { _ in nil }, scrolled: { _ in .zero }) }
+        XCTAssertEqual(corner(), Point(x: 8, y: 0), "at rest its toolkit says it")
+        press(.began, at: Point(x: 75, y: 20), on: card)
+        XCTAssertEqual(card.drawingTransform.translationX, 8)
+        XCTAssertEqual(corner(), .zero, "what the press moved was taken for its place")
+    }
+
+    /// A VIEW IN THE HAND STANDS WHERE IT IS LAID OUT AND IS DRAWN WHERE THE HAND HOLDS IT, the way counted once. What it holds stands
+    /// where it is laid out in both its rectangles, as under any move of a layout above it.
+    func testAHeldViewsWayIsCountedOnce() throws {
+        bench.mounted { VStack { VStack { Rectangle().width(100).height(40) }.interaction(.drag(.all)).id("card") }.node }
+        let inside = try XCTUnwrap(bench.element(.rectangle)), card = try XCTUnwrap(inside.parent)
+        card.local.held = Point(x: 200, y: 30)
+        for view in [card, inside] {
+            // The toolkit's corner has the hand's move in it.
+            let corner = try XCTUnwrap(view.cornerInWindow(
+                toolkit: { $0 === card || $0 === inside ? Point(x: 210, y: 50) : Point(x: 10, y: 20) },
+                place: { _ in nil }, scrolled: { _ in .zero }))
+            XCTAssertEqual(corner, Point(x: 10, y: 20), "\(view.type.name): where it was dragged to was taken for its place")
+            let drawn = view.presentationFrame(from: [0, 0, 100, 40, corner.x, corner.y, corner.x, corner.y])
+            XCTAssertEqual([drawn[4], drawn[5]], view === card ? [210, 50] : [10, 20], "\(view.type.name): the drag was counted twice")
+        }
+    }
+
     /// A PRESS LAYS ITS OFFSET OVER THE VIEW'S OWN TRANSFORM AND LEAVES IT WHEN IT LIFTS: the view listens for
     /// presses, is drawn as its effect says while one stands, and as its layout has it once it is gone.
     func testAPressOffsetsAPlainViewUntilItLifts() throws {

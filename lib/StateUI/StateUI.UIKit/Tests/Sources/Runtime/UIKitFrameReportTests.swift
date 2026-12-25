@@ -188,47 +188,25 @@ final class UIKitFrameReportTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
                 ItemsView(0..<30) { _ in
-                    Rectangle().fill(.steelBlue)
-                        .width(120).height(60)
-                        .scale(scale.projectedValue)
+                    Rectangle().fill(.steelBlue).width(120).height(60).scale(scale.projectedValue)
                 }
                 .width(200).height(300)
             }
             .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
-
-        func row(_ index: Int) -> MountedElement? {
-            host.runtime.tree.root?.first(type: .itemsView)?
-                .children.dropFirst(index).first?.placed
-        }
-
+        let first = { host.runtime.tree.root?.first(type: .itemsView)?.children.first?.placed }
         host.layOut()
-        host.settle { row(0)?.native.frameNumbers() != nil }
-
-        let rows = try [0].map { try XCTUnwrap(row($0)) }
-        let before = try rows.map {
-            try XCTUnwrap($0.native.frameNumbers())
-        }
+        host.settle { first()?.native.frameNumbers() != nil }
+        let row = try XCTUnwrap(first()).native
+        let before = try XCTUnwrap(row.frameNumbers())
 
         scale.wrappedValue = 0.5
-        host.settle {
-            guard let corner = rows[0].native.cornerAsDrawn else {
-                return false
-            }
-            return abs(corner.y - before[0][5] - 15) < 0.1
-        }
-
-        for (index, item) in rows.enumerated() {
-            let drawn = try XCTUnwrap(item.native.cornerAsDrawn)
-            let after = try XCTUnwrap(item.native.frameNumbers())
-            XCTAssertEqual(drawn.x, before[index][4] + 30, accuracy: 0.1)
-            XCTAssertEqual(drawn.y, before[index][5] + 15, accuracy: 0.1)
-            XCTAssertEqual(after[4], before[index][4], accuracy: 0.1,
-                           "the scale moved the row's layout across")
-            XCTAssertEqual(after[5], before[index][5], accuracy: 0.1,
-                           "the scale moved the row's layout down")
-        }
+        host.settle { row.cornerAsDrawn.map { abs($0.y - before[5] - 15) < 0.1 } == true }
+        let drawn = try XCTUnwrap(row.cornerAsDrawn), after = try XCTUnwrap(row.frameNumbers())
+        XCTAssertEqual(drawn.x, before[4] + 30, accuracy: 0.1, "UIKit drew it at its own size")
+        XCTAssertEqual(after[4], before[4], accuracy: 0.1, "the scale moved the row's layout across")
+        XCTAssertEqual(after[5], before[5], accuracy: 0.1, "the scale moved the row's layout down")
     }
 
     /// A PANEL SIZED BY A HAND STAYS WHERE ITS STACK PUTS IT, though what reads its size writes its words anew: read in

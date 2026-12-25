@@ -734,11 +734,12 @@ scroll taken away, down from the nearest layout neither transformed nor
 placed by a program. The way up ends at a sheet's page, a popover and an
 overlay, which stand elsewhere whatever view declared them: the toolkit says
 their corner, and a view moved or placed by a program moves nothing of the
-sheet it shows. What a press or the hand does to a view for a while is no
-transform of the rule's: it is in the corner the toolkit says, a few points for
-as long as it lasts. The trap: taken for one, it sent a row to its list's
-corner and a view under an inset up by the inset's height, as neither a cell
-nor a scroller's document is a layout of the tree. A program is asked in the display frame, and a toolkit
+sheet it shows. How far a press or the hand moves a view is no transform of the
+rule's: it is in the corner the toolkit says, and taken back from it. The trap:
+taken for one, it sends a row to its list's corner and a view under an inset up
+by the inset's height, as neither a cell nor a scroller's document is a layout
+of the tree. What a press turns or scales stays in the corner, a point or two
+for as long as it lasts. A program is asked in the display frame, and a toolkit
 laying out apart from it - WinUI - stands a view there only at its next
 pass: the trap, a deck's front card made as the board came back from its
 detail set out from that detail shifted by its whole place in the deck. A host hands it its toolkit's corner, an element's place and a

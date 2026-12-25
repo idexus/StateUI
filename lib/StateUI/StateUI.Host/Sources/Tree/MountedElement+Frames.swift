@@ -224,7 +224,7 @@ extension MountedElement {
     /// Where the top left corner of the element's laid-out rectangle stands in its window, no transform in it: the
     /// toolkit's own (`toolkit`) where no transform and no layout's program stands on the element or a layout above
     /// it, else the corner of the layout placing it, with its `place` there added and that layout's `scrolled`
-    /// offset taken away. What the hand does to a view is no transform here: it is in its toolkit's corner.
+    /// offset taken away. What the hand moves is taken back from the toolkit's corner (`movedByTheHand`).
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     public func cornerInWindow(
         toolkit: (MountedElement) -> Point? = { $0.native.cornerAsDrawn },
@@ -232,7 +232,10 @@ extension MountedElement {
     ) -> Point? {
         guard standsApartFromItsToolkit, let parent = layoutDrawnIn, let at = place(self),
               let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled)
-        else { return toolkit(self) }
+        else {
+            let moved = movedByTheHand
+            return toolkit(self).map { Point(x: $0.x - moved.x, y: $0.y - moved.y) }
+        }
         if let paneFrame {
             let local = paneFrame.place(at)
             return Point(x: above.x + local.x, y: above.y + local.y)
@@ -259,6 +262,20 @@ extension MountedElement {
     private var layoutDrawnIn: MountedElement? {
         guard type != .overlay, let holder = drawnIn else { return nil }
         return holder.native.presentsView ? holder : holder.layoutDrawnIn
+    }
+
+    /// How far a press or the hand moves the view and what it is drawn in: in a toolkit's corner, and in no place - but in the place
+    /// a layout's program gives.
+    private var movedByTheHand: Point {
+        var (moved, each): (Point, MountedElement?) = (.zero, self)
+        while let view = each {
+            if view.programPlacing == nil {
+                let (pressed, held) = (view.local.pressed.translation, view.local.held ?? .zero)
+                moved = Point(x: moved.x + pressed.x + held.x, y: moved.y + pressed.y + held.y)
+            }
+            each = view.layoutDrawnIn
+        }
+        return moved
     }
 
     /// The properties transforming what a view draws, each with the value that leaves it as it stands.
