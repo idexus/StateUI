@@ -210,6 +210,8 @@ extension Differ {
     /// Says a repeated identity once: one value written twice among siblings.
     /// Design: docs/design/core/identity-and-diffing.md#repeated-ids
     static func sayRepeated(_ identity: AuthoredIdentity) {
+        // An anchor's is made from the one the author wrote on the view it holds.
+        let identity = (identity.value.base as? AnchorIdentity)?.held ?? identity
         complain("two siblings share the identity \"\(Node.described(identity))\": the second is told apart by where "
             + "it stands, not by what it is; give each its own (`id:`).", code: .repeatedIdentity)
     }

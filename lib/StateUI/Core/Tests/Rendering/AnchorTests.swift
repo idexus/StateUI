@@ -433,6 +433,15 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(pages.count, 2)
         XCTAssertEqual(Set(pages).count, 2, "two pages of a stack are one")
     }
+
+    /// A REPEATED KEY IS SAID AS THE AUTHOR WROTE IT, an anchor over the row or not.
+    func testARepeatedKeyOverAnAnchorIsSaidAsItWasWritten() {
+        let renders = Renders()
+        renders.render(VStack {
+            ForEach(["twice-said", "twice-said"]) { _ in branches(false).onCreated {} }
+        }.node)
+        XCTAssertTrue(hasComplained("share the identity \"twice-said\""))
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.
