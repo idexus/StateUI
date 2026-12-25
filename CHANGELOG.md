@@ -1559,6 +1559,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   closes a context menu there without closing the sheet, a menu opened in a popover leaves the popover open, and a popover on a
   view in a closed one, on a covered page or in another tab waits for it, where it opened over the page shown. One open as its page
   is covered goes and comes back with it, and on a phone one coming with a page stands by its view, not across the screen.
+- **A bar's search keeps the keyboard as its last letter is taken off,** where one that always collapses and began with words -
+  a filter kept from the last time - folded into its magnifier under the hand on a Mac, an iPhone, an iPad and the Web.
+- **A tap on a button of a toolbar standing in a list's row is the button's on the Web,** where it opened the row too, and a press
+  on a choice of a `Picker` never chooses the value put in its place meanwhile.
 - **The nearest context menu alone opens on the Web,** where a view's opened under its holder's; a sheet or a page coming over an
   open one takes it down, and a finger held for one opens it once and taps nothing as it lifts.
 - **A row tapped in a list on a phone's page is a tap alone on the Web.** Half a second later its context menu opened, or its

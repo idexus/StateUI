@@ -72,7 +72,8 @@ struct Mail: View {
 }
 ```
 
-A page in a tab with no stack has a bar of its own while it has an action or a search to show.
+On an iPhone, an iPad and Android a page in a tab with no stack around has a bar of its own while it has an action or a
+search to show. A desktop's window and the Web's show it on their own bar.
 
 ## Tabs that change
 
