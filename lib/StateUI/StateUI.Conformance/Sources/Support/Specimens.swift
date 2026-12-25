@@ -30,7 +30,7 @@
         case "Layout":
             return dressing.dress(Layout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] })
         case "Text": return dressing.dress(Text())
-        // Words alone: a press on a button of its would be the button's, not the toolbar's.
+        // Words alone, so a press on it is the toolbar's own (`toolbarWithAButton`).
         case "Toolbar": return dressing.dress(Toolbar { Label("Item", icon: nil) })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
         case "Map": return dressing.dress(Map())
@@ -97,6 +97,12 @@
         // Chosen by name, so held as `any View` and handed on as its node.
         let view: any View = make(element, Dressing(worn, id: id)) ?? Text("no specimen of \(element)")
         return AnyView(view)
+    }
+
+    /// A toolbar in content holding a button, wearing `worn`, found by the id "specimen": for what is read by a bar's
+    /// buttons, or leaves with them.
+    public static func toolbarWithAButton(_ worn: [any Worn] = []) -> AnyView {
+        AnyView(Dressing(worn).dress(Toolbar { Button("Item") {} }))
     }
 
     /// The layout `layout` - a stack, a grid, a ZStack or a scroll view - holding `child`, wearing `worn`, found by

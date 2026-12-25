@@ -193,6 +193,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         for layout in ["Grid", "ScrollView", "SplitView", "Stack", "ZStack", "Layout"] {
             check("\(layout) holding a button") { Specimens.holding(layout, Button("Inside") {}, $0) }
         }
+        check("Toolbar holding a button") { Specimens.toolbarWithAButton($0) }
         XCTAssertEqual(skipped, [], "each element's view found")
         XCTAssertGreaterThan(walked.count, 40, "each element's view walked")
         XCTAssertEqual(failed, [], "\(failed.count) failed of \(walked.count)")

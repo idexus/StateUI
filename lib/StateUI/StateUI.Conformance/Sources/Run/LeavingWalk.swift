@@ -122,7 +122,8 @@
     }
 }
 
-/// A page that shows `element`'s specimen wearing `worn` and takes it away again, a click on its toggle each way.
+/// A page that shows `element`'s specimen wearing `worn` and takes it away again, a click on its toggle each way; a
+/// toolbar with a button, which leaves with it.
 struct ComingAndGoing: View {
     let element: String
     let worn: [any Worn]
@@ -131,7 +132,7 @@ struct ComingAndGoing: View {
     var body: some View {
         VStack {
             if shown {
-                Specimens.view(element, worn)
+                element == "Toolbar" ? Specimens.toolbarWithAButton(worn) : Specimens.view(element, worn)
             }
             Button("Toggle") { shown.toggle() }
                 .id("toggle")

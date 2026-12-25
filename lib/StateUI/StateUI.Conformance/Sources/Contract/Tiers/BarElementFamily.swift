@@ -114,7 +114,7 @@
             .showsSidebar(State(wrappedValue: true).projectedValue))
         case "Toolbar":
             // A button in it, whose look the bar's buttons are read by.
-            return VStack { Beside([Text("Page")] + others + [dressing.dress(Toolbar { Button("Item") {} })]) }
+            return VStack { Beside([Text("Page")] + others + [Specimens.toolbarWithAButton(worn)]) }
         case "TabView":
             return dressing.wear(TabView([0, 1]) { tab in
                 if tab == 0 {
