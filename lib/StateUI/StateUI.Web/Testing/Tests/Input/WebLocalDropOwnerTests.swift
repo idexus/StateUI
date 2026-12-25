@@ -569,4 +569,62 @@ final class WebLocalDropOwnerTests: XCTestCase {
             """, on: 0)
         XCTAssertFalse(accepted, "the relay still carries the removed card")
     }
+
+    /// NOR IS ONE THAT FADES OUT AS IT LEAVES, while the page draws it still.
+    func testAnExitingSourceLeavesNoPrivateDragInTheRelay() throws {
+        let area = LocalDrag<Int>()
+        let showing = State(wrappedValue: true)
+        var phases: [GesturePhase] = []
+
+        let clock = DriverClock()
+        let host = WebRuntime.running(clock: clock) {
+            ZStack {
+                if showing.wrappedValue {
+                    Text("Card").width(60).height(40)
+                        .dragValue(7, in: area)
+                        .accessibilityIdentifier("source")
+                        .motionLaw(.eased(.milliseconds(300), curve: .linear))
+                        .transition(Transition(enter: .identity, exit: .opacity))
+                }
+            }
+            .width(200).height(100)
+            .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+            .accessibilityIdentifier("surface")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const node = document.querySelector('[data-identifier=source]');
+            const r = node.getBoundingClientRect();
+            window.releasedTransfer = new DataTransfer();
+            node.dispatchEvent(new DragEvent('dragstart', {
+                bubbles: true, cancelable: true,
+                clientX: r.left + 5, clientY: r.top + 5,
+                dataTransfer: window.releasedTransfer
+            }));
+            """)
+        host.step()
+        XCTAssertEqual(phases, [.began])
+
+        showing.wrappedValue = false
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(phases, [.began, .cancelled])
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.querySelector('[data-identifier=source]')?.inert === true", on: 0))
+
+        let accepted = try WebBrowser.truth("""
+            (() => {
+                const board = document.querySelector('[data-identifier=surface]');
+                const over = new DragEvent('dragover', {
+                    bubbles: true, cancelable: true,
+                    dataTransfer: window.releasedTransfer
+                });
+                board.dispatchEvent(over);
+                delete window.releasedTransfer;
+                return over.defaultPrevented;
+            })()
+            """, on: 0)
+        XCTAssertFalse(accepted, "the relay still carries the removed card")
+    }
 }

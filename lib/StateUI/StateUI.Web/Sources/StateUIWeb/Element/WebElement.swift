@@ -186,6 +186,8 @@ final class WebElement: NativeElement {
     func deactivate() {
         menuShown?.takeDown()
         host?.placements.beforeChange(along: layoutsUp)
+        // Drawn on as it leaves, it is dragged no more: its surface would go on taking what the page still carries.
+        if element.staysDrawn, let view, view.carriesPart { view.offerDrag(.none) { _ in } }
         if !element.staysDrawn { releasePresentation() }
     }
 
