@@ -171,8 +171,9 @@ Without it, an action declared for the top shows nowhere, its shortcut does
 nothing, and the log says `A sheet has no bar of its own: the toolbar of a page
 in it stands nowhere until the sheet holds a NavigationStack`. In a sheet holding
 a sidebar view, an iPhone, an iPad, Android and GNOME show each half's actions on
-that half's own bar; a Mac, Windows and the Web show them once a stack brings the
-sheet its bar. `.showsNavigationBar(false)` on a page hides the bar at its top
+that half's own bar. Elsewhere a stack has to bring the sheet its bar: the Web
+shows both halves' actions there, a Mac and Windows those of the page beside the
+sidebar alone. `.showsNavigationBar(false)` on a page hides the bar at its top
 with its items, and leaves the one at its foot.
 
 Items at one edge stand by their `order:`, lower first. At the same order, what
