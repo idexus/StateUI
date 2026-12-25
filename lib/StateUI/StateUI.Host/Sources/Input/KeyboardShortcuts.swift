@@ -222,7 +222,7 @@
                 guard let window = parent.enclosing(type: .window) else { return false }
                 return tree?.presentedSheets(in: window).last === child.placed
             }
-            guard parent.standsShown, shutPanelsAside || parent.splitPresentation?.shuts(child) != true else { return false }
+            guard parent.standsShown, shutPanelsAside || parent.splitPresentation?.shuts(child.id) != true else { return false }
             // A slot of an arrangement - a bar, a menu - stands with the arrangement, whichever page it shows.
             if parent.slots.contains(where: { $0 === child }) {
                 child = parent

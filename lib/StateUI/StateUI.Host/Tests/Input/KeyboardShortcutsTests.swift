@@ -554,4 +554,56 @@ final class KeyboardShortcutsTests: XCTestCase {
             escape, under: window, in: runtime, focused: nil),
             "a background panel swallowed the sheet's Escape")
     }
+
+    /// A PANEL WITH NOTHING LEFT TO SHOW IS SHUT, though its own margins still take room.
+    func testAPanelClosedToItsMarginsOffersNoShortcut() throws {
+        var closed = SplitViewLayout()
+        closed[panel: .text("files"), along: .horizontal] =
+            SplitPanelAdjustment(declared: .fill, value: .proportional(0))
+        let sizes = State(wrappedValue: closed)
+        var saved: [String] = []
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal, layout: sizes.projectedValue) {
+                VStack {
+                    Button("Save files") { saved.append("files") }
+                        .keyboardShortcut("s").id("hiddenSave")
+                }
+                .margin(horizontal: 8, vertical: 0)
+                .id("files")
+
+                Button("Save draft") { saved.append("draft") }
+                    .keyboardShortcut("s").id("draft")
+            }
+            .dividerThickness(8)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let window = try XCTUnwrap(runtime.tree.root?.first(type: .window))
+        let owner = try XCTUnwrap(window.first(type: .splitView))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let room = Rect(x: 0, y: 0, width: 208, height: 100)
+        let frames = split.places(in: room)
+        let slot = try XCTUnwrap(split.slots[0])
+        let child = try XCTUnwrap(frames[0])
+
+        XCTAssertEqual(slot.width, 16)
+        XCTAssertEqual(SplitPanePlacement.viewport(
+            in: slot, showing: child).width, 0)
+
+        XCTAssertEqual(KeyboardShortcuts.stating(
+            save, under: window).map(\.id), [.named("draft")],
+            "the margin alone kept the hidden command in sight")
+
+        XCTAssertTrue(KeyboardShortcuts.press(
+            save, under: window, in: runtime))
+        XCTAssertEqual(saved, ["draft"], "Save reached the hidden document")
+
+        sizes.wrappedValue = SplitViewLayout()
+        runtime.pump.turn()
+        _ = split.places(in: room)
+        XCTAssertEqual(KeyboardShortcuts.stating(save, under: window).count, 2)
+    }
 }

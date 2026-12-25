@@ -101,12 +101,12 @@
             orientation: orientation, divider: thickness, sizing: sizing, padding: padding, width: width, height: height)
     }
 
-    /// Whether the split stands `panel`, one of its children, in no room at all, as its layout last gave it: a share of nought
-    /// shuts a panel that says no least.
-    func shuts(_ panel: MountedElement) -> Bool {
-        guard let allocation = placement?.allocation, let index = allocation.ids.firstIndex(of: panel.id) else { return false }
-        return allocation.lengths[index] == 0
-    }
+    /// The panels its layout last left nothing to show in, though the split has room.
+    private var shutPanels: Set<ElementID> = []
+
+    /// Whether the split shows nothing of `panel`, one of its children: a share of nought shuts a panel that says no least, its
+    /// own margins still taking theirs. A split with no room itself, for a moment or not laid out yet, shuts none.
+    public func shuts(_ panel: ElementID) -> Bool { shutPanels.contains(panel) }
 
     /// Returns native frames in arranged-child order; inactive divider targets have zero area.
     public func places(in room: Rect) -> [Rect?] {
@@ -139,10 +139,16 @@
         var paneIndex = 0
         var infos: [ElementID: SplitDividerInfo] = [:]
         var viewports: [Rect?] = []
+        shutPanels.removeAll(keepingCapacity: true)
+        let hasRoom = room.width > 0 && room.height > 0
         let frames: [Rect?] = children.map { child in
             guard child.type == SplitDividerContract.nodeType else {
                 viewports.append(plan.slots[paneIndex])
                 defer { paneIndex += 1 }
+                if hasRoom, let slot = plan.slots[paneIndex], let frame = plan.children[paneIndex] {
+                    let shown = SplitPanePlacement.viewport(in: slot, showing: frame)
+                    if shown.width <= 0 || shown.height <= 0 { shutPanels.insert(child.placedID) }
+                }
                 return plan.children[paneIndex]
             }
             viewports.append(nil)
