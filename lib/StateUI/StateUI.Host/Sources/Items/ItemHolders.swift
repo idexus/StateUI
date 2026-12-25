@@ -124,6 +124,10 @@
     public var bringItem: ((String) -> Void)?
     /// Corrects the current content offset by this many logical units.
     public var shiftContent: ((Double) -> Void)?
+    /// Hears the item kept in its place through a change of the records each time the list is moved to it, and as it is found
+    /// standing there: a toolkit that measures items out of sight later moves it, and its host holds it where it stands.
+    /// Design: docs/design/host/items.md#the-visible-rows
+    public var keptItemStands: ((String) -> Void)?
     private var restoring: (id: String, offset: Double, attempts: Int)?
 
     // Only the cells requested from the toolkit can intersect the viewport.
@@ -193,9 +197,11 @@
             if waiting.attempts < 3, hit == nil || abs(delta) > 0.001 {
                 restoring = (waiting.id, waiting.offset, waiting.attempts + 1)
                 if hit == nil { bringItem?(waiting.id) } else { shiftContent?(delta) }
+                keptItemStands?(waiting.id)
                 runtime?.frames.laidOut()
                 return
             }
+            if hit != nil { keptItemStands?(waiting.id) }
         }
         anchor = request.preserveItem ? hits.first.map { ($0.id, $0.offset) } : nil
         let now = hits.map(\.id)

@@ -307,6 +307,9 @@ estimates give way to measurements. After bringing the item into view,
 the host waits for held entries and pending cell layouts before accepting
 or correcting the offset. The next layout reports the new frames.
 Only actual moves spend the correction budget. A new scroll takes over. Verify the item's frame relative to the viewport.
+The host layer says each time it moved the list to the item, and as it finds it standing (`keptItemStands`): a toolkit
+that measures items out of sight in its own time, as UIKit does, holds it there itself, within the pass that measured
+them. Left to the budget alone, rows measured between two moves would spend it, and the item be given up out of sight.
 The absolute scroll offset can include estimates for unmeasured rows.
 
 ## A list with no room

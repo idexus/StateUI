@@ -159,7 +159,11 @@ turn out to be. So the item stands again within each pass that lays the collecti
 out (`standAgain`) - where the list stands as it was last stood: one anything else
 moved, the status bar's tap or the keyboard's focus, is left where it went; a
 drag and that tap give the item up whole (`userScrolled`), so a change of the
-list's room brings it back no more.
+list's room brings it back no more. The item a list keeps in its place as records
+come before it (`.preservesScrollPosition(true)`) is stood again the same way, by how
+far past the list's offset it began as the list was moved to it (`ItemHolders.keptItemStands`):
+the ten rows UIKit makes ahead above it, each twelve points shorter than its estimate,
+moved it three rows of forty points.
 
 The list a page scrolls by - its content, or the one its content holds alone
 - keeps the bars over it clear as a ScrollView does

@@ -17,6 +17,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     /// Where the list stood as the program's item was last stood, while the list has moved nowhere since.
     private var stoodAt: CGPoint?
+
+    /// The item kept in its place through a change of the records, how far past the list's offset it begins, and that offset -
+    /// while the list has moved nowhere since.
+    private var keptItem: (identity: String, past: Double, offset: CGPoint)?
     private(set) lazy var refresh = UIKitRefresh(collection)
     private var source: UICollectionViewDiffableDataSource<String, String>!
     private var layout = ItemsLayout.list()
@@ -217,12 +221,17 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
                 if self.layout.isAcross { point.x += delta } else { point.y += delta }
                 collection.setContentOffset(point, animated: false)
             }
+            holders.keptItemStands = { [weak self] identity in
+                guard let self else { return }
+                keptItem = past(identity).map { (identity, $0, self.collection.contentOffset) }
+            }
         }
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
         // Design: docs/design/platforms/uikit/items.md#a-cell-asked-for
         guard !asking else { return wait(applying: (layout, mode)) }
         let changes = holders.takeEntries()
         let framed = (header: holders.entries.header != nil, footer: holders.entries.footer != nil)
+        if changes != nil || layout != self.layout { keptItem = nil }
         if layout != self.layout || framed != self.framed {
             self.layout = layout
             self.framed = framed
@@ -513,7 +522,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     private func userScrolled() {
-        (gliding, glideOwed) = (false, false)
+        (gliding, glideOwed, keptItem) = (false, false, nil)
         holders.userScrolled()
     }
 
@@ -523,14 +532,26 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         settle()
     }
 
-    /// The program's item stands where it was put though the rows before it take another room now: UIKit measures cells it
-    /// makes ahead of the list's sight in its own time, and shifts what shows by what they turn out to be. A list anything
-    /// else moved since is left where it is.
+    /// The program's item, or the one kept through a change of the records, stands where it was put though the rows before it
+    /// take another room now: UIKit measures cells it makes ahead of the list's sight in its own time, and shifts what shows
+    /// by what they turn out to be. A list anything else moved since is left where it is.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
     private func standAgain() {
-        guard let stoodAt, stoodAt == collection.contentOffset, !gliding, !glideOwed, let target = holders.roomChanged()
-        else { return }
-        stand(target, animated: false)
+        guard !gliding, !glideOwed else { return }
+        if let target = holders.roomChanged() {
+            if stoodAt == collection.contentOffset { stand(target, animated: false) }
+        } else if let keptItem, keptItem.offset == collection.contentOffset, let now = past(keptItem.identity),
+                  abs(now - keptItem.past) > 0.5 {
+            holders.shiftContent?(now - keptItem.past)
+            self.keptItem?.offset = collection.contentOffset
+        }
+    }
+
+    /// How far past the list's offset the item of `identity` begins, as its layout holds it now.
+    private func past(_ identity: String) -> Double? {
+        guard let path = source.indexPath(for: identity), let frame = collection.layoutAttributesForItem(at: path)?.frame
+        else { return nil }
+        return layout.isAcross ? frame.minX - collection.contentOffset.x : frame.minY - collection.contentOffset.y
     }
 
     /// Stands `target` where its alignment says from the frames the layout holds now; whether the collection moved.

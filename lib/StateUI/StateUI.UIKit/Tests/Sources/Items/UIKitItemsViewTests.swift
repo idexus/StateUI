@@ -467,8 +467,12 @@ final class UIKitItemsViewTests: XCTestCase {
             else { return nil }
             return frame.offsetBy(dx: 0, dy: -collection.bounds.minY)
         }
+        // UIKit counts the rows it makes ahead among the visible, out of sight as they are.
         func visibleRecords(startingAt firstID: Int) -> [Int] {
-            collection.indexPathsForVisibleItems.map { firstID + $0.item }.sorted()
+            collection.indexPathsForVisibleItems.filter { path in
+                guard let cell = collection.cellForItem(at: path) else { return false }
+                return !cell.isHidden && cell.frame.intersects(collection.bounds)
+            }.map { firstID + $0.item }.sorted()
         }
         host.settle { measuredRow(0) != nil && reports.last?.first == 50 }
         let first = try XCTUnwrap(measuredRow(0))
@@ -541,6 +545,96 @@ final class UIKitItemsViewTests: XCTestCase {
         layout.invalidateLayout()
         items.collection.layoutIfNeeded()
         XCTAssertEqual(try off(), 0, accuracy: 0.5, "the item stands off its place by what the rows before it grew")
+    }
+
+    /// THE ROW KEPT AS RECORDS COME BEFORE IT STANDS WHERE IT STOOD though the rows before it come out taller than they were taken
+    /// for once it stands, as UIKit finds measuring ahead of the list's sight; a list moved since is left where it went.
+    func testTheKeptRowStandsAgainAsTheRowsBeforeItGrow() throws {
+        let kept = try KeptRow()
+        defer { kept.host.finish() }
+        kept.records.wrappedValue = Array(0..<130)
+        kept.host.settle { kept.collection.contentOffset.y == 2017 }
+        for _ in 0..<5 { kept.host.frame() }
+        XCTAssertEqual(try kept.off(), -17, accuracy: 0.5)
+
+        kept.grow(120)
+        XCTAssertEqual(try kept.off(), -17, accuracy: 0.5, "the kept row stands off its place by what the rows before it grew")
+        for _ in 0..<5 { kept.host.frame() }
+        XCTAssertEqual(kept.shown, [50, 51, 52, 53])
+
+        kept.collection.contentOffset.y = 400
+        kept.grow(-120)
+        XCTAssertEqual(kept.collection.contentOffset.y, 400, "a list moved since is left where it went")
+    }
+
+    /// THE KEPT ROW IS HELD FROM THE FIRST MOVE TO IT: the rows before it growing after each move, more times than the host
+    /// layer moves the list, it comes to stand where it stood.
+    func testTheKeptRowIsHeldFromTheFirstMoveToIt() throws {
+        let kept = try KeptRow()
+        defer { kept.host.finish() }
+        kept.records.wrappedValue = Array(0..<130)
+        var (stood, times) = (kept.collection.contentOffset.y, 0)
+        for _ in 0..<200 {
+            guard times < 6 else { break }
+            kept.host.frame()
+            guard kept.collection.contentOffset.y != stood else { continue }
+            kept.grow(120)
+            (stood, times) = (kept.collection.contentOffset.y, times + 1)
+        }
+        XCTAssertGreaterThan(times, 1, "the list moved to the row, and the rows before it grew")
+        for _ in 0..<10 { kept.host.frame() }
+        XCTAssertEqual(try kept.off(), -17, accuracy: 0.5, "the row was given up as the rows before it grew")
+        XCTAssertEqual(kept.shown, [50, 51, 52, 53])
+    }
+
+    /// A list keeping its place, its row 50 seventeen points past its start, over a layout whose first row stands as far down as
+    /// the test says.
+    @MainActor
+    private final class KeptRow {
+        let host: UIKitRuntime
+        let collection: UICollectionView
+        let records = State(wrappedValue: Array(50..<130))
+        private final class Told { var rows: [Int] = [] }
+        private let told: Told
+        var shown: [Int] { told.rows }
+        private var layout: UICollectionViewCompositionalLayout!
+        private var grown = 0.0
+
+        init() throws {
+            let told = Told()
+            let records = records
+            host = UIKitRuntime.running(reducesMotion: true) {
+                ItemsView(records.wrappedValue) { Text("Record \($0)").height(40) }.width(300).height(120)
+                    .onVisibleItemsChanged { told.rows = $0 }
+                    .preservesScrollPosition(true)
+            }
+            collection = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+            self.told = told
+            layout = UICollectionViewCompositionalLayout { [unowned self] _, _ in
+                let row = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(40))
+                let rows = NSCollectionLayoutGroup.vertical(layoutSize: row, subitems: [NSCollectionLayoutItem(layoutSize: row)])
+                let section = NSCollectionLayoutSection(group: rows)
+                section.contentInsets.top = grown
+                return section
+            }
+            collection.setCollectionViewLayout(layout, animated: false)
+            host.settle { told.rows.first == 50 }
+            collection.contentOffset.y = 17
+            host.settle { told.rows == [50, 51, 52, 53] }
+        }
+
+        /// The rows before the list's first come out `points` taller, all told.
+        func grow(_ points: Double) {
+            grown += points
+            layout.invalidateLayout()
+            collection.layoutIfNeeded()
+        }
+
+        /// How far past the list's start row 50 begins, records before it.
+        func off() throws -> Double {
+            let row = collection.layoutAttributesForItem(at: IndexPath(item: 50, section: 0))
+            return try XCTUnwrap(row).frame.minY - collection.contentOffset.y
+        }
     }
 
     /// THE PROGRAM'S ITEM STAYS WHERE IT WAS PUT as the list lays itself out again, and a list moved since - a tap on the status

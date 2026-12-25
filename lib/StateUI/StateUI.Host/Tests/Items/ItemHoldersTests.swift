@@ -692,6 +692,8 @@ final class ItemHoldersTests: XCTestCase {
         var shifts: [Double] = []
         items.bringItem = { _ in XCTFail("the anchor is already visible") }
         items.shiftContent = { shifts.append($0) }
+        var stands: [String] = []
+        items.keptItemStands = { stands.append($0) }
         items.reportVisible()
 
         data.wrappedValue = [6, 7, 8]
@@ -714,11 +716,14 @@ final class ItemHoldersTests: XCTestCase {
         row.frame = [0, 0, 100, 52, 0, -36, 0, 0]
         items.reportVisible()
         XCTAssertEqual(shifts, [-19])
+        XCTAssertEqual(stands, [anchor], "the list moved to it")
         row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
         items.reportVisible()
+        XCTAssertEqual(stands, [anchor, anchor], "it stands where it stood")
         row.frame = [0, 0, 100, 52, 0, -22, 0, 0]
         items.reportVisible()
         XCTAssertEqual(shifts, [-19], "once measured, the list is free to move")
+        XCTAssertEqual(stands, [anchor, anchor], "told no more")
     }
 
     /// A kept item waits for no cell made ahead of the list's sight, which may be measured only once it shows.
