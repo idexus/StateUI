@@ -184,4 +184,18 @@ final class ExplainCommandTests: XCTestCase {
         XCTAssertFalse(result.succeeded)
         XCTAssertTrue(errors.joined().contains("--checkout"))
     }
+
+    /// WHAT THE LIBRARY ADDS TO A DATE'S TYPE ANSWERS UNDER THE TYPE'S OWN NAME.
+    func testFoundationExtensionsAnswerUnderTheirPublicTypeNames() async throws {
+        for (symbol, words) in [
+            ("LocalDate.memberValue", "Year, month and day"),
+            ("LocalDate.carried", "CarriedForm"),
+            ("LocalTime.lanes", "static var lanes"),
+        ] {
+            let (result, lines, errors) = try await Stateui.run(
+                "explain", symbol, "--checkout", Self.repository.path, "--full")
+            XCTAssertTrue(result.succeeded, errors.joined())
+            XCTAssertTrue(lines.joined().contains(words), symbol)
+        }
+    }
 }

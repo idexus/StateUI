@@ -105,7 +105,7 @@ extension ReferenceIndex {
             throw Self.issue("UNSUPPORTED_CONTEXT", reason)
         }
         var owners: Set<String> = [receiver]
-        for row in declarations where row.kind == "swift.conformance" && row.name == receiver {
+        for row in declarations where row.kind == "swift.conformance" && row.spelling == receiver {
             guard row.signature.hasPrefix("StateUI.") else { continue }
             owners.insert(String(row.signature.dropFirst("StateUI.".count).prefix { $0 != " " }))
         }
@@ -128,7 +128,7 @@ extension ReferenceIndex {
             }
             if evidence.unavailable[receiver + "." + record.member] != nil { continue }
             if owner == receiver, let fixed = standing?.fixed, Self.constrained(record, otherwiseThan: fixed) { continue }
-            let label = String(record.name.dropFirst(owner.count + 1))
+            let label = String(record.spelling.dropFirst(owner.count + 1))
             available[owner, default: []].insert(label)
             if !requested.isEmpty, requested == record.member || requested == label { signatures.append(record) }
         }

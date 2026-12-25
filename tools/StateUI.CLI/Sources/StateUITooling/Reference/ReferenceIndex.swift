@@ -32,7 +32,15 @@ struct ReferenceIndex: Codable, Sendable {
         let source: String?
         let line: Int?
 
-        var receiver: String { name.split(separator: ".").dropLast().joined(separator: ".") }
+        /// The name an author writes: a member the library adds to a type of its models' module is recorded under that module's.
+        var spelling: String { Self.spelling(name) }
+
+        static func spelling(_ name: String) -> String {
+            let borrowed = "@StateUIFoundation"
+            return name.hasPrefix(borrowed) ? String(name.dropFirst(borrowed.count)) : name
+        }
+
+        var receiver: String { spelling.split(separator: ".").dropLast().joined(separator: ".") }
         var member: String { String(name.split(separator: ".").last ?? "").components(separatedBy: "(")[0] }
     }
 

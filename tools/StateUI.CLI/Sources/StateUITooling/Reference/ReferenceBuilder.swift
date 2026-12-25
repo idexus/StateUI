@@ -57,9 +57,7 @@ struct ReferenceBuilder {
                 let name = String(raw[raw.index(after: split)..<end.lowerBound])
                 let signature = String(raw[end.upperBound...])
                 let owner = module == "StateUI.extending" ? "StateUI" : module
-                // A member the library adds to a type of its models' module is recorded under that module's name.
-                let borrowed = "@StateUIFoundation"
-                let member = name.hasPrefix(borrowed) ? String(name.dropFirst(borrowed.count)) : name
+                let member = ReferenceIndex.Symbol.spelling(name)
                 let options = kind == "swift.conformance" ? [] : index[owner + "." + member] ?? []
                 let matches = options.filter { signature == $0.declaration || signature.hasPrefix($0.declaration + " in extension where ") }
                 let match = matches.count == 1 ? matches.first : (options.count == 1 ? options.first : nil)
