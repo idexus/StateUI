@@ -9,16 +9,19 @@ final class ScopedIdentities {
         let rendered: RenderedNode
         let parent: [ElementID]
         let providers: [(key: ObjectIdentifier, object: AnyObject)]
-        /// The keys the scope kept as the view was last written where it showed.
+        /// The kept views it held as it was last written where it showed, by their keys.
         let reservations: Set<AuthoredIdentity>
     }
 
     private let keys: [AuthoredIdentity]
-    let reserved: Set<AuthoredIdentity>
+    private let reserved: Set<AuthoredIdentity>
     let keysChanged: Bool
     let previous: [AuthoredIdentity: Entry]
     var current: [AuthoredIdentity: Entry] = [:]
     private var claimed: Set<AuthoredIdentity> = []
+
+    /// The keys claimed where they show, in the order of the walk.
+    private var shown: [AuthoredIdentity] = []
 
     init(keys: [AuthoredIdentity], before: RenderedNode?) {
         var unique: Set<AuthoredIdentity> = []
@@ -51,7 +54,14 @@ final class ScopedIdentities {
             if parkingDepth == nil { complain("an identity scope shows the identity \"\(Node.described(key))\" in two places") }
             return false
         }
+        if parkingDepth == nil { shown.append(key) }
         return true
+    }
+
+    /// The kept views in the one of `key`, just walked: every one claimed since it was; as it was last shown, where it is set aside.
+    func reservations(below key: AuthoredIdentity) -> Set<AuthoredIdentity> {
+        guard parkingDepth == nil else { return previous[key]?.reservations ?? [] }
+        return shown.lastIndex(of: key).map { Set(shown[($0 + 1)...]) } ?? []
     }
 
     var parked: [Node] {

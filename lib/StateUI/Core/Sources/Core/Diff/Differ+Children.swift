@@ -101,7 +101,7 @@ extension Differ {
     private func record(_ child: RenderedNode, from work: ElementWork, in scope: ScopedIdentities,
                         key: AuthoredIdentity, parked: Bool) {
         child.standAsScopeEntry()
-        let reservations = scope.parkingDepth == nil ? scope.reserved : scope.previous[key]?.reservations ?? scope.reserved
+        let reservations = scope.reservations(below: key)
         if parked, let old = scope.previous[key] {
             scope.current[key] = .init(
                 written: old.written, rendered: child, parent: standing, providers: old.providers, reservations: reservations)

@@ -328,6 +328,36 @@ final class IdentityTests: XCTestCase {
         XCTAssertTrue(renders.fire(next))
         XCTAssertEqual(heard, [2])
     }
+
+    /// A TAB SET ASIDE KEEPS NOTHING OF ANOTHER ONE CLOSED.
+    func testAParkedTabReleasesAnotherTabsClosedIdentity() {
+        let renders = Renders()
+        let first = Ticket(1)
+        var second: Ticket? = Ticket(2)
+        let third = Ticket(3)
+        weak let released = second
+
+        func tree(_ shown: Ticket, keeping keys: [Ticket]) -> Node {
+            VStack {
+                Text("Document \(shown.number)").id(shown)
+            }
+            .identityScope(keeping: keys).node
+        }
+
+        renders.render(tree(first, keeping: [first, second!, third]))
+        renders.render(tree(second!, keeping: [first, second!, third]))
+        renders.render(tree(third, keeping: [first, second!, third]))
+        second = nil
+
+        renders.render(tree(third, keeping: [first, third]))
+        renders.render(tree(third, keeping: [first, third]))
+
+        XCTAssertNil(released,
+                     "the parked first tab still owns the closed second tab")
+        XCTAssertEqual(renders.words().sorted(),
+                       ["Document 1", "Document 3"])
+        withExtendedLifetime(renders) {}
+    }
 }
 
 private struct Collision: Hashable {

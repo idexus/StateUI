@@ -238,7 +238,7 @@ final class Differ {
             if result.patch.replace { result.patch.scopedIdentity = true }
             result.node.standAsScopeEntry()
             scoped.current[key] = .init(
-                written: old.written, rendered: result.node, parent: standing, providers: scope, reservations: old.reservations)
+                written: old.written, rendered: result.node, parent: standing, providers: scope, reservations: scoped.reservations(below: key))
             return result
         }
         return continuing(rendered) { revisitContents(rendered, walking: walking, standingAlready: standingAlready) }
