@@ -45,7 +45,7 @@ extension Differ {
             }
             if !node.parksScopedViews { saysAPlaceForAnotherLayout(child, under: node.type) }
             if let key = work.reservedKey, let scope = identityScopes.last {
-                childPatch.scopedIdentity = work.movedWithinScope || work.rendered == nil || complete
+                childPatch.scopedIdentity = work.movedWithinScope || work.rendered == nil || childPatch.replace || complete
                 record(child, from: work, in: scope, key: key, parked: node.parksScopedViews)
             }
             children.append(child)

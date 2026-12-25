@@ -223,7 +223,9 @@ final class Differ {
         if !standingAlready, let scoped = identityScopes.last, let key = rendered.identity?.written,
            let old = scoped.previous[key], old.rendered === rendered, scoped.reserves(key) {
             _ = scoped.claim(key)
-            let result = continuing(rendered) { revisitContents(rendered, walking: walking, standingAlready: false) }
+            var result = continuing(rendered) { revisitContents(rendered, walking: walking, standingAlready: false) }
+            // Made anew where it stands, it is kept as the one before was.
+            if result.patch.replace { result.patch.scopedIdentity = true }
             result.node.standAsScopeEntry()
             scoped.current[key] = .init(written: old.written, rendered: result.node, parent: standing, providers: scope)
             return result
