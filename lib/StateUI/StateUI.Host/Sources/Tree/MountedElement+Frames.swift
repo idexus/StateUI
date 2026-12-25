@@ -224,16 +224,17 @@ extension MountedElement {
     /// Where the top left corner of the element's laid-out rectangle stands in its window, no transform in it: the
     /// toolkit's own (`toolkit`) where it and every layout above it are drawn as they are laid out and no layout's program
     /// places one of them, else the corner of the layout placing it, with its `place` there added and that layout's
-    /// `scrolled` offset taken away.
+    /// `scrolled` offset taken away. `rowsStandInCells`: whether a list's row is placed in a cell, not in its list.
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     public func cornerInWindow(
-        toolkit: (MountedElement) -> Point?, place: (MountedElement) -> Point?, scrolled: (MountedElement) -> Point
+        toolkit: (MountedElement) -> Point? = { $0.native.cornerAsDrawn },
+        place: (MountedElement) -> Point?, scrolled: (MountedElement) -> Point, rowsStandInCells: Bool = true
     ) -> Point? {
-        guard standsApartFromItsToolkit, let parent = layoutParent,
-              let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled)
+        guard standsApartFromItsToolkit, let parent = layoutDrawnIn,
+              let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled, rowsStandInCells: rowsStandInCells)
         else { return toolkit(self) }
         // A row's place is its place in its cell, which says nothing of its list: how far apart the toolkit draws the two does.
-        if parent.type == .itemsView {
+        if parent.type == .itemsView, rowsStandInCells {
             guard let row = toolkit(self), let list = toolkit(parent) else { return toolkit(self) }
             let drawn = drawnTransform
             return Point(x: above.x + row.x - list.x - drawn.translationX, y: above.y + row.y - list.y - drawn.translationY)
@@ -254,8 +255,15 @@ extension MountedElement {
         var each: MountedElement? = self
         while let element = each {
             if element.placingTransform != nil || !element.drawingTransform.isIdentity { return true }
-            each = element.layoutParent
+            each = element.layoutDrawnIn
         }
         return false
+    }
+
+    /// The layout this one is drawn in, the nearest above it with a view; nil for what stands elsewhere whatever view declared it -
+    /// a sheet's page, a popover, an overlay - whose corner its toolkit says.
+    private var layoutDrawnIn: MountedElement? {
+        guard type != .overlay, let holder = drawnIn else { return nil }
+        return holder.native.presentsView ? holder : holder.layoutDrawnIn
     }
 }

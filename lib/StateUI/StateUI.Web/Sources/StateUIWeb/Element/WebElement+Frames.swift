@@ -48,11 +48,11 @@ extension WebElement: ViewFrameReporter {
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     var windowCorner: Point? {
         element.cornerInWindow(
-            toolkit: { ($0.native as? WebElement)?.cornerAsDrawn },
             place: { ($0.native as? WebElement)?.placeStanding.map { Point(x: $0.x, y: $0.y) } },
             scrolled: { ($0.native as? WebElement)?.view.map {
                 WebRelay.scroll(of: ($0 as? WebSplitView)?.viewport.node ?? $0.node)
-            } ?? .zero })
+            } ?? .zero },
+            rowsStandInCells: false)
     }
 
     /// Where the view's place stands now in the layout placing it: on its way where it travels - the browser lays
@@ -91,7 +91,7 @@ extension WebElement: ViewFrameReporter {
 
     /// Where the view's top left corner stands on the page as the browser draws it, its transforms and its layouts'
     /// in; nil for no view.
-    private var cornerAsDrawn: Point? {
+    var cornerAsDrawn: Point? {
         guard let view else { return nil }
         let laid = WebRelay.box(of: view.node)
         let box = view.frame(laidOut: laid) ?? laid

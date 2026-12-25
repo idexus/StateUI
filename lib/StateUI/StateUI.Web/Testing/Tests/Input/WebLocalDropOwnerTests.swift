@@ -451,6 +451,28 @@ final class WebLocalDropOwnerTests: XCTestCase {
         XCTAssertEqual(heard.map(\.x), [75, 95, 95], "what the press moved was counted")
     }
 
+    /// A VALUE DRAGGED ON A SHEET IS DROPPED UNDER THE POINTER, whatever moves the view the sheet is shown from.
+    func testAValueOnASheetIsDroppedUnderThePointer() throws {
+        let area = LocalDrag<Int>()
+        var heard: [Point] = []
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Card").translationX(50).sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                    ZStack { Rectangle().width(60).height(60).dragValue(7, in: area).accessibilityIdentifier("card") }
+                        .width(200).height(80).layoutDirection(.leftToRight)
+                        .onLocalDropUpdated(in: area) { heard.append($0.at) }
+                        .accessibilityIdentifier("board")
+                }
+            }
+        }
+        defer { host.finish() }
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('[data-identifier=card]')?.draggable", on: 0)) == true }
+        for _ in 0..<4 { host.step() }
+        try drag("card", across: "board", from: Point(x: 80, y: 20), to: Point(x: 150, y: 30))
+        host.step()
+        XCTAssertEqual(heard, [Point(x: 80, y: 20), Point(x: 150, y: 30), Point(x: 150, y: 30)])
+    }
+
     /// Drags `card` as the browser tells it: lifted at `start` and let go at `end` of `board` as it is drawn.
     private func drag(_ card: String, across board: String, from start: Point, to end: Point) throws {
         try WebBrowser.run("""

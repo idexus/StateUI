@@ -55,14 +55,13 @@ extension UIKitElement: ViewFrameReporter {
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     var windowCorner: Point? {
         element.cornerInWindow(
-            toolkit: { ($0.native as? UIKitElement)?.cornerAsDrawn },
             place: { ($0.native as? UIKitElement).map { Point(x: $0.placedFrame.x, y: $0.placedFrame.y) } },
             scrolled: { ($0.native as? UIKitElement)?.scrolled ?? .zero })
     }
 
     /// Where the view's top left corner stands in its window as UIKit converts it, the transforms on it and above it
     /// in; nil for a view in no window.
-    private var cornerAsDrawn: Point? {
+    var cornerAsDrawn: Point? {
         guard let view, let window = view.window else { return nil }
         let corner = view.convert(view.bounds, to: window).origin
         return Point(x: corner.x, y: corner.y)

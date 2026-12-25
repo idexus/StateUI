@@ -108,11 +108,16 @@ extension MountedElement {
         return nil
     }
 
-    /// Where the view is drawn in its window: its frame, which counts no transform, moved as it and what it is drawn in are.
+    /// Where the view is drawn in its window, at the size it is laid out at: where its toolkit draws it, or - where that leaves the
+    /// drawing out - its frame, which counts no transform, moved as it and what it is drawn in are.
     /// Design: docs/design/host/runtime.md#a-private-value-dragged-inside-a-surface
     public var drawnFrame: Rect? {
         guard let numbers = native.frameNumbers(), numbers.count >= 6 else { return nil }
         var frame = Rect(x: numbers[4], y: numbers[5], width: numbers[2], height: numbers[3])
+        if let corner = native.cornerAsDrawn {
+            (frame.x, frame.y) = (corner.x, corner.y)
+            return frame
+        }
         var each: MountedElement? = self
         while let view = each {
             let drawing = view.drawnTransform

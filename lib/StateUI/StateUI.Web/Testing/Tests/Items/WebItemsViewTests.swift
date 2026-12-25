@@ -300,4 +300,21 @@ final class WebItemsViewTests: XCTestCase {
         XCTAssertEqual(visible, [50, 51, 52],
                        "a key that scrolled nothing lost the kept row")
     }
+
+    /// A ROW DRAWN AT ANOTHER SIZE STANDS WHERE IT IS LAID OUT: the page's own layout says its place in the list.
+    func testARowDrawnSmallerStandsWhereItIsLaidOut() throws {
+        let size = State(wrappedValue: 1.0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            ItemsView(0..<20) { _ in Rectangle().width(120).height(60).scale(size.projectedValue) }.width(200).height(300)
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+        let row = try XCTUnwrap(host.runtime.tree.root?.first(type: .itemsView)?.children.dropFirst(2).first?.native)
+        let before = try XCTUnwrap(row.frameNumbers())
+        size.wrappedValue = 0.5
+        let drawn = Point(x: before[4] + 30, y: before[5] + 15)
+        host.settle { row.cornerAsDrawn == drawn }
+        XCTAssertEqual(row.cornerAsDrawn, drawn, "the browser drew it at its own size")
+        XCTAssertEqual(row.frameNumbers(), before)
+    }
 }

@@ -734,7 +734,10 @@ the layout placing it, its place there added and that layout's scroll taken
 away, down from the nearest layout drawn as it is laid out and placed by no
 program. A list's row stands in a cell, so its place says nothing of the list:
 the way between the toolkit's two corners does, the row's own move taken back.
-The trap: a row that gives under the finger said it stood at its list's corner. A program is asked in the display frame, and a toolkit
+The trap: a row that gives under the finger said it stood at its list's corner.
+The way up ends at a sheet's page, a popover and an overlay, which stand
+elsewhere whatever view declared them: the toolkit says their corner, and a
+view moved or placed by a program moves nothing of the sheet it shows. A program is asked in the display frame, and a toolkit
 laying out apart from it - WinUI - stands a view there only at its next
 pass: the trap, a deck's front card made as the board came back from its
 detail set out from that detail shifted by its whole place in the deck. A host hands it its toolkit's corner, an element's place and a
@@ -1744,8 +1747,9 @@ out from where the source stands, so a card a press gives way under, one moved b
 a picture reaching past its frame is dropped under the pointer. The trap: a point rebuilt from the
 source's frame and its place in the view counted each of those moves twice on one host or another.
 The host subtracts the receiving surface's corner for every report, including after layout or
-scrolling - where it is drawn (`drawnFrame`): a frame counts no transform, so its own move and those
-of everything it is drawn in are added. A turn or a scale of the surface is not undone.
+scrolling - where its toolkit draws it (`NativeElement.cornerAsDrawn`, `drawnFrame`). AppKit's
+conversion leaves a layer's drawing out, so there the frame, which counts no transform, is moved as
+the surface and everything it is drawn in are. A turn or a scale of the surface is not undone.
 The host pairs the source's beginning with the receiver's in one user transaction. A lift accepted inside the surface ends the drag once.
 Cancellation, a source leaving or a lift outside clears the receiver's preview.
 

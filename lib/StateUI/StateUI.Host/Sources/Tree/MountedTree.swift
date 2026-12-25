@@ -125,6 +125,11 @@
     /// Design: docs/design/host/runtime.md#where-a-view-stands
     func frameNumbers() -> [Double]?
 
+    /// Where the toolkit draws the view's top left corner in its window, every transform in it; nil in no window, or where the
+    /// toolkit's own conversion leaves the drawing out (`MountedElement.drawnFrame`).
+    /// Design: docs/design/host/runtime.md#a-corner-in-the-window
+    var cornerAsDrawn: Point? { get }
+
     /// What reads where the element stands changed outside a patch - a reading of its frame by key began or
     /// ended: its host follows where its view stands, or lets go, as it does once a patch is in.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
@@ -204,6 +209,9 @@
 
     /// A native half with no view on a page stands nowhere.
     public func frameNumbers() -> [Double]? { nil }
+
+    /// The toolkit says no corner as it draws it.
+    public var cornerAsDrawn: Point? { nil }
 
     /// And follows no frame.
     public func viewFrameReadersChanged() {}

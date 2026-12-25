@@ -107,7 +107,6 @@ final class WindowCornerTests: XCTestCase {
         XCTAssertEqual(corner("inner", rootScrolled: Point(x: 0, y: 15)), Point(x: 0, y: 57), "the scroll above taken away")
     }
 
-    /// A tree of plain views.
     /// A LIST'S ROW THE HAND MOVES STANDS WHERE ITS CELL STANDS: its place is its cell's, which says nothing of the list. One a
     /// layout above moved with the whole list, too.
     func testAListsPressedRowStandsWhereItsCellStands() throws {
@@ -130,6 +129,29 @@ final class WindowCornerTests: XCTestCase {
         }
     }
 
+    /// WHAT A SHEET OR A POPOVER SHOWS STANDS WHERE ITS TOOLKIT HAS IT, whatever moves the view it is shown from.
+    func testWhatASheetShowsIsNotMovedByTheViewShowingIt() {
+        for shown in [NodeType.sheet, .popover] {
+            let tree = Self.tree()
+            var page = HostPatch(id: .named("page"), type: .stack)
+            page.children = .arranged([HostPatch(id: .named("board"), type: .rectangle)])
+            var over = HostPatch(id: .named("over"), type: shown)
+            over.children = .arranged([page])
+            var card = HostPatch(id: .named("card"), type: .stack)
+            card.properties = [.translationX: .number(50)]
+            card.children = .arranged([over])
+            var root = HostPatch(id: .named("root"), type: .stack)
+            root.children = .arranged([card])
+            tree.apply(root, complete: true)
+
+            let corner = tree.root?.first(id: .named("board"))?.cornerInWindow(
+                toolkit: { Self.name($0) == "board" ? Point(x: 30, y: 40) : Point(x: 400, y: 300) },
+                place: { _ in .zero }, scrolled: { _ in .zero })
+            XCTAssertEqual(corner, Point(x: 30, y: 40), "\(shown.name): the view showing it was taken for its layout")
+        }
+    }
+
+    /// A tree of plain views.
     private static func tree() -> MountedTree {
         let animator = Animator()
         return MountedTree(

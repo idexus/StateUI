@@ -56,11 +56,13 @@ extension AndroidElement {
 }
 
 extension AndroidElement {
+    /// Where Android draws the view's top left corner in its window, its transforms and those above it in.
+    var cornerAsDrawn: Point? { view?.cornerInWindow }
+
     /// Where the top left corner of the view's laid-out rectangle stands in its window, no transform in it.
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     var windowCorner: Point? {
         element.cornerInWindow(
-            toolkit: { ($0.native as? AndroidElement)?.view?.cornerInWindow },
             place: { ($0.native as? AndroidElement)?.view.map { Point(x: $0.standingFrame.x, y: $0.standingFrame.y) } },
             scrolled: { (($0.native as? AndroidElement)?.view as? AndroidScrollView)?.standingOffset ?? .zero })
     }
