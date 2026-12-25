@@ -1281,4 +1281,48 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(list.contentOffset.y, before, accuracy: 0.5,
                        "adding a group rearmed preservation")
     }
+
+    /// OLDER RECORDS FETCHED BY A PULL GO IN ABOVE WHAT WAS READ, which stands where it stood under the spinner: the spinner's room,
+    /// given back as the row is on its way, is no move of the user's.
+    func testRecordsFetchedByAPullLeaveWhatWasReadInSight() throws {
+        for (still, together) in [(true, true), (true, false), (false, true), (false, false)] {
+            let (records, refreshing) = (State(wrappedValue: Array(50..<130)), State(wrappedValue: false))
+            var reports: [[Int]] = []
+            let host = UIKitRuntime.running(reducesMotion: still) {
+                ItemsView(records.wrappedValue) { Text("Record \($0)").height(40) }
+                    .onRefreshRequested {}
+                    .isRefreshing(refreshing.projectedValue)
+                    .width(300).height(240)
+                    .onVisibleItemsChanged { reports.append($0) }
+                    .preservesScrollPosition(true)
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+            let list = items.collection
+            host.settle { reports.last?.first == 50 }
+            let control = try XCTUnwrap(list.refreshControl)
+
+            // The user pulls: the spinner stands over the first record, and the finger is gone as the records come.
+            items.scrollViewWillBeginDragging(list)
+            refreshing.wrappedValue = true
+            control.beginRefreshing()
+            list.setContentOffset(CGPoint(x: 0, y: -list.adjustedContentInset.top), animated: false)
+            for _ in 0..<10 { host.frame() }
+            func stands(_ record: Int) throws -> CGFloat {
+                let path = IndexPath(item: record - records.wrappedValue[0], section: 0)
+                return try XCTUnwrap(list.layoutAttributesForItem(at: path)).frame.minY - list.contentOffset.y
+            }
+            let stood = try stands(50)
+            XCTAssertGreaterThan(stood, 40, "under the spinner")
+            records.wrappedValue = Array(20..<130)
+            if !together { host.frame() }
+            refreshing.wrappedValue = false
+            for _ in 0..<60 { host.frame() }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+            for _ in 0..<20 { host.frame() }
+
+            XCTAssertFalse(control.isRefreshing)
+            XCTAssertEqual(try stands(50), stood, accuracy: 1, "the record read, motion reduced \(still), one change \(together)")
+        }
+    }
 }
