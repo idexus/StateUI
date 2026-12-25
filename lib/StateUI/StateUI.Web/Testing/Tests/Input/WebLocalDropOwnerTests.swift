@@ -357,4 +357,194 @@ final class WebLocalDropOwnerTests: XCTestCase {
         XCTAssertEqual(phases, [.began, .changed, .ended],
                        "the replacement offer silenced the move")
     }
+
+    /// A START THE VIEW'S OWN HAND TAKES IS NO DRAG: the browser owes it no end, so nothing began and nothing is kept.
+    func testAStartTakenByTheHandKeepsNoDragOffer() throws {
+        for local in [false, true] {
+            let area = LocalDrag<Int>()
+            let other = LocalDrag<Int>()
+            let available = State(wrappedValue: true)
+            var starts = 0
+            var phases: [GesturePhase] = []
+
+            let host = WebRuntime.running(reducesMotion: true) {
+                ZStack {
+                    Text("Card")
+                        .width(100).height(40)
+                        .interaction(.drag(.vertical, begins: .directional))
+                        .dragText("Before")
+                        .dragValue(7, in: area)
+                        .isDraggable(available.wrappedValue)
+                        .onDragStarting { starts += 1 }
+                        .accessibilityIdentifier("card")
+                }
+                .width(200).height(80)
+                .onLocalDropUpdated(in: local ? area : other) {
+                    phases.append($0.phase)
+                }
+            }
+            defer { host.finish() }
+            for _ in 0..<4 { host.step() }
+
+            let card = "document.querySelector('[data-identifier=card]')"
+            let cancelled = try WebBrowser.truth("""
+                (() => {
+                    const node = \(card);
+                    const r = node.getBoundingClientRect();
+                    const p = {
+                        pointerId: 7, pointerType: 'mouse',
+                        isPrimary: true, button: 0,
+                        clientX: r.left + 20, clientY: r.top + 10,
+                        bubbles: true, cancelable: true
+                    };
+                    node.dispatchEvent(new PointerEvent('pointerdown', p));
+                    const start = new DragEvent('dragstart', {
+                        ...p, dataTransfer: new DataTransfer()
+                    });
+                    node.dispatchEvent(start);
+                    node.dispatchEvent(new PointerEvent('pointerup', p));
+                    return start.defaultPrevented;
+                })()
+                """, on: 0)
+
+            XCTAssertTrue(cancelled, "the hand must take the browser's start")
+            XCTAssertEqual(starts, 0, "a cancelled start opened a drag")
+            XCTAssertEqual(phases, [])
+
+            available.wrappedValue = false
+            for _ in 0..<4 { host.step() }
+
+            XCTAssertFalse(try WebBrowser.truth(
+                "\(card).draggable", on: 0),
+                "a drag that never began kept its offer, local \(local)")
+        }
+    }
+
+    /// A CARD THAT GIVES UNDER THE POINTER IS DROPPED UNDER IT, however far it gave.
+    func testACardThatGivesIsDroppedUnderThePointer() throws {
+        let area = LocalDrag<Int>()
+        var heard: [Point] = []
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                Rectangle().interaction(.press(values: .translation) { _ in PresentationOffset(translation: Point(x: 16, y: 0)) })
+                    .area(.absolute(Rect(x: 0, y: 0, width: 100, height: 40)))
+                    .dragValue(7, in: area).accessibilityIdentifier("card")
+            }
+            .width(200).height(80).layoutDirection(.leftToRight)
+            .onLocalDropUpdated(in: area) { heard.append($0.at) }
+            .accessibilityIdentifier("board")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+        let (card, board) = ("document.querySelector('[data-identifier=card]')", "document.querySelector('[data-identifier=board]')")
+        try WebBrowser.run("""
+            const room = \(board).getBoundingClientRect();
+            const press = { pointerId: 7, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1,
+                clientX: room.left + 75, clientY: room.top + 20, bubbles: true, cancelable: true };
+            \(card).dispatchEvent(new PointerEvent('pointerdown', press));
+            """)
+        let gave = "\(card).getBoundingClientRect().left - \(board).getBoundingClientRect().left === 16"
+        host.settle { (try? WebBrowser.truth(gave, on: 0)) == true }
+        XCTAssertTrue(try WebBrowser.truth(gave, on: 0), "the press moved nothing")
+        try drag("card", across: "board", from: Point(x: 75, y: 20), to: Point(x: 95, y: 20))
+        host.step()
+        XCTAssertEqual(heard.map(\.x), [75, 95, 95], "what the press moved was counted")
+    }
+
+    /// Drags `card` as the browser tells it: lifted at `start` and let go at `end` of `board` as it is drawn.
+    private func drag(_ card: String, across board: String, from start: Point, to end: Point) throws {
+        try WebBrowser.run("""
+            const card = document.querySelector('[data-identifier=\(card)]');
+            const board = document.querySelector('[data-identifier=\(board)]'), room = board.getBoundingClientRect();
+            const data = { types: [], dropEffect: 'none', setData(type) { this.types.push(type); }, setDragImage() {} };
+            const send = (node, type, x, y) => {
+                const event = new Event(type, { bubbles: true, cancelable: true });
+                for (const [name, value] of [['dataTransfer', data], ['clientX', room.left + x], ['clientY', room.top + y]]) {
+                    Object.defineProperty(event, name, { value });
+                }
+                node.dispatchEvent(event);
+            };
+            send(card, 'dragstart', \(start.x), \(start.y));
+            for (const type of ['dragover', 'drop']) send(board, type, \(end.x), \(end.y));
+            send(card, 'dragend', \(end.x), \(end.y));
+            """)
+    }
+
+    /// A PICTURE FILLING ITS ROOM IS DROPPED UNDER THE POINTER, though its element reaches past its frame.
+    func testAFillingPictureIsDroppedUnderThePointer() throws {
+        let area = LocalDrag<Int>()
+        var heard: [LocalDropUpdate<Int>] = []
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                Image("test_dot.png").contentMode(.fill).width(60).height(40)
+                    .dragValue(7, in: area).accessibilityIdentifier("photo")
+            }
+            .width(100).height(80)
+            .onLocalDropUpdated(in: area) { heard.append($0) }
+            .accessibilityIdentifier("board")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+        try drag("photo", across: "board", from: Point(x: 40, y: 40), to: Point(x: 99, y: 30))
+        host.step()
+        let last = try XCTUnwrap(heard.last)
+        XCTAssertEqual(last.phase, .ended)
+        XCTAssertEqual(last.at.x, 99, accuracy: 0.1)
+        XCTAssertEqual(last.at.y, 30, accuracy: 0.1)
+    }
+
+    /// A CARD TAKEN AWAY AS IT IS DRAGGED IS DRAGGED NO MORE by the page either: its surface takes nothing of it.
+    func testARemovedSourceLeavesNoPrivateDragInTheRelay() throws {
+        let area = LocalDrag<Int>()
+        let showing = State(wrappedValue: true)
+        var phases: [GesturePhase] = []
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                if showing.wrappedValue {
+                    Text("Card").width(60).height(40)
+                        .dragValue(7, in: area)
+                        .accessibilityIdentifier("source")
+                }
+            }
+            .width(200).height(100)
+            .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+            .accessibilityIdentifier("surface")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const node = document.querySelector('[data-identifier=source]');
+            const r = node.getBoundingClientRect();
+            window.releasedTransfer = new DataTransfer();
+            node.dispatchEvent(new DragEvent('dragstart', {
+                bubbles: true, cancelable: true,
+                clientX: r.left + 5, clientY: r.top + 5,
+                dataTransfer: window.releasedTransfer
+            }));
+            """)
+        host.step()
+        XCTAssertEqual(phases, [.began])
+
+        showing.wrappedValue = false
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(phases, [.began, .cancelled])
+        XCTAssertTrue(try WebBrowser.truth(
+            "!document.querySelector('[data-identifier=source]')", on: 0))
+
+        let accepted = try WebBrowser.truth("""
+            (() => {
+                const board = document.querySelector('[data-identifier=surface]');
+                const over = new DragEvent('dragover', {
+                    bubbles: true, cancelable: true,
+                    dataTransfer: window.releasedTransfer
+                });
+                board.dispatchEvent(over);
+                delete window.releasedTransfer;
+                return over.defaultPrevented;
+            })()
+            """, on: 0)
+        XCTAssertFalse(accepted, "the relay still carries the removed card")
+    }
 }

@@ -94,4 +94,50 @@ final class WebDragPictureTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.number("document.body.lastElementChild.textContent.trim() === 'Alpha' ? 1 : 0", on: 0),
             0, "the picture gone once the drag has it")
     }
+
+    /// A BACKGROUND THE APPLICATION WRITES AS THE DRAG STARTS STAYS once the drag's picture is taken.
+    func testTheDragPictureLeavesANewBackgroundAlone() throws {
+        let used = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Coupon")
+                    .padding(8)
+                    .background(used.wrappedValue
+                        ? Color(red: 10, green: 90, blue: 150)
+                        : Color(red: 0, green: 0, blue: 0, opacity: 0.2))
+                    .dragText("SAVE")
+                    .onDragStarting { used.wrappedValue = true }
+                    .accessibilityIdentifier("coupon")
+            }
+            .background(Color(red: 42, green: 33, blue: 84))
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        let chip = "document.querySelector('[data-identifier=coupon]')"
+        try WebBrowser.run("""
+            const chip = \(chip);
+            const transfer = new DataTransfer();
+            chip.dispatchEvent(new DragEvent('dragstart', {
+                bubbles: true, cancelable: true, dataTransfer: transfer
+            }));
+            chip.dispatchEvent(new DragEvent('dragend', {
+                bubbles: true, dataTransfer: transfer
+            }));
+            window.pictureTimerPassed = false;
+            setTimeout(() => { window.pictureTimerPassed = true; }, 0);
+            """)
+
+        host.settle {
+            (try? WebBrowser.truth("window.pictureTimerPassed", on: 0)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth("window.pictureTimerPassed", on: 0))
+        try WebBrowser.run("delete window.pictureTimerPassed")
+
+        XCTAssertTrue(used.wrappedValue)
+        XCTAssertEqual(try WebBrowser.evaluate(
+            "getComputedStyle(\(chip)).backgroundColor", on: 0),
+            "rgb(10, 90, 150)",
+            "the drag picture restored the previous background")
+    }
 }
