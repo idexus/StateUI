@@ -72,7 +72,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>NSSearchToolbarItem</code> at the bar's end, which AppKit keeps in sight as the other items go behind its overflow; an <code>NSSearchField</code> on the strip at the page's foot</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>7 ✅</td><td>the navigation item's <code>UISearchController</code>, on its bar or among a phone's <code>toolbarItems</code>; its <code>UISearchBar</code> in another <code>UIToolbar</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>7 ✅</td><td>the search field as the <code>Toolbar</code>'s collapsible action view, behind a magnifier</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>AutoSuggestBox</code> in the <code>TitleBar</code>'s content, or between a foot's <code>CommandBar</code>s</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>5 ✅ · 1 ✓ · 1 –</td><td><code>AutoSuggestBox</code> in the <code>TitleBar</code>'s content, or between a foot's <code>CommandBar</code>s</td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅ · 2 –</td><td>a search <code>GtkToggleButton</code> in the <code>AdwHeaderBar</code> revealing a <code>GtkSearchBar</code> with its <code>GtkSearchEntry</code>; the entry in a <code>GtkActionBar</code> at the page's foot</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>7 ✅</td><td><code>&lt;input type="search"&gt;</code> at the end of the window's bar, or in the free room of a strip</td></tr></tbody>
 </table>
@@ -91,7 +91,8 @@ How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td><code>collapses</code></td><td>property</td><td><code>SearchCollapse</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>collapses</code></td><td>property</td><td><code>SearchCollapse</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">WinUI 3: only through the host's own: read the bar a search stands on: the search the host's bar holds and the actions it drew, WinUI saying only that its box is loaded</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)

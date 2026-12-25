@@ -1,3 +1,3 @@
-# revision 4.2
+# revision 5.2
 ToolbarSearchField: ✅
-ToolbarSearchField.collapses: ✅
+ToolbarSearchField.collapses: ✓ read the bar a search stands on: the search the host's bar holds and the actions it drew, WinUI saying only that its box is loaded

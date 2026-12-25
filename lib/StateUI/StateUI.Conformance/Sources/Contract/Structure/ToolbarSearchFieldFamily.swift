@@ -82,9 +82,8 @@
             // A search that began with words stands open with nobody having pressed its magnifier: emptied under the user, it
             // keeps the keyboard and the next words, though its bar is fitted again meanwhile.
             ConformanceCase("aSearchEmptiedUnderTheUserStaysOpen", proves: [
-                VerdictSubject(ToolbarSearchFieldContract.collapses),
                 VerdictSubject(TextElementContract.text, on: ToolbarSearchFieldContract.self),
-            ]) { s in
+            ], needs: [VerdictSubject(ToolbarSearchFieldContract.collapses)]) { s in
                 let query = State(wrappedValue: "a")
                 s.start { ClearedSearch(query: query.projectedValue) }
                 let search = try s.element("search")

@@ -22,7 +22,7 @@ android TextInput 2
 ToolbarButton 11
 ToolbarToggle 5
 ToolbarGroup 20
-ToolbarSearchField 4
+ToolbarSearchField 5
 MenuBar 5
 MenuItem 4
 winui MenuItem 2
