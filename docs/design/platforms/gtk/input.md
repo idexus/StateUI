@@ -184,5 +184,5 @@ prepare a source on its parent after the child's drag has begun. The parent
 declines that preparation so its drag cannot cancel the child's. The
 starting position GTK reports is in the widget's content coordinates.
 StateUI counts from the border box, including CSS padding. The adapter
-converts the start once and uses GTK's widget coordinates to measure
-movement over the target.
+converts the start once and measures the movement in the window: a surface that
+scrolls under the pointer moves its own coordinates with it.

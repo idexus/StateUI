@@ -141,8 +141,8 @@ extension AndroidView {
         }
     }
 
-    /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - none for its
-    /// end, which ends where it stood last.
+    /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - none for an
+    /// end no surface took, which ends where it stood last.
     func heardPart(_ phase: Int32, x: Double, y: Double) {
         let at = Point(x: x / density, y: y / density)
         guard let phase = AndroidPartDrag(rawValue: phase) else { return }
@@ -158,6 +158,7 @@ extension AndroidView {
         case .ended, .cancelled:
             guard let began = partBegan else { return }
             partBegan = nil
+            if phase == .ended, at.x.isFinite, at.y.isFinite { partAt = at }
             partDragged(phase == .ended ? .ended : .cancelled, x: partAt.x - began.x, y: partAt.y - began.y, from: partFrom)
         }
     }

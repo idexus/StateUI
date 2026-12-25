@@ -20,8 +20,11 @@ public final class StateUITestRunner extends Instrumentation {
     /** The runner at work, which a test asks what only an instrumentation may do. */
     private static StateUITestRunner running;
 
-    /** When the finger a test puts on a card came down. */
+    /** When the finger a test puts on a view came down, and where it stands, in pixels of the screen. */
     private static long cardDown;
+    private static float fingerX, fingerY;
+
+    private static boolean liftedFromOutside;
 
     @Override
     public void onCreate(Bundle arguments) {
@@ -70,34 +73,51 @@ public final class StateUITestRunner extends Instrumentation {
 
     private static native String end();
 
-    /** Presses the middle of a card as a finger does, or moves off it a little and lets go. */
-    public static void touchCard(android.view.View card, boolean down) {
+    /** A finger's step on the middle of a view: down, moved a little off it, or let go where it stands. */
+    public static void touch(android.view.View view, int action) {
         int[] origin = new int[2];
-        card.getLocationOnScreen(origin);
-        float x = origin[0] + card.getWidth() / 2f;
-        float y = origin[1] + card.getHeight() / 2f;
-        if (down) cardDown = android.os.SystemClock.uptimeMillis();
-        long began = cardDown;
-
+        view.getLocationOnScreen(origin);
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            cardDown = android.os.SystemClock.uptimeMillis();
+            fingerX = origin[0] + view.getWidth() / 2f;
+            fingerY = origin[1] + view.getHeight() / 2f;
+        } else if (action == android.view.MotionEvent.ACTION_MOVE) {
+            fingerX += 12;
+        }
+        final long began = cardDown;
+        final float x = fingerX, y = fingerY;
         new Thread(() -> {
-            var automation = running.getUiAutomation(
-                android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
-            int[] actions = down
-                ? new int[] { android.view.MotionEvent.ACTION_DOWN }
-                : new int[] { android.view.MotionEvent.ACTION_MOVE,
-                              android.view.MotionEvent.ACTION_UP };
-
-            for (int action : actions) {
-                var event = android.view.MotionEvent.obtain(
-                    began, android.os.SystemClock.uptimeMillis(),
-                    action, x + (down ? 0 : 12), y, 0);
-                event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
-                try {
-                    automation.injectInputEvent(event, true);
-                } finally {
-                    event.recycle();
-                }
+            android.view.MotionEvent event = android.view.MotionEvent.obtain(
+                began, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
+            event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            try {
+                running.getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+                    .injectInputEvent(event, true);
+            } finally {
+                event.recycle();
             }
         }).start();
+    }
+
+    /**
+     * Has a long press of `view` drag what another application would: a text document by its address, or words that are
+     * none. No drag of the host's own, it names no source.
+     */
+    public static void liftsFromOutside(android.view.View view, boolean document) {
+        liftedFromOutside = false;
+        view.setOnLongClickListener(source -> {
+            String[] text = { android.content.ClipDescription.MIMETYPE_TEXT_PLAIN };
+            android.content.ClipData clip = document
+                ? new android.content.ClipData("draft.txt", text, new android.content.ClipData.Item(
+                    android.net.Uri.parse("content://stateui.test/documents/draft.txt")))
+                : android.content.ClipData.newPlainText("Empty", "");
+            liftedFromOutside = source.startDragAndDrop(clip, new android.view.View.DragShadowBuilder(source), null, 0);
+            return true;
+        });
+    }
+
+    /** Whether the drag from outside is under way. */
+    public static boolean liftedFromOutside() {
+        return liftedFromOutside;
     }
 }

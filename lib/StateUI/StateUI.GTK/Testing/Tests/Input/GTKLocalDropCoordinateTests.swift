@@ -84,4 +84,54 @@ import CStateUIGTK
             XCTAssertEqual(global[5] - outer[5], 10, accuracy: 1)
         }
     }
+
+    /// A SURFACE SCROLLED UNDER A DRAG IS DROPPED ON WHERE THE POINTER STANDS.
+    func testScrollingUnderADragCountsTheScrollOnce() throws {
+        try onUIThread {
+            let area = LocalDrag<Int>()
+            var endings: [Point] = []
+
+            let host = GTKRuntime.running(reducesMotion: true) {
+                ScrollView {
+                    ZStack {
+                        Rectangle().width(40).height(40)
+                            .area(.absolute(Rect(
+                                x: 10, y: 60, width: 40, height: 40)))
+                            .dragValue(1, in: area)
+                            .id("source")
+                    }
+                    .width(180).height(500)
+                    .onLocalDropUpdated(in: area) {
+                        if $0.phase == .ended { endings.append($0.at) }
+                    }
+                    .id("surface")
+                }
+                .width(200).height(160)
+            }
+            defer { host.finish() }
+            host.layOut()
+
+            let source = try XCTUnwrap(host.view(id: .named("source")))
+            let surface = try XCTUnwrap(host.view(id: .named("surface")))
+            let scroll = try XCTUnwrap(host.views(GTKScrollView.self).first)
+            let drag = try XCTUnwrap(source.dragAndDrop)
+            let top = try XCTUnwrap(surface.cornerAsDrawn).y
+
+            XCTAssertTrue(drag.preparePart(nil, at: Point(x: 5, y: 5)))
+            drag.partBegan()
+            drag.partMoved(to: Point(x: 50, y: 70), over: surface.widget)
+
+            scroll.scroller.move(to: Point(x: 0, y: 40))
+            host.settle { (surface.cornerAsDrawn?.y ?? top) < top - 39 }
+            XCTAssertEqual(try XCTUnwrap(surface.cornerAsDrawn).y,
+                           top - 40, accuracy: 0.5)
+
+            drag.partMoved(to: Point(x: 50, y: 110), over: surface.widget)
+            drag.partEnded(taken: true)
+
+            XCTAssertEqual(endings.count, 1)
+            XCTAssertEqual(try XCTUnwrap(endings.last).y, 110, accuracy: 0.5,
+                           "the scroll was added to the drop twice")
+        }
+    }
 }

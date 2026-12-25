@@ -13,6 +13,8 @@ final class AndroidGestureTests: XCTestCase {
             ("testTapsAreCountedToTheCountAsked", testTapsAreCountedToTheCountAsked),
             ("testAPanSaysHowFarItHasCome", testAPanSaysHowFarItHasCome),
             ("testPuttingAPrivateCardBackDropsNoText", testPuttingAPrivateCardBackDropsNoText),
+            ("testAReleaseCannotReplaceTheLastPreview", testAReleaseCannotReplaceTheLastPreview),
+            ("testAPlainTextDocumentIsNoEmptyText", testAPlainTextDocumentIsNoEmptyText),
             ("testASwipePastItsThresholdSaysItsDirection", testASwipePastItsThresholdSaysItsDirection),
             ("testAPinchSaysItsScaleAndWhereItIsCentered", testAPinchSaysItsScaleAndWhereItIsCentered),
             ("testAPinchIsNoTapAndACancelledOneIsCancelled", testAPinchIsNoTapAndACancelledOneIsCancelled),
@@ -422,68 +424,114 @@ final class AndroidGestureTests: XCTestCase {
         return (host, try XCTUnwrap(host.views(AndroidShapeView.self).first))
     }
 
+    /// A finger on `view`, step after step, the runtime going on between: what holds after each is waited for.
+    @MainActor
+    private struct Finger {
+        let host: AndroidRuntime
+        let view: AndroidView
+        private let runner = Java.findClass("stateui/android/test/StateUITestRunner")
+
+        init(_ host: AndroidRuntime, on id: String) throws {
+            Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
+            host.layOut()
+            TestWindow.run(for: 100)
+            self.host = host
+            view = try XCTUnwrap(host.view(id: .named(id)))
+        }
+
+        func down(until holds: () -> Bool) { touch(0, until: holds) }
+        func moves(until holds: () -> Bool) { touch(2, until: holds) }
+        func up(until holds: () -> Bool) { touch(1, until: holds) }
+
+        /// A long press drags what another application would.
+        func liftsFromOutside(document: Bool) {
+            Java.callStatic(runner, Java.staticMethod(runner, "liftsFromOutside", "(Landroid/view/View;Z)V"),
+                            .object(view.reference), .bool(document))
+        }
+
+        var liftedFromOutside: Bool { Java.callStaticBool(runner, Java.staticMethod(runner, "liftedFromOutside", "()Z")) }
+
+        private func touch(_ action: Int32, until holds: () -> Bool) {
+            Java.callStatic(runner, Java.staticMethod(runner, "touch", "(Landroid/view/View;I)V"),
+                            .object(view.reference), .int(action))
+            for _ in 0..<150 {
+                TestWindow.run(for: 20)
+                host.runtime.pump.turn()
+                if holds() { break }
+            }
+        }
+    }
+
     /// A CARD PUT BACK WHERE IT STOOD DROPS NO TEXT ON ITSELF: what it carries is the application's own value.
     func testPuttingAPrivateCardBackDropsNoText() throws {
         try onMainActor {
             let area = LocalDrag<Int>()
-            var draft = "Unsaved words"
-            var received: [String] = []
-            var phases: [GesturePhase] = []
-
+            var (received, phases): ([String], [GesturePhase]) = ([], [])
             let host = AndroidRuntime.running(reducesMotion: true) {
                 ZStack {
-                    Rectangle().fill(.red)
-                        .width(160).height(100)
-                        .dragValue(7, in: area)
-                        .onDropped {
-                            received.append($0)
-                            draft = $0
-                        }
-                        .id("card")
+                    Rectangle().fill(.red).width(160).height(100)
+                        .dragValue(7, in: area).onDropped { received.append($0) }.id("card")
                 }
-                .onLocalDropUpdated(in: area) {
-                    phases.append($0.phase)
-                }
+                .onLocalDropUpdated(in: area) { phases.append($0.phase) }
             }
             defer { host.finish() }
-
-            Java.call(TestContext.window.reference,
-                      AndroidDriver.setContentView,
-                      .object(host.root.reference))
-            host.layOut()
-            TestWindow.run(for: 100)
-
-            let card = try XCTUnwrap(host.view(id: .named("card")))
-            XCTAssertTrue(card.carriesPart)
-
-            let runner = Java.findClass(
-                "stateui/android/test/StateUITestRunner")
-            let touch = Java.staticMethod(
-                runner, "touchCard", "(Landroid/view/View;Z)V")
-
-            Java.callStatic(runner, touch,
-                            .object(card.reference), .bool(true))
-            for _ in 0..<150 {
-                if phases.contains(.began) { break }
-                TestWindow.run(for: 20)
-                host.runtime.pump.turn()
-            }
-            let began = phases.contains(.began)
-
-            Java.callStatic(runner, touch,
-                            .object(card.reference), .bool(false))
-            for _ in 0..<150 {
-                TestWindow.run(for: 20)
-                host.runtime.pump.turn()
-                if phases.contains(.ended) || phases.contains(.cancelled) {
-                    break
-                }
-            }
-
-            XCTAssertTrue(began, "the native drag never began")
+            let finger = try Finger(host, on: "card")
+            finger.down { phases.contains(.began) }
+            XCTAssertTrue(phases.contains(.began), "the native drag never began")
+            finger.moves { phases.contains(.changed) }
+            finger.up { phases.contains(.ended) || phases.contains(.cancelled) }
             XCTAssertEqual(phases.last, .ended)
             XCTAssertEqual(received, [], "the card imported its private drag")
-            XCTAssertEqual(draft, "Unsaved words", "the drag erased the card")
+        }
+    }
+
+    /// A RELEASE DOES WHAT WAS PREVIEWED LAST or nothing: a destination that changed since is refused.
+    func testAReleaseCannotReplaceTheLastPreview() throws {
+        try onMainActor {
+            for changes in [false, true] {
+                let area = LocalDrag<Int>()
+                let (destination, preview) = (State(wrappedValue: 2), State<Int?>(wrappedValue: nil))
+                var performed: [Int] = []
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    ZStack { Rectangle().fill(.red).width(160).height(100).dragValue(1, in: area).id("card") }
+                        .onLocalDrop(in: area, proposing: { _ in destination.wrappedValue }, preview: preview.projectedValue) {
+                            performed.append($0)
+                        }
+                }
+                defer { host.finish() }
+                let finger = try Finger(host, on: "card")
+                finger.down { false }
+                finger.moves { preview.wrappedValue == 2 }
+                XCTAssertEqual(preview.wrappedValue, 2, "the native drag never previewed")
+                if changes { destination.wrappedValue = 3 }
+                finger.up { preview.wrappedValue == nil }
+                XCTAssertNil(preview.wrappedValue)
+                XCTAssertEqual(performed, changes ? [] : [2], "the destination changed: \(changes)")
+            }
+        }
+    }
+
+    /// A TEXT FILE DROPPED IS A FILE, though its kind is plain text; words dropped empty are words still.
+    func testAPlainTextDocumentIsNoEmptyText() throws {
+        try onMainActor {
+            for document in [true, false] {
+                var (words, files): ([String], [String]) = ([], [])
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    Rectangle().fill(.red).width(160).height(100)
+                        .onDropped { words.append($0) }
+                        .onDropped(files: []) { files += $0.map(\.name) }
+                        .id("well")
+                }
+                defer { host.finish() }
+                let finger = try Finger(host, on: "well")
+                finger.liftsFromOutside(document: document)
+                finger.down { finger.liftedFromOutside }
+                XCTAssertTrue(finger.liftedFromOutside, "the native drag never began")
+                finger.moves { false }
+                finger.up { !words.isEmpty || !files.isEmpty }
+                XCTAssertEqual(files, document ? ["draft.txt"] : [])
+                XCTAssertEqual(words, document ? [] : [""], "a document was imported as empty text")
+            }
         }
     }
 }

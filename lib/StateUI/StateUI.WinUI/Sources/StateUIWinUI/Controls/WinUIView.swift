@@ -741,7 +741,7 @@ class WinUIView {
     }
 
     /// What the relay says of a part's drag: begun at `at` of the window's content, pressed at `from` of the view;
-    /// standing at `at`; ended or cancelled where it stood last - an end says no place of its own.
+    /// standing at `at`; ended where its surface took it, cancelled where it stood last - a cancel says no place of its own.
     func heardPart(_ phase: GesturePhase, at: Point, from: Point) {
         switch phase {
         case .began:
@@ -755,6 +755,7 @@ class WinUIView {
         case .ended, .cancelled:
             guard let began = partBegan else { return }
             partBegan = nil
+            if phase == .ended, at.x.isFinite, at.y.isFinite { partAt = at }
             partDragged(phase, x: partAt.x - began.window.x, y: partAt.y - began.window.y, from: began.view)
         }
     }

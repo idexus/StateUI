@@ -41,6 +41,9 @@ final class StateUIDrags {
     private static long carried = 0;
     private static WeakReference<View> carriedView = new WeakReference<>(null);
 
+    /** Where the part was let go on its surface, in pixels of the window; no number before. */
+    private static float droppedX = Float.NaN, droppedY = Float.NaN;
+
     /** The leave to read the documents dropped, kept while the application runs. */
     private static final ArrayList<DragAndDropPermissions> granted = new ArrayList<>();
 
@@ -75,6 +78,7 @@ final class StateUIDrags {
         };
         carried = number;
         carriedView = new WeakReference<>(view);
+        droppedX = droppedY = Float.NaN;
         if (!view.startDragAndDrop(kind, shadow, number, 0)) {
             carried = 0;
             return false;
@@ -98,7 +102,14 @@ final class StateUIDrags {
                 if (!mine) return false;
                 int[] at = new int[2];
                 surface.getLocationInWindow(at);
-                StateUIHost.partDragged(carried, Part.MOVED, at[0] + event.getX(), at[1] + event.getY());
+                float x = at[0] + event.getX(), y = at[1] + event.getY();
+                // Let go, the part ends there: a move told now would propose anew what was never shown.
+                if (event.getAction() == DragEvent.ACTION_DROP) {
+                    droppedX = x;
+                    droppedY = y;
+                } else {
+                    StateUIHost.partDragged(carried, Part.MOVED, x, y);
+                }
                 return true;
             }
             default:
@@ -183,7 +194,7 @@ final class StateUIDrags {
                     // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
                     if (carried == number) {
                         carried = 0;
-                        StateUIHost.partDragged(number, event.getResult() ? Part.ENDED : Part.CANCELLED, Float.NaN, Float.NaN);
+                        StateUIHost.partDragged(number, event.getResult() ? Part.ENDED : Part.CANCELLED, droppedX, droppedY);
                     }
                     return true;
                 }

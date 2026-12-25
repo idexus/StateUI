@@ -139,6 +139,8 @@ final class GTKDragAndDrop {
     }
 
     func partBegan() {
+        at = inWindow(pressedInWidget, of: widget)
+        start = at
         dragged(.began, x: 0, y: 0, from: from)
     }
 
@@ -156,12 +158,12 @@ final class GTKDragAndDrop {
         gtk_widget_is_ancestor(widget, other) != 0
     }
 
-    /// The part's drag stands at `point` of `surface`'s widget.
-    func partMoved(to point: Point, over surface: GTKWidget) {
-        let start = start ?? located(pressedInWidget, in: surface)
-        self.start = start
-        at = point
-        dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: from)
+    /// The part's drag stands at `point` of `surface`'s widget, which may scroll under it: what it moved is counted in the window.
+    /// Let go there, `dropped`, it only stands there: a move told now would propose anew what was never shown.
+    func partMoved(to point: Point, over surface: GTKWidget, dropped: Bool = false) {
+        guard let start else { return }
+        at = inWindow(point, of: surface)
+        if !dropped { dragged(.changed, x: at.x - start.x, y: at.y - start.y, from: from) }
     }
 
     /// The part's drag left its surface: it stands over no place it could land.
@@ -186,10 +188,11 @@ final class GTKDragAndDrop {
         heard?(.drag(phase, x: x, y: y, from: from))
     }
 
-    /// `point` of the part's widget, in `surface`'s.
-    private func located(_ point: Point, in surface: GTKWidget) -> Point {
+    /// `point` of a widget, in the window holding it.
+    private func inWindow(_ point: Point, of widget: GTKWidget) -> Point {
+        guard let root = gtk_widget_get_root(widget) else { return point }
         var mine = graphene_point_t(x: Float(point.x), y: Float(point.y)), theirs = graphene_point_t()
-        guard gtk_widget_compute_point(widget, surface, &mine, &theirs) != 0 else { return point }
+        guard gtk_widget_compute_point(widget, GTKWidget(root), &mine, &theirs) != 0 else { return point }
         return Point(x: Double(theirs.x), y: Double(theirs.y))
     }
 

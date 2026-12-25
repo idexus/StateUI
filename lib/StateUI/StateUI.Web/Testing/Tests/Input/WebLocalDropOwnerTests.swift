@@ -115,4 +115,69 @@ final class WebLocalDropOwnerTests: XCTestCase {
         XCTAssertEqual(received, [], "a private value was delivered as text")
         XCTAssertEqual(draft, "Unsaved words", "a tab erased the draft")
     }
+
+    /// A RELEASE DOES WHAT WAS PREVIEWED LAST or nothing: a destination that changed since is refused.
+    func testTheDropCannotReplaceTheLastPreview() throws {
+        let area = LocalDrag<Int>()
+        let destination = State(wrappedValue: 2)
+        let preview = State<Int?>(wrappedValue: nil)
+        var performed: [Int] = []
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                Rectangle().width(40).height(40)
+                    .dragValue(1, in: area)
+                    .accessibilityIdentifier("source")
+            }
+            .width(200).height(100)
+            .onLocalDrop(
+                in: area,
+                proposing: { _ in destination.wrappedValue },
+                preview: preview.projectedValue
+            ) { performed.append($0) }
+            .accessibilityIdentifier("surface")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const source = document.querySelector('[data-identifier=source]');
+            const surface = document.querySelector('[data-identifier=surface]');
+            const box = source.getBoundingClientRect();
+            const data = {
+                types: [], dropEffect: 'none',
+                setData(type) { this.types.push(type); }
+            };
+            window.sendPart = (type) => {
+                const node = type === 'dragstart' || type === 'dragend'
+                    ? source : surface;
+                const event = new Event(type, {
+                    bubbles: true, cancelable: true
+                });
+                for (const [name, value] of [
+                    ['dataTransfer', data],
+                    ['clientX', box.left + 5],
+                    ['clientY', box.top + 5]
+                ]) Object.defineProperty(event, name, { value });
+                node.dispatchEvent(event);
+            };
+            window.sendPart('dragstart');
+            window.sendPart('dragover');
+            """)
+        host.step()
+        XCTAssertEqual(preview.wrappedValue, 2)
+
+        destination.wrappedValue = 3
+
+        try WebBrowser.run("""
+            window.sendPart('drop');
+            window.sendPart('dragend');
+            delete window.sendPart;
+            """)
+        host.step()
+
+        XCTAssertNil(preview.wrappedValue)
+        XCTAssertEqual(performed, [],
+                       "release replaced the preview and performed 3")
+    }
 }

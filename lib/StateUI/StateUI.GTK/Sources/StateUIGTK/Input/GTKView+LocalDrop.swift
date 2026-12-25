@@ -51,7 +51,9 @@ extension GTKView {
         let dropped: @convention(c) (UnsafeMutableRawPointer?, OpaquePointer?, Double, Double, gpointer?) -> gboolean = {
             _, drop, x, y, data in
             let taken = MainActor.assumeIsolated { () -> Bool in
-                guard let part = GTKView.localPart(over: viewNumber(data), at: Point(x: x, y: y)) else { return false }
+                guard let part = GTKView.localPart(over: viewNumber(data), at: Point(x: x, y: y), dropped: true) else {
+                    return false
+                }
                 part.partEnded(taken: true)
                 return true
             }
@@ -65,12 +67,12 @@ extension GTKView {
         localDropController = target
     }
 
-    /// The part of the surface numbered `surface` dragged over it, told to stand at `point` of its widget; nil for
-    /// none of its own.
-    private static func localPart(over surface: Int64, at point: Point) -> GTKDragAndDrop? {
+    /// The part of the surface numbered `surface` dragged over it, told to stand at `point` of its widget - let go there where
+    /// `dropped`; nil for none of its own.
+    private static func localPart(over surface: Int64, at point: Point, dropped: Bool = false) -> GTKDragAndDrop? {
         guard let surface = GTKView.find(surface), let part = GTKDragAndDrop.carried, part.belongs(to: surface.widget)
         else { return nil }
-        part.partMoved(to: point, over: surface.widget)
+        part.partMoved(to: point, over: surface.widget, dropped: dropped)
         return part
     }
 }

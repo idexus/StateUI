@@ -31,6 +31,8 @@ namespace {
 
     /// The part whose drag is under way: its view, 0 for none, and its element.
     int64_t partView = 0;
+    /// Where the part was let go on its surface, in the window's content; no number before.
+    double droppedX = std::numeric_limits<double>::quiet_NaN(), droppedY = std::numeric_limits<double>::quiet_NaN();
     winrt::weak_ref<xaml::UIElement> partElement;
 
     /// The surface owning each part, as Swift tells it from the host layer (`localDropTarget`): no surface around the
@@ -141,6 +143,7 @@ namespace {
                 args.Data().RequestedOperation(transfer::DataPackageOperation::Move);
                 partView = view;
                 partElement = winrt::make_weak(sender);
+                droppedX = droppedY = std::numeric_limits<double>::quiet_NaN();
                 auto inView = args.GetPosition(sender), inWindow = args.GetPosition(nullptr);
                 callbacks.partDragged(view, StateUIGesturePhaseBegan, inWindow.X, inWindow.Y, inView.X, inView.Y);
                 return;
@@ -158,8 +161,7 @@ namespace {
                 partView = 0;
                 // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
                 auto taken = args.DropResult() == transfer::DataPackageOperation::Move;
-                double none = std::numeric_limits<double>::quiet_NaN();
-                callbacks.partDragged(view, taken ? StateUIGesturePhaseEnded : StateUIGesturePhaseCancelled, none, none, 0, 0);
+                callbacks.partDragged(view, taken ? StateUIGesturePhaseEnded : StateUIGesturePhaseCancelled, droppedX, droppedY, 0, 0);
                 return;
             }
             if (entry && entry->draggable) tell(view, StateUIDragHeardEnded);
@@ -249,18 +251,26 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, b
         }
         if (partTargets.contains(key)) return;
         auto target = std::make_unique<PartTarget>();
-        auto over = [](IInspectable const &sender, xaml::DragEventArgs const &args) {
+        // Let go, the part only stands there: a move told now would propose anew what was never shown.
+        auto stands = [](IInspectable const &sender, xaml::DragEventArgs const &args, bool dropped) {
             auto part = partElement.get();
             auto surface = sender.as<xaml::UIElement>();
             if (!partView || !part || !args.DataView().Contains(partFormat) || !owns(surface, part)) return;
             args.AcceptedOperation(partOperation(surface));
             args.Handled(true);
             auto at = args.GetPosition(nullptr);
-            callbacks.partDragged(partView, StateUIGesturePhaseChanged, at.X, at.Y, 0, 0);
+            if (dropped) {
+                droppedX = at.X;
+                droppedY = at.Y;
+            } else {
+                callbacks.partDragged(partView, StateUIGesturePhaseChanged, at.X, at.Y, 0, 0);
+            }
         };
+        auto over = [stands](IInspectable const &sender, xaml::DragEventArgs const &args) { stands(sender, args, false); };
+        auto dropped = [stands](IInspectable const &sender, xaml::DragEventArgs const &args) { stands(sender, args, true); };
         target->entered = surface.DragEnter(winrt::auto_revoke, guarded("handling a part's DragEnter", over));
         target->over = surface.DragOver(winrt::auto_revoke, guarded("handling a part's DragOver", over));
-        target->dropped = surface.Drop(winrt::auto_revoke, guarded("handling a part's Drop", over));
+        target->dropped = surface.Drop(winrt::auto_revoke, guarded("handling a part's Drop", dropped));
         partTargets[key] = std::move(target);
     } catch (...) {
         report("taking a surface's parts");
