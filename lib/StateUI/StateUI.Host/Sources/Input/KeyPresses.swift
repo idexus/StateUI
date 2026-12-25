@@ -8,7 +8,7 @@
 /// holds the keyboard, whose keys are the shortcuts'.
 /// Design: docs/design/types/keyboard.md#a-fields-keys
 @_spi(Host) @MainActor public enum KeyPresses {
-    /// The element a pressed `key` reaches: Escape a divider the hand moves in `page`'s tree first, wherever the
+    /// The element a pressed `key` reaches: Escape a divider the hand moves in `page`'s window first, wherever the
     /// keyboard stands; else `focused`, the element holding the keyboard, where it takes an action - standing, in
     /// sight and enabled (`acceptsAction`) - and names the key; nil where none does, for a key held with the
     /// platform's own key or Alt, which is a shortcut's, and while an input method composes words (`typing`), whose
@@ -24,16 +24,16 @@
         return focused
     }
 
-    /// The divider a hand is moving in the tree `element` stands in; nil while none moves.
+    /// The divider a hand is moving in sight in `element`'s window; nil while none moves.
     private static func heldDivider(from element: MountedElement?) -> MountedElement? {
         var root = element
-        while let parent = root?.parent { root = parent }
+        while root?.type != .window, let parent = root?.parent { root = parent }
         return root.flatMap(heldDivider(under:))
     }
 
     private static func heldDivider(under element: MountedElement) -> MountedElement? {
         if let handle = element.splitPresentation?.drag?.handle,
-           let divider = element.children.first(where: { $0.mount == handle }) { return divider }
+           let divider = element.children.first(where: { $0.mount == handle }), divider.standsInSight { return divider }
         for child in element.held {
             if let found = heldDivider(under: child) { return found }
         }
@@ -52,7 +52,7 @@
     }
 
     /// Every key a press would take, once each, in StateUI's order: the keys `focused` names where it takes an action
-    /// (`acceptsAction`), and Escape while a divider the hand moves stands in `page`'s tree - none while an input method
+    /// (`acceptsAction`), and Escape while a divider the hand moves stands in `page`'s window - none while an input method
     /// composes words (`typing`); what a toolkit holding its keys on the window rather than on each view offers.
     public static func taken(focused: MountedElement?, page: MountedElement?, typing: Typing = .none) -> [Key] {
         guard typing != .composing else { return [] }

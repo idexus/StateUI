@@ -174,4 +174,43 @@ final class KeyPressesTests: XCTestCase {
         let keys: [Key] = ["b", .escape, "a", .upArrow, "b"]
         XCTAssertEqual(Key.ordered(keys), [.escape, .upArrow, "a", "b"])
     }
+
+    /// ESCAPE LETS GO OF A DIVIDER IN ITS OWN WINDOW ALONE.
+    func testEscapeStaysInTheWindowThatReceivedIt() throws {
+        let left = element("left", .rectangle, takes: [])
+        let right = element("right", .rectangle, takes: [])
+        var handle = element("divider", .splitDivider, takes: [])
+        handle.properties[SplitDividerContract.after.token] = left.id.memberValue
+        var split = element("split", .splitView, takes: [])
+        split.children = .arranged([left, handle, right])
+        var desk = element("desk", .page, takes: [])
+        desk.children = .arranged([split])
+        var first = element("first", .window, takes: [])
+        first.children = .arranged([desk])
+
+        var editor = element("editor", .page, takes: [])
+        editor.children = .arranged([
+            element("field", .textField, takes: [.escape])
+        ])
+        var second = element("second", .window, takes: [])
+        second.children = .arranged([editor])
+        var root = element("application", .application, takes: [])
+        root.children = .arranged([first, second])
+
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(root, complete: true)
+        let tree = try XCTUnwrap(runtime.tree.root)
+        let owner = try XCTUnwrap(tree.first(type: .splitView))
+        let divider = try XCTUnwrap(owner.first(type: .splitDivider))
+        let plan = try XCTUnwrap(owner.splitPresentation)
+        _ = plan.places(in: Rect(x: 0, y: 0, width: 208, height: 60))
+        XCTAssertTrue(plan.hear(.drag(.began, x: 0, y: 0, from: .zero),
+                                on: divider, in: runtime))
+
+        let field = try XCTUnwrap(tree.first(id: .named("field")))
+        let page = try XCTUnwrap(tree.first(id: .named("editor")))
+        XCTAssertIdentical(KeyPresses.target(
+            of: .escape, modifiers: [], focused: field, page: page), field,
+            "another window's divider took Escape")
+    }
 }
