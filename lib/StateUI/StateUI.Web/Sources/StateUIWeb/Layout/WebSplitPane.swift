@@ -22,17 +22,9 @@ final class WebSplitPane: WebDOMView {
         style("overflow", "auto")
         style("direction", "ltr")
         document.style("position", "relative")
-        // The pane travels from here on: a travel the child was on in the layout before ends on it.
-        (child.placingLayout, child.slot) = (nil, nil)
-        if child.traveling != nil || child.travelOffset != nil || !child.overridden.isEmpty {
-            child.traveling = nil
-            child.travels(to: nil)
-            child.wordsFrame = nil
-            child.writePlace()
-        }
-        // The split's arithmetic has the child's margins and its most in the frame it gives: the layout before leaves none on it.
-        for (side, _) in WebCSS.sides(nil, margin: true) { child.style("margin-\(side)", nil) }
-        for name in ["max-width", "max-height"] { child.style(name, nil) }
+        // The pane travels from here on, and the split's arithmetic has the child's margins and its most in the frame it gives.
+        child.leaveLayout()
+        child.stoodInALayout = true
         WebRelay.insert(document.node, into: node, at: 0)
         WebRelay.insert(child.node, into: document.node, at: 0)
         listen("scroll", onScroll)

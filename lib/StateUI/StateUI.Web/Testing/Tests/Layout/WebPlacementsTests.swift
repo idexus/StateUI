@@ -161,4 +161,41 @@ final class WebPlacementsTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: second.node, "transform"), "")
         XCTAssertEqual(WebPage.style(of: second.node, "width"), "80px")
     }
+
+    /// A LAYOUT THAT MOVES NOTHING ENDS THE TRAVEL a view was on in the one before.
+    func testAScrollerEndsTheFormerLayoutsTravel() {
+        let (layout, first, second) = stack()
+        let scroll = WebScrollView()
+        scroll.places.travelingLayouts = travelingLayouts
+        defer {
+            for view in [layout, scroll, first, second] { view.release() }
+        }
+
+        placements.beforeChange(along: [layout])
+        layout.places.patchArrived()
+        layout.setItems(
+            [first, second].map { ($0, { LayoutValues() }) },
+            travelers: [(1, nil), (2, nil)])
+        WebPage.layOut(second.node,
+                       at: Rect(x: 0, y: 100, width: 200, height: 40))
+        placements.settle()
+        frame(at: 100)
+
+        XCTAssertNotNil(travelingLayouts.travel(of: 2))
+        XCTAssertFalse(second.overridden.isEmpty)
+
+        layout.setItems([(first, { LayoutValues() })],
+                        travelers: [(1, nil)])
+        scroll.setItems([(second, { LayoutValues() })],
+                        travelers: [(2, nil)])
+
+        XCTAssertNil(travelingLayouts.travel(of: 2),
+                     "the former layout still moves the document")
+        frame(at: 300)
+
+        XCTAssertTrue(second.overridden.isEmpty)
+        XCTAssertEqual(WebPage.style(of: second.node, "transform"), "")
+        XCTAssertEqual(WebPage.style(of: second.node, "width"), "")
+        XCTAssertEqual(WebPage.style(of: second.node, "margin-inline-end"), "")
+    }
 }

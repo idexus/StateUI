@@ -8,6 +8,36 @@
 /// its place stands on the way there, the room it takes in its layout the slot's all the while.
 /// Design: docs/design/platforms/web/layout.md#places-that-travel
 extension WebDOMView: PlacedView {
+    /// What a layout writes of a child's place in its flow, beside its size.
+    private static let flowStyles = ["grid-area", "grid-row", "grid-column", "max-width", "max-height", "justify-self", "align-self", "flex"]
+        + WebCSS.sides(nil, margin: true).map { "margin-\($0.side)" }
+
+    /// Goes to another layout: nothing the one before wrote of its place stays on the view - its corner, its cell, its margins, its
+    /// most, its alignment, where it stood there and its travel. The next writes its own.
+    /// Design: docs/design/platforms/web/layout.md#a-childs-place
+    func leaveLayout() {
+        placingLayout = nil
+        if placedByRun != nil || standsByChain || standsInAPane || standsInAnArea { standInTheFlow() }
+        for name in Self.flowStyles { style(name, nil) }
+        slot = nil
+        guard traveling != nil || travelOffset != nil || !overridden.isEmpty else { return }
+        traveling = nil
+        travels(to: nil)
+        wordsFrame = nil
+        writePlace()
+    }
+
+    /// Lets go of the place a run, a chain, a split's panel or an area stood the view at: drawn as transparent as the author wrote
+    /// alone, by its own positioning again - a layered layout the box its children stand in.
+    /// Design: docs/design/platforms/web/layout.md#a-placing-run
+    func standInTheFlow() {
+        placedByRun = nil
+        (standsByChain, standsInAPane, standsInAnArea) = (false, false, false)
+        setOpacity(opacity)
+        style("position", (self as? WebLayoutView)?.arrangement == .layers ? "relative" : nil)
+        for name in ["top", "left", "right", "bottom"] { style(name, nil) }
+    }
+
     var placedFrame: Rect {
         get { traveling ?? slot ?? Rect(x: 0, y: 0, width: 0, height: 0) }
         set {

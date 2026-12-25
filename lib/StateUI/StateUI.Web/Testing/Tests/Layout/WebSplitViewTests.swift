@@ -736,4 +736,130 @@ final class WebSplitViewTests: XCTestCase {
                        accuracy: 0.5, "a fitting pane clipped the badge")
         XCTAssertTrue(snapshot.contains(Point(x: 75, y: 20), in: "badge"))
     }
+
+    /// A FIELD GOING FROM AN AREA INTO A PANEL STANDS WHERE THE PANEL PLACES IT, no edge of the area on it.
+    func testADockedFieldLeavesItsFormerAreasFarEdgesBehind() throws {
+        let docked = State(wrappedValue: false)
+        let words = State(wrappedValue: "Draft")
+
+        func editor() -> some View {
+            TextField(words.projectedValue)
+                .width(100).height(36)
+                .alignment(horizontal: .end, vertical: .bottom)
+                .id("draft")
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if docked.wrappedValue {
+                    SplitView(.horizontal) {
+                        editor().splitLength(.fixed(100))
+                        Text("Preview")
+                    }
+                    .dividerThickness(6).width(306).height(100)
+                } else {
+                    ZStack {
+                        editor().area(.absolute(Rect(
+                            x: 120, y: 24, width: 100, height: 36)))
+                    }
+                    .width(306).height(100)
+                }
+            }
+            .layoutDirection(.leftToRight)
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!e.style.right && !!e.style.bottom",
+                on: field.node)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth(
+            "!!e.style.right && !!e.style.bottom", on: field.node))
+
+        docked.wrappedValue = true
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!e.closest('[id^=\"stateui-split-pane-\"]')",
+                on: field.node)) == true
+        }
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertTrue(try WebBrowser.truth("""
+            !e.style.right && !e.style.bottom
+            && !e.style.justifySelf && !e.style.alignSelf
+            """, on: field.node), "the panel kept the area's insets")
+
+        XCTAssertTrue(try WebBrowser.truth("""
+            (() => {
+                const field = e.getBoundingClientRect();
+                const doc = e.parentElement.getBoundingClientRect();
+                return Math.abs(field.left - doc.left) < 0.5
+                    && Math.abs(field.top - doc.top) < 0.5;
+            })()
+            """, on: field.node), "the field stands outside its document")
+    }
+
+    /// A FIELD GOING INTO A GRID SETS OUT FROM WHERE IT STOOD.
+    func testAScopedGridMoveStartsWhereTheFieldStood() throws {
+        let clock = DriverClock()
+        let moved = State(wrappedValue: false)
+        let words = State(wrappedValue: "Draft")
+
+        func editor() -> some View {
+            TextField(words.projectedValue)
+                .width(80).height(36)
+                .alignment(horizontal: .start, vertical: .top)
+                .id("draft")
+        }
+
+        let host = WebRuntime.running(clock: clock) {
+            ZStack {
+                VStack {
+                    if !moved.wrappedValue { editor() }
+                }
+                .width(320).height(60)
+
+                Grid {
+                    if moved.wrappedValue { editor().gridColumn(1) }
+                }
+                .columns(.fixed(120), .fill)
+                .width(320).height(60)
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            }
+            .width(320).height(60)
+            .alignment(horizontal: .start, vertical: .top)
+            .layoutDirection(.leftToRight)
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        func left() throws -> Double {
+            try XCTUnwrap(WebBrowser.number(
+                "e.getBoundingClientRect().left", on: field.node))
+        }
+
+        host.settle { field.slot != nil }
+        let before = try left()
+
+        moved.wrappedValue = true
+        host.step()
+        let start = try left()
+        clock.now += 100
+        host.frame()
+        let halfway = try left()
+        clock.now += 200
+        host.frame()
+        let end = try left()
+
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertEqual(end - before, 120, accuracy: 1)
+        XCTAssertEqual(start, before, accuracy: 1,
+                       "the move started in the former layout's coordinates")
+        XCTAssertEqual(halfway, (before + end) / 2, accuracy: 2)
+    }
 }

@@ -279,10 +279,13 @@ class WebLayoutView: WebDOMView {
         readValues = items.map(\.values)
         valuesRead = Array(repeating: nil, count: items.count)
         self.travelers = travelers
-        for view in views where view.placingLayout !== self {
-            // `grid-area` writes a grid's row and column too: a cell of the layout before is gone whole before this one's is written.
-            for name in ["grid-area", "grid-row", "grid-column"] { view.style(name, nil) }
-            view.placingLayout = self
+        for (index, view) in views.enumerated() where view.placingLayout !== self {
+            if view.stoodInALayout { view.leaveLayout() }
+            // A layout that moves nothing ends the travel the view was on in the one before.
+            if view.stoodInALayout, arrangement == .single, travelers.indices.contains(index) {
+                places.travelingLayouts?.remove(mount: travelers[index].mount)
+            }
+            (view.placingLayout, view.stoodInALayout) = (self, true)
         }
         if arrangement == .grid { writeTracks() }
         placeAll()
@@ -472,18 +475,11 @@ class WebLayoutView: WebDOMView {
         }
     }
 
-    /// Lets go of a run's, a chain's, a split's or an area's place of `view`: drawn as transparent as the author wrote alone, its corner,
-    /// move and layer gone, standing by its own positioning again - a layered layout the box its children stand in.
+    /// Lets go of a run's, a chain's, a split's or an area's place of `view`, its move and its layer with it.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
     private func letGoOfOuterPlace(_ view: WebDOMView) {
         let leavesAnArea = view.standsInAnArea && arrangement != .layers
-        if view.placedByRun != nil || view.standsByChain || view.standsInAPane || leavesAnArea {
-            view.placedByRun = nil
-            (view.standsByChain, view.standsInAPane, view.standsInAnArea) = (false, false, false)
-            view.setOpacity(view.opacity)
-            view.style("position", (view as? WebLayoutView)?.arrangement == .layers ? "relative" : nil)
-            for name in ["top", "left", "right", "bottom"] { view.style(name, nil) }
-        }
+        if view.placedByRun != nil || view.standsByChain || view.standsInAPane || leavesAnArea { view.standInTheFlow() }
         if view.placedFromRight {
             view.style("right", nil)
             view.placedFromRight = false

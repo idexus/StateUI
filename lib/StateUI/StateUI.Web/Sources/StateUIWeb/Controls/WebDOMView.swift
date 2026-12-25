@@ -52,6 +52,9 @@ class WebDOMView {
     /// The layout this view stands in, which writes its place.
     weak var placingLayout: WebLayoutView?
 
+    /// Whether a layout has written the view's place, this one or one before.
+    var stoodInALayout = false
+
     /// Where the browser lays the view out in its layout, as last read; nil before, or where it lays it out nowhere.
     var slot: Rect?
 

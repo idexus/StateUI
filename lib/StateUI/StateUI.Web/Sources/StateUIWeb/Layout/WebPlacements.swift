@@ -47,7 +47,7 @@ final class WebPlacements {
         readInOrder += reading
 
         let standing = reading.flatMap { layout in
-            layout.children.filter { $0.traveling == nil && !$0.isReleased }.map { (layout, $0) }
+            layout.children.filter { $0.placingLayout === layout && $0.traveling == nil && !$0.isReleased }.map { (layout, $0) }
         }
         let places = WebRelay.places(standing.map { ($0.0.childContainer.node, $0.1.node) })
         for ((_, child), place) in zip(standing, places) { child.slot = child.frame(laidOut: place) }
