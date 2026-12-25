@@ -207,7 +207,10 @@
     /// Whether the element stands where the user meets it: it and everything holding it shown, on the page each
     /// arrangement around it shows (`shows`) - a stack's top, the selected tab, a sidebar view's sidebar while it shows -
     /// under no sheet shown after its own.
-    public var standsInSight: Bool {
+    public var standsInSight: Bool { standsInSight(shutPanelsAside: false) }
+
+    /// Whether it does - or would, were every panel of a split open.
+    private func standsInSight(shutPanelsAside: Bool) -> Bool {
         guard standsShown else { return false }
         var child = self
         while let parent = child.standsOn {
@@ -219,7 +222,7 @@
                 guard let window = parent.enclosing(type: .window) else { return false }
                 return tree?.presentedSheets(in: window).last === child.placed
             }
-            guard parent.standsShown, parent.splitPresentation?.shuts(child) != true else { return false }
+            guard parent.standsShown, shutPanelsAside || parent.splitPresentation?.shuts(child) != true else { return false }
             // A slot of an arrangement - a bar, a menu - stands with the arrangement, whichever page it shows.
             if parent.slots.contains(where: { $0 === child }) {
                 child = parent
@@ -233,15 +236,8 @@
         return tree?.presentedSheets(in: window).isEmpty != false
     }
 
-    /// Whether a split around this element shuts the panel it stands in to nothing.
-    var standsInAShutPanel: Bool {
-        var child = self
-        while let parent = child.parent {
-            if parent.splitPresentation?.shuts(child) == true { return true }
-            child = parent
-        }
-        return false
-    }
+    /// Whether a split's panel shut to nothing is all that keeps this element out of sight - no sheet over it, no other page.
+    var standsInAShutPanel: Bool { !standsInSight && standsInSight(shutPanelsAside: true) }
 
     /// What this element comes and goes with: its parent, but for an overlay, which stands over the page, the sheet or the window
     /// whatever view on it declared the overlay.

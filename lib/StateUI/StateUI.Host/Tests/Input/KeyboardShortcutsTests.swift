@@ -524,4 +524,34 @@ final class KeyboardShortcutsTests: XCTestCase {
         _ = split.places(in: room)
         XCTAssertEqual(KeyboardShortcuts.stating(save, under: window).count, 2)
     }
+
+    /// A SHUT PANEL SPENDS A KEY ONLY WHERE ITS OWN SHUTTING KEEPS A COMMAND FROM IT: under a sheet the key is the sheet's.
+    func testAClosedPanelBehindASheetDoesNotConsumeEscape() throws {
+        let open = State(wrappedValue: true)
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal) {
+                Button("Cancel") {}
+                    .keyboardShortcut(.escape, modifiers: [])
+                    .splitLength(.fixed(0))
+                Text("Editor")
+            }
+            .sheet(isPresented: open.projectedValue) {
+                Text("Question")
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let window = try XCTUnwrap(runtime.tree.root?.first(type: .window))
+        let owner = try XCTUnwrap(window.first(type: .splitView))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 300, height: 100))
+        XCTAssertEqual(runtime.tree.presentedSheets(in: window).count, 1)
+
+        let escape = KeyboardShortcut(.escape, modifiers: [])
+        XCTAssertTrue(KeyboardShortcuts.stating(escape, under: window).isEmpty)
+        XCTAssertFalse(KeyboardShortcuts.pressStatedTwice(
+            escape, under: window, in: runtime, focused: nil),
+            "a background panel swallowed the sheet's Escape")
+    }
 }
