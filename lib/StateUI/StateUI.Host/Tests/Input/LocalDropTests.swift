@@ -305,4 +305,36 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(source.dragAndDropOffer.words, "After")
         XCTAssertEqual(native.appliedChanges.count, 1, "the host goes on offering the old words")
     }
+
+    /// A PRESS IS READ WHERE THE CARD AND ITS SURFACE ARE DRAWN: a frame counts no move of theirs, nor of what holds them.
+    func testAPressIsReadWhereTheCardAndItsSurfaceAreDrawn() throws {
+        for byFrame in [false, true] {
+            let area = LocalDrag<Int>()
+            var heard: [Point] = []
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    ZStack {
+                        VStack { Text("Card").translationX(10).dragValue(7, in: area).id("card") }.translationX(80)
+                    }
+                    .onLocalDropUpdated(in: area) { heard.append($0.at) }
+                    .translationX(200)
+                    .id("board")
+                }
+                .translationY(30)
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            for id in ["card", "board"] {
+                let native = try XCTUnwrap(runtime.tree.root?.first(id: .named(id))?.native as? NoView)
+                native.frame = [0, 0, 400, 100, 0, 0, 0, 0]
+                native.pressStandsOverItsFrame = byFrame
+            }
+            let card = try XCTUnwrap(runtime.tree.root?.first(id: .named("card")))
+            // The same place of the window, 95 across the board and 5 down it: told from the card as drawn, or from its frame.
+            card.hear(.drag(.began, x: 0, y: 0, from: byFrame ? Point(x: 295, y: 35) : Point(x: 5, y: 5)), in: runtime)
+            card.hear(.drag(.changed, x: 20, y: 1, from: .zero), in: runtime)
+            XCTAssertEqual(heard, [Point(x: 95, y: 5), Point(x: 115, y: 6)], "told from its frame: \(byFrame)")
+        }
+    }
 }

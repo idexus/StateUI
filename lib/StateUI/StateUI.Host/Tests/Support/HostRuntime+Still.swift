@@ -74,6 +74,8 @@ final class NoView: NativeElement {
 
     /// Where its view stands, as a frame report's numbers; nil while it stands nowhere. How many times it was asked.
     var frame: [Double]?
+    /// Whether a press is told from the corner of its frame, as one toolkit tells it, or from the view as it is drawn.
+    var pressStandsOverItsFrame = false
     var frameReads = 0
     func frameNumbers() -> [Double]? {
         frameReads += 1

@@ -1737,7 +1737,12 @@ surface starts no local session. The source and receiver can belong to one windo
 
 The native drag carries a private format and the source's image. The source tells its movement
 from the press in window coordinates. The host subtracts the receiving surface's current origin
-for every report, including after layout or scrolling. It pairs the source's beginning with the
+for every report, including after layout or scrolling. Both stand where they are drawn
+(`frameInWindow(drawn:)`): a frame counts no transform, so the view's own move and those of
+everything holding it are added, a card moved by `.translationX` dropped under the pointer, and a
+board moved so saying where the pointer is over it. AppKit alone tells a press from the view's
+frame, its conversion carrying no layer's drawing (`pressStandsOverItsFrame`). A turn or a scale
+is not undone. It pairs the source's beginning with the
 receiver's in one user transaction. A lift accepted inside the surface ends the drag once.
 Cancellation, a source leaving or a lift outside clears the receiver's preview.
 

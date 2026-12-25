@@ -259,5 +259,65 @@ final class AppKitLocalDropTests: XCTestCase {
             XCTAssertEqual(heard.map(\.x), [90, 150], "moved by its holder: \(byItsHolder)")
         }
     }
+
+    /// A SURFACE DRAWN ASIDE SAYS WHERE THE POINTER IS OVER IT AS IT IS DRAWN, moved by itself or by what holds it.
+    func testASurfaceDrawnAsideIsReadWhereItIsDrawn() throws {
+        for byItsHolder in [false, true] {
+            let area = LocalDrag<Int>()
+            var heard: [Point] = []
+            let host = AppKitRuntime.running(reducesMotion: true) {
+                VStack {
+                    ZStack {
+                        Rectangle().width(40).height(40).area(.absolute(Rect(x: 0, y: 0, width: 40, height: 40)))
+                            .dragValue(7, in: area).id("card")
+                    }
+                    .width(200).height(80).layoutDirection(.leftToRight)
+                    .onLocalDropUpdated(in: area) { heard.append($0.at) }
+                    .translationX(byItsHolder ? 0 : 80)
+                    .id("board")
+                }
+                .translationX(byItsHolder ? 80 : 0)
+            }
+            defer { host.finish() }
+            host.runtime.pump.turn()
+            let board = try XCTUnwrap(host.viewForTesting(id: .named("board")))
+            board.window?.contentView?.layoutSubtreeIfNeeded()
+            let card = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("card"))?.native as? AppKitElement)
+            let drag = try XCTUnwrap(card.dragSource)
+            // By the frames, the board as drawn stands 80 further.
+            let inWindow = { (x: Double) in board.convert(NSPoint(x: x + 80, y: board.isFlipped ? 10 : board.bounds.height - 10), to: nil) }
+            drag.partBegan(at: inWindow(10))
+            drag.partMoved(to: inWindow(70))
+            XCTAssertEqual(heard.map(\.x), [10, 70], "moved by its holder: \(byItsHolder)")
+        }
+    }
+
+    /// A CARD WHOSE PAGE IS COVERED AS IT IS DRAGGED ENDS ITS DRAG, let go anywhere: its surface keeps no preview.
+    func testACoveredCardEndsItsDrag() throws {
+        let area = LocalDrag<Int>()
+        let path = State<[Int]>(wrappedValue: [])
+        var (phases, ends): ([GesturePhase], Int) = ([], 0)
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                ZStack { Rectangle().width(40).height(40).dragValue(7, in: area).onDragEnded { ends += 1 }.id("card") }
+                    .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+            } destination: { _ in
+                Text("Folder")
+            }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let card = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("card"))?.native as? AppKitElement)
+        let (drag, view) = (try XCTUnwrap(card.dragSource), try XCTUnwrap(card.view))
+        view.window?.contentView?.layoutSubtreeIfNeeded()
+        drag.partBegan(at: view.convert(NSPoint(x: 5, y: 5), to: nil))
+        XCTAssertEqual(phases, [.began])
+        path.wrappedValue = [1]
+        host.runtime.pump.turn()
+        XCTAssertNil(view.window, "the covered page stands in the window still")
+        drag.sessionEnded(at: .zero, operation: [])
+        XCTAssertEqual(phases, [.began, .cancelled], "the surface keeps a preview nobody ends")
+        XCTAssertEqual(ends, 1)
+    }
 }
 #endif

@@ -59,23 +59,27 @@ extension TestElement {
             throw TestFailure(description: "Invalid drag geometry for \(self) → \(target)")
         }
         let down = Point(x: start.width/2, y: start.height/2)
-        let to = Point(x: end.x - start.x + p.x, y: end.y - start.y + p.y)
+        // A user drags from where the source is drawn to where the target is.
+        guard let from = source.frameInWindow(drawn: true), let over = destination.frameInWindow(drawn: true) else {
+            throw TestFailure(description: "\(self) or \(target) stands in no window")
+        }
+        let to = Point(x: over.x - from.x + p.x, y: over.y - from.y + p.y)
         guard down != to else { throw TestFailure(description: "The drag has no movement") }
         try send(.pressDown(at: down))
         do {
             try send(.drag(to: to))
             try await window.flush()
             guard (try? mounted()) === source, (try? target.mounted()) === destination, destination.acceptsContact,
-                  source.localDropTarget === surface, (try? target.frame()) == end else {
+                  source.localDropTarget === surface, destination.frameInWindow(drawn: true) == over else {
                 try? send(.cancelPress)
                 try await window.flush()
                 return .cancelled
             }
             // Let go beyond its surface, the host cancels the drag, by the host layer's rule.
-            let lands = surface.native.frameNumbers().map { numbers in
+            let lands = surface.frameInWindow(drawn: true).map { ground in
                 LocalDropAnswer.lands(
-                    at: Point(x: end.x + p.x - numbers[4], y: end.y + p.y - numbers[5]),
-                    onSurfaceOf: Size(width: numbers[2], height: numbers[3]))
+                    at: Point(x: over.x + p.x - ground.x, y: over.y + p.y - ground.y),
+                    onSurfaceOf: Size(width: ground.width, height: ground.height))
             } ?? false
             try send(.lift)
             try await window.flush()

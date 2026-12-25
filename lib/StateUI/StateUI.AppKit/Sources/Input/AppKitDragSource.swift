@@ -136,8 +136,14 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     }
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        sessionEnded(at: screenPoint, operation: operation)
+    }
+
+    /// The dragging session ended at a point of the screen, with what the drop under it made of it.
+    func sessionEnded(at screenPoint: NSPoint, operation: NSDragOperation) {
         guard carriesPart else { return ended() }
-        guard let window = view?.window else { return }
+        // Its page covered meanwhile, the view stands in no window, nor does its surface.
+        guard let window = view?.window else { return partEnded(at: began?.window ?? .zero, phase: .cancelled) }
         // A drop the surface refused ends with no operation, as an Escape does: only a mouse-up over the part's own
         // surface is the user letting go there. Design: docs/design/platforms/appkit/input.md#a-refused-drop-let-go
         let released = NSApp.currentEvent?.type == .leftMouseUp && isOverItsSurface(screenPoint, in: window)

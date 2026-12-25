@@ -41,6 +41,26 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    /// A CARD DRAWN ASIDE IS DRAGGED FROM WHERE IT IS DRAWN TO WHERE ITS TARGET IS DRAWN, as a user drags it.
+    func testACardDrawnAsideIsDraggedToItsTarget() async throws {
+        let area = LocalDrag<Int>()
+        var heard: [Point] = []
+        let layout = TestLayout(size: Size(width: 400, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ZStack {
+                Text("Card").width(40).height(40).alignment(horizontal: .start, vertical: .top)
+                    .translationX(80).dragValue(1, in: area).accessibilityIdentifier("card")
+                Text("Well").width(40).height(40).alignment(horizontal: .start, vertical: .top)
+                    .margin(start: 300, top: 0, end: 0, bottom: 0).translationX(20).accessibilityIdentifier("well")
+            }
+            .onLocalDropUpdated(in: area) { heard.append($0.at) }
+        }
+        let result = try await window.element("card").drag(to: window.element("well"))
+        XCTAssertEqual(result, .delivered)
+        XCTAssertEqual(heard, [Point(x: 100, y: 20), Point(x: 340, y: 20), Point(x: 340, y: 20)])
+        try await window.close()
+    }
+
     /// The decision follows the targets as they stand at the lift: one taken away while the drag moves, or two
     /// changing places, gives at the same point a decision other than the one previewed - the lift is refused and
     /// nothing runs; the targets left alone, the one previewed is performed once.
