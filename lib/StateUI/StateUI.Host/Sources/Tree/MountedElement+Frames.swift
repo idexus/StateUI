@@ -240,22 +240,15 @@ extension MountedElement {
         return Point(x: above.x + at.x - scroll.x, y: above.y + at.y - scroll.y)
     }
 
-    /// Whether its toolkit's corner may not be where the element stands: a transform - a move, a turn, a size - stands
-    /// on it or on a layout above it, or a layout's program places one of them, which a toolkit laying out apart from
-    /// the display frame stands there only at its next pass.
+    /// Whether its toolkit's corner may not be where the element stands: it or a layout above it is drawn moved, turned or sized -
+    /// by a transform, on its way to one, or by the hand - or a layout's program places one of them, which a toolkit laying out
+    /// apart from the display frame stands there only at its next pass.
     var standsApartFromItsToolkit: Bool {
         var each: MountedElement? = self
         while let element = each {
-            if Self.transforms.contains(where: { (element.number($0.property) ?? $0.none) != $0.none }) { return true }
-            if element.placingTransform != nil { return true }
+            if element.placingTransform != nil || !element.drawingTransform.isIdentity { return true }
             each = element.layoutParent
         }
         return false
     }
-
-    /// The properties transforming what a view draws, each with the value that leaves it as it stands.
-    private static let transforms: [(property: PropertyKey, none: Double)] = [
-        (.translationX, 0), (.translationY, 0), (.rotation, 0), (.rotationX, 0), (.rotationY, 0),
-        (.scale, 1), (.scaleX, 1), (.scaleY, 1),
-    ]
 }

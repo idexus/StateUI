@@ -5,6 +5,11 @@
 import StateUIFoundation
 
 extension HostDrawingTransform {
+    /// Whether it leaves the view as its layout placed it; its pivot moves nothing by itself.
+    var isIdentity: Bool {
+        translationX == 0 && translationY == 0 && rotation == 0 && rotationX == 0 && rotationY == 0 && scaleX == 1 && scaleY == 1
+    }
+
     /// This transform drawn under `placed`, the transform of the layout placing the view: its move turned and scaled
     /// by the layout's, the turns added and the scales multiplied, about the view's center - itself where no layout
     /// places it with one.

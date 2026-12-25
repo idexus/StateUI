@@ -35,6 +35,17 @@ final class LocalPressTests: XCTestCase {
 
     // MARK: - A view no layout program places
 
+    /// A VIEW A PRESS MOVES STANDS WHERE IT IS LAID OUT: its toolkit's corner has the move in it.
+    func testAPressedViewsCornerIsWhereItIsLaidOut() throws {
+        bench.mounted { VStack { Rectangle().width(100).height(40).interaction(Self.pulled(16)) }.node }
+        let card = try XCTUnwrap(bench.element(.rectangle))
+        let corner = { card.cornerInWindow(toolkit: { $0 === card ? Point(x: 8, y: 0) : .zero }, place: { _ in .zero }, scrolled: { _ in .zero }) }
+        XCTAssertEqual(corner(), Point(x: 8, y: 0), "at rest its toolkit says it")
+        press(.began, at: Point(x: 75, y: 20), on: card)
+        XCTAssertEqual(card.drawingTransform.translationX, 8)
+        XCTAssertEqual(corner(), .zero, "what the press moved was taken for its place")
+    }
+
     /// A PRESS LAYS ITS OFFSET OVER THE VIEW'S OWN TRANSFORM AND LEAVES IT WHEN IT LIFTS: the view listens for
     /// presses, is drawn as its effect says while one stands, and as its layout has it once it is gone.
     func testAPressOffsetsAPlainViewUntilItLifts() throws {
