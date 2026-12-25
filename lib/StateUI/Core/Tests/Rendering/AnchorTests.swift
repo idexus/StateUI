@@ -686,31 +686,31 @@ final class AnchorTests: XCTestCase {
 
     /// A KEPT VIEW SHOWN WITHOUT THE KEPT PANEL THAT HELD IT stands in one place, and nothing is said of two.
     func testAKeptViewShownWithoutItsKeptPanelIsNoDuplicate() throws {
-      let renders = Renders()
-      let draft = State(wrappedValue: "Draft")
+        let renders = Renders()
+        let draft = State(wrappedValue: "Draft")
 
-      func tree(_ wide: Bool) -> Node {
-          VStack {
-              if wide {
-                  VStack {
-                      TextField(draft.projectedValue).id("lone-draft")
-                  }
-                  .id("lone-panel")
-              } else {
-                  TextField(draft.projectedValue).id("lone-draft")
-              }
-          }
-          .identityScope(keeping: ["lone-panel", "lone-draft"]).node
-      }
+        func tree(_ wide: Bool) -> Node {
+            VStack {
+                if wide {
+                    VStack {
+                        TextField(draft.projectedValue).id("lone-draft")
+                    }
+                    .id("lone-panel")
+                } else {
+                    TextField(draft.projectedValue).id("lone-draft")
+                }
+            }
+            .identityScope(keeping: ["lone-panel", "lone-draft"]).node
+        }
 
-      renders.render(tree(true))
-      let original = try XCTUnwrap(renders.elements.first { $0.type == .textField })
-      renders.render(tree(false))
-      renders.render(tree(false))
+        renders.render(tree(true))
+        let original = try XCTUnwrap(renders.elements.first { $0.type == .textField })
+        renders.render(tree(false))
+        renders.render(tree(false))
 
-      XCTAssertEqual(renders.elements.filter { $0.type == .textField }.map(\.id), [original.id])
-      XCTAssertFalse(hasComplained("the identity \"lone-draft\" in two places"),
-                     "the panel set aside was heard as a second place")
+        XCTAssertEqual(renders.elements.filter { $0.type == .textField }.map(\.id), [original.id])
+        XCTAssertFalse(hasComplained("the identity \"lone-draft\" in two places"),
+                       "the panel set aside was heard as a second place")
     }
 }
 

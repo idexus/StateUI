@@ -565,83 +565,87 @@ final class WebSplitViewTests: XCTestCase {
 
     /// A VIEW LEAVING ITS AREA OF A ZSTACK STANDS IN ITS NEW LAYOUT'S FLOW.
     func testAScopedEditorLeavesItsAreaBehind() throws {
-      let narrow = State(wrappedValue: false)
-      let words = State(wrappedValue: "Draft")
-      func editor() -> some View {
-          TextField(words.projectedValue).height(36).id("draft")
-      }
-      let host = WebRuntime.running(reducesMotion: true) {
-          VStack {
-              if narrow.wrappedValue {
-                  VStack {
-                      Text("Document").height(44)
-                      editor()
-                  }
-                  .spacing(0).width(300).height(104)
-              } else {
-                  ZStack {
-                      editor().area(.absolute(Rect(x: 40, y: 10, width: 200, height: 36)))
-                  }
-                  .width(300).height(104)
-              }
-          }
-          .identityScope(keeping: ["draft"])
-      }
-      defer { host.finish() }
-      let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
-      host.settle { (try? WebBrowser.truth("getComputedStyle(e).position === 'absolute'", on: field.node)) == true }
+        let narrow = State(wrappedValue: false)
+        let words = State(wrappedValue: "Draft")
+        func editor() -> some View {
+            TextField(words.projectedValue).height(36).id("draft")
+        }
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if narrow.wrappedValue {
+                    VStack {
+                        Text("Document").height(44)
+                        editor()
+                    }
+                    .spacing(0).width(300).height(104)
+                } else {
+                    ZStack {
+                        editor().area(.absolute(Rect(x: 40, y: 10, width: 200, height: 36)))
+                    }
+                    .width(300).height(104)
+                }
+            }
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        host.settle { (try? WebBrowser.truth("getComputedStyle(e).position === 'absolute'", on: field.node)) == true }
 
-      narrow.wrappedValue = true
-      host.settle { (try? WebBrowser.truth("!!e.previousElementSibling", on: field.node)) == true }
-      for _ in 0..<3 { host.step() }
+        narrow.wrappedValue = true
+        host.settle { (try? WebBrowser.truth("!!e.previousElementSibling", on: field.node)) == true }
+        for _ in 0..<3 { host.step() }
 
-      XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
-      XCTAssertTrue(try WebBrowser.truth("""
-          getComputedStyle(e).position !== 'absolute'
-          && e.previousElementSibling !== null
-          && e.getBoundingClientRect().top >=
-             e.previousElementSibling.getBoundingClientRect().bottom - 0.5
-          """, on: field.node), "the editor still stands in its area, over the heading")
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertTrue(try WebBrowser.truth("""
+            getComputedStyle(e).position !== 'absolute'
+            && e.previousElementSibling !== null
+            && e.getBoundingClientRect().top >=
+               e.previousElementSibling.getBoundingClientRect().bottom - 0.5
+            """, on: field.node), "the editor still stands in its area, over the heading")
     }
 
 
     /// A VIEW GOING FROM A LAYOUT'S RUN INTO A PANEL STANDS WHERE THE PANEL PLACES IT, as the author drew it.
     func testAScopedEditorLeavesItsRunBehindInAPanel() throws {
-      let wide = State(wrappedValue: false)
-      let words = State(wrappedValue: "Draft")
-      func editor() -> some View {
-          TextField(words.projectedValue).height(36).id("draft")
-      }
-      let host = WebRuntime.running(reducesMotion: true) {
-          VStack {
-              if wide.wrappedValue {
-                  SplitView(.horizontal) {
-                      editor()
-                      Text("Preview")
-                  }
-                  .width(408).height(104)
-              } else {
-                  Layout([0]) { _ in
-                      editor()
-                  } placements: { _ in
-                      [Placement(Rect(x: 60, y: 30, width: 200, height: 36), opacity: 0.5)]
-                  }
-                  .width(408).height(104)
-              }
-          }
-          .identityScope(keeping: ["draft"])
-      }
-      defer { host.finish() }
-      let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
-      host.settle { field.placedByRun != nil }
+        let wide = State(wrappedValue: false)
+        let words = State(wrappedValue: "Draft")
+        func editor() -> some View {
+            TextField(words.projectedValue).height(36).id("draft")
+        }
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if wide.wrappedValue {
+                    SplitView(.horizontal) {
+                        editor()
+                        Text("Preview")
+                    }
+                    .width(408).height(104)
+                } else {
+                    Layout([0]) { _ in
+                        editor()
+                    } placements: { _ in
+                        [Placement(Rect(x: 60, y: 30, width: 200, height: 36), opacity: 0.5)]
+                    }
+                    .width(408).height(104)
+                }
+            }
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        // The run moves the layout's own holder, never the view kept in it.
+        let moved = "e.parentElement.style.transform !== ''"
+        host.settle { (try? WebBrowser.truth(moved, on: field.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(moved, on: field.node), "the run has placed the editor's holder")
+        XCTAssertNil(field.placedByRun)
 
-      wide.wrappedValue = true
-      host.settle { (try? WebBrowser.truth("!!e.closest('[id^=\"stateui-split-pane-\"]')", on: field.node)) == true }
-      for _ in 0..<3 { host.step() }
+        wide.wrappedValue = true
+        host.settle { (try? WebBrowser.truth("!!e.closest('[id^=\"stateui-split-pane-\"]')", on: field.node)) == true }
+        for _ in 0..<3 { host.step() }
 
-      XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
-      XCTAssertTrue(try WebBrowser.truth(
-          "getComputedStyle(e).transform === 'none' && getComputedStyle(e).opacity === '1'", on: field.node),
-          "the panel's editor is still drawn by the run it left")
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertTrue(try WebBrowser.truth(
+            "getComputedStyle(e).transform === 'none' && getComputedStyle(e).opacity === '1'", on: field.node),
+            "the panel's editor is still drawn by the run it left")
     }
 }

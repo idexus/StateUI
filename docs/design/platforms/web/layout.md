@@ -294,7 +294,8 @@ run's place counts the child's margins already, so a child the run takes
 drops its CSS margins and leasts, which a child placed in the flow again
 writes back - the run let go first, so its own opacity alone is drawn, and the
 run's absolute position, corner and move with it, whether the flow takes it
-again or an inset chain's box: one step lets go of either outer place, and a
+again or an inset chain's box: one step lets go of every outer place - a run's,
+a chain's, a split's panel's, an area's where the new layout is no ZStack - and a
 layered layout keeps the relative box its own children stand in. A chain's
 box stands where its place says, left of or above its room too - content
 whose margins pull it out of its holder. The matrix turns and scales the child about the middle of the place
