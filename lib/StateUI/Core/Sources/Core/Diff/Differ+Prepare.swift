@@ -311,8 +311,9 @@ extension Differ {
         // An element that places children or answered `.motionLaw(_:)` for itself says how
         // its children animate; `.inherited`, the default on both sides, is never said.
         // Design: docs/design/core/identity-and-diffing.md#layout-motion
-        if NodeType.saysMotion.contains(node.type)
-            || plan?.base != nil {
+        // One that said its own last time is heard giving it up, whatever it is.
+        let saidItsOwn = previous.map { ($0.law ?? .inherited) != .inherited || $0.lanes != .all } == true
+        if NodeType.saysMotion.contains(node.type) || plan?.base != nil || saidItsOwn {
             let mine = node.type == .application
                 ? law
                 : (plan?.motion(for: .place) ?? .inherited)
@@ -322,12 +323,15 @@ extension Differ {
                 ? (describeAll ? nil : previous?.law)
                 : (describeAll ? .inherited : (previous?.law ?? .inherited))
 
-            // Which parts of a child's place animate.
+            // Which parts of a child's place animate. Left to the application, a place follows its law as it stands, which the
+            // host asks: only what the plan itself holds still is said.
             var lanes = MotionLanes.all
-
-            if travel(.place).kind == .none { lanes.subtract(.place) }
-            if travel(.width).kind == .none { lanes.subtract(.width) }
-            if travel(.height).kind == .none { lanes.subtract(.height) }
+            let isStill = { (values: MotionValues) in
+                (mine.kind == .inherited ? plan?.motion(for: values) ?? .inherited : travel(values)).kind == .none
+            }
+            if isStill(.place) { lanes.subtract(.place) }
+            if isStill(.width) { lanes.subtract(.width) }
+            if isStill(.height) { lanes.subtract(.height) }
 
             let stood = describeAll ? MotionLanes.all : (previous?.lanes ?? .all)
 
