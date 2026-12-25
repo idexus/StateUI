@@ -429,6 +429,45 @@
                 s.expect(finalOffset, offset, within: 1, "the original row's offset after prepending")
                 s.expect(reports.values.last, [50, 51, 52, 53])
             },
+            // Kept where it stood, a list stands within its reach: filtered to fewer rows than its room holds, or its header gone
+            // from over them, its rows begin at its start.
+            ConformanceCase("aListKeepingItsPlaceStandsWithinItsReach", proves: [
+                VerdictSubject(ItemsViewContract.items),
+            ]) { s in
+                for headed in [false, true] {
+                    let (records, header) = (State(wrappedValue: Array(50..<130)), State(wrappedValue: headed))
+                    let reports = Received<[Int]>()
+                    s.start(reducesMotion: true) {
+                        VStack {
+                            let rows = ItemsView(records.wrappedValue) { id in Text("Record \(id)").height(40) }
+                            (header.wrappedValue ? rows.header { Text("Header").height(60) } : rows)
+                                .height(120).width(300)
+                                .onVisibleItemsChanged { reports.values.append($0) }
+                                .preservesScrollPosition(true).id("list")
+                        }
+                    }
+                    s.settle { reports.values.last?.first == 50 }
+                    let list = try s.element("list")
+                    @MainActor func begins() throws -> Double { try s.place(of: item(0, in: s)).y - s.place(of: list).y }
+                    if headed {
+                        s.settle { (try? begins()).map { abs($0 - 60) <= 1 } ?? false }
+                        s.expect(try begins(), 60, within: 1, "under the header")
+                        header.wrappedValue = false
+                    } else {
+                        try s.perform(.scroll(to: Point(x: 0, y: 17)), on: list)
+                        s.settle { (try? begins()).map { abs($0 + 17) <= 1 } ?? false }
+                        s.expect(try begins(), -17, within: 1, "partly out of sight")
+                        records.wrappedValue = [50, 51]
+                    }
+                    // Where it stands once the host is done with it, not on the way there.
+                    var steps = 0
+                    s.settle {
+                        steps += 1
+                        return steps > 40 && (try? begins()).map { abs($0) <= 1 } ?? false
+                    }
+                    s.expect(try begins(), 0, within: 1, headed ? "its header gone" : "filtered to two rows")
+                }
+            },
             ConformanceCase("theListScrollsToAnItem", proves: [
                 VerdictSubject(ItemsViewContract.scrollTo),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

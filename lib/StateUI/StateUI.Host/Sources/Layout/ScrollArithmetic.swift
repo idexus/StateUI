@@ -69,6 +69,15 @@
              height: max(0, bounds.height - clearance.top - clearance.bottom))
     }
 
+    /// Where a scroller standing at `offset` of `reach` stands moved by `delta` along its way: within its reach, one pulled past
+    /// its start left as far as it was pulled.
+    /// Design: docs/design/host/items.md#the-visible-rows
+    public static func moved(_ offset: Point, by delta: Double, across: Bool, reach: Point) -> Point {
+        let (now, last) = across ? (offset.x, reach.x) : (offset.y, reach.y)
+        let there = RangeArithmetic.clamped(now + delta, lower: min(0, now), upper: max(0, last))
+        return across ? Point(x: there, y: offset.y) : Point(x: offset.x, y: there)
+    }
+
     /// Whether the content is held to the scroller's width: it scrolls only down, or not at all.
     private static func fitsWidth(_ orientations: Orientations) -> Bool {
         !orientations.contains(.horizontal)

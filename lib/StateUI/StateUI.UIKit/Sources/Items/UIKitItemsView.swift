@@ -217,9 +217,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             }
             holders.shiftContent = { [weak self] delta in
                 guard let self else { return }
-                var point = collection.contentOffset
-                if self.layout.isAcross { point.x += delta } else { point.y += delta }
-                collection.setContentOffset(point, animated: false)
+                // UIKit takes an offset past the list's end or before its start as it is given.
+                let (standing, reach) = kept.stands(collection)
+                let moved = ScrollArithmetic.moved(standing, by: delta, across: self.layout.isAcross, reach: reach)
+                collection.setContentOffset(kept.native(of: moved), animated: false)
             }
             holders.keptEntryStands = { [weak self] identity in
                 guard let self else { return }

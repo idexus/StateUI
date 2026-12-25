@@ -171,4 +171,19 @@ final class ScrollerOffsetTests: XCTestCase {
         XCTAssertEqual(ScrollArithmetic.keptAtEnd(xAtEnd, reach: before, now: after), Point(x: 50, y: xAtEnd.y))
         XCTAssertEqual(ScrollArithmetic.keptAtEnd(yAtEnd, reach: before, now: after), Point(x: yAtEnd.x, y: 60))
     }
+
+    /// A SCROLLER MOVED STAYS WITHIN ITS REACH, down and across; one a pull holds past its start stays pulled as far.
+    func testAScrollerIsMovedWithinItsReach() {
+        let reach = Point(x: 40, y: 100)
+        func moved(_ y: Double, by delta: Double) -> Double {
+            ScrollArithmetic.moved(Point(x: 5, y: y), by: delta, across: false, reach: reach).y
+        }
+        XCTAssertEqual(moved(20, by: 30), 50)
+        XCTAssertEqual(moved(20, by: 300), 100, "no farther than its end")
+        XCTAssertEqual(moved(20, by: -60), 0, "nor before its start")
+        XCTAssertEqual(moved(130, by: 0), 100, "one past its end comes back")
+        XCTAssertEqual(moved(-30, by: -10), -30, "a pull holds it where it is")
+        XCTAssertEqual(ScrollArithmetic.moved(Point(x: 5, y: 7), by: 60, across: true, reach: reach), Point(x: 40, y: 7))
+        XCTAssertEqual(ScrollArithmetic.moved(Point(x: 0, y: 7), by: 17, across: false, reach: Point(x: 0, y: 0)).y, 0)
+    }
 }

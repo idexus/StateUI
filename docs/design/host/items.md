@@ -306,6 +306,8 @@ The toolkit can bring the record into view and correct the offset as
 estimates give way to measurements. After bringing the item into view,
 the host waits for held entries and pending cell layouts before accepting
 or correcting the offset. The next layout reports the new frames.
+The list is moved within its reach alone (`ScrollArithmetic.moved`): filtered to fewer rows than its room holds, or its
+header gone from over them, its rows begin at its start, whatever distance the item stood at.
 Only actual moves spend the correction budget. A new scroll takes over. Verify the item's frame relative to the viewport.
 The host layer says each time it moved the list to the item, and as it finds it standing (`keptEntryStands`): a toolkit
 that measures entries out of sight in its own time, as UIKit does, holds it there itself, within the pass that measured

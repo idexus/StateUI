@@ -207,9 +207,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
             }
             holders.shiftContent = { [weak self] delta in
                 guard let self else { return }
-                var point = standing.offset
-                if layoutShape.isAcross { point.x += delta } else { point.y += delta }
-                stand(at: point)
+                stand(at: ScrollArithmetic.moved(standing.offset, by: delta, across: layoutShape.isAcross, reach: standing.reach))
             }
         }
         let changes = holders.takeEntries()
