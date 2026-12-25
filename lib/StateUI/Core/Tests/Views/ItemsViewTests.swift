@@ -658,6 +658,32 @@ final class ItemsViewTests: XCTestCase {
         XCTAssertEqual([first.chosen, second.chosen], [nil, 2])
         XCTAssertEqual(heard, 1)
     }
+
+    /// AN OBSERVER COME LATER TO AN EMPTY LIST HEARS THAT NOTHING SHOWS, the view standing for the empty list as it stood.
+    func testAnObserverAddedToAnEmptyPlaceholderHearsTheEmptyList() {
+        let renders = Renders()
+        let reports = Received<[Int]>()
+
+        func tree(_ observing: Bool) -> Node {
+            let list = ItemsView([Int]()) { Text("\($0)") }
+                .emptyView { Text("Empty") }
+                .preservesScrollPosition(true)
+            return (observing
+                ? list.onVisibleItemsChanged { reports.values.append($0) }
+                : list).node
+        }
+
+        renders.render(tree(false))
+        renders.render(tree(true))
+        XCTAssertEqual(reports.values, [[]],
+                       "the existing empty view swallowed the first report")
+
+        renders.render(tree(true))
+        XCTAssertEqual(reports.values, [[]])
+        renders.render(tree(false))
+        renders.render(tree(true))
+        XCTAssertEqual(reports.values, [[], []])
+    }
 }
 
 /// A value whose words are the same for every value - told apart by itself alone.

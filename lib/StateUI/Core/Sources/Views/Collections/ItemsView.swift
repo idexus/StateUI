@@ -72,8 +72,9 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
         source.finish(header: headerView, footer: footerView, book: book)
         // The empty view is held as `any View`, so both answers go as nodes; it stands in a scroller keeping the pull.
         if source.entries.isEmpty, let empty {
-            let content = AnyView(empty)
-            let placeholder = visible.map { receive in AnyView(content.onCreated { receive([]) }) } ?? content
+            // Heard as the empty view comes, and as a handler comes to one that stands already.
+            let content = AnyView(empty).onChanged(visible != nil) { [visible] in visible?([]) }
+            let placeholder = visible.map { receive in AnyView(content.onCreated { receive([]) }) } ?? AnyView(content)
             guard !pull.isEmpty else { return placeholder }
             let scroller = ScrollView { placeholder }
             return AnyView(RefreshWorn.wear(pull, on: scroller))
