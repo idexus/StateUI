@@ -22,6 +22,8 @@ extension MountedElement {
 
         func visit(_ item: MountedElement, clip: Rect) {
             guard item.lifecycle == .active, item.standsShown else { return }
+            // A panel wider than its room scrolls in it, and shows no more than that room.
+            let clip = item.paneViewport(from: origin).map(clip.intersection) ?? clip
             let tag = item.frameRequest
             var inside = clip
             let clips = item.type == .scrollView || item.type == .itemsView || item.bool(.clipsContent) == true
