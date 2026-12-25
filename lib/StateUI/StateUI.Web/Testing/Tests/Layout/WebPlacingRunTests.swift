@@ -270,4 +270,31 @@ final class WebPlacingRunTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: card.node, "transform"), own,
                        "the pane kept the run's drawing")
     }
+
+    /// A PANEL TURNS ITS VIEW ABOUT THE MIDDLE IT HAS NOW.
+    func testAPaneTurnsItsChildAboutItsNewMiddle() {
+        let card = WebLayoutView(arrangement: .single)
+        let pane = WebSplitPane(child: card, onScroll: {})
+        defer { pane.release(); card.release() }
+
+        card.setTransform(HostDrawingTransform(rotation: 90))
+
+        for (width, height) in [(100.0, 80.0), (160.0, 100.0)] {
+            let box = Rect(x: 0, y: 0, width: width, height: height)
+            pane.place(slot: box, childFrame: box, isShut: false)
+
+            let text = WebPage.style(of: card.node, "transform")
+            let matrix = text.range(of: "matrix3d(")
+                .map { text[$0.upperBound...] } ?? ""
+            let numbers = matrix.dropLast().split(separator: ",")
+                .compactMap { Double($0.trimmingPrefix(" ")) }
+
+            XCTAssertEqual(numbers.count, 16)
+            guard numbers.count == 16 else { return }
+            XCTAssertEqual(numbers[12], (width + height) / 2,
+                           accuracy: 1e-9, "the pane kept the old pivot")
+            XCTAssertEqual(numbers[13], (height - width) / 2,
+                           accuracy: 1e-9, "the pane kept the old pivot")
+        }
+    }
 }

@@ -45,6 +45,10 @@ final class WebSplitPane: WebDOMView {
         document.style("height", WebCSS.signedPixels(pane.extent.height))
         child?.placeDOMFrame(pane.content)
         child?.standsInAPane = true
+        // Turned and scaled about the middle of the size it has now.
+        if let child, child.ownDrawing != .identity {
+            child.writeTransform(size: Size(width: pane.content.width, height: pane.content.height))
+        }
         if let current = oldScroll {
             WebRelay.scroll(node, to: pane.offset(following: current, from: previousOffset))
             previousOffset = pane.offset
