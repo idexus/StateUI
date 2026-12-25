@@ -12,6 +12,7 @@ final class AndroidGestureTests: XCTestCase {
         [
             ("testTapsAreCountedToTheCountAsked", testTapsAreCountedToTheCountAsked),
             ("testAPanSaysHowFarItHasCome", testAPanSaysHowFarItHasCome),
+            ("testPuttingAPrivateCardBackDropsNoText", testPuttingAPrivateCardBackDropsNoText),
             ("testASwipePastItsThresholdSaysItsDirection", testASwipePastItsThresholdSaysItsDirection),
             ("testAPinchSaysItsScaleAndWhereItIsCentered", testAPinchSaysItsScaleAndWhereItIsCentered),
             ("testAPinchIsNoTapAndACancelledOneIsCancelled", testAPinchIsNoTapAndACancelledOneIsCancelled),
@@ -419,6 +420,71 @@ final class AndroidGestureTests: XCTestCase {
         }
         host.layOut()
         return (host, try XCTUnwrap(host.views(AndroidShapeView.self).first))
+    }
+
+    /// A CARD PUT BACK WHERE IT STOOD DROPS NO TEXT ON ITSELF: what it carries is the application's own value.
+    func testPuttingAPrivateCardBackDropsNoText() throws {
+        try onMainActor {
+            let area = LocalDrag<Int>()
+            var draft = "Unsaved words"
+            var received: [String] = []
+            var phases: [GesturePhase] = []
+
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {
+                    Rectangle().fill(.red)
+                        .width(160).height(100)
+                        .dragValue(7, in: area)
+                        .onDropped {
+                            received.append($0)
+                            draft = $0
+                        }
+                        .id("card")
+                }
+                .onLocalDropUpdated(in: area) {
+                    phases.append($0.phase)
+                }
+            }
+            defer { host.finish() }
+
+            Java.call(TestContext.window.reference,
+                      AndroidDriver.setContentView,
+                      .object(host.root.reference))
+            host.layOut()
+            TestWindow.run(for: 100)
+
+            let card = try XCTUnwrap(host.view(id: .named("card")))
+            XCTAssertTrue(card.carriesPart)
+
+            let runner = Java.findClass(
+                "stateui/android/test/StateUITestRunner")
+            let touch = Java.staticMethod(
+                runner, "touchCard", "(Landroid/view/View;Z)V")
+
+            Java.callStatic(runner, touch,
+                            .object(card.reference), .bool(true))
+            for _ in 0..<150 {
+                if phases.contains(.began) { break }
+                TestWindow.run(for: 20)
+                host.runtime.pump.turn()
+            }
+            let began = phases.contains(.began)
+
+            Java.callStatic(runner, touch,
+                            .object(card.reference), .bool(false))
+            for _ in 0..<150 {
+                TestWindow.run(for: 20)
+                host.runtime.pump.turn()
+                if phases.contains(.ended) || phases.contains(.cancelled) {
+                    break
+                }
+            }
+
+            XCTAssertTrue(began, "the native drag never began")
+            XCTAssertEqual(phases.last, .ended)
+            XCTAssertEqual(received, [], "the card imported its private drag")
+            XCTAssertEqual(draft, "Unsaved words", "the drag erased the card")
+        }
     }
 }
 

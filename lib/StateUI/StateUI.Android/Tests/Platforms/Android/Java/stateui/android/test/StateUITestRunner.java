@@ -20,6 +20,9 @@ public final class StateUITestRunner extends Instrumentation {
     /** The runner at work, which a test asks what only an instrumentation may do. */
     private static StateUITestRunner running;
 
+    /** When the finger a test puts on a card came down. */
+    private static long cardDown;
+
     @Override
     public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
@@ -66,4 +69,35 @@ public final class StateUITestRunner extends Instrumentation {
     private static native void run(String item);
 
     private static native String end();
+
+    /** Presses the middle of a card as a finger does, or moves off it a little and lets go. */
+    public static void touchCard(android.view.View card, boolean down) {
+        int[] origin = new int[2];
+        card.getLocationOnScreen(origin);
+        float x = origin[0] + card.getWidth() / 2f;
+        float y = origin[1] + card.getHeight() / 2f;
+        if (down) cardDown = android.os.SystemClock.uptimeMillis();
+        long began = cardDown;
+
+        new Thread(() -> {
+            var automation = running.getUiAutomation(
+                android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+            int[] actions = down
+                ? new int[] { android.view.MotionEvent.ACTION_DOWN }
+                : new int[] { android.view.MotionEvent.ACTION_MOVE,
+                              android.view.MotionEvent.ACTION_UP };
+
+            for (int action : actions) {
+                var event = android.view.MotionEvent.obtain(
+                    began, android.os.SystemClock.uptimeMillis(),
+                    action, x + (down ? 0 : 12), y, 0);
+                event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+                try {
+                    automation.injectInputEvent(event, true);
+                } finally {
+                    event.recycle();
+                }
+            }
+        }).start();
+    }
 }

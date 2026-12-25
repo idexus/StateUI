@@ -52,8 +52,10 @@ final class StateUIDrags {
         boolean source = words != null || part;
         view.setOnDragListener(!source && !takesWords && !takesFiles && !localTarget ? null
             : (target, event) -> {
-                if (localTarget && carriesPart(event.getClipDescription()) && carriedView.get() != view) {
-                    return localDrop(target, event);
+                // A private value is no text and no document: its surface takes it, or the card it left, which stands in
+                // that surface always (`localDropTarget`) and hears the drag's end; nobody else does.
+                if (event.getAction() != DragEvent.ACTION_DRAG_ENDED && carriesPart(event.getClipDescription())) {
+                    return (localTarget || carriedView.get() == target) && localDrop(target, event);
                 }
                 return heard(target, number, source, part, takesWords, takesFiles, event);
             });
