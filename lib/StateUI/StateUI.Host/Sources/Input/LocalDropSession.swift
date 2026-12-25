@@ -90,7 +90,9 @@ extension MountedElement {
     public var localDropTarget: MountedElement? {
         // Dragged for its words, the view is no source of its value until that drag ends.
         if ownDrag?.carriesValue == false { return nil }
-        guard let scope = whole(ViewContract.localDragScope.token), value(.isDraggable)?.bool != false else { return nil }
+        // Turned off as it is dragged, it is one until then.
+        guard let scope = whole(ViewContract.localDragScope.token), ownDrag != nil || value(.isDraggable)?.bool != false
+        else { return nil }
         var ancestor = parent
         while let each = ancestor {
             if let other = each.whole(ZStackContract.localDropScope.token) {

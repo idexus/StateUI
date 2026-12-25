@@ -86,9 +86,10 @@ extension MountedElement {
             fileTypes: value(.droppedFileTypes).flatMap([FileType].init(memberValue:)))
     }
 
-    /// The view's own drag began, carrying a value of the application's or words. One whose end never came gives way to it.
+    /// The view's own drag began, carrying a value of the application's or words. One whose end never came gives way to it, its
+    /// offer standing: that is what the host offers still.
     func ownDragBegan(carriesValue: Bool) {
-        ownDrag = (offerSaid, carriesValue)
+        ownDrag = (dragAndDropOffer, carriesValue)
     }
 
     /// The view's own drag ended: what was said meanwhile is offered now.

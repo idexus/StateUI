@@ -415,7 +415,8 @@ ZStack { Text(received.isEmpty ? "Drop here" : "Received \(received)") }
 `.isDraggable(false)` turns the drag off for now, and `.onDragStarting` hears
 it begin. The payload is declared before the native drag starts. A start handler may
 react to the drag but cannot asynchronously replace what the current drag
-carries. On a touch screen the drag begins once the finger has held the view a
+carries: a drag under way goes on to its end, and what is said meanwhile - other
+words, `.isDraggable(false)` - is for the next one. On a touch screen the drag begins once the finger has held the view a
 moment, as the platform's own drags do.
 
 ### A value dragged within the application

@@ -123,9 +123,8 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(ended, 1)
     }
 
-
-    /// A SOURCE ITS DESCRIPTION TURNS OFF ENDS ITS DRAG, as one a state turns off does.
-    func testDescribingTheSourceOffEndsItsDrag() throws {
+    /// A SOURCE TURNED OFF AS IT IS DRAGGED IS DRAGGED ON, and is none once that drag ends: one drag at a time turns it off itself.
+    func testASourceTurnedOffIsDraggedToItsEnd() throws {
         let draggable = State(wrappedValue: true)
         Renderer.shared.setApplication(OneWindowApplication { [self] in
             ZStack {
@@ -149,9 +148,12 @@ final class LocalDropTests: XCTestCase {
         draggable.wrappedValue = false
         runtime.pump.turn()
 
-        XCTAssertNil(runtime.tree.localDrag)
-        XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled], "the surface keeps a preview nobody ends")
+        XCTAssertTrue(source.carriesLocalValue, "its host would take the native source away, and the end with it")
+        source.hear(.drag(.changed, x: 5, y: 0, from: .zero), in: runtime)
+        source.hear(.drag(.ended, x: 5, y: 0, from: .zero), in: runtime)
+        XCTAssertEqual(heard.map { $0.1 }, [.began, .changed, .ended])
         XCTAssertEqual(ended, 1)
+        XCTAssertFalse(source.carriesLocalValue, "turned off, it is dragged still")
     }
 
     /// A CARD TAKEN OUT OF ITS SURFACE, OR DISABLED WITH IT, IS DRAGGED NO MORE: its surface and it hear so at once, and once.
@@ -278,5 +280,29 @@ final class LocalDropTests: XCTestCase {
         source.hear(.drag(.changed, x: 20, y: 0, from: .zero), in: runtime)
         source.hear(.drag(.ended, x: 20, y: 0, from: .zero), in: runtime)
         XCTAssertEqual(phases, [.began, .changed, .ended])
+    }
+
+    /// A DRAG WHOSE END NEVER CAME GIVES WAY TO THE NEXT, and what is said now is offered as that one ends.
+    func testTheNextDragEndsOneWhoseEndNeverCame() throws {
+        let words = State(wrappedValue: "Before")
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack { Text("note").dragText(words.wrappedValue).id("source") }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+        let native = try XCTUnwrap(source.native as? NoView)
+        source.hear(.dragStarted, in: runtime)
+        words.wrappedValue = "After"
+        runtime.pump.turn()
+
+        // No end came. The next drag carries what the host offers still.
+        source.hear(.dragStarted, in: runtime)
+        XCTAssertEqual(source.dragAndDropOffer.words, "Before", "its source would be taken away as it is dragged")
+        native.appliedChanges = []
+        source.hear(.dragEnded, in: runtime)
+        XCTAssertEqual(source.dragAndDropOffer.words, "After")
+        XCTAssertEqual(native.appliedChanges.count, 1, "the host goes on offering the old words")
     }
 }

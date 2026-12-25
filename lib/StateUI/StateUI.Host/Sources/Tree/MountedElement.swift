@@ -904,11 +904,8 @@
         if changed.contains(.isVisible), described, insetBandTurned() { tree.chromeTouched = true }
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
-        // Taking the native source away can take away the call that would end its drag.
-        if described, tree.appliesCompleteMessage || changed.contains(ViewContract.isDraggable.token)
-            || changed.contains(ViewContract.localDragScope.token) {
-            cancelUnownedDrag()
-        }
+        // Its value taken away or given to another surface takes the native source away, and with it the call that would end its drag.
+        if described, tree.appliesCompleteMessage || changed.contains(ViewContract.localDragScope.token) { cancelUnownedDrag() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if described, changed.contains(ZStackContract.localDropScope.token) { for child in held { child.localReceiverTurned() } }
         described = true
@@ -1366,7 +1363,6 @@
         // Design: docs/design/host/motion.md#showing-and-hiding
         // What a drag offers is the host's own source, made as a patch is applied: a state turning it makes it again.
         let applied = described ? changed.intersection(Self.appliedOnAFrame) : []
-        if applied.contains(ViewContract.isDraggable.token) { cancelUnownedDrag() }
         if !applied.isEmpty { native.applied(changed: applied, wasDescribed: true) }
         let presented = changed.subtracting(applied)
         if !presented.isEmpty { native.presentFrame(presented) }
