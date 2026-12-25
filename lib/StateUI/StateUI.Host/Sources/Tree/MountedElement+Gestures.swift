@@ -372,9 +372,24 @@ extension MountedElement {
         layoutProgram != nil && children.contains { $0.holdsPlacedView }
     }
 
+    /// The view is no target any more, or stands hidden, while a hand waits on it: the press and the hand end there, cancelled,
+    /// though the finger said nothing since. Design: docs/design/host/runtime.md#a-disabled-branch
+    private func endUnderTheHand(at now: Double, in runtime: HostRuntime) {
+        if buttonPress.isPressed {
+            pressed(.cancelled, over: false, in: runtime)
+            takenAway.insert(.press)
+        }
+        framedPress.takenAway(time: now)
+        if handReading.wantsFrames, !handReading.isWheeling {
+            takenAway.insert(.hand)
+            take(.hand(.cancelled, moved: .zero, velocity: nil), in: runtime)
+        }
+    }
+
     /// A frame at `now` found the element's wheel open or its hand's reports waiting: the wheel let go where it has
     /// stood still long enough, then what the hand said since the last frame said at once.
     func paced(now: Double, in runtime: HostRuntime) {
+        if !isTarget || !isShownThroughout { endUnderTheHand(at: now, in: runtime) }
         tell(buttonPress.paced(now: now), in: runtime)
         pacedLocally(in: runtime)
         for each in wheelPinch.paced(now: now) { hear(each, in: runtime) }

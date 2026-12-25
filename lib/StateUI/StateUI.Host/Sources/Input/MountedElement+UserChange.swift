@@ -19,10 +19,10 @@ extension MountedElement {
         if type == SplitDividerContract.nodeType, event == .isFocusedChanged, let focus = values.first?.bool {
             parent?.splitPresentation?.focus(focus, on: self)
         }
-        // The hand begins nothing on a control no input reaches - a disabled branch's - whatever its toolkit says;
-        // a release still ends a press begun before.
+        // The hand begins nothing on a control no input reaches - a disabled branch's, one hidden since - whatever its toolkit
+        // says; a release still ends a press begun before. An open menu's entry outlives the button it opened from.
         // Design: docs/design/host/runtime.md#a-disabled-branch
-        guard isTarget || !Self.handBeginnings.contains(event) else { return }
+        guard !Self.handBeginnings.contains(event) || isTarget && (type == .menuItem || isShownThroughout) else { return }
         // A button holding an address - a link - opens it before its click is heard.
         if event == .clicked, let address = ButtonForm.address(of: self) { runtime.toolkit?.open(link: address) }
         if let handler = handler(event) { runtime.dispatch(handler, payload: values) }

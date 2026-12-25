@@ -31,6 +31,8 @@
     /// queued from before, its shortcut - does nothing.
     /// Design: docs/design/host/pages.md#the-menus-of-a-path
     var standsInAShownMenu: Bool {
+        // A bar's item, and what its menu holds, while a bar the window shows has its group.
+        if let group = enclosing(type: .toolbarGroup) { return group.isShownThroughout }
         guard enclosing(type: .menuBar) != nil, let window = enclosing(type: .window) else { return true }
         return window.inShownMenus.contains(ObjectIdentifier(self))
     }

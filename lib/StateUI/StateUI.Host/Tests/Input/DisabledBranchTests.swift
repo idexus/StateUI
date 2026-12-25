@@ -329,6 +329,94 @@ final class DisabledBranchTests: XCTestCase {
         let add = try element("add", in: runtime)
         XCTAssertTrue(add.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime), "the bar shows it")
     }
+
+    /// A COMMAND STILL ON ITS WAY DOES NOTHING FOR A VIEW SET ASIDE, in it or on its page's bar.
+    func testAQueuedCommandCannotActForAParkedDocument() throws {
+        let shown = State(wrappedValue: true)
+        var heard: [String] = []
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if shown.wrappedValue {
+                    VStack {
+                        Button("Erase") { heard.append("click") }
+                            .onPressed { heard.append("press") }
+                            .onReleased { heard.append("release") }
+                            .id("erase")
+                    }
+                    .toolbar {
+                        Button("Archive") { heard.append("archive") }
+                            .id("archive")
+                    }
+                    .id("document")
+                }
+            }
+            .identityScope(keeping: ["document"])
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let button = try element("erase", in: runtime)
+        let archive = try element("archive", in: runtime)
+        let group = try XCTUnwrap(archive.enclosing(type: .toolbarGroup))
+        let window = try XCTUnwrap(archive.enclosing(type: .window))
+
+        button.send(.pressed, [], in: runtime)
+        shown.wrappedValue = false
+        runtime.pump.turn()
+
+        XCTAssertFalse(button.standsInSight)
+        XCTAssertFalse(window.groupsOnShownBars.contains(ObjectIdentifier(group)))
+        button.send(.released, [], in: runtime)
+        button.send(.clicked, [], in: runtime)
+        button.send(.pressed, [], in: runtime)
+        archive.chosen(in: runtime)
+
+        XCTAssertEqual(heard, ["press", "release"],
+                       "a command acted for the document set aside")
+        XCTAssertFalse(archive.hear(
+            .pointer(.pointerEntered, .zero), in: runtime),
+            "the group no longer stands on any bar")
+    }
+
+    /// A LONG PRESS WAITED OUT ON A VIEW SET ASIDE BEGINS NO DRAG.
+    func testAParkedCardCannotBeginADragOnTheClock() throws {
+        let shown = State(wrappedValue: true)
+        var states: [String] = []
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if shown.wrappedValue {
+                    Rectangle().width(100).height(40)
+                        .interaction(.drag(.all, begins: .longPress))
+                        .controlState(.dragging) { $0.scale(1.18) }
+                        .onControlStateChanged { states.append($0.name) }
+                        .id("card")
+                }
+            }
+            .identityScope(keeping: ["card"])
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+
+        card.hear(.hand(.began, moved: .zero, velocity: nil,
+                        point: Point(x: 10, y: 10)), in: runtime)
+        XCTAssertTrue(runtime.framedHands.isOpen)
+
+        shown.wrappedValue = false
+        runtime.pump.turn()
+        XCTAssertFalse(card.standsInSight)
+
+        runtime.framedHands.pace(now: HandReading.longPress + 1, in: runtime)
+        runtime.pump.turn()
+
+        XCTAssertFalse(card.holdsView, "a hidden card began dragging")
+        XCTAssertFalse(states.contains("Dragging"))
+        XCTAssertFalse(runtime.framedHands.isOpen,
+                       "the hidden card still holds the display clock")
+    }
 }
 
 /// What the views heard of the user's hand, in order.

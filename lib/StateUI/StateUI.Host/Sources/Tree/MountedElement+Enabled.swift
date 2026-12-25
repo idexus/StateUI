@@ -34,8 +34,14 @@ extension MountedElement {
         type == .sheet || type == .popover || type == .toolbarGroup && !standsInAToolbar ? nil : standsOn
     }
 
-    /// Whether neither the view nor anything it is drawn in is hidden.
-    var isShownThroughout: Bool { standsShown && drawnIn?.isShownThroughout != false }
+    /// Whether neither the view nor anything it is drawn in is hidden - a bar's group by the bars its window shows.
+    var isShownThroughout: Bool {
+        guard standsShown else { return false }
+        if type == .toolbarGroup, !standsInAToolbar, let window = enclosing(type: .window) {
+            return window.groupsOnShownBars.contains(ObjectIdentifier(self))
+        }
+        return drawnIn?.isShownThroughout != false
+    }
 
     /// Whether the view is drawn at a size: its own scale and the scale of every element holding it are numbers
     /// other than nought. One drawn at none is under no hand.
