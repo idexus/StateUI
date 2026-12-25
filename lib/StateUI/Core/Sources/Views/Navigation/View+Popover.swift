@@ -45,7 +45,7 @@ extension View {
             content: {
                 state.wrappedValue.map { item in
                     var shown = content(item).node
-                    shown.identify(PresentedItem(value: AnyHashable(item)))
+                    shown.identify(LibraryIdentity(item))
                     return [shown]
                 } ?? []
             },
@@ -84,11 +84,4 @@ struct PopoverElement: ElementView {
                          on: PresentedElementContract.isPresentedChanged.token)
         node.destroying.append { if read() { write(false) } }
     }
-}
-
-/// Who a popover's content is: the value it is shown for, told apart from an id the author wrote in the same words.
-struct PresentedItem: Hashable, CustomStringConvertible {
-    let value: AnyHashable
-
-    var description: String { String(describing: value.base) }
 }

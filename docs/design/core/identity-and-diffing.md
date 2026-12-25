@@ -811,7 +811,8 @@ The previous parent can disappear in the same update. Ordinary identities
 and identities belonging to another scope keep their own matching rules.
 
 The scope creates content on first appearance. A reserved view with no
-current declaration lives under the scope's hidden, disabled holder. Its
+current declaration lives under the scope's hidden holder, enabled and
+reading as the scope does. Its
 last declaration carries the providers it had when visible. Closing it
 removes its declaration and its reservation. The normal removal path then
 revokes its handlers and releases its mount. A duplicate visible declaration
@@ -821,7 +822,7 @@ A bar's groups and their items are none of a scope's (`Differ.childWork`),
 whatever keys they wear: a bar holds its items in native views of its own, so
 an item on another bar is another element
 ([a page's actions](../host/pages.md#a-pages-actions)).
-Nor is what the library names by a value of the application's: a list's
-entries, by their records; a page, by a sheet's item, a tab or a route; and
-what a popover shows for an item (`PresentedItem`). The value may be spelled
-as a view the scope keeps.
+Nor is what the library names itself: a list's entries, by their records; a
+page, by a sheet's item, a tab or a route; and what a popover shows for an
+item, a layout's holder and a dot (`LibraryIdentity`). Any of them may be
+spelled as a view the scope keeps.

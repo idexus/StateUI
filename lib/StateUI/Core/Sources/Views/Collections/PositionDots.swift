@@ -88,7 +88,7 @@ public struct PositionDots: View {
             maximumVisible: maximumVisible.current, hidesSingle: hidesForSingleItem.current)
         let current = position.current
         return HStack {
-            ForEach(shown) { place in
+            ForEach(shown, identify: { LibraryIdentity($0) }) { place in
                 mark(at: place, current: place == current)
             }
         }

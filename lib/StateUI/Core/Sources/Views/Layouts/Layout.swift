@@ -607,7 +607,7 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
         moving?.drag = declared?.drag
 
         return PlacedStack {
-            ForEach(run.slots, identify: { $0.identity }) { slot in run.wrapped(slot) }
+            ForEach(run.slots, identify: { LibraryIdentity($0.identity) }) { slot in run.wrapped(slot) }
         }
         .modified { element in
             element.describe(LayoutContract.mirrorsRightToLeft, mirrors ? true : nil)

@@ -190,7 +190,7 @@ struct InspectorView: View {
 
         return ScrollView {
             VStack {
-                ForEach(passes, id: \.number) { pass in
+                ForEach(passes, identify: { LibraryIdentity($0.number) }) { pass in
                     Row(
                         pass: pass,
                         scene: scene,
@@ -212,7 +212,7 @@ struct InspectorView: View {
                     Look.line("Nothing said: everything the application handed the library was something it could use.")
                 }
 
-                ForEach(Array(said.enumerated().reversed()), id: \.offset) { item in
+                ForEach(Array(said.enumerated().reversed()), identify: { LibraryIdentity($0.offset) }) { item in
                     Text(item.element)
                         .font(.size(12))
                         .textColor(Look.ink)
@@ -265,7 +265,7 @@ struct InspectorView: View {
 
                 ScrollView {
                     VStack {
-                        ForEach(Array(entries.enumerated()), id: \.offset) { item in
+                        ForEach(Array(entries.enumerated()), identify: { LibraryIdentity($0.offset) }) { item in
                             Branch(entry: item.element)
                         }
                     }

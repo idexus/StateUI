@@ -550,6 +550,41 @@ final class AnchorTests: XCTestCase {
             XCTAssertFalse(hasComplained("the identity \"\(key)\" in two places"), "it took the editor's place")
         }
     }
+
+    /// WHAT THE LIBRARY NUMBERS FOR ITSELF - a layout's holders, the dots - TAKES NO KEPT VIEW'S PLACE.
+    func testPrivateLayoutAndDotNumbersCannotReserveAnEditor() throws {
+        for dots in [false, true] {
+            let draft = State(wrappedValue: "Unsaved")
+            let renders = Renders()
+
+            func tree(_ showing: Bool) -> Node {
+                VStack {
+                    if showing {
+                        if dots {
+                            PositionDots(count: 3, position: 0)
+                        } else {
+                            Layout(["card"]) { name in
+                                Text(name)
+                            } placements: { context in
+                                [Placement(context.bounds)]
+                            }
+                        }
+                    }
+                    TextEditor(draft.projectedValue).id(1)
+                }
+                .identityScope(keeping: [1]).node
+            }
+
+            let original = try XCTUnwrap(renders.render(tree(false))
+                .subtree.first { $0.type == .textEditor })
+            renders.render(tree(true))
+
+            let editor = try XCTUnwrap(renders.elements.first {
+                $0.type == .textEditor
+            }, "a private number took the document's place, dots \(dots)")
+            XCTAssertEqual(editor.id, original.id)
+        }
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.
