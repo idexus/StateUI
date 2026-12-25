@@ -28,11 +28,13 @@ extension WebDOMView: PlacedView {
     }
 
     /// Lets go of the place a run, a chain, a split's panel or an area stood the view at: drawn as transparent as the author wrote
-    /// alone, by its own positioning again - a layered layout the box its children stand in.
+    /// alone, the run's move and layer gone, by its own positioning again - a layered layout the box its children stand in.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
     func standInTheFlow() {
-        placedByRun = nil
+        (placedByRun, placedFromRight) = (nil, false)
         (standsByChain, standsInAPane, standsInAnArea) = (false, false, false)
+        drawInRun(nil, size: nil)
+        style("will-change", nil)
         setOpacity(opacity)
         style("position", (self as? WebLayoutView)?.arrangement == .layers ? "relative" : nil)
         for name in ["top", "left", "right", "bottom"] { style(name, nil) }

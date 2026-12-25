@@ -475,17 +475,11 @@ class WebLayoutView: WebDOMView {
         }
     }
 
-    /// Lets go of a run's, a chain's, a split's or an area's place of `view`, its move and its layer with it.
+    /// Lets go of a run's, a chain's, a split's or an area's place of `view`.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
     private func letGoOfOuterPlace(_ view: WebDOMView) {
         let leavesAnArea = view.standsInAnArea && arrangement != .layers
         if view.placedByRun != nil || view.standsByChain || view.standsInAPane || leavesAnArea { view.standInTheFlow() }
-        if view.placedFromRight {
-            view.style("right", nil)
-            view.placedFromRight = false
-        }
-        view.drawInRun(nil, size: nil)
-        view.style("will-change", nil)
     }
 
     /// A ZStack's child in its area's box, where it stands by its own size and alignments as in any slot - mirrored
