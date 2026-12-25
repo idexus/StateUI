@@ -122,6 +122,42 @@ final class SplitGrabTests: XCTestCase {
         _ = split.places(in: Rect(x: 0, y: 0, width: 208, height: 60))
         XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100])
     }
+
+    /// A PANEL'S LENGTH IS ITS VIEW'S, however many anchors it stands on and whoever says it: the divider after it is dragged.
+    func testAnAnchoredPanelsDividerIsDraggedWhateverSaysItsLength() throws {
+        for turned in [false, true] {
+            let length = State(wrappedValue: GridLength.fill)
+            Renderer.shared.setApplication(OneWindowApplication {
+                SplitView(.horizontal) {
+                    if turned {
+                        Files().splitLength(length.projectedValue)
+                    } else {
+                        Files().splitLength(.proportional(3)).onCreated {}
+                    }
+                    Text("Preview").id("preview")
+                }
+                .dividerThickness(8)
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            if turned {
+                length.wrappedValue = .proportional(3)
+                runtime.pump.turn()
+            }
+            let owner = try XCTUnwrap(runtime.tree.root?.first(type: .splitView))
+            let divider = try XCTUnwrap(owner.first(type: .splitDivider))
+            let split = try XCTUnwrap(owner.splitPresentation)
+            let room = Rect(x: 0, y: 0, width: 208, height: 60)
+            _ = split.places(in: room)
+            XCTAssertEqual(split.slots[0]?.width ?? 0, 150, accuracy: 0.01)
+
+            divider.setSplitDividerValue(120, in: runtime)
+            runtime.pump.turn()
+            _ = split.places(in: room)
+            XCTAssertEqual(split.slots[0]?.width ?? 0, 120, accuracy: 0.01, "it sprang back, turned \(turned)")
+        }
+    }
 }
 
 /// A panel of an application's own, its list named and its lifetime heard.

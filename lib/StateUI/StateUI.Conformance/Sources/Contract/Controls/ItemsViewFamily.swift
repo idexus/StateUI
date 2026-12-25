@@ -429,47 +429,66 @@
                 s.expect(finalOffset, offset, within: 1, "the original row's offset after prepending")
                 s.expect(reports.values.last, [50, 51, 52, 53])
             },
-            // Rows of several heights, the list far down among them: records added at its end move nothing of what is read.
+            // Rows of several heights, the list far down among them: records added at its end move nothing of what is read - a row, a
+            // whole group under its heading, a footer the last group gains.
             ConformanceCase("recordsAddedAtTheEndLeaveWhatIsReadWhereItIs", proves: [
                 VerdictSubject(ItemsViewContract.items),
             ]) { s in
-                let records = State(wrappedValue: Array(0..<120))
-                let reports = Received<[Int]>()
-                s.start(reducesMotion: true) {
-                    VStack {
-                        ItemsView(records.wrappedValue) { id in
-                            Text("Record \(id)").height(Double(30 + id % 3 * 25))
-                        }.height(240).width(300)
-                            .onVisibleItemsChanged { reports.values.append($0) }
-                            .preservesScrollPosition(true).id("list")
+                for grouped in [false, true] {
+                    let days = State(wrappedValue: [0, 1, 2])
+                    let (extra, footed) = (State(wrappedValue: 0), State(wrappedValue: false))
+                    let reports = Received<[Int]>()
+                    @MainActor func row(_ id: Int) -> some View {
+                        // A row is known by its record: the words in it are found by an id of their own.
+                        VStack { Text("Record \(id)").id("record\(id)") }.height(Double(30 + id % 3 * 25))
                     }
-                }
-                s.settle { reports.values.last?.first == 0 }
-                let list = try s.element("list")
-                for y in stride(from: 200.0, through: 1_400, by: 200) {
-                    try s.perform(.scroll(to: Point(x: 0, y: y)), on: list)
-                    for _ in 0..<4 { s.turn() }
-                }
-                @MainActor func stands(_ id: Int) throws -> Double { try s.place(of: item(id, in: s)).y - s.place(of: list).y }
-                /// Steps the host until the first row in sight stands still, so nothing it measures late is taken for a move.
-                @MainActor func rest() throws -> (id: Int, y: Double) {
-                    var (still, last) = (0, (id: -1, y: 0.0))
-                    try s.settle {
-                        guard let first = reports.values.last?.first, let y = try? stands(first) else { return false }
-                        still = first == last.id && abs(y - last.y) < 0.01 ? still + 1 : 0
-                        last = (first, y)
-                        return still > 20
+                    s.start(reducesMotion: true) {
+                        VStack {
+                            let count = 40 * days.wrappedValue.count + extra.wrappedValue
+                            let groups = days.wrappedValue.map { day in
+                                let rows = ItemsSection(Array(day * 40..<(day + 1) * 40)) { row($0) }.id(day).header { Text("Day \(day)") }
+                                return footed.wrappedValue && day == days.wrappedValue.last ? rows.footer { Text("Loading") } : rows
+                            }
+                            (grouped ? ItemsView(sections: groups) : ItemsView(0..<count) { row($0) })
+                                .height(240).width(300)
+                                .onVisibleItemsChanged { reports.values.append($0) }
+                                .preservesScrollPosition(true).id("list")
+                        }
                     }
-                    return last
-                }
-                let read = try rest()
-                s.expect(read.id > 10, true, "far down the list: record \(read.id)")
-                for more in [120..<121, 121..<150] {
-                    records.wrappedValue += Array(more)
-                    s.turn()
-                    let now = try rest()
-                    s.expect(now.id, read.id, "the first row in sight, \(more.count) added")
-                    s.expect(try stands(read.id), read.y, within: 1, "where it stood, \(more.count) added")
+                    s.settle { reports.values.last?.first == 0 }
+                    let list = try s.element("list")
+                    for y in stride(from: 200.0, through: 1_400, by: 200) {
+                        try s.perform(.scroll(to: Point(x: 0, y: y)), on: list)
+                        for _ in 0..<4 { s.turn() }
+                    }
+                    @MainActor func stands(_ id: Int) throws -> Double {
+                        try s.place(of: s.element("record\(id)")).y - s.place(of: list).y
+                    }
+                    /// Steps the host until the first row in sight stands still, so nothing it measures late is taken for a move.
+                    @MainActor func rest() throws -> (id: Int, y: Double) {
+                        var (still, last) = (0, (id: -1, y: 0.0))
+                        try s.settle {
+                            guard let first = reports.values.last?.first, let y = try? stands(first) else { return false }
+                            still = first == last.id && abs(y - last.y) < 0.01 ? still + 1 : 0
+                            last = (first, y)
+                            return still > 20
+                        }
+                        return last
+                    }
+                    let read = try rest()
+                    s.expect(read.id > 10, true, "far down the list: record \(read.id)")
+                    for said in grouped ? ["a footer", "a day"] : ["a record", "thirty more"] {
+                        switch said {
+                        case "a footer": footed.wrappedValue = true
+                        case "a day": days.wrappedValue.append(3)
+                        case "a record": extra.wrappedValue = 1
+                        default: extra.wrappedValue = 31
+                        }
+                        s.turn()
+                        let now = try rest()
+                        s.expect(now.id, read.id, "the first row in sight, \(said) added")
+                        s.expect(try stands(read.id), read.y, within: 1, "where it stood, \(said) added")
+                    }
                 }
             },
             // Kept where it stood, a list stands within its reach: filtered to fewer rows than its room holds, or its header gone
