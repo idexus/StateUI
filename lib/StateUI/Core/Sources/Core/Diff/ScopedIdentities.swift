@@ -9,7 +9,8 @@ final class ScopedIdentities {
         let rendered: RenderedNode
         let parent: [ElementID]
         let providers: [(key: ObjectIdentifier, object: AnyObject)]
-        /// The kept views it held as it was last written where it showed, by their keys.
+        /// The kept views known to be written in it, by their keys: those met as it was last walked, one left out for its other place
+        /// too - and, while it is set aside, those known before.
         let reservations: Set<AuthoredIdentity>
     }
 
@@ -46,7 +47,8 @@ final class ScopedIdentities {
     /// in it holds only what it held before - one shown elsewhere since is kept by what that place said of it.
     var parkingDepth: Int?
 
-    /// The keys kept as the view now set aside was last written: one given up since is no child of its own to make again.
+    /// The keys known to be written in the view now set aside (`Entry.reservations`): one given up since is no child of its own to make
+    /// again.
     var parkedReservations: Set<AuthoredIdentity> = []
 
     func claim(_ key: AuthoredIdentity) -> Bool {
