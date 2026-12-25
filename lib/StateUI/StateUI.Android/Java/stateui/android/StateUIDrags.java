@@ -134,6 +134,14 @@ final class StateUIDrags {
         return false;
     }
 
+    /** Whether a clip holds a document by its address: a text document says plain text as its kind. */
+    private static boolean holdsDocument(ClipData clip) {
+        for (int index = 0; index < clip.getItemCount(); index++) {
+            if (clip.getItemAt(index).getUri() != null) return true;
+        }
+        return false;
+    }
+
     private static boolean heard(View view, long number, boolean source, boolean part, boolean takesWords,
                                  boolean takesFiles, DragEvent event) {
         boolean takes = takesWords || takesFiles;
@@ -157,12 +165,17 @@ final class StateUIDrags {
             case DragEvent.ACTION_DROP: {
                 if (!takes) return false;
                 ClipData carried = event.getClipData();
-                if (takesFiles && documents(event.getClipDescription()) && carried != null) {
+                if (takesFiles && carried != null && holdsDocument(carried)) {
                     dropped(view, number, carried, event);
                     return true;
                 }
                 CharSequence words = carried != null && carried.getItemCount() > 0 ? carried.getItemAt(0).getText() : null;
-                StateUIHost.dragHeard(number, DROPPED, words == null ? "" : words.toString());
+                // What holds no words is none: a text document let go on a view that takes words alone.
+                if (!takesWords || words == null) {
+                    StateUIHost.dragHeard(number, LEFT, null);
+                    return false;
+                }
+                StateUIHost.dragHeard(number, DROPPED, words.toString());
                 return true;
             }
             case DragEvent.ACTION_DRAG_ENDED:
