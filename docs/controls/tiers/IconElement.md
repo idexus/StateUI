@@ -21,9 +21,8 @@ The picture beside words is a file of yours, `"inbox.png"`, or one of the platfo
 
 | Of | Write |
 | --- | --- |
-| a button, a toggle, a link, a picker's value | `Label("Save", icon: .save)` in its `label:` ([Label](../Label.md)) |
+| a button, a toggle, a link, a [menu](../Menu.md), a picker's value | `Label("Save", icon: .save)` in its `label:` ([Label](../Label.md)) |
 | a toggle while it is off | `.offIcon(.play)` |
-| a [menu](../Menu.md) | `Menu("More") { … }.icon(.more)` |
 | a page: its tab, its mark in a sidebar | `.pageIcon("notes.png")` |
 | every link of the application | `Style<Link>().icon(.link)` |
 
@@ -39,11 +38,12 @@ struct Note: View {
             } label: {
                 Label("Save", icon: .save)
             }
-            Menu("More") {
+            Menu {
                 Button("Rename") { said = "Renamed" }
                 Button("Archive") { said = "Archived" }
+            } label: {
+                Label("More", icon: .more)
             }
-            .icon(.more)
         }
         .spacing(8)
         .pageIcon(.edit)
@@ -69,6 +69,6 @@ How each of them realizes these members is on its own page.
 
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `icon` | `Label(_:icon:)` for a control, `.icon(_:)` on a menu or a style, `.pageIcon(_:)` on a page | `ImageSource` | The picture beside its words, or for them. |
+| `icon` | `Label(_:icon:)` for a control, `.icon(_:)` on a style, `.pageIcon(_:)` on a page | `ImageSource` | The picture beside its words, or for them. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

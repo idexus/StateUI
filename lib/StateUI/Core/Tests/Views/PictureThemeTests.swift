@@ -12,12 +12,17 @@ private struct PicturesPage: View {
             Image("photo.png")
             Button {} label: { Label("Save", icon: "save.png") }
             Toggle(isOn: true) { Label("Lock", icon: "locked.png") }.offIcon("unlocked.png").kind(.button)
-            Menu("Sort") {
+            Menu {
                 Button {} label: { Label("Up", icon: "up.png") }
                 Toggle(isOn: false) { Label("Pinned", icon: "pin.png") }
-                Menu("More") { Button("Down") {} }.icon("more.png")
+                Menu {
+                    Button("Down") {}
+                } label: {
+                    Label("More", icon: "more.png")
+                }
+            } label: {
+                Label("Sort", icon: "sort.png")
             }
-            .icon("sort.png")
             Label("Home", icon: "home.png")
             Text("Row").contextMenu { Button {} label: { Label("Copy", icon: "copy.png") } }
         }
@@ -25,7 +30,11 @@ private struct PicturesPage: View {
         .toolbar {
             Button {} label: { Label("Add", icon: "add.png") }
             Toggle(isOn: false) { Label("Grid", icon: "grid_on.png") }.offIcon("grid_off.png")
-            Menu("File") { Button {} label: { Label("Open", icon: "open.png") } }.icon("file.png")
+            Menu {
+                Button {} label: { Label("Open", icon: "open.png") }
+            } label: {
+                Label("File", icon: "file.png")
+            }
             Label("Saved", icon: "saved.png")
         }
         .menuBar { Menu("Edit") { Button {} label: { Label("Undo", icon: "undo.png") } } }

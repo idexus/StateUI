@@ -49,6 +49,24 @@ extension ControlDictionary {
             Its entries are a `Button`, a `Link`, a `Toggle`, a `Picker`, a `Text`, a `Separator` and a `Menu`; anything else does not
             compile. Entries made from data go in as an array, each with an `.id`. An `if` and `.isVisible($shown)` show and hide one.
 
+            ## A picture
+
+            A menu takes a [`Label`](Label.md) for its words and its picture, as a button does:
+
+            ```swift
+            @State var said = ""
+
+            Menu {
+                Button("Rename") { said = "rename" }
+                Button("Duplicate") { said = "duplicate" }
+            } label: {
+                Label("More", icon: .more)
+            }
+            ```
+
+            The picture stands on the button opening the menu, among views and on a bar, and beside a submenu's words. The menu bar
+            shows words alone: a picture written there is left out, and the log says so.
+
             ## Where platforms differ
 
             - Android's and GNOME's menus show words alone, no pictures.

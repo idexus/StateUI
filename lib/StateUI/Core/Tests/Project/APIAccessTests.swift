@@ -179,6 +179,8 @@ final class APIAccessTests: XCTestCase {
                 #"Toggle(isOn: on) { Text("Lock") }"#, #"Toggle(isOn: on, content: { Text("Card") })"#,
                 #"Link(address: "a:b") { Image(.link) }"#, #"Link(address: "a:b", content: { Text("Card") })"#,
                 #"Button("Save", action: save).icon(.save)"#, #"Button("Save", action: save).iconSide(.top)"#,
+                #"Menu("More") { Button("Up") {} }.icon(.more)"#, #"Menu("More") { Button("Up") {} }.iconSide(.top)"#,
+                #"Menu { Button("Up") {} } label: { Text("More") }"#, #"Menu { Button("Up") {} } label: { "More" }"#,
                 #"Toggle("Lock", isOn: on).icon(.lock)"#, #"Link("Docs", address: "a:b").iconSize(20)"#,
             ] {
                 XCTAssertNotNil(try check(Self.onActor(head + "_ = \(refused)")), "\(refused) compiles")

@@ -258,9 +258,8 @@ extension ControlDictionary {
 
             | Of | Write |
             | --- | --- |
-            | a button, a toggle, a link, a picker's value | `Label("Save", icon: .save)` in its `label:` ([Label](../Label.md)) |
+            | a button, a toggle, a link, a [menu](../Menu.md), a picker's value | `Label("Save", icon: .save)` in its `label:` ([Label](../Label.md)) |
             | a toggle while it is off | `.offIcon(.play)` |
-            | a [menu](../Menu.md) | `Menu("More") { … }.icon(.more)` |
             | a page: its tab, its mark in a sidebar | `.pageIcon("notes.png")` |
             | every link of the application | `Style<Link>().icon(.link)` |
 
@@ -276,11 +275,12 @@ extension ControlDictionary {
                         } label: {
                             Label("Save", icon: .save)
                         }
-                        Menu("More") {
+                        Menu {
                             Button("Rename") { said = "Renamed" }
                             Button("Archive") { said = "Archived" }
+                        } label: {
+                            Label("More", icon: .more)
                         }
-                        .icon(.more)
                     }
                     .spacing(8)
                     .pageIcon(.edit)

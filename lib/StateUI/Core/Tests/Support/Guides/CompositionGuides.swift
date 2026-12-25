@@ -6,7 +6,7 @@ extension ControlDictionary {
     /// Design: docs/design/contracts/dictionary.md#a-view-with-no-contract
     static let compositions: [Composition] = [
         (name: "Label", words: "Words with a picture beside them: a row's, a section's, a status, and what a button, a toggle, "
-            + "a link and a picker's value show.", guide: #"""
+            + "a link, a menu and a picker's value show.", guide: #"""
             ```swift
             @State var status = "Synced"
 
@@ -62,8 +62,8 @@ extension ControlDictionary {
 
             ## In a control
 
-            A button, a toggle, a link and a picker take a label and show its words and its picture as the platform's own. The
-            same control then goes on a page, in a menu and on a bar:
+            A button, a toggle, a link, a menu and a picker take a label and show its words and its picture as the platform's
+            own. The same control then goes on a page, in a menu and on a bar:
 
             ```swift
             struct Actions: View {

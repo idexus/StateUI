@@ -25,18 +25,25 @@ A press cancelled by hiding its target no longer clicks on release. Check the re
 A tap on a view that hears none reaches the view around it that hears taps, where it reached nothing before.
 The test window answers a control’s `focus()` and `unfocus()` requests. Read the result with `hasFocus()`.
 
-- **A control takes a `Label`: its words, its picture and where that stands, said together.** `Button`, `Toggle` and `Link`
-  take a `label:` closure returning one, after what they are for, and `content:` beside it; their words alone are said as
-  before. `.icon(_:)` and the modifiers placing it leave the controls, placed on a bar too; a style and a state's setters
+- **A control takes a `Label`: its words, its picture and where that stands, said together.** `Button`, `Toggle`, `Link`
+  and `Menu` take a `label:` closure returning one, after what they are for; a control's own `content:` stands beside it.
+  Words alone are said as before. `.icon(_:)` and the modifiers placing it leave the controls, placed on a bar too; a style and a state's setters
   say them for every control of a kind, `Style<Button>().iconSize(20)`.
 
   ```swift
   Button("Save") { save() }.icon("save.png").iconPosition(.top)                      // before
   Button(action: save) { Label("Save", icon: "save.png").iconSide(.top) }            // now
+
+  Menu("More") { entries }.icon("more.png")                                          // before
+  Menu {                                                                             // now
+      entries
+  } label: {
+      Label("More", icon: "more.png")
+  }
   ```
 
-  A menu, a bar and what stands behind its overflow show the label and never make the content. A `Menu`'s `.icon(_:)` and
-  a page's `.pageIcon(_:)` stand as they stood. [Words with a picture](docs/controls/Label.md)
+  A menu, a bar and what stands behind its overflow show the label and never make the content. A page's `.pageIcon(_:)`
+  stands as it stood. [Words with a picture](docs/controls/Label.md)
 - **A picker's words are its `label:`.** `Picker(items, selection: $x, caption: name)` is
   `Picker(items, selection: $x, label: name)`; a closure written after it, and none, stand as they stood. The closure
   answers a `String` or a `Label`, one of the two for the whole list.

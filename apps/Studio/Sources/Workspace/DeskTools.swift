@@ -93,7 +93,7 @@ struct DeskTools: View {
     /// maximized panel's Restore Escape only while the bar is folded into it (`statesKeys`), so a panel always states
     /// each key once.
     func menu(listingTabs: Bool, statesKeys: Bool) -> Menu {
-        Menu(session.word(.menu)) {
+        Menu {
             if listingTabs, !panel.tabs.isEmpty {
                 Menu(session.word(.tabs)) {
                     panel.tabs.compactMap { id -> Button? in
@@ -127,7 +127,10 @@ struct DeskTools: View {
             openingWindows
             Separator()
             closing
-        }.panelMenuFace()
+        } label: {
+            Label(session.word(.menu), icon: .more)
+        }
+        .panelMenuFace()
     }
 
     private var splits: [Button] {
@@ -176,11 +179,13 @@ struct DeskTools: View {
     }
 
     private func move(_ title: String, _ source: DeskSource, among groups: [DeskNode]) -> Menu {
-        Menu(title) {
+        Menu {
             groups.map { group in
                 Button(session.name(group)) { session.edit { _ = $0.move(source, to: .panel(group.id)) } }
             }
-        }.icon(.move)
+        } label: {
+            Label(title, icon: .move)
+        }
     }
     private func close(_ title: String, _ source: DeskSource) -> Button {
         Button(policy: .ignoreWhileRunning) {
@@ -200,7 +205,7 @@ struct DeskTools: View {
 
 extension Menu {
     func panelMenuFace() -> Menu {
-        icon(.more).shows(.iconOnly).showsMenuArrow(false)
+        shows(.iconOnly).showsMenuArrow(false)
             .background(.transparent).lineWidth(0)
             .padding(4).minimumWidth(32).minimumHeight(32)
     }

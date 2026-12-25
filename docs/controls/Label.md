@@ -2,7 +2,7 @@
 
 # Label
 
-Words with a picture beside them: a row's, a section's, a status, and what a button, a toggle, a link and a picker's value show.
+Words with a picture beside them: a row's, a section's, a status, and what a button, a toggle, a link, a menu and a picker's value show.
 
 ```swift
 @State var status = "Synced"
@@ -59,8 +59,8 @@ wide as the two are, which matters under a `.background`.
 
 ## In a control
 
-A button, a toggle, a link and a picker take a label and show its words and its picture as the platform's own. The
-same control then goes on a page, in a menu and on a bar:
+A button, a toggle, a link, a menu and a picker take a label and show its words and its picture as the platform's
+own. The same control then goes on a page, in a menu and on a bar:
 
 ```swift
 struct Actions: View {

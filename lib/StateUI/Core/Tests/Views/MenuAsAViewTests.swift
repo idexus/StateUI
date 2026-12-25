@@ -43,7 +43,7 @@ final class MenuAsAViewTests: XCTestCase {
         let key = StyleKey<Button>("panelMenu")
         return [
             (Menu("Sort") { Button("By name") }, Self.opening(Button("Sort")) { Button("By name") }),
-            (Menu("More") { Button("Mail") }.icon("more.png").shows(.iconOnly).style(key).showsMenuArrow(false)
+            (Menu { Button("Mail") } label: { Label("More", icon: "more.png") }.shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more"),
              Self.opening(Button(label: { Label("More", icon: "more.png") }).shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more")) { Button("Mail") }),
@@ -55,6 +55,20 @@ final class MenuAsAViewTests: XCTestCase {
     func testInContentAMenuIsTheButtonOpeningIt() {
         for (menu, button) in spellings {
             XCTAssertEqual(content(menu), content(button), "\(button.node)")
+        }
+    }
+
+    /// Its label says of a menu what it says of a button: words, their look, the picture and where it stands, written or from
+    /// states - and `icon: nil` keeps a style from giving it one.
+    func testItsLabelSaysWhatAButtonsDoes() {
+        let words = State(wrappedValue: "More"), side = State(wrappedValue: IconSide.top), square = State(wrappedValue: 20.0)
+        for label in [
+            { Label("More", icon: .more).iconSide(.end).iconSize(18).iconSpacing(6).font(.size(20)).textColor(.red) },
+            { Label(words.projectedValue, icon: .more).iconSide(side.projectedValue).iconSize(square.projectedValue) },
+            { Label("More", icon: nil) },
+        ] {
+            XCTAssertEqual(content(Menu { Button("Mail") } label: { label() }),
+                           content(Self.opening(Button(label: label)) { Button("Mail") }))
         }
     }
 
@@ -143,7 +157,7 @@ final class MenuAsAViewTests: XCTestCase {
         let enabled = State(wrappedValue: true)
         let words = State(wrappedValue: "Recent")
         for menu in [Menu("Edit") { Button("Undo") }.isEnabled(enabled.projectedValue),
-                     Menu("Move") { Button("Up") }.icon("move.png"), Menu(words.projectedValue) { Button("a.txt") }] {
+                     Menu { Button("Up") } label: { Label("Move", icon: "move.png").iconSide(.top).iconSize(20) }, Menu(words.projectedValue) { Button("a.txt") }] {
             let made = Menu.entry(of: menu.node)
             XCTAssertEqual(made.leftOut, [], "\(menu.node)")
             XCTAssertEqual(made.refusing, [], "\(menu.node)")
@@ -153,13 +167,15 @@ final class MenuAsAViewTests: XCTestCase {
     /// A submenu shows its picture beside its words where the platform's menus draw pictures; a menu on the menu bar
     /// shows its words alone, its picture left out by name.
     func testASubmenuShowsItsPictureAndAMenuBarsMenuItsWords() throws {
-        let row = Renders().render(Text("Row").contextMenu { Menu("Move") { Button("Up") }.icon("move.png") }.node)
+        let row = Renders().render(Text("Row").contextMenu { Menu { Button("Up") } label: { Label("Move", icon: "move.png") } }.node)
         let submenu = try XCTUnwrap(row.subtree.first { $0.type == MenuContract.nodeType })
         XCTAssertEqual(submenu.properties[IconElementContract.icon.token], .string("move.png"))
 
-        let top = Menu.menuBarMenu(Menu("File") { Button("New") }.icon("file.png"))
+        let top = Menu.menuBarMenu(Menu { Button("New") } label: { Label("File", icon: "file.png") })
         XCTAssertNil(top.made.properties[IconElementContract.icon.token])
         XCTAssertEqual(top.leftOut, ["icon"])
+        let plain = Menu.menuBarMenu(Menu { Button("New") } label: { Label("File", icon: nil) })
+        XCTAssertEqual(plain.leftOut, [], "a label with no picture leaves none out")
     }
 
     /// Being enabled and words from a state are read as the submenu is described: a write describes it alone again.

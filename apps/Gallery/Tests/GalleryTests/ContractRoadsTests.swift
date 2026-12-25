@@ -350,11 +350,19 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a menu's picture given in its initializer",
             closed: #"_ = Menu("Move", icon: .more) { Button("Up") {} }"#,
-            open: #"_ = Menu("Move") { Button("Up") {} }.icon(.more)"#),
+            open: #"_ = Menu { Button("Up") {} } label: { Label("Move", icon: .more) }"#),
+        Road(
+            name: "a menu's picture given by a modifier",
+            closed: #"_ = Menu("Move") { Button("Up") {} }.icon(.more)"#,
+            open: #"_ = Menu { Button("Up") {} } label: { Label("Move", icon: .more) }"#),
         Road(
             name: "a placed menu's picture given in its initializer",
             closed: #"_ = Text("Notes").toolbar { Menu("Sort", icon: .more) { Button("A") {} }.placement(at: .end) }"#,
-            open: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).icon(.more) }"#),
+            open: #"_ = Text("Notes").toolbar { Menu { Button("A") {} } label: { Label("Sort", icon: .more) }.placement(at: .end) }"#),
+        Road(
+            name: "a placed menu's picture given by a modifier",
+            closed: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).icon(.more) }"#,
+            open: #"_ = Text("Notes").toolbar { Menu { Button("A") {} } label: { Label("Sort", icon: .more) }.placement(at: .end) }"#),
         Road(
             name: "a menu given a button's role",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.role(.destructive)"#,

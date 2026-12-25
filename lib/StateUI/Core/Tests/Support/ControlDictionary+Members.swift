@@ -85,7 +85,7 @@ extension ControlDictionary {
             ("ClickElementContract.clicked", "`Button(_:action:)`, `Button(action:label:)`; `.onClicked(_:)` on a `Link`"),
             ("ControlContentElementContract.showsContent", "`content:` in the initializer"),
             ("FocusElementContract.isFocusedChanged", "`.isFocused(into:)`"),
-            ("IconElementContract.icon", "`Label(_:icon:)` for a control, `.icon(_:)` on a menu or a style, `.pageIcon(_:)` on a page"),
+            ("IconElementContract.icon", "`Label(_:icon:)` for a control, `.icon(_:)` on a style, `.pageIcon(_:)` on a page"),
             ("ItemsViewContract.endReachedWithin", "`.onEndReached(within:_:)`"),
             ("ItemsViewContract.items", "in the initializer"),
             ("ItemsViewContract.itemsLayout", "`.layout(_:)`"),

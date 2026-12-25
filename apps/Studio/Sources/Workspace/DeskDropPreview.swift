@@ -53,7 +53,11 @@ struct DeskDropPreview: View {
                             }
                         }.spacing(DeskHeader.tabSpacing)
                     }
-                    Menu(session.word(.menu)) {}.panelMenuFace()
+                    Menu {
+                    } label: {
+                        Label(session.word(.menu), icon: .more)
+                    }
+                    .panelMenuFace()
                 }
                 .spacing(0)
                 .minimumHeight(height ?? 0)

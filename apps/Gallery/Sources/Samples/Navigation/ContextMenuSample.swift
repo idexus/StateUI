@@ -35,11 +35,12 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                                 Label("Duplicate", icon: "menu_duplicate.png")
                             }
 
-                            Menu("Move") {
+                            Menu {
                                 Button("To the top") { moveToTop(at: index) }
                                     .isEnabled(index > 0)
+                            } label: {
+                                Label("Move", icon: .up)
                             }
-                            .icon(.up)
 
                             // Words heading the section they start, and a
                             // setting under them: its check follows the

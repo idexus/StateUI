@@ -17,7 +17,7 @@ BindingReaderSample.swift 3c74292c7e27ac74
 BoundPropertiesSample.swift e7cefa37abc1475f
 BrushSample.swift a3847b8363310914
 BuilderSample.swift 74d61d8436549e3c
-ButtonMenuSample.swift 014e94a15dc11b7c
+ButtonMenuSample.swift f30d1f0078f67243
 ButtonRoleSample.swift 447f0c24f4220697
 ButtonSample.swift 52c615abfcb29fd2
 CanvasSample.swift 39fd245c4028d72c
@@ -30,7 +30,7 @@ ComplaintsSample.swift b30170943719a73d
 ConcurrentAnimationSample.swift 0c00200304b5bd75
 ConcurrentStateSample.swift 506d7dbba3ee3ac3
 ConnectivitySample.swift 9d42cc1b555611b7
-ContextMenuSample.swift e97bbda091946967
+ContextMenuSample.swift b2ed6dfd8720c8d0
 ControlContentSample.swift d0d8a1ba86635697
 ControlLabelSample.swift 6e5498911cc97434
 ControlSample.swift 681de7c74502ce9a

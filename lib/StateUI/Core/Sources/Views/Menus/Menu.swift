@@ -22,7 +22,7 @@
 /// menu, an arrow saying so; on the menu bar, in a view's `.contextMenu` or inside another menu, it is the menu one
 /// level down. A button with an action of its own and a menu beside it is a `Button` given a `.menu`.
 /// Put additional actions inside the menu, directly or in a submenu. A separate context menu is unsupported.
-/// A menu's face is its words and its picture: it holds no content of its own.
+/// A menu's face is its words, or a `Label` saying its picture with them: it holds no content of its own.
 ///
 ///     Menu("Sort") {
 ///         Button("By name") { sort(.name) }
@@ -48,6 +48,21 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     /// A menu captioned from a state, `$x`, holding whatever the closure lists: its words read as it is shown.
     public init(_ text: Binding<String>, @MenuBuilder items: () -> MenuEntries) {
         node = Self.opening(Button(text), items)
+    }
+
+    /// A menu saying what `label` does, holding whatever the closure before it lists: its words, their picture and where it
+    /// stands - on the button opening it in content and on a bar, and beside a submenu's words where the platform's menus show
+    /// one. A menu on the menu bar shows its words alone, the picture left out, said.
+    ///
+    ///     Menu {
+    ///         Button("Rename") { rename() }
+    ///         Button("Duplicate") { duplicate() }
+    ///     } label: {
+    ///         Label("More", icon: .more)
+    ///     }
+    ///     .shows(.iconOnly)
+    public init(@MenuBuilder items: () -> MenuEntries, label: () -> Label) {
+        node = Self.opening(label().describing(Button(), called: "Menu"), items)
     }
 
     /// The menu `node` describes - a menu given its place on a bar, as written.
@@ -89,14 +104,6 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     /// Whether the button opening the menu in content or on a bar shows the arrow saying its click opens a menu.
     public func showsMenuArrow(_ value: Bool) -> Self {
         setValue(ButtonMenuElementContract.showsMenuArrow, value)
-    }
-
-    /// Its picture: beside its words on the button opening it in content and on a bar, beside a submenu's words
-    /// where the platform's menus show one; a menu on the menu bar shows its words alone.
-    ///
-    ///     Menu("More") { … }.icon(.more).shows(.iconOnly)
-    public func icon(_ value: ImageSource) -> Self {
-        setValue(IconElementContract.icon, value)
     }
 
     /// The keyed style it wears: a menu on a page is the button opening it, so it wears a button's style, by a key of

@@ -4,8 +4,8 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A menu given its picture by `.icon(_:)` hands the hosts the patch recorded below in every place it stands - among
-/// views, on a bar and behind its overflow, in another menu and on the menu bar - before its place or after it.
+/// A menu given its picture by its label hands the hosts the patch recorded below in every place it stands - among
+/// views, on a bar and behind its overflow, in another menu and on the menu bar.
 @MainActor
 final class MenuIconShapesTests: XCTestCase {
     override func setUp() async throws {
@@ -53,15 +53,12 @@ final class MenuIconShapesTests: XCTestCase {
         ]
     }
 
-    /// Its picture written as a modifier hands the hosts what it did in the menu's initializer, in every place, before
-    /// its place or after it.
-    func testAMenuGivenItsPictureByItsModifierHandsTheHostsWhatItDid() {
+    /// Its picture said by its label hands the hosts one patch in every place.
+    func testAMenuGivenItsPictureByItsLabelHandsTheHostsWhatItDid() {
         let words = State(wrappedValue: "Move")
-        let made = places({ Menu($0) { Button("Up") {} }.icon("move.png") }, words: words.projectedValue) + [
-            ("from a state", render(VStack { Menu(words.projectedValue) { Button("Up") {} }.icon("move.png") })),
-            ("bar, its picture alone at the end", render(VStack {
-                Text("Page").toolbar { Menu("Sort") { Button("Up") {} }.shows(.iconOnly).placement(at: .end).icon("move.png") }
-            })),
+        let up = { (words: Label) in Menu { Button("Up") {} } label: { words } }
+        let made = places({ up(Label($0, icon: "move.png")) }, words: words.projectedValue) + [
+            ("from a state", render(VStack { up(Label(words.projectedValue, icon: "move.png")) })),
         ]
         for (place, shape) in made {
             XCTAssertEqual(shape, recorded[place], "\(place)\n\(shape)")

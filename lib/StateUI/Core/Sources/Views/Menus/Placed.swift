@@ -200,9 +200,6 @@ extension Placed where Item == Menu {
     /// Whether the button opening it shows the arrow saying its click opens a menu, as `Menu.showsMenuArrow(_:)`.
     public func showsMenuArrow(_ value: Bool) -> Placed { with(item.showsMenuArrow(value)) }
 
-    /// Its picture, as `Menu.icon(_:)`.
-    public func icon(_ value: ImageSource) -> Placed { with(item.icon(value)) }
-
     /// The keyed style it wears, as `Menu.style(_:)`: on a bar the one its key names, else the look of the bar's actions
     /// (`.toolbarButton`); nil for theirs.
     public func style(_ key: StyleKey<Button>?) -> Placed { with(item.style(key)) }

@@ -1834,6 +1834,7 @@ swift.init MapRegion.init(center:radiusMeters:): init(center: MapLocation, radiu
 swift.init Material.init(light:dark:): init(light: Material?, dark: Material?)
 swift.init Menu.init(_:items:): @MainActor init(_ text: Binding<String>, @MenuBuilder items: () -> MenuEntries)
 swift.init Menu.init(_:items:): @MainActor init(_ text: String, @MenuBuilder items: () -> MenuEntries)
+swift.init Menu.init(items:label:): @MainActor init(@MenuBuilder items: () -> MenuEntries, label: () -> Label)
 swift.init Message.init(_:): init(_ say: @escaping @MainActor @Sendable (Arguments, MessageContext) -> String)
 swift.init NavigationStack.init(_:root:destination:): @MainActor init<Route, Root, Destination>(_ path: Binding<[Route]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Route) -> Destination) where Route : Hashable, Root : View, Destination : View
 swift.init NoLayoutParameters.init(): init()
@@ -2198,7 +2199,6 @@ swift.method MapProperties.isScrollEnabled(_:): @MainActor func isScrollEnabled(
 swift.method MapProperties.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ value: Bool) -> Self.Modified
 swift.method MapProperties.showsTraffic(_:): @MainActor func showsTraffic(_ value: Bool) -> Self.Modified
 swift.method MapProperties.showsUserLocation(_:): @MainActor func showsUserLocation(_ value: Bool) -> Self.Modified
-swift.method Menu.icon(_:): @MainActor func icon(_ value: ImageSource) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Menu
 swift.method Menu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Menu
@@ -2238,7 +2238,6 @@ swift.method Placed.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Placed.controlState(_:): @MainActor func controlState(_ state: ControlState<Item>) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
 swift.method Placed.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Item>, _ setters: (Styling<Item, StyleScope.InControlState>) -> Styling<Item, StyleScope.InControlState>) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
 swift.method Placed.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Item>
-swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item : View, Item == Item.Modified
 swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Placed<Item> in extension where Item == Menu

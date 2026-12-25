@@ -125,8 +125,7 @@ final class ControlTests: XCTestCase {
 
             // A menu on a page is the button opening it: its own members are said here.
             ControlCase("Menu", source: "Menu.swift",
-                Menu("Sort") { Button("By name") }
-                    .icon("sort.png")
+                Menu { Button("By name") } label: { Label("Sort", icon: "sort.png").iconSide(.end).iconSize(18).iconSpacing(6) }
                     .showsMenuArrow(false)
                     .style(StyleKey<Button>("panelMenu"))),
 

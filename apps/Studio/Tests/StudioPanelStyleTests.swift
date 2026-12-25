@@ -11,7 +11,7 @@ import StateUITesting
             VStack {
                 DeskTools(session: session, panel: panel).accessibilityIdentifier("commands")
                 session.tabButton(.source(.readme)) {}.accessibilityIdentifier("tab")
-                Menu("More") {}.panelMenuFace().accessibilityIdentifier("menu")
+                Menu {} label: { Label("More", icon: .more) }.panelMenuFace().accessibilityIdentifier("menu")
             }
         }
         XCTAssertEqual(try window.element("commands").value(BarElementContract.barButtonStyle), .plain)

@@ -323,7 +323,7 @@ picture or none, and the picture's side, square and gap. What shows it reads tha
 and never a tree of views (`Label+Contexts.swift`):
 
 - among views its body composes it;
-- a button, a toggle and a link take it as their own members
+- a button, a toggle, a link and a menu take it as their own members
   (`Label.describing`), each value written and each state carried as the control's
   modifiers would, so the host meets the control it always met and makes nothing
   for the label;

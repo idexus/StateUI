@@ -363,11 +363,12 @@ extension ControlDictionary {
             ```swift
             @State var said = ""
 
-            Menu("More") {
+            Menu {
                 Button("Rename") { said = "rename" }
                 Button("Delete") { said = "delete" }.role(.destructive)
+            } label: {
+                Label("More", icon: .more)
             }
-            .icon(.more)
             .shows(.iconOnly)
             .showsMenuArrow(false)
             ```

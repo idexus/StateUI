@@ -86,10 +86,11 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                 }
                 .style(look)
 
-                Menu("More") {
+                Menu {
                     fileCommands()
+                } label: {
+                    Label("More", icon: .more)
                 }
-                .icon(.more)
                 .shows(.iconOnly)
                 .style(look)
                 .showsMenuArrow(showsArrow)

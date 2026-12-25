@@ -146,21 +146,29 @@ struct DeskHeader: View {
 
     private var tabPicker: Menu {
         let selected = panel.selected.flatMap { session.layout.openings[$0] }
-        let menu = Menu(selected.map(session.title) ?? session.title(panel.region)) {
+        return Menu {
             panel.tabs.map { id in
                 Button(session.title(session.layout.openings[id]!)) { session.edit { $0.select(id) } }
             }
+        } label: {
+            if case .tool(let tool) = selected {
+                Label(session.title(.tool(tool)), icon: tool.icon)
+            } else {
+                Label(selected.map(session.title) ?? session.title(panel.region), icon: nil)
+            }
         }
-        let plain = menu.background(.transparent).lineWidth(0)
-        if case .tool(let tool) = selected { return plain.icon(tool.icon) }
-        return plain
+        .background(.transparent)
+        .lineWidth(0)
     }
     private var panelPicker: Menu {
-        Menu(session.word(.panels)) {
+        Menu {
             session.layout.current.groups.map { group in
                 Button(session.name(group)) { session.edit { $0.activate(group.id) } }
             }
-        }.icon(.menu).shows(.iconOnly).background(.transparent).lineWidth(0)
+        } label: {
+            Label(session.word(.panels), icon: .menu)
+        }
+        .shows(.iconOnly).background(.transparent).lineWidth(0)
     }
 }
 

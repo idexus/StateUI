@@ -40,7 +40,8 @@ extension Menu {
     @MainActor
     static func menuBarMenu(_ menu: Menu) -> Projection {
         var made = entry(of: menu.node)
-        if made.made.properties.removeValue(forKey: IconElementContract.icon.token) != nil || made.leftOut.contains("icon") {
+        // A label saying it has no picture leaves none out.
+        if made.made.properties.removeValue(forKey: IconElementContract.icon.token) ?? .nothing != .nothing || made.leftOut.contains("icon") {
             made.leftOut = Array(Set(made.leftOut + ["icon"])).sorted()
         }
         if made.wordless {
