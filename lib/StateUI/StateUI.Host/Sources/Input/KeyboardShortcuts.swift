@@ -204,6 +204,9 @@
         guard standsShown else { return false }
         var child = self
         while let parent = child.standsOn {
+            // An overlay stands where a window lays it, and a popover goes with the view presenting it, an anchor's beside it.
+            if child.type == .overlay, !ShownWindow.shows(child) { return false }
+            if child.type == .popover, child.presenter?.standsShown == false { return false }
             // A sheet stands over its window wherever the view presenting it stands: the top one is in sight.
             if parent.type == .sheet {
                 guard let window = parent.enclosing(type: .window) else { return false }

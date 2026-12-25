@@ -145,4 +145,14 @@
     private static func overlays(along shown: MountedElement?) -> [MountedElement] {
         shown?.visiblePage?.declared(.overlay).map(\.element) ?? []
     }
+
+    /// Whether a window lays `overlay` over anything: its own, or one declared along the page the window or the overlay's sheet
+    /// shows - none declared where no window looks, in a popover or a list's row.
+    static func shows(_ overlay: MountedElement) -> Bool {
+        guard let window = overlay.enclosing(type: .window) else { return false }
+        if overlay.parent === window { return true }
+        let shown = overlay.enclosing(type: .sheet)?.children.first?.placed
+            ?? window.arrangedChildren.first { NodeType.pageTypes.contains($0.type) }
+        return overlays(along: shown).contains { $0 === overlay }
+    }
 }

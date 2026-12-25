@@ -444,4 +444,29 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: shown)?.id, .named("listed"), "the first in sight")
         XCTAssertTrue(try XCTUnwrap(shown.first(id: .named("listed"))).standsInSight)
     }
+
+    /// AN OVERLAY NO WINDOW SHOWS OFFERS NO SHORTCUT: one declared in a closed popover is out of sight with it.
+    func testAnUnshownOverlayInAClosedPopoverOffersNoShortcut() throws {
+        let open = State(wrappedValue: false)
+        Renderer.shared.setApplication(OneWindowApplication {
+            Text("Page").popover(isPresented: open.projectedValue) {
+                Text("Options").overlays {
+                    Button("Save") {}.keyboardShortcut("s").id("hiddenSave")
+                }
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let window = try XCTUnwrap(runtime.tree.root?.first(type: .window))
+        let shown = ShownWindow()
+        _ = shown.show(window, in: runtime.sessionPhases)
+        XCTAssertTrue(shown.overlays.isEmpty)
+
+        let button = try XCTUnwrap(window.first(id: .named("hiddenSave")))
+        XCTAssertFalse(button.standsInSight,
+                       "an overlay the window never collected is in sight")
+        XCTAssertNil(KeyboardShortcuts.target(of: save, under: window),
+                     "the closed popover took Save through its overlay")
+    }
 }

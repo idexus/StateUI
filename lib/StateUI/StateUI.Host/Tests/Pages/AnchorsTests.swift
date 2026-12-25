@@ -162,4 +162,33 @@ final class AnchorsTests: XCTestCase {
 
         XCTAssertEqual(try XCTUnwrap(window.first(id: .named("popover"))).presenter?.id, .named("button"))
     }
+
+    /// A POPOVER GOES WITH THE VIEW PRESENTING IT, an anchor holding the two beside each other.
+    func testAPopoversShortcutFollowsTheViewItsAnchorShows() throws {
+        let save = KeyboardShortcut("s")
+        func tree(_ visible: Bool) -> HostPatch {
+            node("window", .window, [
+                node("page", .page, [
+                    node("anchor", .anchor, [
+                        node("presenter", .button, [],
+                             [.isVisible: .bool(visible)]),
+                        node("popover", .popover, [
+                            node("save", .button, [],
+                                 [.keyboardShortcut: save.memberValue])
+                        ], [.isPresented: .bool(true)])
+                    ])
+                ])
+            ])
+        }
+
+        let (runtime, window) = try mounted(tree(true))
+        let popover = try XCTUnwrap(window.first(id: .named("popover")))
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: window)?.id,
+                       .named("save"))
+
+        runtime.tree.apply(tree(false), complete: true)
+        XCTAssertEqual(popover.presenter?.standsInSight, false)
+        XCTAssertNil(KeyboardShortcuts.target(of: save, under: window),
+                     "the hidden presenter's popover still took Save")
+    }
 }
