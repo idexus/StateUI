@@ -22,15 +22,15 @@
     /// another element, so an unnamed replacement starts with no key.
     public var menuKey: HostMenuKey?
 
-    /// A changed frame key or collector. Nil leaves both untouched.
+    /// What the element asks of the frames: its key and what it collects. Nil means unchanged - nothing asked, in a complete message.
     public var frames: HostFrameUpdate?
 
     /// The native control cannot be updated into what the node now says, so the
     /// host discards it and builds it again from this complete patch.
     ///
-    /// Set when the element type, or the views composed into it, changed, and for
-    /// a lost property no host-neutral operation can put back - a member that says
-    /// it is not `cleared`, and nothing else. Every other lost property is named in
+    /// Set where the element is another kind: its type, the views composed into it, how a button opens or
+    /// whether it holds an address, a member a host makes its control by (`remakes`), or a lost one no
+    /// host-neutral operation puts back (not `cleared`). Every other lost property is named in
     /// `clearedProperties` instead, which costs one property rather than the element and its subtree.
     public var replace = false
 
@@ -48,8 +48,8 @@
     /// complete message.
     public var wrapsContent: Bool?
 
-    /// Only the properties that changed. All of them when `replace` is set, the
-    /// element is new, or on a resync.
+    /// Only the properties that changed. All of them where the element is described
+    /// whole: new, replaced, under `scopedIdentity`, or in a complete message.
     public var properties: [PropertyKey: MemberValue] = [:]
 
     /// The properties this element described last render and does not
@@ -93,7 +93,7 @@
     /// Design: docs/design/views/interaction.md#what-the-host-is-handed
     public var interaction: HostInteractionUpdate?
 
-    /// The complete event map, sent only when the set of handled events changed.
+    /// The complete event map, sent when the set of handled events changed, and where the element is described whole.
     /// Nil means unchanged - none, in a complete message; `.replace([:])` removes
     /// every handler.
     public var events: HostEventUpdate?
