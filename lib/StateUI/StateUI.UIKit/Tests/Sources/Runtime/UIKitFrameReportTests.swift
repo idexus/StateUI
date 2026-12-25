@@ -198,7 +198,7 @@ final class UIKitFrameReportTests: XCTestCase {
         let first = { host.runtime.tree.root?.first(type: .itemsView)?.children.first?.placed }
         host.layOut()
         host.settle { first()?.native.frameNumbers() != nil }
-        let row = try XCTUnwrap(first()).native
+        let row = try XCTUnwrap(first()?.native)
         let before = try XCTUnwrap(row.frameNumbers())
 
         scale.wrappedValue = 0.5

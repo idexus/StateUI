@@ -680,11 +680,11 @@ rectangles of them (`MountedElement.reportFrame`), the same on every host:
   and stands until its next report. A way that ends in a frame leaves it at its
   destination, whose numbers the toolkit gives a frame later; a way that begins
   asks for a report (`TravelingLayouts.onStart`), though nothing moved yet.
-- A transform - a move, a turn, a scale about the pivot - moves the
-  presentation's rectangle alone (`HostDrawingTransform.bounds(of:)`). It
-  is the view's own: the transform of a layout above it is not in the
-  rectangle, and a tilt out of the page is left out, drawing inside what
-  the flat view covers.
+- A transform - a move, a turn, a scale about the pivot, its own or what a
+  press or the hand gives the view - moves the presentation's rectangle alone
+  (`HostDrawingTransform.bounds(of:)`). It is the view's own: the transform of
+  a layout above it is not in the rectangle, and a tilt out of the page is
+  left out, drawing inside what the flat view covers.
 - A size on its way under its own motion is a layout every frame - a stated
   size is the layout's input - and both say every step.
 

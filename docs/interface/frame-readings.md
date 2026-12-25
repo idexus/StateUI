@@ -10,6 +10,7 @@ question needs: one number is told only when that number changes.
 | content worked out from the room it is in | [`GeometryReader`](#content-built-from-its-own-size) |
 | where a view is in the window | `.samples(\.layoutFrame[in: .global], into: $place)` |
 | where a view is drawn on its way | `.samples(\.presentationFrame, into: $drawn)` |
+| where a card in the hand is in the window now | `.samples(\.presentationFrame[in: .global], into: $card)` |
 | where several views are, in one system of coordinates | [`.frameKey(_:)` and `.onFramesChanged`](#several-views-together) |
 | the same once, in an action | [`presentationSample()`](#once-in-an-action) on its handle |
 | to load something for a new size | read it, then `.onChanged(width, policy: .cancelPrevious) { … }` |
@@ -129,8 +130,8 @@ view around it, or a view beside it, read the frame.
 | `\.layoutFrame` | where the layout puts the view, which is where it is going |
 | `\.presentationFrame` | the rectangle around what is drawn of it now |
 
-At rest the two are one. They part under a transform, and on the way to a new
-place:
+At rest the two are one. They part under a transform, under the hand that
+presses or holds the view, and on the way to a new place:
 
 ```swift
 struct Lifted: View {
