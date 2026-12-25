@@ -1261,6 +1261,40 @@ final class ItemHoldersTests: XCTestCase {
         items.reportVisible()
         XCTAssertEqual(shifts, [52], "the user took the list while the row was on its way")
     }
+
+    /// AN OBSERVER PUT BACK HEARS WHAT SHOWS, though the one before it was told the same.
+    func testAnObserverPutBackHearsTheRowsStillShown() throws {
+        let observing = State(wrappedValue: true)
+        var reports: [[Int]] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            let rows = ItemsView([7]) { _ in Text("Seven") }
+            (observing.wrappedValue ? rows.onVisibleItemsChanged { reports.append($0) } : rows).id("list")
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold(try XCTUnwrap(items.identities.first), in: cell)
+        let frame: [Double] = [0, 0, 100, 100, 0, 0, 0, 0]
+        func report() throws {
+            try XCTUnwrap(list.native as? NoView).frame = frame
+            try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = frame
+            items.reportVisible()
+        }
+        try report()
+        XCTAssertEqual(reports, [[7]])
+
+        observing.wrappedValue = false
+        runtime.pump.turn()
+        try report()
+        observing.wrappedValue = true
+        runtime.pump.turn()
+        try report()
+        XCTAssertEqual(reports, [[7], [7]], "the observer put back heard nothing")
+    }
 }
 
 private struct PlainListApplication: Application {

@@ -205,13 +205,15 @@
             if hit != nil, let first = firstInSight(in: frame) { keptEntryStands?(first) }
         }
         anchor = request.preserveItem ? hits.first.map { ($0.id, $0.offset) } : nil
-        // Told to nobody, the items in sight are news to a handler that comes later.
-        guard let report = request.items else { return visible = nil }
+        guard let report = request.items else { return }
         let now = hits.map(\.id)
         guard now != visible else { return }
         visible = now
         report(now)
     }
+
+    /// Nobody hears what shows: the items in sight are news to a handler that comes later.
+    func nobodyHearsWhatShows() { visible = nil }
 
     /// The list keeps its place no more: nothing is brought back, or held.
     func placeIsKeptNoMore() {
@@ -296,7 +298,6 @@
     @discardableResult
     public func takeEntries() -> ItemsChanges? {
         let now = element?.value(.items).flatMap(ItemsEntries.init(memberValue:)) ?? ItemsEntries(sections: [])
-        if element?.frameRequest?.items == nil { visible = nil }
         if element?.frameRequest?.preserveItem != true { placeIsKeptNoMore() }
         guard now != entries else { return nil }
         keptEntryStands?(nil)

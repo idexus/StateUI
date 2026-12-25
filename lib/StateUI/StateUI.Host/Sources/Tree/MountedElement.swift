@@ -681,6 +681,7 @@
             let keptPlace = frameRequest?.preserveItem == true
             frameRequest = request
             if keptPlace, request?.preserveItem != true { cells?.placeIsKeptNoMore() }
+            if request?.items == nil { cells?.nobodyHearsWhatShows() }
             if request?.collects != nil || request?.items != nil || request?.preserveItem == true {
                 tree.frameCollectors.insert(mount)
             } else {
