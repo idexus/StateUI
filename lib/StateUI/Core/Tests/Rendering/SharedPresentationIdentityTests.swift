@@ -103,4 +103,41 @@ final class SharedPresentationIdentityTests: XCTestCase {
         }.node)
         XCTAssertEqual(message.subtree.compactMap { $0.properties[.transitionID] }.count, 0)
     }
+
+    /// A VIEW MADE ANEW UNDER ITS ID WEARS THE TRANSITION ITS AUTHOR STILL WRITES ON IT.
+    func testAReplacementStillWearsItsTransitionNumbers() throws {
+        let renders = Renders()
+
+        func tree(_ enlarged: Bool) -> Node {
+            VStack {
+                if enlarged {
+                    Rectangle().id("tile")
+                        .transitionID(Item(number: 230))
+                        .transitionScope("replacement-card")
+                } else {
+                    Text("Thumbnail").id("tile")
+                        .transitionID(Item(number: 230))
+                        .transitionScope("replacement-card")
+                }
+            }.node
+        }
+
+        func tile(_ patch: HostPatch) throws -> HostPatch {
+            try XCTUnwrap(patch.subtree.first { $0.id == .named("tile") })
+        }
+
+        let first = try tile(renders.render(tree(false)))
+        let enlarged = try tile(renders.render(tree(true)))
+        XCTAssertTrue(enlarged.replace)
+        XCTAssertEqual(enlarged.properties[.transitionID],
+                       first.properties[.transitionID])
+
+        let back = try tile(renders.render(tree(false)))
+        XCTAssertEqual(back.properties[.transitionID],
+                       first.properties[.transitionID],
+                       "the replacement forgot the shared transition")
+        XCTAssertEqual(back.properties[.transitionScope],
+                       first.properties[.transitionScope],
+                       "the replacement forgot its transition scope")
+    }
 }

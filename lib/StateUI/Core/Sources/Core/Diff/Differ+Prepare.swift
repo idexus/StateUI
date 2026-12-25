@@ -159,14 +159,7 @@ extension Differ {
             .flatMap(\.chain)
             .filter { convertedOnce.insert(ObjectIdentifier($0)).inserted }
 
-        // A transition id's number, and its scope's, are worn while the element says them; a scope with no id
-        // makes the view one with nothing, which is said.
-        for token in [PropertyKey.transitionID, .transitionScope] {
-            let (said, was) = (node.properties[token]?.int, rendered?.properties[token]?.int)
-            guard said != was else { continue }
-            if let was { Renderer.shared.transitionNumbers.unwear(was) }
-            if let said { Renderer.shared.transitionNumbers.wear(said) }
-        }
+        // A transition scope with no id makes the view one with nothing, which is said.
         if let scope = node.properties[.transitionScope]?.int, node.properties[.transitionID] == nil {
             complain(Renderer.shared.transitionNumbers.scopeAlone(scope))
         }
@@ -219,6 +212,15 @@ extension Differ {
 
         if replace, let rendered = rendered {
             forget(rendered, replacing: true)
+        }
+
+        // A transition id's number, and its scope's, are worn while the element says them; one made anew wears them anew, the old
+        // one having let go of its own.
+        for token in [PropertyKey.transitionID, .transitionScope] {
+            let (said, was) = (node.properties[token]?.int, previous?.properties[token]?.int)
+            guard said != was else { continue }
+            if let was { Renderer.shared.transitionNumbers.unwear(was) }
+            if let said { Renderer.shared.transitionNumbers.wear(said) }
         }
 
         // Armed once the old element is let go: a replaced one starts its engines over under fresh numbers.
