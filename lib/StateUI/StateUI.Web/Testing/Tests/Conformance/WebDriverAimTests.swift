@@ -129,4 +129,30 @@ final class WebDriverAimTests: XCTestCase {
             XCTAssertTrue(error is WebDriver.MissedAim, "\(error)")
         }
     }
+
+    /// WHAT IS CLICKED IS WHERE THE AIM FOUND IT, though it moved since it was measured: a bar takes its room a frame later.
+    func testAClickLandsOnWhatMovedAfterItWasMeasured() throws {
+        var clicks = 0
+        let driver = WebDriver()
+        defer { driver.close() }
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            VStack { Button("Save") { clicks += 1 }.id("save") }
+        }
+        let save = try XCTUnwrap(tree.root?.first(id: .named("save")))
+        let node = try XCTUnwrap((save.native as? WebElement)?.view).node
+        // The page moves the button away right after the driver's first measure of it, as another frame would.
+        try WebBrowser.run("""
+            const box = stateui.box;
+            window.unmove = () => { stateui.box = box; };
+            stateui.box = (t) => {
+              const stood = box(t);
+              if (t === e && !e.style.position) Object.assign(e.style, { position: 'fixed', left: '400px', top: '300px' });
+              return stood;
+            };
+            """, on: node)
+        defer { try? WebBrowser.run("window.unmove?.(); delete window.unmove") }
+        try driver.perform(.activate, on: save)
+        for _ in 0..<5 { driver.step() }
+        XCTAssertEqual(clicks, 1, "the click went to where the button stood before")
+    }
 }

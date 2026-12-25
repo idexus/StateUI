@@ -263,30 +263,33 @@ extension WebDriver {
     /// that takes no pointer itself is clicked through, the click going to what lies under it.
     /// - Throws: `MissedAim` where its middle stays outside the window or under something else.
     func click(_ e: Int32, part: String? = nil, count: Int = 1) throws {
-        var box = try box(of: e, part: part)
-        // Nothing where the aim lands or goes through; else the element, its middle, the window and what stands there.
+        _ = try box(of: e, part: part)
+        // The box where the aim lands or goes through, measured as it is aimed at: a frame between the two moves it. Else the
+        // element, its middle, the window and what stands there.
         let aim = """
             ((t) => {
-              if (!t) return "";
-              const b = t.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+              if (!t) return "gone from the page";
+              const box = stateui.box(t), x = box[0] + box[2] / 2, y = box[1] + box[3] / 2, stands = "at " + box.join(" ");
               const at = document.elementFromPoint(x, y);
-              if (t.contains(at)) return "";
+              if (t.contains(at)) return stands;
               const inside = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
-              if (inside && getComputedStyle(t).pointerEvents === "none") return "";
+              if (inside && getComputedStyle(t).pointerEvents === "none") return stands;
               const name = (n) => n ? n.tagName.toLowerCase() + (n.id ? "#" + n.id : "")
                 + [...n.classList].map((c) => "." + c).join("") : "nothing";
               return name(t) + " with its middle at " + Math.round(x) + ", " + Math.round(y) + " of a window "
                 + innerWidth + " by " + innerHeight + ": " + (inside ? name(at) + " stands there" : "outside the window");
             })(\(target(part)))
             """
-        var missed = try WebBrowser.evaluate(aim, on: e) ?? ""
+        var aimed = try WebBrowser.evaluate(aim, on: e) ?? ""
         for _ in 0..<30 {
-            guard !missed.isEmpty else { break }
+            guard !aimed.hasPrefix("at ") else { break }
             WebBrowser.pause()
-            box = try self.box(of: e, part: part)
-            missed = try WebBrowser.evaluate(aim, on: e) ?? ""
+            _ = try box(of: e, part: part)
+            aimed = try WebBrowser.evaluate(aim, on: e) ?? ""
         }
-        guard missed.isEmpty else { throw MissedAim(missed: missed) }
+        let stands = aimed.hasPrefix("at ") ? aimed.dropFirst(3).split(separator: " ").compactMap { Double($0) } : []
+        guard stands.count == 4 else { throw MissedAim(missed: aimed) }
+        let box = Rect(x: stands[0], y: stands[1], width: stands[2], height: stands[3])
         let middle = Point(x: box.width / 2, y: box.height / 2)
         for each in 1...max(count, 1) {
             mouse("mousePressed", at: middle, in: box, count: each)
