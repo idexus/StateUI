@@ -1145,32 +1145,35 @@ final class UIKitItemsViewTests: XCTestCase {
 
     /// A GROUP, OR A GROUP'S FOOTER, THAT COMES AFTER WHAT IS READ LEAVES IT WHERE IT IS, though the layout forgets what it measured.
     func testAGroupAddedAtTheEndLeavesWhatIsReadWhereItIs() throws {
-        let (days, loading) = (State(wrappedValue: [0, 1, 2]), State(wrappedValue: false))
-        var reports: [[Int]] = []
-        let host = UIKitRuntime.running(reducesMotion: true) {
-            ItemsView(sections: days.wrappedValue.map { Self.day($0, footed: loading.wrappedValue && $0 == 2) })
-                .width(300).height(300)
-                .onVisibleItemsChanged { reports.append($0) }
-                .preservesScrollPosition(true)
-        }
-        defer { host.finish() }
-        let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
-        host.settle { reports.last?.first == 0 }
-        for step in 1...30 {
-            list.contentOffset.y = Double(step) * 80
-            list.layoutIfNeeded()
-            host.frame()
-        }
-        for change in ["a footer", "a day"] {
-            let read = try XCTUnwrap(reports.last?.first)
-            XCTAssertGreaterThan(read, 10)
-            if change == "a day" { days.wrappedValue.append(3) } else { loading.wrappedValue = true }
-            host.runtime.pump.turn()
-            for _ in 0..<20 {
-                host.frame()
-                list.layoutIfNeeded()
+        for still in [true, false] {
+            let (days, loading) = (State(wrappedValue: [0, 1, 2]), State(wrappedValue: false))
+            var reports: [[Int]] = []
+            let host = UIKitRuntime.running(reducesMotion: still) {
+                ItemsView(sections: days.wrappedValue.map { Self.day($0, footed: loading.wrappedValue && $0 == 2) })
+                    .width(300).height(300)
+                    .onVisibleItemsChanged { reports.append($0) }
+                    .preservesScrollPosition(true)
             }
-            XCTAssertEqual(reports.last?.first, read, "\(change) at the end moved what was read")
+            defer { host.finish() }
+            let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+            host.settle { reports.last?.first == 0 }
+            for step in 1...30 {
+                list.contentOffset.y = Double(step) * 80
+                list.layoutIfNeeded()
+                host.frame()
+            }
+            for change in ["a footer", "a day"] {
+                let read = try XCTUnwrap(reports.last?.first)
+                XCTAssertGreaterThan(read, 10)
+                if change == "a day" { days.wrappedValue.append(3) } else { loading.wrappedValue = true }
+                host.runtime.pump.turn()
+                if !still { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5)) }
+                for _ in 0..<20 {
+                    host.frame()
+                    list.layoutIfNeeded()
+                }
+                XCTAssertEqual(reports.last?.first, read, "\(change) at the end moved what was read, motion reduced \(still)")
+            }
         }
     }
 }

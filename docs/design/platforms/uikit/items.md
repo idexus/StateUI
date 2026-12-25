@@ -42,7 +42,9 @@ list gains or loses one. A section gaining or losing a header or a footer
 changes the layout's shape, which the snapshot does not say when its items
 stay, so the layout is invalidated then - and only then: an invalidation
 drops every size the layout measured, and the items a change moves would
-travel towards places estimated, then jump to the places measured.
+travel towards places estimated, then jump to the places measured. Far down a
+list UIKit leaves the row read where it is all the same, as a group comes at its
+end or the last group gains a footer, so nothing brings it back there.
 
 What the list keeps clear at its sides ([between the
 sides](../../host/items.md#between-the-sides)) is its sections' and its own
