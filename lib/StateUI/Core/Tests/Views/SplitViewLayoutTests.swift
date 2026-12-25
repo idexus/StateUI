@@ -226,4 +226,25 @@ final class SplitViewLayoutTests: XCTestCase {
         XCTAssertEqual(SplitViewLayout(persistentValue: saved.persistentValue),
                        saved, "the split cannot read what it wrote")
     }
+
+    /// A PANEL IS KNOWN BY ITS NUMBER WHATEVER INTEGER IT IS WRITTEN IN.
+    func testAnIntegerBackedPanelKeepsItsNumber() throws {
+        enum Document: Int16 { case draft = 7 }
+
+        let layout = State(wrappedValue: SplitViewLayout())
+        let renders = Renders()
+        let first = renders.render(
+            SplitView(.horizontal, layout: layout.projectedValue) {
+                Text("Draft").id(Document.draft)
+                Text("Preview").id("preview")
+            }.node)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?[.resized]),
+                                   with: [made(panels(first), [1.5, 0.5])]))
+
+        let saved = layout.wrappedValue
+        XCTAssertEqual(saved[panel: .number(7), along: .horizontal]?.value,
+                       .proportional(1.5),
+                       "the integer-backed panel was saved by position")
+        XCTAssertNil(saved[panel: .position(0), along: .horizontal])
+    }
 }

@@ -9,14 +9,14 @@ public enum SplitPanelKey: Hashable, Sendable, Codable {
     case text(String)
     /// An integer identity, including an integer-backed enum case.
     case number(Int)
-    /// The zero-based position of a panel without a text or integer identity.
+    /// The zero-based position of a panel with no text or integer identity of its own.
     case position(Int)
 
     /// The key of a panel identified by `identity`, standing `position`th among the panels.
     init(_ identity: AnyHashable?, position: Int) {
         func spelled(_ value: Any) -> SplitPanelKey? {
             if let text = value as? String { return .text(text) }
-            if let number = value as? Int { return .number(number) }
+            if let integer = value as? any BinaryInteger, let number = Int(exactly: integer) { return .number(number) }
             return nil
         }
         guard let base = identity?.base else { self = .position(position); return }

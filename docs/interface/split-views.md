@@ -207,6 +207,10 @@ func handOver(_ sizes: inout SplitViewLayout, from old: Int, to new: Int) {
 | `.number(7)` | with `.id(7)`, or a case whose raw value is that number |
 | `.position(0)` | with no such `.id`, by its place from 0: another panel's as soon as one is put before it |
 
+Give each panel a key of its own. The text `"files"` and an enum case whose raw
+value is `"files"` are one key: the split says so, and remembers both panels by
+their places.
+
 A `SplitPanelAdjustment(declared:value:)` pairs the panel's own `.splitLength`
 with the one to show, and is `nil` where the panel cannot take it:
 
