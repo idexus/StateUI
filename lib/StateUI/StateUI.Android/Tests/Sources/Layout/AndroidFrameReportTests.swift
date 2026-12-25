@@ -15,6 +15,7 @@ final class AndroidFrameReportTests: XCTestCase {
             ("testAViewSaysNothingBeforeItIsLaidOut", testAViewSaysNothingBeforeItIsLaidOut),
             ("testAViewThatJoinsSaysNothingBeforeItIsLaidOut", testAViewThatJoinsSaysNothingBeforeItIsLaidOut),
             ("testAViewInAListSaysWhereItStandsOnceTheListMoved", testAViewInAListSaysWhereItStandsOnceTheListMoved),
+            ("testAPressedRowOfAListStandsWhereItIsLaidOut", testAPressedRowOfAListStandsWhereItIsLaidOut),
             ("testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn", testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn),
             ("testAViewKeepsItsSizeWhereverItStands", testAViewKeepsItsSizeWhereverItStands),
         ]
@@ -126,6 +127,33 @@ final class AndroidFrameReportTests: XCTestCase {
             let after = try XCTUnwrap(heard.values.last)
             XCTAssertEqual(after[5], before[5] - 30, "30 higher in its window")
             XCTAssertEqual(Array(after.prefix(4)), Array(before.prefix(4)), "where it was in its cell")
+        }
+    }
+
+    /// A ROW THAT GIVES UNDER THE FINGER STANDS WHERE IT IS LAID OUT in its list, all the while it is pressed.
+    func testAPressedRowOfAListStandsWhereItIsLaidOut() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    ItemsView(0..<100) { item in
+                        Rectangle().fill(.steelBlue).width(120).height(60)
+                            .interaction(.press(values: .translation) { _ in PresentationOffset(translation: Point(x: 8, y: 0)) })
+                    }
+                    .width(200).height(300)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let third = { tree.root?.first(type: .itemsView)?.children.dropFirst(2).first }
+            Self.settleInTheWindow(host) { third()?.native.frameNumbers() != nil }
+            let row = try XCTUnwrap(third())
+            let before = try XCTUnwrap(row.native.frameNumbers())
+            row.hear(.press(.began, at: Point(x: 60, y: 30), size: Size(width: 120, height: 60), byFinger: true), in: host.runtime)
+            Self.settleInTheWindow(host) { row.drawingTransform.translationX == 8 }
+            XCTAssertEqual(row.drawingTransform.translationX, 8, "the press moved nothing")
+            XCTAssertEqual(row.native.frameNumbers(), before, "a pressed row left its place")
         }
     }
 

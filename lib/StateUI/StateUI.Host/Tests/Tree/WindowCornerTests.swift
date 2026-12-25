@@ -108,6 +108,28 @@ final class WindowCornerTests: XCTestCase {
     }
 
     /// A tree of plain views.
+    /// A LIST'S ROW THE HAND MOVES STANDS WHERE ITS CELL STANDS: its place is its cell's, which says nothing of the list. One a
+    /// layout above moved with the whole list, too.
+    func testAListsPressedRowStandsWhereItsCellStands() throws {
+        for moved in [0.0, 30] {
+            let tree = Self.tree()
+            var list = HostPatch(id: .named("list"), type: .itemsView)
+            list.children = .arranged([HostPatch(id: .named("row"), type: .rectangle)])
+            list.properties = [.translationX: .number(moved)]
+            var root = HostPatch(id: .named("root"), type: .stack)
+            root.children = .arranged([list])
+            tree.apply(root, complete: true)
+            let row = try XCTUnwrap(tree.root?.first(id: .named("row")))
+            row.local.pressed = PresentationOffset(translation: Point(x: 8, y: 0))
+
+            // The toolkit's corners have the drawing's moves in them; the row's place is its place in its cell, the list's in the root.
+            let corner = row.cornerInWindow(
+                toolkit: { $0 === row ? Point(x: moved + 8, y: 352) : $0.type == .itemsView ? Point(x: moved, y: 52) : .zero },
+                place: { $0 === row ? .zero : Point(x: 0, y: 52) }, scrolled: { _ in .zero })
+            XCTAssertEqual(corner, Point(x: 0, y: 352), "the row stood at its list's corner, the list moved by \(moved)")
+        }
+    }
+
     private static func tree() -> MountedTree {
         let animator = Animator()
         return MountedTree(

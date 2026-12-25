@@ -725,13 +725,16 @@ place in its parent is: a transform moves what is drawn, which
 `presentationFrame` alone adds ([two rectangles](#two-rectangles)). A
 toolkit's conversion to the window carries the transforms of the view and of
 every view above it on most hosts, so the rule is the host layer's
-(`MountedElement.cornerInWindow`): where no transform stands on the element
-or a layout above it - its own, or the one its layout's program draws it
-with, a side card of a deck drawn smaller - and no layout's program places
-either, the toolkit's own corner, exact under bars, insets and scrolls; else
-the corner of the layout placing it, its place there added and that layout's
-scroll taken away, down from the nearest layout neither transformed nor
-placed by a program. A program is asked in the display frame, and a toolkit
+(`MountedElement.cornerInWindow`): where the element and every layout above it
+are drawn as they are laid out - by no transform, none on its way, no press or
+hand moving one, nor the transform a layout's program draws one with, a side
+card of a deck drawn smaller - and no layout's program places either, the
+toolkit's own corner, exact under bars, insets and scrolls; else the corner of
+the layout placing it, its place there added and that layout's scroll taken
+away, down from the nearest layout drawn as it is laid out and placed by no
+program. A list's row stands in a cell, so its place says nothing of the list:
+the way between the toolkit's two corners does, the row's own move taken back.
+The trap: a row that gives under the finger said it stood at its list's corner. A program is asked in the display frame, and a toolkit
 laying out apart from it - WinUI - stands a view there only at its next
 pass: the trap, a deck's front card made as the board came back from its
 detail set out from that detail shifted by its whole place in the deck. A host hands it its toolkit's corner, an element's place and a

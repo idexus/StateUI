@@ -222,16 +222,23 @@ extension MountedElement {
     }
 
     /// Where the top left corner of the element's laid-out rectangle stands in its window, no transform in it: the
-    /// toolkit's own (`toolkit`) where no transform and no layout's program stands on the element or a layout above
-    /// it, else the corner of the layout placing it, with its `place` there added and that layout's `scrolled`
-    /// offset taken away.
+    /// toolkit's own (`toolkit`) where it and every layout above it are drawn as they are laid out and no layout's program
+    /// places one of them, else the corner of the layout placing it, with its `place` there added and that layout's
+    /// `scrolled` offset taken away.
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     public func cornerInWindow(
         toolkit: (MountedElement) -> Point?, place: (MountedElement) -> Point?, scrolled: (MountedElement) -> Point
     ) -> Point? {
-        guard standsApartFromItsToolkit, let parent = layoutParent, let at = place(self),
+        guard standsApartFromItsToolkit, let parent = layoutParent,
               let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled)
         else { return toolkit(self) }
+        // A row's place is its place in its cell, which says nothing of its list: how far apart the toolkit draws the two does.
+        if parent.type == .itemsView {
+            guard let row = toolkit(self), let list = toolkit(parent) else { return toolkit(self) }
+            let drawn = drawnTransform
+            return Point(x: above.x + row.x - list.x - drawn.translationX, y: above.y + row.y - list.y - drawn.translationY)
+        }
+        guard let at = place(self) else { return toolkit(self) }
         if let paneFrame {
             let local = paneFrame.place(at)
             return Point(x: above.x + local.x, y: above.y + local.y)
