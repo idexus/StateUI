@@ -574,4 +574,36 @@ final class WebLongPressMenuTests: XCTestCase {
         XCTAssertTrue(row.standsInSight, "the card still fades")
         XCTAssertFalse(menuShows, "a row of a card fading out opened its menu")
     }
+
+    /// A CONTEXT MENU TAKEN AWAY LEAVES THE BROWSER ITS OWN, and the words to be selected.
+    func testARemovedContextMenuLeavesTheBrowserItsAsking() throws {
+        let offered = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                let text = Text("Draft")
+                if offered.wrappedValue {
+                    text.contextMenu { Button("Archive") {} }.id("draft")
+                } else {
+                    text.id("draft")
+                }
+            }
+        }
+        defer { host.finish() }
+        let item = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("draft")))
+        let view = try XCTUnwrap((item.native as? WebElement)?.view)
+        XCTAssertTrue(try WebBrowser.truth(
+            "e.hasAttribute('data-holds-menu')", on: view.node))
+
+        offered.wrappedValue = false
+        host.settle { !item.children.contains { $0.type == .contextMenu } }
+
+        XCTAssertFalse(try WebBrowser.truth(
+            "e.hasAttribute('data-holds-menu')", on: view.node),
+            "a removed menu still forbids selecting the words")
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.dispatchEvent(new MouseEvent('contextmenu', {
+              button: 2, bubbles: true, cancelable: true
+            }))
+            """, on: view.node), "a removed menu took the browser's right click")
+    }
 }

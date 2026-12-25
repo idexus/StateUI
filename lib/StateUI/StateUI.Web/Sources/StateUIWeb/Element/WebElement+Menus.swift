@@ -10,9 +10,13 @@ extension WebElement {
     /// Listens on the view for the user's asking for its menu - a right click, a finger held still - once its element
     /// declares a context menu; a menu of no entries shows nothing.
     func offerContextMenu() {
-        guard let view, !listensForMenu, element.children.contains(where: { $0.type == .contextMenu }) else { return }
+        guard let view else { return }
         // A split or a held button hears the asking itself and hands it on (offerButtonMenu): one listener a node.
         guard !WebButtonMenu.hearsAskingForMenu(ButtonMenu.opening(of: element)) else { return }
+        let offers = element.children.contains { $0.type == .contextMenu }
+        // The listener stays; the mark says whether the view offers a menu now, and one that offers none has the browser's.
+        if listensForMenu { return view.attribute("data-holds-menu", offers ? "" : nil) }
+        guard offers else { return }
         listensForMenu = true
         view.listenForMenu { [weak self] in self?.showContextMenu() }
     }
