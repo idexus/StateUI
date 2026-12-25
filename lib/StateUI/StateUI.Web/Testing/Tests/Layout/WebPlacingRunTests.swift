@@ -236,4 +236,38 @@ final class WebPlacingRunTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: card.node, "max-height"), "none", "the run's height, whatever the room's")
         XCTAssertEqual(WebPage.style(of: card.node, "max-width"), "none", "and its width")
     }
+
+    /// A PANEL TAKES A CARD FROM A RUN with its own drawing alone.
+    func testAPaneTakesOnlyTheCardsOwnDrawing() {
+        let run = WebLayoutView(arrangement: .layers)
+        let card = WebLayoutView(arrangement: .single)
+        defer { run.release(); card.release() }
+
+        card.innerScale = 1.25
+        let own = WebPage.style(of: card.node, "transform")
+        run.setItems([(card, { LayoutValues() })])
+        run.setPlacement(HostPlacements(places: [
+            HostPlacement(
+                bounds: Rect(x: 30, y: 40, width: 100, height: 100),
+                translationX: 0, translationY: 0, rotation: 90,
+                scaleX: 1, scaleY: 1, opacity: 0.5,
+                zIndex: 0, shade: 0)
+        ], direction: .rightToLeft))
+
+        XCTAssertNotEqual(WebPage.style(of: card.node, "transform"), own)
+        run.setItems([])
+
+        let pane = WebSplitPane(child: card, onScroll: {})
+        defer { pane.release() }
+        let box = Rect(x: 0, y: 0, width: 100, height: 100)
+        pane.place(slot: box, childFrame: box, isShut: false)
+
+        XCTAssertNil(card.placedDrawing)
+        XCTAssertNil(card.placedAt)
+        XCTAssertNil(card.placedSize)
+        XCTAssertFalse(card.placedFromRight)
+        XCTAssertEqual(WebPage.style(of: card.node, "will-change"), "")
+        XCTAssertEqual(WebPage.style(of: card.node, "transform"), own,
+                       "the pane kept the run's drawing")
+    }
 }
