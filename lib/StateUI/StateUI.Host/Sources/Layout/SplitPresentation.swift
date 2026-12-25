@@ -101,6 +101,13 @@
             orientation: orientation, divider: thickness, sizing: sizing, padding: padding, width: width, height: height)
     }
 
+    /// Whether the split stands `panel`, one of its children, in no room at all, as its layout last gave it: a share of nought
+    /// shuts a panel that says no least.
+    func shuts(_ panel: MountedElement) -> Bool {
+        guard let allocation = placement?.allocation, let index = allocation.ids.firstIndex(of: panel.id) else { return false }
+        return allocation.lengths[index] == 0
+    }
+
     /// Returns native frames in arranged-child order; inactive divider targets have zero area.
     public func places(in room: Rect) -> [Rect?] {
         takeCommittedState()

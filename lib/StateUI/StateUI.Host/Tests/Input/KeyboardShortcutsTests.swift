@@ -469,4 +469,59 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertNil(KeyboardShortcuts.target(of: save, under: window),
                      "the closed popover took Save through its overlay")
     }
+
+    /// A PANEL A SPLIT SHUT TO NOTHING OFFERS NO SHORTCUT, and offers it again as it opens.
+    func testAClosedSplitPanelOffersNoShortcut() throws {
+        var initial = SplitViewLayout()
+        initial[panel: .text("files"), along: .horizontal] =
+            SplitPanelAdjustment(declared: .fill, value: .proportional(0))
+        let sizes = State(wrappedValue: initial)
+        var saved: [String] = []
+
+        @ViewBuilder func files(_ ready: Bool) -> some View {
+            if ready {
+                VStack {
+                    Button("Save files") { saved.append("files") }
+                        .keyboardShortcut("s").id("hiddenSave")
+                }
+            } else {
+                Text("Loading")
+            }
+        }
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal, layout: sizes.projectedValue) {
+                files(true).id("files").onCreated {}
+                Button("Save draft") { saved.append("draft") }
+                    .keyboardShortcut("s").id("draft")
+            }
+            .dividerThickness(8)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let window = try XCTUnwrap(runtime.tree.root?.first(type: .window))
+        let owner = try XCTUnwrap(window.first(type: .splitView))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let room = Rect(x: 0, y: 0, width: 208, height: 100)
+        _ = split.places(in: room)
+
+        XCTAssertEqual(split.slots[0]?.width, 0)
+        XCTAssertEqual(KeyboardShortcuts.stating(save, under: window).map(\.id),
+                       [.named("draft")],
+                       "the closed panel still offered Save")
+        XCTAssertTrue(KeyboardShortcuts.press(save, under: window, in: runtime))
+        XCTAssertEqual(saved, ["draft"], "Save reached the hidden document")
+
+        saved = []
+        XCTAssertTrue(KeyboardShortcuts.pressStatedTwice(
+            save, under: window, in: runtime, focused: nil))
+        XCTAssertEqual(saved, ["draft"],
+                       "the native shortcut must not reach the closed panel")
+
+        sizes.wrappedValue = SplitViewLayout()
+        runtime.pump.turn()
+        _ = split.places(in: room)
+        XCTAssertEqual(KeyboardShortcuts.stating(save, under: window).count, 2)
+    }
 }

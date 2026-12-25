@@ -140,7 +140,8 @@
         focused: MountedElement?
     ) -> Bool {
         if givesWay(shortcut, to: typing) { return false }
-        guard stating(shortcut, under: root).count > 1 else { return false }
+        // A toolkit holds the shortcut of an element in a panel shut to nothing too, and would act on it.
+        guard stating(shortcut, under: root).count > 1 || isStatedInAShutPanel(shortcut, under: root) else { return false }
         if let target = target(of: shortcut, under: root, focused: focused) { act(on: target, in: runtime) }
         return true
     }
@@ -154,6 +155,12 @@
         case .toggle: runtime.toolkit?.turn(target)
         default: target.chosen(in: runtime)
         }
+    }
+
+    private static func isStatedInAShutPanel(_ shortcut: KeyboardShortcut, under element: MountedElement) -> Bool {
+        guard element.lifecycle == .active else { return false }
+        if acts(element), element.keyboardShortcut == shortcut, element.standsInAShutPanel { return true }
+        return element.held.contains { isStatedInAShutPanel(shortcut, under: $0) }
     }
 
     private static func actors(under root: MountedElement) -> [MountedElement] {
@@ -212,7 +219,7 @@
                 guard let window = parent.enclosing(type: .window) else { return false }
                 return tree?.presentedSheets(in: window).last === child.placed
             }
-            guard parent.standsShown else { return false }
+            guard parent.standsShown, parent.splitPresentation?.shuts(child) != true else { return false }
             // A slot of an arrangement - a bar, a menu - stands with the arrangement, whichever page it shows.
             if parent.slots.contains(where: { $0 === child }) {
                 child = parent
@@ -224,6 +231,16 @@
         // Under the window's sheets, none in sight.
         guard let window = enclosing(type: .window) else { return true }
         return tree?.presentedSheets(in: window).isEmpty != false
+    }
+
+    /// Whether a split around this element shuts the panel it stands in to nothing.
+    var standsInAShutPanel: Bool {
+        var child = self
+        while let parent = child.parent {
+            if parent.splitPresentation?.shuts(child) == true { return true }
+            child = parent
+        }
+        return false
     }
 
     /// What this element comes and goes with: its parent, but for an overlay, which stands over the page, the sheet or the window
