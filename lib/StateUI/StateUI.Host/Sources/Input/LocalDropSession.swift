@@ -58,6 +58,24 @@ extension MountedElement {
     /// Whether this view offers a private drag to its enclosing local drop surface.
     public var carriesLocalValue: Bool { localDropTarget != nil }
 
+    /// The surface around this view takes other values than it did: each source it may own is offered again by its host, though
+    /// nothing is said of the source, and a drag under way that has no surface any more ends.
+    /// Design: docs/design/host/runtime.md#a-private-value-dragged-inside-a-surface
+    func localReceiverTurned() {
+        if whole(ViewContract.localDragScope.token) != nil {
+            cancelUnownedDrag()
+            native.applied(changed: [ViewContract.localDragScope.token], wasDescribed: true)
+        }
+        if whole(ZStackContract.localDropScope.token) == nil { for child in held { child.localReceiverTurned() } }
+    }
+
+    /// Ends the drag this view is the source of, where its surface is no more the one it set out in: taking the native source away can
+    /// take away the call that would have ended it.
+    func cancelUnownedDrag() {
+        guard let tree, let drag = tree.localDrag, drag.source === self else { return }
+        if drag.target !== localDropTarget || drag.scope != whole(ViewContract.localDragScope.token) { drag.cancel(in: tree) }
+    }
+
     /// The enclosing surface this view offers its private drag to; nil where it offers none.
     public var localDropTarget: MountedElement? {
         guard let scope = whole(ViewContract.localDragScope.token), value(.isDraggable)?.bool != false else { return nil }

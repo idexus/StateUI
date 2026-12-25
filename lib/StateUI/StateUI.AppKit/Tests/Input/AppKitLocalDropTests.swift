@@ -123,5 +123,113 @@ final class AppKitLocalDropTests: XCTestCase {
         AppKitDragSource.windowInFront = { _ in window.windowNumber + 1 }
         XCTAssertFalse(native.isOverItsSurface(over, in: window), "another window in front there")
     }
+
+    /// A DRAG TURNED ON OR GIVEN OTHER WORDS BY A STATE IS THE ONE THE USER DRAGS.
+    func testBoundDragOffersReachTheNativeSources() throws {
+        let area = LocalDrag<Int>()
+        let enabled = State(wrappedValue: false)
+        let words = State(wrappedValue: "Before")
+
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            ZStack {
+                Rectangle().width(40).height(40)
+                    .dragValue(7, in: area)
+                    .isDraggable(enabled.projectedValue)
+                    .id("card")
+                Text("Copy")
+                    .dragText(words.projectedValue)
+                    .id("copy")
+            }
+            .onLocalDropUpdated(in: area) { _ in }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+
+        let root = try XCTUnwrap(host.runtime.tree.root)
+        let card = try XCTUnwrap(
+            root.first(id: .named("card"))?.native as? AppKitElement)
+        let copy = try XCTUnwrap(
+            root.first(id: .named("copy"))?.native as? AppKitElement)
+
+        XCTAssertNil(card.dragSource)
+        XCTAssertEqual(copy.dragSource?.words, "Before")
+
+        enabled.wrappedValue = true
+        words.wrappedValue = "After"
+        host.runtime.displayCycle.frame(now: host.runtime.clock.now())
+
+        XCTAssertTrue(card.element.carriesLocalValue)
+        XCTAssertEqual(copy.element.dragAndDropOffer.words, "After")
+        XCTAssertEqual(card.dragSource?.carriesPart, true,
+                       "Reorder installed no native drag")
+        XCTAssertEqual(copy.dragSource?.words, "After",
+                       "the drag still offers the old words")
+
+        enabled.wrappedValue = false
+        host.runtime.displayCycle.frame(now: host.runtime.clock.now())
+        XCTAssertNil(card.dragSource)
+    }
+
+    /// A CARD CAN BE DRAGGED WHILE A SURFACE AROUND IT TAKES IT, though nothing is said of the card.
+    func testChangingTheReceiverRefreshesAnUnchangedSource() throws {
+        let area = LocalDrag<Int>()
+        let other = LocalDrag<Int>()
+        let accepts = State(wrappedValue: false)
+
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            ZStack {
+                VStack {
+                    Rectangle().width(40).height(40)
+                        .dragValue(7, in: area).id("card")
+                }
+            }
+            .onLocalDropUpdated(
+                in: accepts.wrappedValue ? area : other
+            ) { _ in }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+
+        let card = try XCTUnwrap(
+            host.runtime.tree.root?.first(id: .named("card")))
+        let native = try XCTUnwrap(card.native as? AppKitElement)
+        XCTAssertNil(native.dragSource)
+
+        for taking in [true, false, true] {
+            accepts.wrappedValue = taking
+            host.runtime.pump.turn()
+            XCTAssertIdentical(
+                host.runtime.tree.root?.first(id: .named("card")), card)
+            XCTAssertEqual(card.carriesLocalValue, taking)
+            XCTAssertEqual(native.dragSource?.carriesPart == true, taking,
+                           "the receiver changed without its source")
+        }
+    }
+
+    /// A KEPT CARD CAN BE DRAGGED WHERE A SURFACE TAKES IT and nowhere else, as it goes from one parent to another.
+    func testAKeptCardGoingIntoASurfaceCanBeDragged() throws {
+        let area = LocalDrag<Int>()
+        let taken = State(wrappedValue: false)
+        func card() -> some View {
+            VStack { Rectangle().width(40).height(40).dragValue(7, in: area).id("face") }.id("card")
+        }
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack {
+                VStack { if !taken.wrappedValue { card() } }
+                ZStack { if taken.wrappedValue { card() } }.onLocalDropUpdated(in: area) { _ in }
+            }
+            .identityScope(keeping: ["card"])
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let face = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("face")))
+        let native = try XCTUnwrap(face.native as? AppKitElement)
+        for next in [true, false, true] {
+            taken.wrappedValue = next
+            host.runtime.pump.turn()
+            XCTAssertIdentical(host.runtime.tree.root?.first(id: .named("face")), face)
+            XCTAssertEqual(native.dragSource?.carriesPart == true, next, "a surface around it: \(next)")
+        }
+    }
 }
 #endif

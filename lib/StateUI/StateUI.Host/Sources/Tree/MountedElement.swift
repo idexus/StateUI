@@ -902,6 +902,7 @@
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
+        if described, changed.contains(ZStackContract.localDropScope.token) { for child in held { child.localReceiverTurned() } }
         described = true
         reconcilePresentation(from: applying.previouslyShown)
 
@@ -1344,6 +1345,9 @@
         return impact
     }
 
+    /// What a frame hands the native half as a patch does.
+    private static let appliedOnAFrame: Set<PropertyKey> = [.isVisible, ViewContract.isDraggable.token, ViewContract.dragText.token]
+
     /// Presents `changed` on a frame and says what that asks around the element, the same on every host: its own
     /// presentation; its parent's arrangement where it moved in its slot or shows no view of its own, being drawn
     /// by its parent's; the window's chrome where the chrome shows what moved. A custom layout's phase moves its
@@ -1352,9 +1356,11 @@
     private func presentFrame(_ changed: Set<PropertyKey>) -> FrameImpact {
         // A visibility its bound state turned crosses as a described one: it fades, and its layout closes over it.
         // Design: docs/design/host/motion.md#showing-and-hiding
-        let crosses = changed.contains(.isVisible) && described
-        if crosses { native.applied(changed: [.isVisible], wasDescribed: true) }
-        let presented = crosses ? changed.subtracting([.isVisible]) : changed
+        // What a drag offers is the host's own source, made as a patch is applied: a state turning it makes it again.
+        let applied = described ? changed.intersection(Self.appliedOnAFrame) : []
+        if applied.contains(ViewContract.isDraggable.token) { cancelUnownedDrag() }
+        if !applied.isEmpty { native.applied(changed: applied, wasDescribed: true) }
+        let presented = changed.subtracting(applied)
         if !presented.isEmpty { native.presentFrame(presented) }
         // An edge the content or a view on its path ignores anew turns the chain its path reaches: its first inset
         // lays out again, and the views below it after it. Design: docs/design/host/layout.md#a-chains-places-turning
