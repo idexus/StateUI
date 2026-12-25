@@ -468,17 +468,17 @@ class WebLayoutView: WebDOMView {
         }
     }
 
-    /// Lets go of a run's, a chain's or a split's place of `view`: drawn as transparent as the author wrote alone, its corner,
+    /// Lets go of a run's, a chain's, a split's or an area's place of `view`: drawn as transparent as the author wrote alone, its corner,
     /// move and layer gone, standing by its own positioning again - a layered layout the box its children stand in.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
     private func letGoOfOuterPlace(_ view: WebDOMView) {
-        if view.placedByRun != nil || view.standsByChain || view.standsInAPane {
+        let leavesAnArea = view.standsInAnArea && arrangement != .layers
+        if view.placedByRun != nil || view.standsByChain || view.standsInAPane || leavesAnArea {
             view.placedByRun = nil
-            view.standsByChain = false
-            view.standsInAPane = false
+            (view.standsByChain, view.standsInAPane, view.standsInAnArea) = (false, false, false)
             view.setOpacity(view.opacity)
             view.style("position", (view as? WebLayoutView)?.arrangement == .layers ? "relative" : nil)
-            for name in ["top", "left"] { view.style(name, nil) }
+            for name in ["top", "left", "right", "bottom"] { view.style(name, nil) }
         }
         if view.placedFromRight {
             view.style("right", nil)
@@ -495,6 +495,7 @@ class WebLayoutView: WebDOMView {
         // A run's drawn opacity gives way to the view's own, which a placing never touches.
         // Design: docs/design/platforms/web/layout.md#a-placing-run
         view.setOpacity(view.opacity)
+        view.standsInAnArea = area != nil
         guard let area else {
             view.style("grid-area", "1 / 1 / 2 / 2")
             for side in ["left", "top", "right", "bottom"] { view.style(side, nil) }

@@ -96,6 +96,9 @@ class WebDOMView {
     /// Whether the view stands where a split's panel placed it.
     var standsInAPane = false
 
+    /// Whether the view stands in its area of a ZStack, out of any flow.
+    var standsInAnArea = false
+
     /// How far the view is drawn from where the browser lays it out while its place travels.
     var travelOffset: (x: Double, y: Double)?
 
