@@ -178,8 +178,10 @@ final class LocalDragPressTests: XCTestCase {
 
         let card = try window.element("card")
         let generation = try card.presentation().generation
+        let before = window.steps
         let result = try await card.drag(to: window.element("well"))
         XCTAssertEqual(result, .cancelled)
+        XCTAssertEqual(window.steps - before, 3, "down, move and cancellation")
 
         let held = try window.element("held")
         XCTAssertEqual(try held.presentation().generation, generation)

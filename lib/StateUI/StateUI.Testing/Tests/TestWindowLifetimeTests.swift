@@ -320,6 +320,40 @@ final class TestWindowLifetimeTests: XCTestCase {
         XCTAssertFalse(gate.isBusy)
         try await window.close()
     }
+
+    /// A VALUE DRAGGED LEAVES NO LONG PRESS WAITING for a card that also answers one.
+    func testAValueDragLeavesNoLongPressWaiting() async throws {
+        for cancel in [false, true] {
+            let clock = TestClock()
+            let area = LocalDrag<Int>()
+            var phases: [GesturePhase] = []
+            let window = try await TestWindow(
+                configuration: .init(
+                    layout: TestLayout(size: Size(width: 200, height: 100))),
+                motionLaw: .none, clock: clock
+            ) {
+                ZStack {
+                    Rectangle().fill(.red).width(100).height(60)
+                        .interaction(.drag(.all, begins: .longPress))
+                        .dragValue(1, in: area)
+                        .accessibilityIdentifier("card")
+                }
+                .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+            }
+
+            let card = try window.element("card")
+            try card.send(.pressDown(at: Point(x: 10, y: 10)))
+            try card.send(.drag(to: Point(x: 40, y: 10)))
+            try card.send(cancel ? .cancelPress : .lift)
+            try await window.flush()
+            XCTAssertEqual(phases.last, cancel ? .cancelled : .ended)
+
+            try await clock.advance(by: .milliseconds(600))
+            XCTAssertFalse(try card.mounted().holdsView,
+                           "a finished value drag became a long press")
+            try await window.close()
+        }
+    }
 }
 
 @MainActor

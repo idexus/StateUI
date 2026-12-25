@@ -63,7 +63,11 @@ extension ToolkitlessDriver {
             guard var value = made.value ?? Self.valueHeld(at: made.down, on: element) else { return }
             if !made.dragsValue {
                 (made.value, made.dragsValue) = (value, true)
+                // The press is the value's now: what else read it is taken away.
+                let dragged = made.drag.ended(letGo: false), held = made.hand.up(0, letGo: false) == .ended(letGo: false)
                 press = made
+                if let dragged { element.hear(dragged, in: runtime) }
+                if held { element.hear(.hand(.cancelled, moved: .zero, velocity: nil), in: runtime) }
                 element.hear(value.began, in: runtime)
             }
             if let moved = value.press.heard(.drag(to: point), on: element) { element.hear(moved, in: runtime) }

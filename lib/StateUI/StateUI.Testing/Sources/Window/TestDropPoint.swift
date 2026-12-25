@@ -67,8 +67,10 @@ extension TestElement {
         guard down != to else { throw TestFailure(description: "The drag has no movement") }
         // The card it began on, whatever it is called since; a press that ended by itself is over.
         func letGo() {
-            try? window.diagnostics.observing { try driver.perform(.cancelPress, on: source) }
             window.pressedAt = nil
+            guard driver.press?.element === source else { return }
+            window.stepNumber += 1
+            try? window.diagnostics.observing { try driver.perform(.cancelPress, on: source) }
         }
         try send(.pressDown(at: down))
         do {
