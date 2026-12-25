@@ -538,6 +538,14 @@ and WinUI's title bar have no word for a search that always collapses: there a
 magnifier among the bar's actions stands for it by the same fold, and gives its
 place to the platform's own field as it opens.
 
+A search standing open for the words it began with was opened by nobody, so its
+last letter taken off would fold it under the hand. A host says whether its
+field has the keyboard as it stands the search (`isEdited`), and one typed into
+is open as its button opens it: it folds as it lets the keyboard go empty. A
+field letting go says it has no keyboard already, whatever its toolkit answers
+meanwhile: AppKit's editor stands till the notice is over, and Escape ends a
+search on GTK while its field has the keyboard still.
+
 ## Words beside a picture
 
 A button and a bar's item show words and may show a picture

@@ -45,8 +45,15 @@ final class WinUISearchFieldView: WinUITextInputView, BarHeldSearch {
     override func focusChanged(_ focused: Bool) {
         let lets = !focused && heardFocus != false
         super.focusChanged(focused)
-        if lets { onStandingChanged?(true) }
+        guard lets else { return }
+        letsKeyboardGo = true
+        defer { letsKeyboardGo = false }
+        onStandingChanged?(true)
     }
+
+    /// Whether the user is typing into it: it has the keyboard, and is not letting it go now.
+    var isEdited: Bool { !letsKeyboardGo && stateui_winui_focused(handle) }
+    private var letsKeyboardGo = false
 
     override func setText(_ text: String) {
         super.setText(text)

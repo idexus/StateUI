@@ -90,9 +90,13 @@ final class WebBarSearch: SearchHolding {
             return BarFit.standing(groups: groups, title: position, fits: fits)
         }
         let holding = !WebRelay.value(of: field.node).isEmpty
-        // How it stands folded while the bar tries a standing: opened where it was, or holds words.
-        let folded: BarSearchFold.Standing = fold.isOpened || holding ? .opened : .folded
-        let found = fold.standing(groups: groups, title: position, holdingWords: holding, collapses: collapses) { trial, asField in
+        let isEdited = WebRelay.holdsFocus(field.node)
+        // How it stands folded while the bar tries a standing: opened where it was, holds words or is typed into - a field
+        // hidden for the trial would let the keyboard go.
+        let folded: BarSearchFold.Standing = fold.isOpened || holding || isEdited ? .opened : .folded
+        let found = fold.standing(
+            groups: groups, title: position, holdingWords: holding, isEdited: isEdited, collapses: collapses
+        ) { trial, asField in
             stand(asField ? .field : folded)
             return fits(trial)
         }

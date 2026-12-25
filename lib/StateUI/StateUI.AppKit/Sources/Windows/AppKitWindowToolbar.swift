@@ -241,9 +241,9 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
             (chrome.search as? AppKitSearchFieldView)?.stands(on: self)
         }
         guard let field = chrome.search as? AppKitSearchFieldView else { return }
-        field.onStandingChanged = !chrome.searchCollapses ? nil : { [weak self, weak field] letsKeyboardGo in
+        field.onStandingChanged = !chrome.searchCollapses ? nil : { [weak self, weak field] _ in
             guard let self, let field, let shown else { return }
-            if letsKeyboardGo || field.currentEditor() == nil { searchFold.letKeyboardGo(holding: field.stringValue) }
+            if !field.isEdited { searchFold.letKeyboardGo(holding: field.stringValue) }
             apply(shown)
         }
     }
@@ -258,8 +258,9 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
 
     /// Whether the search of `chrome` stands as its magnifier.
     private func foldsSearch(of chrome: AppKitWindowChrome) -> Bool {
-        guard chrome.searchCollapses, let field = chrome.search as? NSSearchField else { return false }
-        return searchFold.standing(room: 0, least: 0, holdingWords: !field.stringValue.isEmpty, collapses: true) == .folded
+        guard chrome.searchCollapses, let field = chrome.search as? AppKitSearchFieldView else { return false }
+        return searchFold.standing(
+            room: 0, least: 0, holdingWords: !field.stringValue.isEmpty, isEdited: field.isEdited, collapses: true) == .folded
     }
 
     /// The button a collapsed search stands as: it stands the toolbar's own search item in its place, opened.

@@ -31,6 +31,10 @@ final class GTKBarSearch {
     private var collapses = false
     private var fold = BarSearchFold()
 
+    /// Whether the user is typing into its field: it has the keyboard, and is not letting it go now.
+    private var isEdited: Bool { !letsKeyboardGo && field.holdsKeyboard }
+    private var letsKeyboardGo = false
+
     /// How it stands.
     private(set) var standing = BarSearchFold.Standing.field
 
@@ -60,7 +64,10 @@ final class GTKBarSearch {
         }
         field.onStandingChanged = { [weak self] letsKeyboardGo in
             guard let self else { return }
-            if letsKeyboardGo || !self.field.holdsKeyboard { fold.letKeyboardGo(holding: self.field.text) }
+            // Escape ends the search while its field has the keyboard still.
+            self.letsKeyboardGo = letsKeyboardGo
+            defer { self.letsKeyboardGo = false }
+            if !isEdited { fold.letKeyboardGo(holding: self.field.text) }
             changed()
         }
     }
@@ -85,7 +92,8 @@ final class GTKBarSearch {
         let own = folded
             ? Self.natural(button.widget) + Double(gtk_box_get_spacing(row.of(GtkBox.self))) : Self.natural(holder)
         let room = width - natural() + own
-        standing = fold.standing(room: room, least: Self.least, holdingWords: !field.text.isEmpty, collapses: collapses)
+        standing = fold.standing(
+            room: room, least: Self.least, holdingWords: !field.text.isEmpty, isEdited: isEdited, collapses: collapses)
         show(standing)
     }
 

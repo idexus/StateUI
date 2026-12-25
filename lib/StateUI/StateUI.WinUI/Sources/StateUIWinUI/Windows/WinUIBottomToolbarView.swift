@@ -61,7 +61,7 @@ final class WinUIBottomToolbarView: WinUIView, SearchHolding {
             box?.stands(on: self)
             search = box
             fold = BarSearchFold()
-            box?.standsOnABar { [weak self] letsKeyboardGo in self?.searchChanged(letsKeyboardGo) }
+            box?.standsOnABar { [weak self] _ in self?.searchChanged() }
         }
         collapses = chosen.search?.alwaysCollapses == true
         standSearch()
@@ -135,15 +135,15 @@ final class WinUIBottomToolbarView: WinUIView, SearchHolding {
             }
             standing = fold.standing(
                 room: width - (foldedWidth ?? 0) + Self.magnifier, least: Self.leastSearch,
-                holdingWords: !search.text.isEmpty, collapses: collapses)
+                holdingWords: !search.text.isEmpty, isEdited: search.isEdited, collapses: collapses)
         }
         draw()
     }
 
     /// The search let the keyboard go, or the program wrote its words.
-    private func searchChanged(_ letsKeyboardGo: Bool) {
+    private func searchChanged() {
         guard let search else { return }
-        if letsKeyboardGo || !stateui_winui_focused(search.handle) { fold.letKeyboardGo(holding: search.text) }
+        if !search.isEdited { fold.letKeyboardGo(holding: search.text) }
         let before = standing
         standSearch()
         if standing != before { measureAgain() }

@@ -125,7 +125,9 @@ final class UIKitBarSearchHolder: UIView {
     /// Stands the search in its room.
     private func stand() {
         let before = standing
-        standing = fold.standing(room: room, least: Self.least, holdingWords: !(bar.text ?? "").isEmpty, collapses: collapses)
+        standing = fold.standing(
+            room: room, least: Self.least, holdingWords: !(bar.text ?? "").isEmpty,
+            isEdited: !letsKeyboardGo && bar.searchTextField.isEditing, collapses: collapses)
         bar.isHidden = standing == .folded
         button.isHidden = standing != .folded
         if intrinsicContentSize != bounds.size { invalidateIntrinsicContentSize() }
@@ -140,9 +142,14 @@ final class UIKitBarSearchHolder: UIView {
         bar.searchTextField.becomeFirstResponder()
     }
 
+    /// Whether the field lets the keyboard go now, which UIKit may still call editing.
+    private var letsKeyboardGo = false
+
     /// The field let the keyboard go: it folds again where it holds no words.
     func letKeyboardGo() {
         guard window != nil else { return }
+        letsKeyboardGo = true
+        defer { letsKeyboardGo = false }
         fold.letKeyboardGo(holding: bar.text ?? "")
         stand()
     }

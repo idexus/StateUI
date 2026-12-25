@@ -163,7 +163,13 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
         onStandingChanged?(false)
     }
 
+    /// Whether the user is typing into it: it has the keyboard, and is not letting it go now, while its editor stands still.
+    var isEdited: Bool { !letsKeyboardGo && currentEditor() != nil }
+    private var letsKeyboardGo = false
+
     func controlTextDidEndEditing(_ notification: Notification) {
+        letsKeyboardGo = true
+        defer { letsKeyboardGo = false }
         onStandingChanged?(true)
     }
 

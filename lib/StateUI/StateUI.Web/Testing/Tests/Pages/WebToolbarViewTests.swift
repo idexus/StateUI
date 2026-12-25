@@ -363,4 +363,47 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertTrue(try WebBrowser.truth(visible, on: button.node),
                       "the missing picture hid the selected value")
     }
+
+    /// A search standing open with its words is still open as the user takes the last one off, and folds as it lets the keyboard go.
+    func testClearingAPrefilledSearchKeepsItsKeyboard() throws {
+        let query = State(wrappedValue: "a")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Clear") { query.wrappedValue = "" }
+                        .isEnabled(!query.wrappedValue.isEmpty)
+                    SearchField(query.projectedValue)
+                        .collapses(.always)
+                        .id("search")
+                }.width(400)
+            }
+        }
+        defer { host.finish() }
+
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        host.settle { bar.search.standing == .opened }
+        XCTAssertEqual(bar.search.standing, .opened)
+
+        let field = try XCTUnwrap(bar.search.field)
+        let clear = try XCTUnwrap(bar.buttons.values.first)
+        try WebBrowser.run("e.focus(); e.setSelectionRange(1, 1)",
+                           on: field.node)
+        XCTAssertTrue(WebRelay.holdsFocus(field.node))
+
+        WebBrowser.ask([("key", .words("Backspace"))])
+        host.settle {
+            query.wrappedValue.isEmpty &&
+            (try? WebBrowser.truth("e.disabled", on: clear.node)) == true
+        }
+        XCTAssertEqual(query.wrappedValue, "")
+        XCTAssertTrue(try WebBrowser.truth("e.disabled", on: clear.node))
+        XCTAssertEqual(bar.search.standing, .opened,
+                       "clearing the query folded a search still being edited")
+        XCTAssertTrue(WebRelay.holdsFocus(field.node),
+                      "the field lost the keyboard at the last character")
+
+        try WebBrowser.run("e.blur()", on: field.node)
+        host.settle { bar.search.standing == .folded }
+        XCTAssertEqual(bar.search.standing, .folded)
+    }
 }

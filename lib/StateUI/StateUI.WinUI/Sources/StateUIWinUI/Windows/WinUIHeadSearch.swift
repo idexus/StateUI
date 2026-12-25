@@ -38,9 +38,9 @@ final class WinUIHeadSearch: SearchHolding {
         next?.stands(on: self)
         search = next
         fold = BarSearchFold()
-        next?.standsOnABar { [weak self] letsKeyboardGo in
+        next?.standsOnABar { [weak self] _ in
             guard let self, self.collapses, let search else { return }
-            if letsKeyboardGo || !stateui_winui_focused(search.handle) { fold.letKeyboardGo(holding: search.text) }
+            if !search.isEdited { fold.letKeyboardGo(holding: search.text) }
             showsAgain()
         }
     }
@@ -48,7 +48,8 @@ final class WinUIHeadSearch: SearchHolding {
     /// Whether it stands as its magnifier.
     var isFolded: Bool {
         guard collapses, let search else { return false }
-        return fold.standing(room: 0, least: 0, holdingWords: !search.text.isEmpty, collapses: true) == .folded
+        return fold.standing(
+            room: 0, least: 0, holdingWords: !search.text.isEmpty, isEdited: search.isEdited, collapses: true) == .folded
     }
 
     /// Stands its box on the head, unless it is folded.

@@ -112,6 +112,38 @@ final class GTKBarSearchTests: XCTestCase {
         }
     }
 
+    /// ESCAPE ENDS A SEARCH THE USER IS TYPING INTO: its words go and it folds, though its field has the keyboard as the key
+    /// comes - and a last letter taken off by the user folds nothing.
+    func testEscapeFoldsASearchBeingTypedInto() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "rain")
+            let host = GTKRuntime.running(reducesMotion: true) {
+                Toolbar { SearchField(query.projectedValue).collapses(.always) }.width(320)
+            }
+            defer { host.finish() }
+            host.layOut()
+            let search = try XCTUnwrap(host.views(GTKToolbarView.self).first?.bar.search)
+            XCTAssertEqual(search.standing, .opened, "it began with words")
+            gtk_widget_grab_focus(search.field.widget)
+            host.settle { search.field.holdsKeyboard }
+            XCTAssertTrue(search.field.holdsKeyboard)
+
+            gtk_editable_set_text(search.field.widget.opaque, "")
+            host.settle { query.wrappedValue.isEmpty }
+            host.layOut()
+            XCTAssertEqual(search.standing, .opened, "the last letter taken off under the hand")
+
+            // What GTK's search entry says as Escape is pressed in it.
+            var entry = GValue()
+            g_value_init(&entry, gtk_search_entry_get_type())
+            g_value_set_object(&entry, search.field.widget)
+            g_signal_emitv(&entry, g_signal_lookup("stop-search", gtk_search_entry_get_type()), 0, nil)
+            g_value_unset(&entry)
+            host.layOut()
+            XCTAssertEqual(search.standing, .folded, "Escape left it open")
+        }
+    }
+
     /// A SEARCH WHOSE BAR MOVES STANDS ON THE OTHER, ITSELF: at the foot in the action bar's row, at the top in the
     /// search bar beneath the header, whichever it came from.
     func testASearchMovesBetweenThePagesBars() throws {

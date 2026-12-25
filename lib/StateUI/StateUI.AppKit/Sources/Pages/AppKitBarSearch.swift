@@ -38,10 +38,10 @@ final class AppKitBarSearch {
             self.field.superview?.layoutSubtreeIfNeeded()
             self.field.window?.makeFirstResponder(self.field)
         }
-        field.onStandingChanged = { [weak self] letsKeyboardGo in
+        field.onStandingChanged = { [weak self] _ in
             guard let self else { return }
             // Words emptied by the program under no keyboard fold it as letting the keyboard go does.
-            if letsKeyboardGo || self.field.currentEditor() == nil { fold.letKeyboardGo(holding: self.field.stringValue) }
+            if !self.field.isEdited { fold.letKeyboardGo(holding: self.field.stringValue) }
             changed()
         }
     }
@@ -56,7 +56,8 @@ final class AppKitBarSearch {
     /// Stands it in the `room` the strip's other parts leave.
     func stand(in room: Double) {
         standing = fold.standing(
-            room: room, least: AppKitBarSearchPart.least, holdingWords: !field.stringValue.isEmpty, collapses: collapses)
+            room: room, least: AppKitBarSearchPart.least, holdingWords: !field.stringValue.isEmpty,
+            isEdited: field.isEdited, collapses: collapses)
         part.isField = standing == .field
         part.button.isHidden = standing != .folded
         field.isHidden = standing == .folded

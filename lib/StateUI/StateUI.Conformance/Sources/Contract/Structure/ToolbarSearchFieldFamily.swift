@@ -79,6 +79,31 @@
                         place == .content ? "in a toolbar in content" : "on the page's bar")
                 }
             },
+            // A search that began with words stands open with nobody having pressed its magnifier: emptied under the user, it
+            // keeps the keyboard and the next words, though its bar is fitted again meanwhile.
+            ConformanceCase("aSearchEmptiedUnderTheUserStaysOpen", proves: [
+                VerdictSubject(ToolbarSearchFieldContract.collapses),
+                VerdictSubject(TextElementContract.text, on: ToolbarSearchFieldContract.self),
+            ]) { s in
+                let query = State(wrappedValue: "a")
+                s.start { ClearedSearch(query: query.projectedValue) }
+                let search = try s.element("search")
+                try s.settle { try s.held(TextElementContract.text, on: search) == "a" }
+                try s.perform(.focus, on: search)
+                try s.settle { try s.focused(search) }
+                s.expect(try s.focused(search), true, "it began with words, so its field stands")
+
+                try s.perform(.type(""), on: search)
+                s.settle { query.wrappedValue.isEmpty }
+                for _ in 0..<5 { s.turn() }
+                s.expect(query.wrappedValue, "", "the last letter taken off")
+                s.expect(try s.focused(search), true, "the field let the keyboard go at its last letter")
+
+                try s.perform(.type("b"), on: search)
+                s.settle { query.wrappedValue == "b" }
+                s.expect(query.wrappedValue, "b", "the next letter")
+                s.expect(try s.focused(search), true)
+            },
             MemberCases.holds(PlaceholderElementContract.placeholder, on: Self.name, "Search", then: "Find"),
             MemberCases.holds(EnabledElementContract.isEnabled, on: Self.name, false, then: true),
             MemberCases.holds(SubmitElementContract.submitLabel, on: Self.name, .search, then: .go),
@@ -94,6 +119,21 @@
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
             DeclaringPage(beside: beside, search: { SearchField(query.projectedValue).onSubmitted(submitted).id("search") })
         } destination: { _ in Text("Pushed") }
+    }
+}
+
+/// A toolbar in content whose search always collapses, beside a button that follows the query.
+private struct ClearedSearch: View {
+    let query: Binding<String>
+
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Clear") { query.wrappedValue = "" }.isEnabled(!query.wrappedValue.isEmpty)
+                SearchField(query).collapses(.always).id("search")
+            }
+            .width(320)
+        }
     }
 }
 
