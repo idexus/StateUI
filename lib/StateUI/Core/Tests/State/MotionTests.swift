@@ -917,41 +917,41 @@ final class MotionTests: XCTestCase {
 
     /// WHAT THE APPLICATION'S LAW IS, IS NO LAYOUT'S OWN: one that says nothing says nothing under a law of none too.
     func testALayoutSaysNothingOfTheApplicationsStillness() {
-      let split = SplitView(.horizontal) {
-          Text("Files")
-          Text("Draft")
-      }
-      let inset = Text("Draft").safeAreaInset(edge: .bottom) { Text("Tools") }
-      for node in [split.node, inset.node, VStack { Text("Draft") }.node] {
-          XCTAssertNil(Renders().render(node, law: .none).layoutMotion,
-                       "\(node.type) keeps the application's law as its own")
-      }
+        let split = SplitView(.horizontal) {
+            Text("Files")
+            Text("Draft")
+        }
+        let inset = Text("Draft").safeAreaInset(edge: .bottom) { Text("Tools") }
+        for node in [split.node, inset.node, VStack { Text("Draft") }.node] {
+            XCTAssertNil(Renders().render(node, law: .none).layoutMotion,
+                         "\(node.type) keeps the application's law as its own")
+        }
     }
 
     private struct Panels: View {
-      var body: some View {
-          SplitView(.horizontal) {
-              Text("Files")
-              Text("Draft")
-          }
-      }
+        var body: some View {
+            SplitView(.horizontal) {
+                Text("Files")
+                Text("Draft")
+            }
+        }
     }
 
     /// A SPLIT MADE WHILE NOTHING MOVED MOVES once the application's law is turned on, though its view is carried.
     func testACarriedSplitFollowsTheApplicationsLawTurnedOn() throws {
-      let renders = Renders()
-      let tree = { VStack { Panels() }.node }
-      renders.render(tree(), law: .none)
-      renders.render(tree(), law: .standard)
-      let split = try XCTUnwrap(renders.elements.first { $0.type == .splitView })
-      XCTAssertEqual(split.lanes, .all, "the split never moves again")
+        let renders = Renders()
+        let tree = { VStack { Panels() }.node }
+        renders.render(tree(), law: .none)
+        renders.render(tree(), law: .standard)
+        let split = try XCTUnwrap(renders.elements.first { $0.type == .splitView })
+        XCTAssertEqual(split.lanes, .all, "the split never moves again")
     }
 
     /// A VIEW THAT GIVES UP ITS OWN LAW MOVES AS THE APPLICATION DOES again, whatever it is.
     func testAnyViewCanGiveUpItsOwnMotion() {
-      let renders = Renders()
-      renders.render(Text("x").motionLaw(.none).id("l").node)
-      let again = renders.render(Text("x").id("l").node)
-      XCTAssertEqual(again.layoutMotion?.law, MotionLaw.inherited, "the text kept the withdrawn law")
+        let renders = Renders()
+        renders.render(Text("x").motionLaw(.none).id("l").node)
+        let again = renders.render(Text("x").id("l").node)
+        XCTAssertEqual(again.layoutMotion?.law, MotionLaw.inherited, "the text kept the withdrawn law")
     }
 }
