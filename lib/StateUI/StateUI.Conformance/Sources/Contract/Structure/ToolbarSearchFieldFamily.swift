@@ -90,7 +90,7 @@
                 try s.settle { try s.held(TextElementContract.text, on: search) == "a" }
                 try s.perform(.focus, on: search)
                 try s.settle { try s.focused(search) }
-                s.expect(try s.focused(search), true, "it began with words, so its field stands")
+                s.expect(try s.focused(search), true, "the user reached the field")
 
                 try s.perform(.type(""), on: search)
                 s.settle { query.wrappedValue.isEmpty }

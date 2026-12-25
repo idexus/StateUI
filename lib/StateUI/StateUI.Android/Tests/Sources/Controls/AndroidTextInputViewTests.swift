@@ -35,6 +35,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testAnEditorSqueezedAndKeptAsideTakesBackItsFocus", testAnEditorSqueezedAndKeptAsideTakesBackItsFocus),
             ("testAnEditorInAScrollerSqueezedTakesBackItsFocus", testAnEditorInAScrollerSqueezedTakesBackItsFocus),
             ("testAnEditorTakesBackTheFocusAndroidHandedOn", testAnEditorTakesBackTheFocusAndroidHandedOn),
+            ("testFocusingABarSearchReachesItsExpandedField", testFocusingABarSearchReachesItsExpandedField),
             ("testAnEditorTakesBackTheFocusFromAViewThatLeft", testAnEditorTakesBackTheFocusFromAViewThatLeft),
             ("testTheUsersChoiceWhileAnEditorHasNoRoomStands", testTheUsersChoiceWhileAnEditorHasNoRoomStands),
             ("testTheProgramsChoiceWhileAnEditorHasNoRoomStands", testTheProgramsChoiceWhileAnEditorHasNoRoomStands),
@@ -793,6 +794,30 @@ final class AndroidTextInputViewTests: XCTestCase {
             XCTAssertEqual(fields.count, 2)
             XCTAssertNil(fields.first?.drawnOutline, "the theme's own")
             XCTAssertEqual(fields.last?.drawnOutline?.width, 0, "a shape with no outline in its place")
+        }
+    }
+
+    /// A BAR'S SEARCH THE DRIVER FOCUSES IS THE FIELD THE USER SEES: opened from behind its magnifier first.
+    func testFocusingABarSearchReachesItsExpandedField() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            defer { driver.close() }
+            let query = State(wrappedValue: "a")
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Toolbar {
+                        SearchField(query.projectedValue)
+                            .collapses(.always).id("search")
+                    }.width(320)
+                }
+            }
+            let item = try XCTUnwrap(tree.root?.first(id: .named("search")))
+            let field = try XCTUnwrap((item.native as? AndroidElement)?.view)
+            try driver.perform(.focus, on: item)
+            driver.step()
+            XCTAssertTrue(Java.callBool(field.reference, JavaAPI.isAttachedToWindow),
+                          "the focused search is still behind its magnifier")
+            XCTAssertTrue(try driver.focused(item))
         }
     }
 }

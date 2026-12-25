@@ -251,6 +251,24 @@ extension AndroidDriver {
         return own + (root.children + root.slots).flatMap(bars(in:))
     }
 
+    /// Whether `view` stands in the activity's window: a bar's search behind its magnifier does not.
+    static func isInWindow(_ view: AndroidView) -> Bool {
+        Java.callBool(view.reference, JavaAPI.isAttachedToWindow)
+    }
+
+    /// Opens the bar's search holding `field` as a press on its magnifier does; whether a bar held it and opened.
+    static func openSearch(holding field: AndroidView, of search: MountedElement) -> Bool {
+        guard let window = search.enclosing(type: .window), let bar = bars(in: window).first(where: { $0.search === field })
+        else { return false }
+        return Java.frame {
+            let find = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let expand = Java.method(Java.findClass("android/view/MenuItem"), "expandActionView", "()Z")
+            guard let menu = Java.callObject(bar.reference, TestMenus.getMenu),
+                  let item = Java.callObject(menu, find, .int(Int32.max)) else { return false }
+            return Java.callBool(item, expand)
+        }
+    }
+
     /// The bar over `page`: its own, its stack's, else its sidebar view's column's - the sidebar's, or the detail's own; nil
     /// for none, as over a sheet's page in no stack.
     static func bar(over page: MountedElement) -> AndroidBarView? {

@@ -105,7 +105,7 @@ Spinner 3
 Capsule 2
 Toggle 2
 ToggleElement 8
-TextElement 8
+TextElement 9
 web TextElement 2
 Ellipse 2
 Grid 6

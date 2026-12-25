@@ -170,6 +170,11 @@ extension AndroidDriver {
             TestTouches.hover(view, action: Self.hoverMove, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.leave, let view?): TestTouches.hover(view, action: Self.hoverExit, x: 0, y: 0)
         case (.focus, let view?):
+            // A bar's search is reached through its magnifier, which opens the field across the bar.
+            if element.type == .toolbarSearchField, !Self.isInWindow(view) {
+                guard Self.openSearch(holding: view, of: element) else { throw DriverCannot(act, on: element) }
+                step()
+            }
             // The keyboard brought to the view as a tap on a field brings it: Android's own request for the focus.
             guard Java.callStaticBool(JavaAPI.views, JavaAPI.focus, .object(view.reference), .bool(true)) else {
                 throw DriverCannot(act, on: element)

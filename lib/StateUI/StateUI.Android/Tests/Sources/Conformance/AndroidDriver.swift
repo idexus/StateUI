@@ -381,7 +381,9 @@ final class AndroidDriver: HostDriver {
         guard let view = (element.native as? AndroidElement)?.view else {
             throw DriverCannot("read the focus of \(element.type.name)")
         }
+        // Android gives a field behind its magnifier the focus too, where no user meets it.
         return Java.callBool(view.reference, TestJava.hasFocus)
+            && (element.type != .toolbarSearchField || Self.isInWindow(view))
     }
 
     static let clearFocus = Java.method(JavaAPI.view, "clearFocus", "()V")
