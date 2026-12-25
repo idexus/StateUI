@@ -115,9 +115,6 @@ class AndroidView {
     var carriesPart = false
     var takesLocalValues = false
 
-    /// Where the last press went down, in the view: where a part's drag holds it.
-    var lastDown: Point?
-
     /// Where a part's drag began and stands, in the window, and where it was pressed, in the view.
     var partBegan: Point?
     var partAt = Point.zero

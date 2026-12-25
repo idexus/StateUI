@@ -120,6 +120,8 @@ extension AndroidView {
     func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false, _ heard: @escaping (HeardInput) -> Void) {
         onDragHeard = offered == .none && !carriesPart ? nil : heard
         guard offered != self.offered || carriesPart != self.carriesPart else { return }
+        // Where the finger went down is where a value is lifted: its touches are watched though nothing hears them.
+        if carriesPart, !self.carriesPart, listening == .nothing { watchTouches([]) }
         self.offered = offered
         self.carriesPart = carriesPart
         updateDragOffer()
@@ -171,7 +173,10 @@ extension AndroidView {
     /// Starts the view's drag, where it can be dragged: whether it started.
     func startDrag() -> Bool {
         if carriesPart {
-            partFrom = lastDown ?? Point(x: placedFrame.width / 2, y: placedFrame.height / 2)
+            let held = Point(x: Double(Java.callFloat(listener.reference, JavaAPI.heldX)) / density,
+                             y: Double(Java.callFloat(listener.reference, JavaAPI.heldY)) / density)
+            // A long press with no finger, assistive technology's, lifts the view by its middle.
+            partFrom = held.x.isFinite && held.y.isFinite ? held : Point(x: placedFrame.width / 2, y: placedFrame.height / 2)
             return Java.frame {
                 Java.callStaticBool(JavaAPI.drags, JavaAPI.startPart, .object(reference), .long(number),
                                     .float(Float(partFrom.x * density)), .float(Float(partFrom.y * density)))
@@ -209,7 +214,6 @@ extension AndroidView {
     func heardPress(phase: Int32, at point: Point, inView: Point) -> Bool {
         switch AndroidPressPhase(rawValue: phase) {
         case .down:
-            lastDown = inView
             press.pressed(at: point, inView: inView)
         case .move: press.moved(to: point).forEach { _ = onHeard?($0) }
         case .letGo, .taken, nil:

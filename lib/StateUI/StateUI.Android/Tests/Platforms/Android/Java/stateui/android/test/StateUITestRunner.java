@@ -73,14 +73,14 @@ public final class StateUITestRunner extends Instrumentation {
 
     private static native String end();
 
-    /** A finger's step on the middle of a view: down, moved a little off it, or let go where it stands. */
-    public static void touch(android.view.View view, int action) {
+    /** A finger's step on a view: down at a share of its width and height, moved a little on, or let go where it stands. */
+    public static void touch(android.view.View view, int action, float across, float down) {
         int[] origin = new int[2];
         view.getLocationOnScreen(origin);
         if (action == android.view.MotionEvent.ACTION_DOWN) {
             cardDown = android.os.SystemClock.uptimeMillis();
-            fingerX = origin[0] + view.getWidth() / 2f;
-            fingerY = origin[1] + view.getHeight() / 2f;
+            fingerX = origin[0] + view.getWidth() * across;
+            fingerY = origin[1] + view.getHeight() * down;
         } else if (action == android.view.MotionEvent.ACTION_MOVE) {
             fingerX += 12;
         }

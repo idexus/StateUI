@@ -15,6 +15,7 @@ final class AndroidGestureTests: XCTestCase {
             ("testPuttingAPrivateCardBackDropsNoText", testPuttingAPrivateCardBackDropsNoText),
             ("testAReleaseCannotReplaceTheLastPreview", testAReleaseCannotReplaceTheLastPreview),
             ("testAPlainTextDocumentIsNoEmptyText", testAPlainTextDocumentIsNoEmptyText),
+            ("testAPrivateCardIsLiftedWhereTheFingerPressed", testAPrivateCardIsLiftedWhereTheFingerPressed),
             ("testASwipePastItsThresholdSaysItsDirection", testASwipePastItsThresholdSaysItsDirection),
             ("testAPinchSaysItsScaleAndWhereItIsCentered", testAPinchSaysItsScaleAndWhereItIsCentered),
             ("testAPinchIsNoTapAndACancelledOneIsCancelled", testAPinchIsNoTapAndACancelledOneIsCancelled),
@@ -431,7 +432,11 @@ final class AndroidGestureTests: XCTestCase {
         let view: AndroidView
         private let runner = Java.findClass("stateui/android/test/StateUITestRunner")
 
-        init(_ host: AndroidRuntime, on id: String) throws {
+        /// Where on the view the finger comes down, shares of its width and height.
+        private let place: (across: Float, down: Float)
+
+        init(_ host: AndroidRuntime, on id: String, at place: (across: Float, down: Float) = (0.5, 0.5)) throws {
+            self.place = place
             Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
             host.layOut()
             TestWindow.run(for: 100)
@@ -452,8 +457,8 @@ final class AndroidGestureTests: XCTestCase {
         var liftedFromOutside: Bool { Java.callStaticBool(runner, Java.staticMethod(runner, "liftedFromOutside", "()Z")) }
 
         private func touch(_ action: Int32, until holds: () -> Bool) {
-            Java.callStatic(runner, Java.staticMethod(runner, "touch", "(Landroid/view/View;I)V"),
-                            .object(view.reference), .int(action))
+            Java.callStatic(runner, Java.staticMethod(runner, "touch", "(Landroid/view/View;IFF)V"),
+                            .object(view.reference), .int(action), .float(place.across), .float(place.down))
             for _ in 0..<150 {
                 TestWindow.run(for: 20)
                 host.runtime.pump.turn()
@@ -492,22 +497,49 @@ final class AndroidGestureTests: XCTestCase {
                 let area = LocalDrag<Int>()
                 let (destination, preview) = (State(wrappedValue: 2), State<Int?>(wrappedValue: nil))
                 var performed: [Int] = []
+                var proposed: [Point] = []
                 let host = AndroidRuntime.running(reducesMotion: true) {
                     ZStack { Rectangle().fill(.red).width(160).height(100).dragValue(1, in: area).id("card") }
-                        .onLocalDrop(in: area, proposing: { _ in destination.wrappedValue }, preview: preview.projectedValue) {
+                        .onLocalDrop(in: area, proposing: { update in
+                            proposed.append(update.at)
+                            return destination.wrappedValue
+                        }, preview: preview.projectedValue) {
                             performed.append($0)
                         }
                 }
                 defer { host.finish() }
                 let finger = try Finger(host, on: "card")
-                finger.down { false }
-                finger.moves { preview.wrappedValue == 2 }
+                finger.down { !proposed.isEmpty }
+                // A move of its own is proposed, a finger's step off where it began.
+                finger.moves { proposed.last.map { $0.x > proposed[0].x + 2 } == true }
                 XCTAssertEqual(preview.wrappedValue, 2, "the native drag never previewed")
                 if changes { destination.wrappedValue = 3 }
                 finger.up { preview.wrappedValue == nil }
                 XCTAssertNil(preview.wrappedValue)
                 XCTAssertEqual(performed, changes ? [] : [2], "the destination changed: \(changes)")
             }
+        }
+    }
+
+    /// A CARD IS LIFTED WHERE THE FINGER PRESSED IT.
+    func testAPrivateCardIsLiftedWhereTheFingerPressed() throws {
+        try onMainActor {
+            let area = LocalDrag<Int>()
+            var heard: [(phase: GesturePhase, at: Point)] = []
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack { Rectangle().fill(.red).width(160).height(100).dragValue(7, in: area).id("card") }
+                    .width(160).height(100).layoutDirection(.leftToRight)
+                    .onLocalDropUpdated(in: area) { heard.append(($0.phase, $0.at)) }
+            }
+            defer { host.finish() }
+            let finger = try Finger(host, on: "card", at: (0.25, 0.8))
+            finger.down { !heard.isEmpty }
+            finger.moves { heard.contains { $0.phase == .changed } }
+            finger.up { heard.last?.phase == .ended || heard.last?.phase == .cancelled }
+            let first = try XCTUnwrap(heard.first)
+            XCTAssertEqual(first.at.x, 40, accuracy: 1, "the card was lifted by its middle")
+            XCTAssertEqual(first.at.y, 80, accuracy: 1)
+            XCTAssertEqual(heard.last?.phase, .ended)
         }
     }
 

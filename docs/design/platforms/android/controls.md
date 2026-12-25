@@ -97,10 +97,12 @@ the host the drag over the view at each of Android's entering and moving,
 its leaving, the drop with the clip's text, and - for the view whose own
 drag it is - its end, wherever it ended; the long press tells its start as
 the drag begins. The host layer's rule makes over once and no leave after a
-drop. A view taking files takes a drag of another application's documents -
-anything but plain text - and its drop asks the activity for leave to read
-them, kept while the application runs, and hands over each document's address
-and name.
+drop. The clip's description alone says as a drag starts who takes it: words
+as plain text, documents as anything but. The drop has the items: one with an
+address is a document, a text document too, and goes to a view taking files -
+the drop asks the activity for leave to read it, kept while the application
+runs, and hands over its address and name; words are the text an item holds,
+empty as they may be, and an item with none is no words.
 
 A private local value uses the platform drag session and the source view's
 shadow. Its enclosing drop surface receives the position. Text fields

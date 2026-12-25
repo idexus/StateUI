@@ -530,6 +530,8 @@ enum JavaAPI {
     static let listener = Java.findClass("stateui/android/StateUIListener")
     static let newListener = Java.method(listener, "<init>", "(J)V")
     static let takeDownX = Java.method(listener, "takeDownX", "()F")
+    static let heldX = Java.method(listener, "heldX", "()F")
+    static let heldY = Java.method(listener, "heldY", "()F")
     static let setGestures = Java.method(listener, "setGestures", "(Landroid/view/View;FZZZZZZZZ)V")
 
     static let viewConfiguration = Java.findClass("android/view/ViewConfiguration")

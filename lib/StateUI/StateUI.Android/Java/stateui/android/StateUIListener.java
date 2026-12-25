@@ -33,6 +33,9 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
     /** Where across the view the finger that may click it went down, in pixels; -1 for none. */
     private float downX = -1;
 
+    /** Where on the view the finger holding it went down, in pixels. */
+    private float heldX, heldY;
+
     /** The gestures the view's element listens for; none before it first listens for one. */
     private StateUIGestures gestures;
 
@@ -54,6 +57,10 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         downX = -1;
         return x;
     }
+
+    /** Where across and down the view the finger holding it went down, in pixels; no number while none holds it. */
+    float heldX() { return holding ? heldX : Float.NaN; }
+    float heldY() { return holding ? heldY : Float.NaN; }
 
     /** A long press the view took is no tap of the gestures' counting. */
     @Override
@@ -151,7 +158,10 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         if (seenBefore != null && touched != seenBefore) return false;
         int action = event.getActionMasked();
         boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
-        if (action == MotionEvent.ACTION_DOWN) downX = event.getX();
+        if (action == MotionEvent.ACTION_DOWN) {
+            downX = heldX = event.getX();
+            heldY = event.getY();
+        }
         if (action == MotionEvent.ACTION_CANCEL) downX = -1;
         if (holding == ends) {
             holding = !ends;
