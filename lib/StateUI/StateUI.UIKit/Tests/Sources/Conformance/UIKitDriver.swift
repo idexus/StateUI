@@ -68,8 +68,8 @@ final class UIKitDriver: HostDriver {
     /// The press a finger holds down between the acts that put it down, drag it and lift it.
     var press: (pan: DrivenPan, dragging: Bool)?
 
-    /// A private value, held by the driver: its mount and where the press began.
-    var heldPart: (mount: UInt64, start: Point)?
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
 
     var register: HostRegister { UIKitRealization.register }
 
@@ -503,20 +503,9 @@ final class UIKitDriver: HostDriver {
         case (.rotate(let degrees, _), _):
             try touch(element) { listening, view in Self.rotate(listening, on: view, by: degrees) }
         // A private value: its drag and drop's way, told as the session tells it, step by step.
-        case (.pressDown(let point), _) where (element.native as? UIKitElement)?.dragAndDrop?.carriesPart == true:
-            heldPart = (element.mount, point)
-            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.began, x: 0, y: 0, from: point)
-        case (.drag(let point), _) where heldPart?.mount == element.mount:
-            let start = heldPart?.start ?? .zero
-            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.lift(let point), _) where heldPart?.mount == element.mount:
-            let start = heldPart?.start ?? .zero
-            heldPart = nil
-            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.cancelPress, _) where heldPart?.mount == element.mount:
-            let start = heldPart?.start ?? .zero
-            heldPart = nil
-            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.cancelled, x: 0, y: 0, from: start)
+        case (.pressDown, _) where partSource(of: element) != nil, (.drag, _) where partSource(of: element) != nil,
+             (.lift, _) where partSource(of: element) != nil, (.cancelPress, _) where partSource(of: element) != nil:
+            if let heard = valuePress.heard(act, on: element) { partSource(of: element)?.heard(heard) }
         case (.pressDown(let point), _): try touch(element) { listening, view in pressDown(listening, on: view, at: point) }
         case (.drag(let point), _): try touch(element) { listening, _ in drag(listening, to: point) }
         case (.lift(let point), _): try touch(element) { listening, _ in lift(listening, at: point) }
@@ -617,6 +606,11 @@ final class UIKitDriver: HostDriver {
         default: nil
         }
         return key?.memberValue
+    }
+
+    /// What drags `element`'s private value; nil for one carrying none.
+    private func partSource(of element: MountedElement) -> UIKitDragAndDrop? {
+        (element.native as? UIKitElement)?.dragAndDrop.flatMap { $0.carriesPart ? $0 : nil }
     }
 
     /// The first element within `element` that carries a local value.

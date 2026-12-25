@@ -172,6 +172,9 @@ final class GTKDriver: HostDriver {
     /// The pointer's press the driver holds down.
     let pressed = GTKPress()
 
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
+
     /// The context menu the driver opened last, while its view holds it.
     weak var openedMenu: GTKContextMenu?
 
@@ -340,7 +343,7 @@ final class GTKDriver: HostDriver {
         }
         let view = (element.native as? GTKElement)?.view
         if let picker = view as? GTKPopoverPickerView, perform(act, on: picker) { return }
-        if let view, input(act, on: view) { return }
+        if let view, input(act, on: view, of: element) { return }
         if act == .activate, let items = element.enclosing(type: .itemsView), try activateItem(element, in: items) { return }
         if case .tap(let count) = act, let items = element.enclosing(type: .itemsView),
            try clickItem(element, in: items, count: count) { return }

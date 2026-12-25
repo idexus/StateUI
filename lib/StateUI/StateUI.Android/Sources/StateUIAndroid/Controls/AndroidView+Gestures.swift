@@ -140,44 +140,24 @@ extension AndroidView {
             .bool(offered.takesWords), .bool(offered.takesFiles), .bool(takesLocalValues))
     }
 
-    /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - none for an
+    /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - no numbers for an
     /// end no surface took, which ends where it stood last.
     func heardPart(_ phase: Int32, x: Double, y: Double) {
-        let at = Point(x: x / density, y: y / density)
-        guard let phase = AndroidPartDrag(rawValue: phase) else { return }
-        switch phase {
-        case .began:
-            partBegan = at
-            partAt = at
-            partDragged(.began, x: 0, y: 0, from: partFrom)
-        case .moved:
-            guard let partBegan else { return }
-            partAt = at
-            partDragged(.changed, x: at.x - partBegan.x, y: at.y - partBegan.y, from: partFrom)
-        case .ended, .cancelled:
-            guard let began = partBegan else { return }
-            partBegan = nil
-            if phase == .ended, at.x.isFinite, at.y.isFinite { partAt = at }
-            partDragged(phase == .ended ? .ended : .cancelled, x: partAt.x - began.x, y: partAt.y - began.y, from: partFrom)
+        let said: GesturePhase = switch AndroidPartDrag(rawValue: phase) {
+        case .began: .began
+        case .moved: .changed
+        case .ended: .ended
+        case .cancelled, nil: .cancelled
         }
-    }
-
-    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
-    func partDragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
-        onDragHeard?(.drag(phase, x: x, y: y, from: from))
+        onDragHeard?(.valueDragged(said, at: x.isFinite && y.isFinite ? Point(x: x / density, y: y / density) : nil))
     }
 
     /// Starts the view's drag, where it can be dragged: whether it started.
     func startDrag() -> Bool {
         if carriesPart {
-            let held = Point(x: Double(Java.callFloat(listener.reference, JavaAPI.heldX)) / density,
-                             y: Double(Java.callFloat(listener.reference, JavaAPI.heldY)) / density)
-            // A long press with no finger, assistive technology's, lifts the view by its middle.
-            partFrom = held.x.isFinite && held.y.isFinite ? held : Point(x: placedFrame.width / 2, y: placedFrame.height / 2)
-            return Java.frame {
-                Java.callStaticBool(JavaAPI.drags, JavaAPI.startPart, .object(reference), .long(number),
-                                    .float(Float(partFrom.x * density)), .float(Float(partFrom.y * density)))
-            }
+            return Java.callStaticBool(
+                JavaAPI.drags, JavaAPI.startPart, .object(reference), .long(number),
+                .float(Java.callFloat(listener.reference, JavaAPI.heldX)), .float(Java.callFloat(listener.reference, JavaAPI.heldY)))
         }
         guard let words = offered.words else { return false }
         let started = Java.frame {

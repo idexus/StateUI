@@ -30,10 +30,8 @@ final class GTKDragAndDrop {
     /// The part whose drag is under way, its surface's target telling its way.
     private(set) static var carried: GTKDragAndDrop?
 
-    /// Where the part was pressed, in the view and in its widget, then where its drag began and stands, in the window.
-    private var from = Point.zero
+    /// Where the part was pressed, in its widget, and where its drag stands, in the window.
     private var pressedInWidget = Point.zero
-    private var start: Point?
     private var at = Point.zero
 
     /// What hears what the view heard of a drag.
@@ -126,10 +124,6 @@ final class GTKDragAndDrop {
         // GTK also prepares enclosing drag sources after the deepest one began.
         if let deeper = Self.carried, deeper !== self, deeper.stands(in: widget) { return false }
         pressedInWidget = point
-        let box = GTKView.boxOrigin(of: widget)
-        from = Point(x: point.x - box.x, y: point.y - box.y)
-        start = nil
-        at = .zero
         Self.carried = self
         if let source, let picture = gtk_widget_paintable_new(widget) {
             gtk_drag_source_set_icon(source, picture, Int32(point.x), Int32(point.y))
@@ -140,8 +134,7 @@ final class GTKDragAndDrop {
 
     func partBegan() {
         at = inWindow(pressedInWidget, of: widget)
-        start = at
-        dragged(.began, x: 0, y: 0, from: from)
+        heard?(.valueDragged(.began, at: at))
     }
 
     /// Whether `surface` owns the part, as the host layer says (`owner`): no surface around it, nor one of another
@@ -158,19 +151,17 @@ final class GTKDragAndDrop {
         gtk_widget_is_ancestor(widget, other) != 0
     }
 
-    /// The part's drag stands at `point` of `surface`'s widget, which may scroll under it: what it moved is counted in the window.
+    /// The part's drag stands at `point` of `surface`'s widget, which may scroll under it: it is told in the window.
     /// Let go there, `dropped`, it only stands there: a move told now would propose anew what was never shown.
     func partMoved(to point: Point, over surface: GTKWidget, dropped: Bool = false) {
-        guard let start else { return }
         at = inWindow(point, of: surface)
-        if !dropped { dragged(.changed, x: at.x - start.x, y: at.y - start.y, from: from) }
+        if !dropped { heard?(.valueDragged(.changed, at: at)) }
     }
 
     /// The part's drag left its surface: it stands over no place it could land.
     func partLeft() {
-        guard let start else { return }
-        at = Point(x: start.x - 100_000, y: start.y - 100_000)
-        dragged(.changed, x: at.x - start.x, y: at.y - start.y, from: from)
+        at = Point(x: -100_000, y: -100_000)
+        heard?(.valueDragged(.changed, at: at))
     }
 
     /// The part let go where it stands: taken by its surface, the drag ends there; anywhere else, or taken away,
@@ -178,14 +169,7 @@ final class GTKDragAndDrop {
     func partEnded(taken: Bool) {
         guard Self.carried === self else { return }
         Self.carried = nil
-        let start = start ?? at
-        self.start = nil
-        dragged(taken ? .ended : .cancelled, x: at.x - start.x, y: at.y - start.y, from: from)
-    }
-
-    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
-    func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
-        heard?(.drag(phase, x: x, y: y, from: from))
+        heard?(.valueDragged(taken ? .ended : .cancelled, at: at))
     }
 
     /// `point` of a widget, in the window holding it.

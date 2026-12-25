@@ -144,8 +144,8 @@ namespace {
                 partView = view;
                 partElement = winrt::make_weak(sender);
                 droppedX = droppedY = std::numeric_limits<double>::quiet_NaN();
-                auto inView = args.GetPosition(sender), inWindow = args.GetPosition(nullptr);
-                callbacks.partDragged(view, StateUIGesturePhaseBegan, inWindow.X, inWindow.Y, inView.X, inView.Y);
+                auto inWindow = args.GetPosition(nullptr);
+                callbacks.partDragged(view, StateUIGesturePhaseBegan, inWindow.X, inWindow.Y);
                 return;
             }
             if (!entry || !entry->draggable) return;
@@ -161,7 +161,7 @@ namespace {
                 partView = 0;
                 // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
                 auto taken = args.DropResult() == transfer::DataPackageOperation::Move;
-                callbacks.partDragged(view, taken ? StateUIGesturePhaseEnded : StateUIGesturePhaseCancelled, droppedX, droppedY, 0, 0);
+                callbacks.partDragged(view, taken ? StateUIGesturePhaseEnded : StateUIGesturePhaseCancelled, droppedX, droppedY);
                 return;
             }
             if (entry && entry->draggable) tell(view, StateUIDragHeardEnded);
@@ -263,7 +263,7 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, b
                 droppedX = at.X;
                 droppedY = at.Y;
             } else {
-                callbacks.partDragged(partView, StateUIGesturePhaseChanged, at.X, at.Y, 0, 0);
+                callbacks.partDragged(partView, StateUIGesturePhaseChanged, at.X, at.Y);
             }
         };
         auto over = [stands](IInspectable const &sender, xaml::DragEventArgs const &args) { stands(sender, args, false); };

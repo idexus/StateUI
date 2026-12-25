@@ -24,10 +24,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     /// Whether the view provides a value for its local drop surface.
     var carriesPart = false
 
-    /// Where the drag of a part began, in the window, and in the view from its top left.
-    private var began: (window: NSPoint, view: Point)?
-
-    private let onHeard: (HeardInput) -> Void
+    let onHeard: (HeardInput) -> Void
 
     init(onHeard: @escaping (HeardInput) -> Void) {
         self.onHeard = onHeard
@@ -143,7 +140,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     func sessionEnded(at screenPoint: NSPoint, operation: NSDragOperation) {
         guard carriesPart else { return ended() }
         // Its page covered meanwhile, the view stands in no window, nor does its surface.
-        guard let window = view?.window else { return partEnded(at: began?.window ?? .zero, phase: .cancelled) }
+        guard let window = view?.window else { return dragged(.cancelled, at: nil) }
         // A drop the surface refused ends with no operation, as an Escape does: only a mouse-up over the part's own
         // surface is the user letting go there. Design: docs/design/platforms/appkit/input.md#a-refused-drop-let-go
         let released = NSApp.currentEvent?.type == .leftMouseUp && isOverItsSurface(screenPoint, in: window)
@@ -173,25 +170,20 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         return carried
     }
 
-    /// A part's drag began at `start`, in the window.
+    /// A part's drag began at `start`, in the window's own points.
     func partBegan(at start: NSPoint) {
-        guard let view else { return }
-        began = (start, view.topLeft(view.convert(start, from: nil)))
-        dragged(.began, x: 0, y: 0, from: began?.view ?? .zero)
+        dragged(.began, at: start)
     }
 
-    /// A part's drag stands at `now`, in the window.
+    /// A part's drag stands at `now`, in the window's own points.
     func partMoved(to now: NSPoint) {
-        guard let began else { return }
-        dragged(.changed, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
+        dragged(.changed, at: now)
     }
 
-    /// A part's drag ended at `now`, in the window, at `phase`: let go, the point decides where it lands
+    /// A part's drag ended at `now`, in the window's own points, at `phase`: let go, the point decides where it lands
     /// (`LocalDropAnswer.end`); cancelled, or taken away, nothing lands.
     func partEnded(at now: NSPoint, phase: GesturePhase) {
-        guard let began else { return }
-        self.began = nil
-        dragged(phase, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
+        dragged(phase, at: now)
     }
 
     /// The window standing in front at a point of the screen - another application's, or another of this one's,
@@ -211,9 +203,10 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         return false
     }
 
-    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
-    func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
-        onHeard(.drag(phase, x: x, y: y, from: from))
+    /// A part's drag at `phase`, the pointer at `point` of the window - told from its content's top left, as a frame is.
+    private func dragged(_ phase: GesturePhase, at point: NSPoint?) {
+        let content = view?.window?.contentView
+        onHeard(.valueDragged(phase, at: point.flatMap { point in content.map { $0.topLeft($0.convert(point, from: nil)) } }))
     }
 
     /// The drag of the view started.

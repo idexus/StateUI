@@ -125,20 +125,9 @@ extension WebDriver {
             try WebBrowser.run("e.scrollTo(\(offset.x), \(offset.y))", on: e)
             WebBrowser.pause()
         // A private value: its drag and drop's way, told as the browser tells it, step by step.
-        case (.pressDown(let point), _) where view.carriesPart:
-            heldPart = point
-            view.partDragged(.began, x: 0, y: 0, from: point)
-        case (.drag(let point), _) where view.carriesPart:
-            let start = heldPart ?? point
-            view.partDragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.lift(let point), _) where view.carriesPart:
-            let start = heldPart ?? point
-            heldPart = nil
-            view.partDragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.cancelPress, _) where view.carriesPart:
-            let start = heldPart ?? .zero
-            heldPart = nil
-            view.partDragged(.cancelled, x: 0, y: 0, from: start)
+        case (.pressDown, _) where view.carriesPart, (.drag, _) where view.carriesPart, (.lift, _) where view.carriesPart,
+             (.cancelPress, _) where view.carriesPart:
+            if let heard = valuePress.heard(act, on: element) { view.partHeard?(heard) }
         case (.pressDown(let point), _): try mouse("mousePressed", at: point, on: e)
         case (.drag(let point), _): try mouse("mouseMoved", at: point, on: e, held: true)
         case (.lift(let point), _): try mouse("mouseReleased", at: point, on: e)

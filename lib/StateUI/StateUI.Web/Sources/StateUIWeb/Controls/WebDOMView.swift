@@ -34,12 +34,7 @@ class WebDOMView {
     private(set) var carriesPart = false
 
     /// What hears a part's drag: the browser's own, or a driver telling its way.
-    private var partHeard: (@MainActor (HeardInput) -> Void)?
-
-    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
-    func partDragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
-        partHeard?(.drag(phase, x: x, y: y, from: from))
-    }
+    private(set) var partHeard: (@MainActor (HeardInput) -> Void)?
 
     /// What runs as the element's size changes, every one, by the number it is followed under: its box drawn again,
     /// its drawing, its frame read, a scroller's waiting offset moved to, a bar's edge.

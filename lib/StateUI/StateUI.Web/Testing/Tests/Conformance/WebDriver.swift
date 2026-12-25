@@ -81,8 +81,8 @@ final class WebDriver: HostDriver {
 
     var runtime: WebRuntime?
 
-    /// Where the press on a private value began, while the driver holds it.
-    var heldPart: Point?
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
 
     /// What the host writes to its log, as the driver hears it.
     let written = WebLogLines()

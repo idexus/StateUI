@@ -158,15 +158,9 @@ extension AndroidDriver {
             let (width, height) = (Float(view.frame.width), Float(view.frame.height))
             TestTouches.rotate(view, x: Float(point.x) * width, y: Float(point.y) * height, by: Float(degrees))
         // A private value: its drag and drop's way, told as the listener tells it, step by step.
-        case (.pressDown(let point), let view?) where view.carriesPart:
-            view.partFrom = point
-            view.partDragged(.began, x: 0, y: 0, from: point)
-        case (.drag(let point), let view?) where view.carriesPart:
-            view.partDragged(.changed, x: point.x - view.partFrom.x, y: point.y - view.partFrom.y, from: view.partFrom)
-        case (.lift(let point), let view?) where view.carriesPart:
-            view.partDragged(.ended, x: point.x - view.partFrom.x, y: point.y - view.partFrom.y, from: view.partFrom)
-        case (.cancelPress, let view?) where view.carriesPart:
-            view.partDragged(.cancelled, x: 0, y: 0, from: view.partFrom)
+        case (.pressDown, let view?) where view.carriesPart, (.drag, let view?) where view.carriesPart,
+             (.lift, let view?) where view.carriesPart, (.cancelPress, let view?) where view.carriesPart:
+            if let heard = valuePress.heard(act, on: element) { view.onDragHeard?(heard) }
         // What a view hearing the pointer is pressed by is a pen: a finger moves over nothing.
         case (.pressDown(let point), let view?) where element.hearing.contains(.pointer):
             TestTouches.touch(view, Self.down, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)

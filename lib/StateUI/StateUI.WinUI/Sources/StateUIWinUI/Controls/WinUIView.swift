@@ -593,10 +593,6 @@ class WinUIView {
         didSet { if refusesLocalValue != oldValue { stateui_winui_refuse_parts(handle, refusesLocalValue) } }
     }
 
-    /// Where a part's drag began, in the window's content and in the view, and where it stands, in the window's.
-    private var partBegan: (window: Point, view: Point)?
-    private var partAt = Point.zero
-
     /// The press the view heard, on its way to a drag by the host layer's rule.
     private var press = DragRecognition(distance: WinUIView.dragDistance)
 
@@ -740,29 +736,10 @@ class WinUIView {
         stateui_winui_offer_drag(handle, number, offered.words, offered.takesWords, offered.takesFiles, carriesPart)
     }
 
-    /// What the relay says of a part's drag: begun at `at` of the window's content, pressed at `from` of the view;
-    /// standing at `at`; ended where its surface took it, cancelled where it stood last - a cancel says no place of its own.
-    func heardPart(_ phase: GesturePhase, at: Point, from: Point) {
-        switch phase {
-        case .began:
-            partBegan = (at, from)
-            partAt = at
-            partDragged(.began, x: 0, y: 0, from: from)
-        case .changed:
-            guard let partBegan else { return }
-            partAt = at
-            partDragged(.changed, x: at.x - partBegan.window.x, y: at.y - partBegan.window.y, from: partBegan.view)
-        case .ended, .cancelled:
-            guard let began = partBegan else { return }
-            partBegan = nil
-            if phase == .ended, at.x.isFinite, at.y.isFinite { partAt = at }
-            partDragged(phase, x: partAt.x - began.window.x, y: partAt.y - began.window.y, from: began.view)
-        }
-    }
-
-    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
-    func partDragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
-        onDragHeard?(.drag(phase, x: x, y: y, from: from))
+    /// What the relay says of a part's drag, the pointer at `at` of the window's content - no numbers for an end that says no
+    /// place, which ends where it stood last.
+    func heardPart(_ phase: GesturePhase, at: Point) {
+        onDragHeard?(.valueDragged(phase, at: at.x.isFinite && at.y.isFinite ? at : nil))
     }
 
     /// What the relay says the view heard of a drag, a drop with its words.

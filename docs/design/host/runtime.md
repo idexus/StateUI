@@ -1735,15 +1735,15 @@ A `LocalDrag<Value>` is one area's identity. Its source holds the Swift value an
 ZStack receives it. Only the area number crosses in the patch. A source inside another area's
 surface starts no local session. The source and receiver can belong to one window alone.
 
-The native drag carries a private format and the source's image. The source tells its movement
-from the press in window coordinates. The host subtracts the receiving surface's current origin
-for every report, including after layout or scrolling. Both stand where they are drawn
-(`frameInWindow(drawn:)`): a frame counts no transform, so the view's own move and those of
-everything holding it are added, a card moved by `.translationX` dropped under the pointer, and a
-board moved so saying where the pointer is over it. AppKit alone tells a press from the view's
-frame, its conversion carrying no layer's drawing (`pressStandsOverItsFrame`). A turn or a scale
-is not undone. It pairs the source's beginning with the
-receiver's in one user transaction. A lift accepted inside the surface ends the drag once.
+The native drag carries a private format and the source's image. Every toolkit knows where in the
+window the pointer is, and the source says that alone (`HeardInput.valueDragged`): nothing is worked
+out from where the source stands, so a card a press gives way under, one moved by `.translationX` or
+a picture reaching past its frame is dropped under the pointer. The trap: a point rebuilt from the
+source's frame and its place in the view counted each of those moves twice on one host or another.
+The host subtracts the receiving surface's corner for every report, including after layout or
+scrolling - where it is drawn (`drawnFrame`): a frame counts no transform, so its own move and those
+of everything it is drawn in are added. A turn or a scale of the surface is not undone.
+The host pairs the source's beginning with the receiver's in one user transaction. A lift accepted inside the surface ends the drag once.
 Cancellation, a source leaving or a lift outside clears the receiver's preview.
 
 ### One owner of a surface's drop

@@ -90,16 +90,10 @@ extension AppKitDriver {
         case (.cancelPress, _) where native?.handReader != nil:
             native?.handReader?.dragging.recognized(.cancelled, at: .zero, moved: .zero)
         // A private value: its drag and drop's way, told as the session tells it, step by step.
-        case (.pressDown(let point), _) where native?.dragSource?.carriesPart == true:
-            heldPan = (element.mount, point)
-            native?.dragSource?.dragged(.began, x: 0, y: 0, from: point)
-        case (.drag(let point), _) where heldPan?.mount == element.mount && native?.dragSource?.carriesPart == true:
-            let start = heldPan?.start ?? .zero
-            native?.dragSource?.dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.lift(let point), _) where heldPan?.mount == element.mount && native?.dragSource?.carriesPart == true:
-            let start = heldPan?.start ?? .zero
-            heldPan = nil
-            native?.dragSource?.dragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
+        case (.pressDown, _) where native?.dragSource?.carriesPart == true, (.drag, _) where native?.dragSource?.carriesPart == true,
+             (.lift, _) where native?.dragSource?.carriesPart == true,
+             (.cancelPress, _) where native?.dragSource?.carriesPart == true:
+            if let heard = valuePress.heard(act, on: element) { native?.dragSource?.onHeard(heard) }
         // A press held on a view that hears only a press dragged: its pan, moved and let go step by step.
         case (.pressDown(let point), _) where native?.panRecognizer != nil && native?.tapRecognizer != nil:
             heldPan = (element.mount, point)

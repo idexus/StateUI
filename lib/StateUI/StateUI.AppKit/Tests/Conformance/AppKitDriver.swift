@@ -91,6 +91,9 @@ final class AppKitDriver: HostDriver {
     /// A pan the case holds: the view it began on and where.
     var heldPan: (mount: UInt64, start: Point)?
 
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
+
     func start(
         clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {

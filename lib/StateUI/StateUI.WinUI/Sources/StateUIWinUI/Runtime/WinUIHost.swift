@@ -191,14 +191,14 @@ enum WinUICallbacks {
                 }
                 MainActor.assumeIsolated { WinUIView.find(view)?.heardDrag(.filesDropped(files)) }
             },
-            partDragged: { view, phase, x, y, inX, inY in
+            partDragged: { view, phase, x, y in
                 let told: GesturePhase = switch phase {
                 case StateUIGesturePhaseBegan: .began
                 case StateUIGesturePhaseChanged: .changed
                 case StateUIGesturePhaseEnded: .ended
                 default: .cancelled
                 }
-                MainActor.assumeIsolated { WinUIView.find(view)?.heardPart(told, at: Point(x: x, y: y), from: Point(x: inX, y: inY)) }
+                MainActor.assumeIsolated { WinUIView.find(view)?.heardPart(told, at: Point(x: x, y: y)) }
             },
             picked: { view, first, second, third in
                 MainActor.assumeIsolated { WinUIView.find(view)?.picked(first, second, third) }

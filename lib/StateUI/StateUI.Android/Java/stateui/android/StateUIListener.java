@@ -58,7 +58,7 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         return x;
     }
 
-    /** Where across and down the view the finger holding it went down, in pixels; no number while none holds it. */
+    /** Where on the screen the finger holding the view went down, in pixels; no number while none holds it. */
     float heldX() { return holding ? heldX : Float.NaN; }
     float heldY() { return holding ? heldY : Float.NaN; }
 
@@ -159,8 +159,9 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         int action = event.getActionMasked();
         boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
         if (action == MotionEvent.ACTION_DOWN) {
-            downX = heldX = event.getX();
-            heldY = event.getY();
+            downX = event.getX();
+            heldX = event.getRawX();
+            heldY = event.getRawY();
         }
         if (action == MotionEvent.ACTION_CANCEL) downX = -1;
         if (holding == ends) {

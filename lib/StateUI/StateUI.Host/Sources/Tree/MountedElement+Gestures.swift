@@ -83,8 +83,10 @@ extension MountedElement {
         case .press(let phase, let at, let size, let byFinger) where phase != .began:
             return .press(.cancelled, at: at, size: size, byFinger: byFinger)
         case .drag(let phase, let x, let y, let from)
-                where phase != .began && (panUnderWay || tree?.localDrag?.source === self || parent?.splitPresentation?.drag?.handle == mount):
+                where phase != .began && (panUnderWay || parent?.splitPresentation?.drag?.handle == mount):
             return .drag(.cancelled, x: x, y: y, from: from)
+        case .valueDragged(let phase, let at) where phase != .began && tree?.localDrag?.source === self:
+            return .valueDragged(.cancelled, at: at)
         case .pinch(let phase, _, let at) where phase != .began && (pinchFromStart != nil || hearsFingers):
             return .pinch(.cancelled, scale: 1, at: at)
         case .rotation(let phase, _) where phase != .began && (rotationFromStart != nil || hearsFingers):
@@ -106,7 +108,6 @@ extension MountedElement {
     /// What the view heard, as its events; whether it took it.
     @discardableResult
     private func take(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
-        if case .drag = input, localDrop(input, in: runtime) { return true }
         if type == SplitDividerContract.nodeType,
            parent?.splitPresentation?.hear(input, on: self, in: runtime) == true { return true }
         switch input {
@@ -150,6 +151,8 @@ extension MountedElement {
             send(event, said, in: runtime)
         case .drag(let phase, let x, let y, let from):
             dragged(phase, x: x, y: y, from: from, in: runtime)
+        case .valueDragged(let phase, let at):
+            return valueDragged(phase, at: at, in: runtime)
         case .pinch(let phase, let scale, let at):
             guard hearsFingers else {
                 pinched(phase, scale: scale, at: at, in: runtime)

@@ -88,6 +88,9 @@ final class AndroidDriver: HostDriver {
     /// The context menu the driver opened last, as `menu(of:)` said it as it opened.
     var openedMenu = ""
 
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
+
     var register: HostRegister { AndroidRealization.register }
 
     func start(

@@ -10,14 +10,16 @@ final class LocalDropSession {
     weak var source: MountedElement?
     weak var target: MountedElement?
     let scope: Int
-    let start: Point
+
+    /// Where the pointer stands, in the window and over the surface.
+    var pointer: Point
     var at: Point
 
-    init(source: MountedElement, target: MountedElement, scope: Int, start: Point, at: Point) {
+    init(source: MountedElement, target: MountedElement, scope: Int, pointer: Point, at: Point) {
         self.source = source
         self.target = target
         self.scope = scope
-        self.start = start
+        self.pointer = pointer
         self.at = at
     }
 
@@ -58,6 +60,9 @@ final class LocalDropSession {
 extension MountedElement {
     /// Whether this view offers a private drag to its enclosing local drop surface.
     public var carriesLocalValue: Bool { localDropTarget != nil }
+
+    /// Whether the value this view carries is dragged now.
+    public var isDraggingLocalValue: Bool { tree?.localDrag?.source === self }
 
     /// The surface around this view takes other values than it did: each source it may own is offered again by its host, though
     /// nothing is said of the source, and a drag under way that has no surface any more ends.
@@ -103,12 +108,12 @@ extension MountedElement {
         return nil
     }
 
-    /// Where the view stands in its window: its frame, which counts no transform - drawn, moved as it and what holds it are.
+    /// Where the view is drawn in its window: its frame, which counts no transform, moved as it and what it is drawn in are.
     /// Design: docs/design/host/runtime.md#a-private-value-dragged-inside-a-surface
-    public func frameInWindow(drawn: Bool) -> Rect? {
+    public var drawnFrame: Rect? {
         guard let numbers = native.frameNumbers(), numbers.count >= 6 else { return nil }
         var frame = Rect(x: numbers[4], y: numbers[5], width: numbers[2], height: numbers[3])
-        var each: MountedElement? = drawn ? self : nil
+        var each: MountedElement? = self
         while let view = each {
             let drawing = view.drawnTransform
             (frame.x, frame.y) = (frame.x + drawing.translationX, frame.y + drawing.translationY)
@@ -117,17 +122,16 @@ extension MountedElement {
         return frame
     }
 
-    /// Private sources use their native drag. Only an accepted lift within the original active surface can commit.
-    func localDrop(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
-        guard case let .drag(phase, x, y, from) = input, let tree else { return false }
+    /// Private sources use their native drag, which says where the pointer is in the window: the surface reads it from its own corner.
+    /// Only an accepted lift within the original active surface can commit.
+    func valueDragged(_ phase: GesturePhase, at pointer: Point?, in runtime: HostRuntime) -> Bool {
+        guard let tree else { return false }
         if phase == .began {
-            guard let target = localDropTarget, let scope = whole(ViewContract.localDragScope.token),
-                  let pressed = frameInWindow(drawn: !native.pressStandsOverItsFrame),
-                  let surface = target.frameInWindow(drawn: true) else { return false }
+            guard let pointer, let target = localDropTarget, let scope = whole(ViewContract.localDragScope.token),
+                  let surface = target.drawnFrame else { return false }
             tree.localDrag?.cancel(in: tree)
-            let start = Point(x: pressed.x + from.x, y: pressed.y + from.y)
-            let at = Point(x: start.x - surface.x, y: start.y - surface.y)
-            tree.localDrag = LocalDropSession(source: self, target: target, scope: scope, start: start, at: at)
+            let at = Point(x: pointer.x - surface.x, y: pointer.y - surface.y)
+            tree.localDrag = LocalDropSession(source: self, target: target, scope: scope, pointer: pointer, at: at)
             ownDragBegan(carriesValue: true)
             runtime.performUserTransaction {
                 send(.dragStarting, [], in: runtime)
@@ -139,14 +143,14 @@ extension MountedElement {
         guard let session = tree.localDrag, session.source === self else { return false }
         guard let target = session.target, target === localDropTarget, target.isTarget,
               session.scope == whole(ViewContract.localDragScope.token),
-              let frame = target.frameInWindow(drawn: true) else {
+              let surface = target.drawnFrame else {
             session.cancel(in: tree)
             return true
         }
-        let at = Point(x: session.start.x + x - frame.x, y: session.start.y + y - frame.y)
+        if let pointer { session.pointer = pointer }
+        let at = Point(x: session.pointer.x - surface.x, y: session.pointer.y - surface.y)
         session.at = at
-        let size = Size(width: frame.width, height: frame.height)
-        let inside = LocalDropAnswer.lands(at: at, onSurfaceOf: size)
+        let inside = LocalDropAnswer.lands(at: at, onSurfaceOf: Size(width: surface.width, height: surface.height))
         let step: GesturePhase = phase == .ended && !inside ? .cancelled : phase
         let event = ZStackContract.localDropUpdated.token
         let payload = MemberValues.encode(step, at, target.layoutDirection)

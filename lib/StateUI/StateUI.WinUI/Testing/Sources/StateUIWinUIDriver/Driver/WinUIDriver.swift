@@ -115,8 +115,8 @@ final class WinUIDriver: HostDriver {
         }
     }
 
-    /// Where the press on a private value began, while the driver holds it.
-    var heldPart: Point?
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
 
     /// What the host wrote to its log since the driver started it.
     let written = WinUILogLines()
@@ -265,20 +265,9 @@ final class WinUIDriver: HostDriver {
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.takenAway.rawValue), pointer: 1, at: .zero, inView: .zero, time: nil)
         // A private value: its drag and drop's way, told as the relay tells it, step by step.
-        case (.pressDown(let point), let view?) where view.carriesPart:
-            heldPart = point
-            view.partDragged(.began, x: 0, y: 0, from: point)
-        case (.drag(let point), let view?) where view.carriesPart:
-            let start = heldPart ?? point
-            view.partDragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.lift(let point), let view?) where view.carriesPart:
-            let start = heldPart ?? point
-            heldPart = nil
-            view.partDragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
-        case (.cancelPress, let view?) where view.carriesPart:
-            let start = heldPart ?? .zero
-            heldPart = nil
-            view.partDragged(.cancelled, x: 0, y: 0, from: start)
+        case (.pressDown, let view?) where view.carriesPart, (.drag, let view?) where view.carriesPart,
+             (.lift, let view?) where view.carriesPart, (.cancelPress, let view?) where view.carriesPart:
+            if let heard = valuePress.heard(act, on: element) { view.onDragHeard?(heard) }
         // A press on a view that hears a drag is the press the relay tells, at its point of the window's content and of
         // the view, which the host layer's rule makes a tap or a drag - ✓.
         case (.pressDown(let point), let view?) where view.hearing.contains(.drags):

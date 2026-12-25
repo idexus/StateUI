@@ -61,6 +61,55 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    /// A DRAG THE APPLICATION ENDED ON THE WAY IS CANCELLED: its source disabled, or its area another meanwhile.
+    func testADragEndedOnTheWayIsCancelled() async throws {
+        for disable in [false, true] {
+            let original = LocalDrag<Int>()
+            let replacement = LocalDrag<Int>()
+            let changed = State(wrappedValue: false)
+            var performed = 0
+            var ends = 0
+
+            let window = try await TestWindow(
+                configuration: .init(
+                    layout: TestLayout(size: Size(width: 200, height: 100))),
+                motionLaw: .none
+            ) {
+                let area = !disable && changed.wrappedValue
+                    ? replacement : original
+                ZStack {
+                    Text("Card")
+                        .width(40).height(40)
+                        .alignment(horizontal: .start, vertical: .top)
+                        .dragValue(1, in: area)
+                        .isEnabled(!disable || !changed.wrappedValue)
+                        .onDragEnded { ends += 1 }
+                        .accessibilityIdentifier("card")
+                    Text("Well")
+                        .width(40).height(40)
+                        .alignment(horizontal: .start, vertical: .top)
+                        .margin(start: 100, top: 0, end: 0, bottom: 0)
+                        .accessibilityIdentifier("well")
+                }
+                .onLocalDropUpdated(in: area) { update in
+                    if update.phase == .changed { changed.wrappedValue = true }
+                    if update.phase == .ended { performed += 1 }
+                }
+            }
+
+            do {
+                let result = try await window.element("card")
+                    .drag(to: window.element("well"))
+                XCTAssertEqual(result, .cancelled, "disable \(disable)")
+            } catch {
+                XCTFail("the helper lifted a cancelled press: \(error)")
+            }
+            XCTAssertEqual(performed, 0)
+            XCTAssertEqual(ends, 1)
+            try await window.close()
+        }
+    }
+
     /// The decision follows the targets as they stand at the lift: one taken away while the drag moves, or two
     /// changing places, gives at the same point a decision other than the one previewed - the lift is refused and
     /// nothing runs; the targets left alone, the one previewed is performed once.

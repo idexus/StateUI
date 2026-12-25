@@ -76,15 +76,21 @@ final class StateUIDrags {
     }
 
     /**
-     * Starts the drag of a private value, pressed at (x, y) pixels of its view, its shadow the view held
-     * there, carrying its kind alone: whether it started. Its way goes to the host as pixels of the window.
+     * Starts the drag of a private value, a finger held at (heldX, heldY) of the screen - no numbers for a press no finger
+     * made, assistive technology's, which holds the view's middle - its shadow the view held there, carrying its kind
+     * alone: whether it started. The view may have moved under the finger since. Its way goes to the host as pixels of the window.
      */
-    static boolean startPart(View view, long number, float x, float y) {
+    static boolean startPart(View view, long number, float heldX, float heldY) {
+        int[] corner = new int[2];
+        view.getLocationOnScreen(corner);
+        boolean held = !Float.isNaN(heldX) && !Float.isNaN(heldY);
+        float x = held ? heldX - corner[0] : view.getWidth() / 2f, y = held ? heldY - corner[1] : view.getHeight() / 2f;
         ClipData kind = new ClipData("StateUI", new String[] { PART }, new ClipData.Item(""));
         View.DragShadowBuilder shadow = new View.DragShadowBuilder(view) {
             @Override public void onProvideShadowMetrics(Point size, Point touch) {
                 super.onProvideShadowMetrics(size, touch);
-                touch.set(Math.round(x), Math.round(y));
+                // Android refuses a shadow held before its own corner.
+                touch.set(Math.max(0, Math.round(x)), Math.max(0, Math.round(y)));
             }
         };
         // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.

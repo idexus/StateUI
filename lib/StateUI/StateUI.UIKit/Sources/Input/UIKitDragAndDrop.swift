@@ -16,7 +16,7 @@ import UniformTypeIdentifiers
 @MainActor
 final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInteractionDelegate {
     private weak var view: UIView?
-    private let heard: (HeardInput) -> Void
+    let heard: (HeardInput) -> Void
     private var drag: UIDragInteraction?
     private var drop: UIDropInteraction?
 
@@ -131,32 +131,23 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
 
     /// A part's drag began at `start`, in the window.
     func partBegan(at start: CGPoint) {
-        guard let view else { return }
-        let local = view.convert(start, from: nil)
-        began = (start, Point(x: Double(local.x), y: Double(local.y)))
-        now = start
-        dragged(.began, x: 0, y: 0, from: began?.view ?? .zero)
+        dragged(.began, at: start)
     }
 
     /// A part's drag stands at `point`, in the window.
     func partMoved(to point: CGPoint) {
-        guard let began else { return }
-        now = point
-        dragged(.changed, x: Double(point.x - began.window.x), y: Double(point.y - began.window.y), from: began.view)
+        dragged(.changed, at: point)
     }
 
-    /// A part let go where it stands: where its local surface took it, the drag ends there; anywhere else, or taken away,
+    /// A part let go where it stood last: where its local surface took it, the drag ends there; anywhere else, or taken away,
     /// it is cancelled.
     func partEnded(taken: Bool) {
-        guard let began else { return }
-        self.began = nil
-        dragged(taken ? .ended : .cancelled, x: Double(now.x - began.window.x), y: Double(now.y - began.window.y),
-                from: began.view)
+        dragged(taken ? .ended : .cancelled, at: nil)
     }
 
-    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
-    func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
-        heard(.drag(phase, x: x, y: y, from: from))
+    /// A part's drag at `phase`, the pointer at `point` of the window; nil for where it stood last.
+    private func dragged(_ phase: GesturePhase, at point: CGPoint?) {
+        heard(.valueDragged(phase, at: point.map { Point(x: Double($0.x), y: Double($0.y)) }))
     }
 
     // MARK: - A drag over the view

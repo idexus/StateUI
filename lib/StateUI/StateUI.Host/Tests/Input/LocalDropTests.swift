@@ -36,13 +36,20 @@ final class LocalDropTests: XCTestCase {
         }
     }
 
+    /// The drag of a card standing at `card` of the window, pressed at `from` of it and `x`, `y` on since.
+    private static func pointer(
+        _ phase: GesturePhase, x: Double, y: Double, from: Point = .zero, card: Point = Point(x: 145, y: 250)
+    ) -> HeardInput {
+        .valueDragged(phase, at: Point(x: card.x + from.x + x, y: card.y + from.y + y))
+    }
+
     func testNativeCarryUsesItsSurfaceAndCommitsOnlyOnce() throws {
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
         let unrelated = try XCTUnwrap(runtime.tree.root?.first(id: .named("unrelated")))
         XCTAssertTrue(source.carriesLocalValue)
         XCTAssertFalse(unrelated.carriesLocalValue)
         for phase in [GesturePhase.began, .changed, .ended, .ended] {
-            source.hear(.drag(phase, x: phase == .began ? 0 : 35, y: 0, from: Point(x: 2, y: 3)), in: runtime)
+            source.hear(Self.pointer(phase, x: phase == .began ? 0 : 35, y: 0, from: Point(x: 2, y: 3)), in: runtime)
         }
         XCTAssertEqual(heard.map { $0.0 }, Array(repeating: Note(number: 7), count: 3))
         XCTAssertEqual(heard.map { $0.1 }, [.began, .changed, .ended])
@@ -78,8 +85,8 @@ final class LocalDropTests: XCTestCase {
     func testASurfaceWithNoProposalTakesEveryValue() throws {
         let area = try XCTUnwrap(runtime.tree.root?.first(id: .named("area")))
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
-        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
-        source.hear(.drag(.changed, x: 35, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.began, x: 0, y: 0), in: runtime)
+        source.hear(Self.pointer(.changed, x: 35, y: 0), in: runtime)
         runtime.pump.turn()
         XCTAssertNil(area.value(ZStackContract.localDropRefused.token))
         XCTAssertFalse(LocalDropAnswer.refuses(area.bool(ZStackContract.localDropRefused.token)))
@@ -88,8 +95,8 @@ final class LocalDropTests: XCTestCase {
     func testCancelAndLiftOutsideNeverCommit() throws {
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
         for end in [GesturePhase.ended, .cancelled] {
-            source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
-            source.hear(.drag(end, x: 500, y: 0, from: .zero), in: runtime)
+            source.hear(Self.pointer(.began, x: 0, y: 0), in: runtime)
+            source.hear(Self.pointer(end, x: 500, y: 0), in: runtime)
         }
         XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled, .began, .cancelled])
         XCTAssertEqual(ended, 2)
@@ -97,17 +104,17 @@ final class LocalDropTests: XCTestCase {
 
     func testRemovingTheSourceClearsTheSurvivingTarget() throws {
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
-        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.began, x: 0, y: 0), in: runtime)
         present.wrappedValue = false
         runtime.pump.turn()
-        source.hear(.drag(.ended, x: 0, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.ended, x: 0, y: 0), in: runtime)
         XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled])
         XCTAssertEqual(ended, 0, "an element that left has no callable application handler")
     }
 
     func testALateLiftFromTheRemovedSourceCannotCommitANewDragWithTheSameKey() throws {
         let old = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
-        old.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        old.hear(Self.pointer(.began, x: 0, y: 0), in: runtime)
         present.wrappedValue = false
         runtime.pump.turn()
         present.wrappedValue = true
@@ -115,10 +122,10 @@ final class LocalDropTests: XCTestCase {
         let replacement = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
         XCTAssertFalse(old === replacement)
         (replacement.native as? NoView)?.frame = [0, 0, 20, 20, 145, 250, 145, 250]
-        replacement.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
-        old.hear(.drag(.ended, x: 0, y: 0, from: .zero), in: runtime)
+        replacement.hear(Self.pointer(.began, x: 0, y: 0), in: runtime)
+        old.hear(Self.pointer(.ended, x: 0, y: 0), in: runtime)
         XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled, .began])
-        replacement.hear(.drag(.ended, x: 0, y: 0, from: .zero), in: runtime)
+        replacement.hear(Self.pointer(.ended, x: 0, y: 0), in: runtime)
         XCTAssertEqual(heard.map { $0.1 }, [.began, .cancelled, .began, .ended])
         XCTAssertEqual(ended, 1)
     }
@@ -143,14 +150,14 @@ final class LocalDropTests: XCTestCase {
             (element.native as? NoView)?.frame = [0, 0, width, height, x, y, x, y]
         }
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
-        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.began, x: 0, y: 0), in: runtime)
 
         draggable.wrappedValue = false
         runtime.pump.turn()
 
         XCTAssertTrue(source.carriesLocalValue, "its host would take the native source away, and the end with it")
-        source.hear(.drag(.changed, x: 5, y: 0, from: .zero), in: runtime)
-        source.hear(.drag(.ended, x: 5, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.changed, x: 5, y: 0), in: runtime)
+        source.hear(Self.pointer(.ended, x: 5, y: 0), in: runtime)
         XCTAssertEqual(heard.map { $0.1 }, [.began, .changed, .ended])
         XCTAssertEqual(ended, 1)
         XCTAssertFalse(source.carriesLocalValue, "turned off, it is dragged still")
@@ -202,7 +209,7 @@ final class LocalDropTests: XCTestCase {
             (board.native as? NoView)?.frame =
                 [0, 0, 200, 100, 0, 0, 0, 0]
 
-            source.hear(.drag(.began, x: 0, y: 0, from: .zero),
+            source.hear(Self.pointer(.began, x: 0, y: 0, card: Point(x: 10, y: 10)),
                         in: runtime)
             XCTAssertEqual(phases, [.began])
 
@@ -216,7 +223,7 @@ final class LocalDropTests: XCTestCase {
             XCTAssertEqual(phases, [.began, .cancelled])
             XCTAssertEqual(endings, 1)
 
-            source.hear(.drag(.ended, x: 20, y: 0, from: .zero),
+            source.hear(Self.pointer(.ended, x: 20, y: 0, card: Point(x: 10, y: 10)),
                         in: runtime)
             XCTAssertEqual(endings, 1, "the late lift ended it twice")
         }
@@ -274,11 +281,11 @@ final class LocalDropTests: XCTestCase {
             (runtime.tree.root?.first(id: .named(id))?.native as? NoView)?.frame = [0, 0, width, 100, 0, 0, 0, 0]
         }
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("face")))
-        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.began, x: 0, y: 0, card: .zero), in: runtime)
         moved.wrappedValue = true
         runtime.pump.turn()
-        source.hear(.drag(.changed, x: 20, y: 0, from: .zero), in: runtime)
-        source.hear(.drag(.ended, x: 20, y: 0, from: .zero), in: runtime)
+        source.hear(Self.pointer(.changed, x: 20, y: 0, card: .zero), in: runtime)
+        source.hear(Self.pointer(.ended, x: 20, y: 0, card: .zero), in: runtime)
         XCTAssertEqual(phases, [.began, .changed, .ended])
     }
 
@@ -306,36 +313,31 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(native.appliedChanges.count, 1, "the host goes on offering the old words")
     }
 
-    /// A PRESS IS READ WHERE THE CARD AND ITS SURFACE ARE DRAWN: a frame counts no move of theirs, nor of what holds them.
-    func testAPressIsReadWhereTheCardAndItsSurfaceAreDrawn() throws {
-        for byFrame in [false, true] {
-            let area = LocalDrag<Int>()
-            var heard: [Point] = []
-            Renderer.shared.setApplication(OneWindowApplication {
-                VStack {
-                    ZStack {
-                        VStack { Text("Card").translationX(10).dragValue(7, in: area).id("card") }.translationX(80)
-                    }
-                    .onLocalDropUpdated(in: area) { heard.append($0.at) }
-                    .translationX(200)
-                    .id("board")
+    /// THE POINTER IS READ WHERE THE SURFACE IS DRAWN: a frame counts no move of it, nor of what holds it; the card's are nobody's.
+    func testThePointerIsReadWhereTheSurfaceIsDrawn() throws {
+        let area = LocalDrag<Int>()
+        var heard: [Point] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                ZStack {
+                    VStack { Text("Card").translationX(10).dragValue(7, in: area).id("card") }.translationX(80)
                 }
-                .translationY(30)
-            })
-            let runtime = HostRuntime.still()
-            runtime.connectWindow()
-            runtime.pump.turn()
-            for id in ["card", "board"] {
-                let native = try XCTUnwrap(runtime.tree.root?.first(id: .named(id))?.native as? NoView)
-                native.frame = [0, 0, 400, 100, 0, 0, 0, 0]
-                native.pressStandsOverItsFrame = byFrame
+                .onLocalDropUpdated(in: area) { heard.append($0.at) }
+                .translationX(200)
+                .id("board")
             }
-            let card = try XCTUnwrap(runtime.tree.root?.first(id: .named("card")))
-            // The same place of the window, 95 across the board and 5 down it: told from the card as drawn, or from its frame.
-            card.hear(.drag(.began, x: 0, y: 0, from: byFrame ? Point(x: 295, y: 35) : Point(x: 5, y: 5)), in: runtime)
-            card.hear(.drag(.changed, x: 20, y: 1, from: .zero), in: runtime)
-            XCTAssertEqual(heard, [Point(x: 95, y: 5), Point(x: 115, y: 6)], "told from its frame: \(byFrame)")
+            .translationY(30)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        for id in ["card", "board"] {
+            (runtime.tree.root?.first(id: .named(id))?.native as? NoView)?.frame = [0, 0, 400, 100, 0, 0, 0, 0]
         }
+        let card = try XCTUnwrap(runtime.tree.root?.first(id: .named("card")))
+        card.hear(.valueDragged(.began, at: Point(x: 295, y: 35)), in: runtime)
+        card.hear(.valueDragged(.changed, at: Point(x: 315, y: 36)), in: runtime)
+        XCTAssertEqual(heard, [Point(x: 95, y: 5), Point(x: 115, y: 6)])
     }
 
     /// AN OVERLAY STANDS OVER THE PAGE, unmoved by the view declaring it.
@@ -359,10 +361,9 @@ final class LocalDropTests: XCTestCase {
         for id in ["card", "board"] {
             let native = try XCTUnwrap(runtime.tree.root?.first(id: .named(id))?.native as? NoView)
             native.frame = [0, 0, 400, 100, 0, 0, 0, 0]
-            native.pressStandsOverItsFrame = true
         }
         let card = try XCTUnwrap(runtime.tree.root?.first(id: .named("card")))
-        card.hear(.drag(.began, x: 0, y: 0, from: Point(x: 5, y: 5)), in: runtime)
+        card.hear(.valueDragged(.began, at: Point(x: 5, y: 5)), in: runtime)
         XCTAssertEqual(heard, [Point(x: 5, y: 5)])
     }
 }

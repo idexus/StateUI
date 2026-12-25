@@ -406,8 +406,8 @@ typedef struct {
     void (*filesDragged)(int64_t view, int32_t count, char const *const *paths, char const *const *names);
 
     /// A private value dragged: its `StateUIGesturePhase`, where it stands at (x, y) DIPs of the window's
-    /// content - NaN where its end says no place - and, as it begins, where it was pressed at (inX, inY) of the view.
-    void (*partDragged)(int64_t view, StateUIGesturePhase phase, double x, double y, double inX, double inY);
+    /// content - NaN where its end says no place.
+    void (*partDragged)(int64_t view, StateUIGesturePhase phase, double x, double y);
 
     /// The user picked a day - its year, month and day - or a time of day - its hour, minute and 0.
     void (*picked)(int64_t view, int32_t first, int32_t second, int32_t third);

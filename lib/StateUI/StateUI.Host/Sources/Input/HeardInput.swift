@@ -23,6 +23,11 @@
     /// A press dragged: its phase, how far it has moved since it began, and where it began, in the view's points.
     case drag(GesturePhase, x: Double, y: Double, from: Point)
 
+    /// The value a view carries dragged with it: its phase, and where the pointer stands in the window, as a frame says a corner
+    /// there; nil for where it stood last.
+    /// Design: docs/design/host/runtime.md#a-private-value-dragged-inside-a-surface
+    case valueDragged(GesturePhase, at: Point?)
+
     /// A pinch: its phase, its scale since the last step, and where, as shares of the view's size.
     case pinch(GesturePhase, scale: Double, at: Point)
 

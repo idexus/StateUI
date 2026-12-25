@@ -115,11 +115,6 @@ class AndroidView {
     var carriesPart = false
     var takesLocalValues = false
 
-    /// Where a part's drag began and stands, in the window, and where it was pressed, in the view.
-    var partBegan: Point?
-    var partAt = Point.zero
-    var partFrom = Point.zero
-
     /// What the view does when it takes the keyboard's focus or loses it; nil where nothing listens.
     private(set) var onFocusChanged: ((Bool) -> Void)?
     private var listensForFocus = false

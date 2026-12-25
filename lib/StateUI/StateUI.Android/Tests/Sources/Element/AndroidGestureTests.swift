@@ -19,6 +19,7 @@ final class AndroidGestureTests: XCTestCase {
             ("testADragEndsThoughItsPageWasCovered", testADragEndsThoughItsPageWasCovered),
             ("testACardMovedInItsSurfaceIsDraggedToItsEnd", testACardMovedInItsSurfaceIsDraggedToItsEnd),
             ("testARefusedDragLeavesTheOneUnderWayItsEnd", testARefusedDragLeavesTheOneUnderWayItsEnd),
+            ("testACardThatGivesIsDroppedUnderTheFinger", testACardThatGivesIsDroppedUnderTheFinger),
             ("testASwipePastItsThresholdSaysItsDirection", testASwipePastItsThresholdSaysItsDirection),
             ("testAPinchSaysItsScaleAndWhereItIsCentered", testAPinchSaysItsScaleAndWhereItIsCentered),
             ("testAPinchIsNoTapAndACancelledOneIsCancelled", testAPinchIsNoTapAndACancelledOneIsCancelled),
@@ -515,6 +516,7 @@ final class AndroidGestureTests: XCTestCase {
                 finger.down { !proposed.isEmpty }
                 // A move of its own is proposed, a finger's step off where it began.
                 finger.moves { proposed.last.map { $0.x > proposed[0].x + 2 } == true }
+                XCTAssertGreaterThan(proposed.last?.x ?? 0, proposed[0].x + 2, "the native drag never moved")
                 XCTAssertEqual(preview.wrappedValue, 2, "the native drag never previewed")
                 if changes { destination.wrappedValue = 3 }
                 finger.up { preview.wrappedValue == nil }
@@ -653,6 +655,33 @@ final class AndroidGestureTests: XCTestCase {
                 XCTAssertEqual(said, ["start", "end"], "a value: \(carriesValue)")
                 if carriesValue { XCTAssertEqual(phases.last, .ended, "the refused one took its way") }
             }
+        }
+    }
+
+    /// A CARD THAT GIVES UNDER THE FINGER IS LIFTED UNDER IT, however far it gave.
+    func testACardThatGivesIsDroppedUnderTheFinger() throws {
+        try onMainActor {
+            let area = LocalDrag<Int>()
+            var heard: [(phase: GesturePhase, at: Point)] = []
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {
+                    Rectangle().fill(.red)
+                        .interaction(.press(values: .translation) { _ in PresentationOffset(translation: Point(x: 30, y: 0)) })
+                        .area(.absolute(Rect(x: 0, y: 0, width: 160, height: 100)))
+                        .dragValue(7, in: area).id("card")
+                }
+                .width(220).height(100).layoutDirection(.leftToRight)
+                .onLocalDropUpdated(in: area) { heard.append(($0.phase, $0.at)) }
+            }
+            defer { host.finish() }
+            let finger = try Finger(host, on: "card", at: (0.5, 0.5))
+            finger.down { !heard.isEmpty }
+            let first = try XCTUnwrap(heard.first)
+            XCTAssertEqual(first.at.x, 80, accuracy: 1, "what the press moved was counted")
+            XCTAssertEqual(first.at.y, 50, accuracy: 1)
+            finger.moves { heard.contains { $0.phase == .changed } }
+            finger.up { heard.last?.phase == .ended || heard.last?.phase == .cancelled }
+            XCTAssertEqual(heard.last?.phase, .ended)
         }
     }
 

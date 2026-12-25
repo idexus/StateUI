@@ -60,7 +60,7 @@ extension TestElement {
         }
         let down = Point(x: start.width/2, y: start.height/2)
         // A user drags from where the source is drawn to where the target is.
-        guard let from = source.frameInWindow(drawn: true), let over = destination.frameInWindow(drawn: true) else {
+        guard let from = source.drawnFrame, let over = destination.drawnFrame else {
             throw TestFailure(description: "\(self) or \(target) stands in no window")
         }
         let to = Point(x: over.x - from.x + p.x, y: over.y - from.y + p.y)
@@ -70,13 +70,14 @@ extension TestElement {
             try send(.drag(to: to))
             try await window.flush()
             guard (try? mounted()) === source, (try? target.mounted()) === destination, destination.acceptsContact,
-                  source.localDropTarget === surface, destination.frameInWindow(drawn: true) == over else {
+                  source.isDraggingLocalValue, source.localDropTarget === surface, destination.drawnFrame == over else {
                 try? send(.cancelPress)
+                window.pressedAt = nil
                 try await window.flush()
                 return .cancelled
             }
             // Let go beyond its surface, the host cancels the drag, by the host layer's rule.
-            let lands = surface.frameInWindow(drawn: true).map { ground in
+            let lands = surface.drawnFrame.map { ground in
                 LocalDropAnswer.lands(
                     at: Point(x: over.x + p.x - ground.x, y: over.y + p.y - ground.y),
                     onSurfaceOf: Size(width: ground.width, height: ground.height))

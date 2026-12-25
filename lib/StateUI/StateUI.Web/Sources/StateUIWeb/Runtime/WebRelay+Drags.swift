@@ -45,9 +45,9 @@ extension WebRelay {
             ChosenFile(address: String($0.number), name: $0.name)
         })
         case 6...9:
-            .drag([6: GesturePhase.began, 7: .changed, 8: .ended, 9: .cancelled][Int(stateui_web_event_number(0))] ?? .cancelled,
-                  x: stateui_web_event_number(1), y: stateui_web_event_number(2),
-                  from: Point(x: stateui_web_event_number(3), y: stateui_web_event_number(4)))
+            .valueDragged(
+                [6: GesturePhase.began, 7: .changed, 8: .ended, 9: .cancelled][Int(stateui_web_event_number(0))] ?? .cancelled,
+                at: Point(x: stateui_web_event_number(1), y: stateui_web_event_number(2)))
         default: nil
         }
     }
