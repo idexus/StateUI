@@ -526,6 +526,30 @@ final class AnchorTests: XCTestCase {
             "Text's \(PropertyKey.splitLength) places it in a SplitView, and it stands in a Anchor"),
             "a valid anchored panel was diagnosed as misplaced")
     }
+
+    /// WHAT IS PRESENTED FOR A VALUE IS NO KEPT VIEW, though the value is named as one.
+    func testASheetOrAPopoverOfAValueTakesNoKeptViewsPlace() {
+        for (key, asPopover) in [("plan-of-a-sheet", false), ("plan-of-a-popover", true)] {
+            let (asked, draft) = (State<String?>(wrappedValue: nil), State(wrappedValue: "Draft"))
+            let renders = Renders()
+            func tree() -> Node {
+                VStack {
+                    if asPopover {
+                        Button("Rename") {}.popover(item: asked.projectedValue) { Text("Rename \($0)") }
+                    } else {
+                        Button("Rename") {}.sheet(item: asked.projectedValue) { Text("Rename \($0)") }
+                    }
+                    TextField(draft.projectedValue).id(key)
+                }
+                .identityScope(keeping: [key]).node
+            }
+            renders.render(tree())
+            asked.wrappedValue = key
+            let shown = renders.render(tree())
+            XCTAssertTrue(shown.subtree.contains { $0.properties[.text] == .string("Rename \(key)") }, "nothing presented")
+            XCTAssertFalse(hasComplained("the identity \"\(key)\" in two places"), "it took the editor's place")
+        }
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.

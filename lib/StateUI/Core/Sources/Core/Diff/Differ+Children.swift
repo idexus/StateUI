@@ -66,11 +66,12 @@ extension Differ {
         let written = children[index]
         // A bar holds its items in native views of its own: no scope carries a group, or an item of one, to another bar.
         // Design: docs/design/core/identity-and-diffing.md#identity-across-branches
-        // A list's entries are its own, known by its records: a record may be named as a view the scope keeps.
+        // A list's entries are its own, known by its records: a record may be named as a view the scope keeps. So may the value a
+        // page wears, a sheet's item or a tab's.
         let isABars = matching.isABarsGroup || written.type == .toolbarGroup
         let isAnEntry = matching.isAList && !NodeType.slotTypes.contains(written.type)
         // A view on an anchor is kept with it, under the one key: the anchor claims it, and the view it holds goes with it.
-        if !isABars, !isAnEntry, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
+        if !isABars, !isAnEntry, placer == nil, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
            key != matching.anchored {
             guard scope.claim(key) else { return nil }
             let old = scope.previous[key]
