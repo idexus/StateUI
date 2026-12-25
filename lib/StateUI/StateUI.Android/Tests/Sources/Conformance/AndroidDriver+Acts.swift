@@ -13,8 +13,22 @@ import CStateUIAndroid
 /// dispatched to the view, in its pixels.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-does
 extension AndroidDriver {
+    /// Opens a bar's search from behind its magnifier before anything is done in it, as the user reaches its field; typing and
+    /// submitting take the keyboard there too.
+    private func reach(_ field: AndroidView, of element: MountedElement, for act: DriverAction) throws {
+        guard element.type == .toolbarSearchField, !Self.isInWindow(field) else { return }
+        switch act {
+        case .focus:
+            guard Self.openSearch(holding: field, of: element) else { throw DriverCannot(act, on: element) }
+            step()
+        case .type, .submit, .selectText, .edit: try perform(.focus, on: element)
+        default: return
+        }
+    }
+
     func perform(_ act: DriverAction, on element: MountedElement) throws {
         let view = (element.native as? AndroidElement)?.view
+        if let view { try reach(view, of: element, for: act) }
         if let field = view as? AndroidDateFieldView, try performOnDateField(act, field) { return }
         switch (act, view) {
         case (.pressKeys(let shortcut), _ as AndroidItemsView) where shortcut.key == .return && shortcut.modifiers.isEmpty:
@@ -170,11 +184,6 @@ extension AndroidDriver {
             TestTouches.hover(view, action: Self.hoverMove, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.leave, let view?): TestTouches.hover(view, action: Self.hoverExit, x: 0, y: 0)
         case (.focus, let view?):
-            // A bar's search is reached through its magnifier, which opens the field across the bar.
-            if element.type == .toolbarSearchField, !Self.isInWindow(view) {
-                guard Self.openSearch(holding: view, of: element) else { throw DriverCannot(act, on: element) }
-                step()
-            }
             // The keyboard brought to the view as a tap on a field brings it: Android's own request for the focus.
             guard Java.callStaticBool(JavaAPI.views, JavaAPI.focus, .object(view.reference), .bool(true)) else {
                 throw DriverCannot(act, on: element)

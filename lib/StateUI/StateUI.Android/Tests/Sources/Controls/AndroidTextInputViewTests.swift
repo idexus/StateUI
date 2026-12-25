@@ -36,6 +36,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testAnEditorInAScrollerSqueezedTakesBackItsFocus", testAnEditorInAScrollerSqueezedTakesBackItsFocus),
             ("testAnEditorTakesBackTheFocusAndroidHandedOn", testAnEditorTakesBackTheFocusAndroidHandedOn),
             ("testFocusingABarSearchReachesItsExpandedField", testFocusingABarSearchReachesItsExpandedField),
+            ("testTypingAndSubmittingOpenTheBarSearch", testTypingAndSubmittingOpenTheBarSearch),
             ("testAnEditorTakesBackTheFocusFromAViewThatLeft", testAnEditorTakesBackTheFocusFromAViewThatLeft),
             ("testTheUsersChoiceWhileAnEditorHasNoRoomStands", testTheUsersChoiceWhileAnEditorHasNoRoomStands),
             ("testTheProgramsChoiceWhileAnEditorHasNoRoomStands", testTheProgramsChoiceWhileAnEditorHasNoRoomStands),
@@ -818,6 +819,34 @@ final class AndroidTextInputViewTests: XCTestCase {
             XCTAssertTrue(Java.callBool(field.reference, JavaAPI.isAttachedToWindow),
                           "the focused search is still behind its magnifier")
             XCTAssertTrue(try driver.focused(item))
+        }
+    }
+
+    /// TYPING IN A BAR'S SEARCH, AND SUBMITTING IT, REACH THE FIELD THE USER SEES: opened from behind its magnifier first.
+    func testTypingAndSubmittingOpenTheBarSearch() throws {
+        try onMainActor {
+            for act in [DriverAction.type("tea"), .submit] {
+                let driver = AndroidDriver()
+                defer { driver.close() }
+                let query = State(wrappedValue: "")
+                let tree = driver.start(clock: nil, reducesMotion: true) {
+                    VStack {
+                        Toolbar {
+                            SearchField(query.projectedValue)
+                                .collapses(.always)
+                                .onSubmitted {}
+                                .id("search")
+                        }.width(320)
+                    }
+                }
+                let item = try XCTUnwrap(tree.root?.first(id: .named("search")))
+                let field = try XCTUnwrap((item.native as? AndroidElement)?.view)
+                XCTAssertFalse(AndroidDriver.isInWindow(field))
+                try driver.perform(act, on: item)
+                driver.step()
+                XCTAssertTrue(AndroidDriver.isInWindow(field),
+                              "\(act) reached a search behind its magnifier")
+            }
         }
     }
 }
