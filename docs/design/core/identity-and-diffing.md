@@ -815,7 +815,11 @@ and identities belonging to another scope keep their own matching rules.
 The scope creates content on first appearance. A reserved view with no
 current declaration lives under the scope's hidden holder, enabled and
 reading as the scope does. Its
-last declaration carries the providers it had when visible. Closing it
+last declaration carries the providers it had when visible. The holder is walked
+last, the outermost view first, and an old declaration gives way: of the views
+the scope keeps it holds only those it held on the walk before (`parkingDepth`),
+so one shown elsewhere since keeps what that place said of it, and one whose key
+was given up is not made again (`Entry.reservations`). Closing it
 removes its declaration and its reservation. The normal removal path then
 revokes its handlers and releases its mount. A duplicate visible declaration
 for a reserved key reports a diagnostic and the first occurrence stands.
