@@ -52,10 +52,6 @@
     /// inset's, a scope's - and its other children are its own (`wrappedContent`).
     public private(set) var wrapsContent = false
 
-    /// Whether this is an identity scope's parking place: a view in it is told nothing of being there, and it and what it holds
-    /// go on as the branch it left had them.
-    private(set) var parksScopedViews = false
-
     /// The properties bound to states, by property.
     public private(set) var driven: [PropertyKey: HostStateAttachment] = [:]
 
@@ -631,7 +627,6 @@
         // A view turning into a wrapper, or out of one, moves its room's content path and the page's declarations.
         let roleTurned = patch.wrapsContent.map { $0 != wrapsContent } ?? false
         if let wraps = patch.wrapsContent { wrapsContent = wraps }
-        if patch.parksScopedViews { parksScopedViews = true }
         if roleTurned { contentRoleTurned() }
         let sceneBegan: ContinuousClock.Instant? = tree.tally != nil && patch.type == .scene ? .now : nil
         tree.tally?.nodes += 1
@@ -643,9 +638,9 @@
         let complete = tree.appliesCompleteMessage
         var changed = Set(patch.clearedProperties)
         changed.formUnion(patch.properties.keys.filter { !complete || properties[$0] != patch.properties[$0] })
-        if let before = inheritedBeforeMove, parent?.parksScopedViews != true {
+        if let before = inheritedBeforeMove {
             inheritedBeforeMove = nil
-            if before.enabled != isHeldEnabled { changed.insert(.isEnabled) }
+            if before.enabled != (parent?.isEffectivelyEnabled ?? true) { changed.insert(.isEnabled) }
             if inheritsDirection, before.direction != layoutDirection { changed.insert(.layoutDirection) }
         }
         if changed.contains(.items) { cells?.recordsWillChange() }
@@ -897,7 +892,7 @@
         // Made in a disabled branch, it presents an `isEnabled` it never wrote; a page made under an arrangement's
         // ground, a `background` it never wrote; untouched, it presents nothing.
         var presenting = changed
-        if !described, !isHeldEnabled { presenting.insert(.isEnabled) }
+        if !described, parent?.isEffectivelyEnabled == false { presenting.insert(.isEnabled) }
         if presenting.contains(.isEnabled) { presenting.formUnion(followingEnablement) }
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
@@ -960,7 +955,8 @@
         let source = patch.scopedIdentity ? tree.movingScopedElements[patch.id] : nil
         if let child = standing ?? source, child.type == patch.type, !patch.replace {
             child.parent = self
-            if child === source { tree.applyTransfer(patch, to: child) }
+            // Kept and described whole: from another parent, or gone and back within the one message.
+            if child === source || patch.scopedIdentity && !tree.appliesCompleteMessage { tree.applyTransfer(patch, to: child) }
             else { child.apply(patch) }
             return child
         }
@@ -968,13 +964,13 @@
         return MountedElement.make(patch, tree: tree, parent: self)
     }
 
-    /// What a kept element going to another parent was last told of the one before, a parking place aside: what it takes from the
-    /// new one is told only where it is another.
-    private(set) var inheritedBeforeMove: (enabled: Bool, direction: LayoutDirection)?
+    /// What a kept element going to another parent had from the one before: what it takes from the new one is told only where it
+    /// is another.
+    private var inheritedBeforeMove: (enabled: Bool, direction: LayoutDirection)?
 
     /// Unlinks a scoped child before either branch applies its new arrangement.
     func takeScopedChild(_ child: MountedElement) {
-        if child.inheritedBeforeMove == nil { child.inheritedBeforeMove = (isShownEnabled, layoutDirection) }
+        child.inheritedBeforeMove = (isEffectivelyEnabled, layoutDirection)
         children.removeAll { $0 === child }
         slots.removeAll { $0 === child }
         presentedOrder?.removeAll { $0 === child }
@@ -1017,7 +1013,7 @@
             native.arrangeChildren()
         }
         // Everything it holds: an arrangement's insets and declarations stand apart from its pages.
-        for child in held where child.inheritsDirection && !parksScopedViews {
+        for child in held where child.inheritsDirection {
             child.directionTurned(arrangingItself: true, carried: carried)
         }
         // The sides a start and an end name turned: the content may run under others.
@@ -1440,9 +1436,7 @@
         switch value(.layoutDirection)?.enumeration.flatMap(LayoutDirection.init(rawValue:)) {
         case .leftToRight?: return .leftToRight
         case .rightToLeft?: return .rightToLeft
-        default:
-            if parent?.parksScopedViews == true, let before = inheritedBeforeMove { return before.direction }
-            return parent?.layoutDirection ?? tree?.core.languageDirection ?? .leftToRight
+        default: return parent?.layoutDirection ?? tree?.core.languageDirection ?? .leftToRight
         }
     }
 

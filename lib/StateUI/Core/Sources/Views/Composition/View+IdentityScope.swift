@@ -14,7 +14,10 @@ extension View {
         wrappingContent("identityScope(keeping:)") {
             var scope = ZStack { self }
             scope.node.identityKeys = keys.map { AuthoredIdentity(AnyHashable($0)) }
-            var hidden = ZStack().isVisible(false).isEnabled(false).accessibilityPresence(.hiddenWithContents)
+            // Hidden, and nothing more: a view set aside stands as the scope does, and is told only what its branch had otherwise.
+            // Its own key: a stack the content comes to be is another. Design: docs/design/core/identity-and-diffing.md#identity-across-branches
+            var hidden = ZStack().isVisible(false).accessibilityPresence(.hiddenWithContents)
+            hidden.node.key = PathNumber().appending("identityScope.parking")
             hidden.node.parksScopedViews = true
             scope.node.children.append(hidden.node)
             scope.node.wrapsPageContent = true

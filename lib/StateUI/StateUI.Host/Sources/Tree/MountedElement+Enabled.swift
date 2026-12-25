@@ -8,18 +8,7 @@
 extension MountedElement {
     /// Whether the user's hand reaches the element: neither it nor any element holding it says `isEnabled(false)`.
     public var isEffectivelyEnabled: Bool {
-        // A sheet stands over its window though the view showing it was set aside.
-        !measuringOnly && value(.isEnabled)?.bool != false && (type == .sheet ? isHeldEnabled : parent?.isEffectivelyEnabled != false)
-    }
-
-    /// Whether the element's view shows it enabled: as the hand reaches it - but in a view its scope set aside, which goes on as
-    /// the branch it left had it.
-    var isShownEnabled: Bool { !measuringOnly && value(.isEnabled)?.bool != false && isHeldEnabled }
-
-    /// Whether what holds the element shows it enabled.
-    var isHeldEnabled: Bool {
-        guard let parent else { return true }
-        return parent.parksScopedViews ? inheritedBeforeMove?.enabled ?? false : parent.isShownEnabled
+        !measuringOnly && value(.isEnabled)?.bool != false && parent?.isEffectivelyEnabled != false
     }
 
     /// Whether this branch can receive a new action in the front layer of its window.
@@ -62,10 +51,10 @@ extension MountedElement {
     /// disabled, `ignoresInput` true while it fades out, and no picture on a button or a toggle standing content.
     public func presented(_ property: PropertyKey) -> MemberValue? {
         switch property {
-        case .isEnabled where measuringOnly || !isHeldEnabled: .bool(false)
+        case .isEnabled where measuringOnly || parent?.isEffectivelyEnabled == false: .bool(false)
         case .isVisible where measuringOnly: .bool(false)
         case .ignoresInput where measuringOnly: .bool(true)
-        case .isRefreshEnabled: isShownEnabled ? offeredRefresh : offeredRefresh.map { _ in .bool(false) }
+        case .isRefreshEnabled: isEffectivelyEnabled ? offeredRefresh : offeredRefresh.map { _ in .bool(false) }
         case .ignoresInput where isFadingOut: .bool(true)
         // A control standing content in place of its words and picture presents no picture of its own.
         // Design: docs/design/host/tree.md#a-controls-content
@@ -81,7 +70,7 @@ extension MountedElement {
 
     /// The branch's enablement turned: every element in it presents again what follows its enablement.
     func enablementTurned() {
-        for child in children + slots where !parksScopedViews {
+        for child in children + slots {
             child.native.applied(changed: child.followingEnablement, wasDescribed: true)
             child.enablementTurned()
         }

@@ -167,14 +167,14 @@ final class DisabledBranchTests: XCTestCase {
         XCTAssertFalse(pad.pointerIsOver)
     }
 
-    /// A VIEW ITS SCOPE SETS ASIDE IS TOLD NOTHING OF IT - a field told there that it is disabled gives up the keyboard for good -
-    /// and stands as the branch it comes back to says, whatever turned around the scope meanwhile.
+    /// A VIEW ITS SCOPE SETS ASIDE IS TOLD NOTHING OF IT where the scope stands as its branch did - a field told that it is disabled
+    /// gives up the keyboard for good - and stands as the branch it comes back to says, whatever turned meanwhile.
     func testAKeptViewSetAsideIsToldOnlyWhereItComesBack() throws {
         for (steps, enabled, mirrored, times) in [
             ([Turn.aside, .plain], true, false, 0), ([.aside], true, false, 0),
             ([.aside, .closed], false, true, 1), ([.closed, .aside, .plain], true, false, 2),
-            ([.aside, .lock, .unlock, .plain], true, false, 0), ([.aside, .lock, .plain], false, false, 1),
-            ([.closed, .aside, .mirror, .straight, .closed], false, true, 1),
+            ([.aside, .lock, .unlock, .plain], true, false, 2), ([.aside, .lock, .plain], false, false, 1),
+            ([.closed, .aside, .mirror, .straight, .closed], false, true, 3),
         ] {
             KeptApplication.steps = steps
             let runtime = running(KeptApplication.self)
@@ -232,6 +232,52 @@ final class DisabledBranchTests: XCTestCase {
             XCTAssertTrue(view.isEnabled, "\(id) came back disabled")
             XCTAssertTrue(view.isMirrored, "\(id) came back in the scope's direction")
         }
+    }
+
+    /// A SHEET STILL SHOWN BY A VIEW SET ASIDE ANSWERS and looks as it answers, on the host that saw it go and on one made since.
+    func testASheetOfAViewSetAsideStandsAlikeInACompleteMessage() throws {
+        let shown = State(wrappedValue: true)
+        let asking = State(wrappedValue: true)
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                VStack {
+                    if shown.wrappedValue {
+                        VStack { Text("Document") }.id("document")
+                            .sheet(isPresented: asking.projectedValue) {
+                                Button("Done") {}
+                                    .opacity(1)
+                                    .controlState(.disabled) { $0.opacity(0.25) }
+                                    .id("done")
+                            }
+                    }
+                }
+                .layoutDirection(.rightToLeft)
+            }
+            .identityScope(keeping: ["document"])
+            .layoutDirection(.leftToRight)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        shown.wrappedValue = false
+        runtime.pump.turn()
+
+        let live = try XCTUnwrap(runtime.tree.root?.first(id: .named("done")))
+        XCTAssertTrue(live.acceptsAction)
+        XCTAssertEqual(live.properties[.opacity], .number(1),
+                       "the live sheet wears the parking place's disabled style")
+
+        let whole = runtime.core.render(baseline: 0)
+        XCTAssertTrue(whole.complete)
+        let fresh = HostRuntime.still()
+        fresh.tree.apply(whole.root, complete: true)
+
+        let again = try XCTUnwrap(fresh.tree.root?.first(id: .named("done")))
+        XCTAssertTrue(again.acceptsAction,
+                      "the complete message brought back a disabled sheet")
+        XCTAssertEqual(again.layoutDirection, live.layoutDirection, "the two hosts read it in two directions")
     }
 }
 

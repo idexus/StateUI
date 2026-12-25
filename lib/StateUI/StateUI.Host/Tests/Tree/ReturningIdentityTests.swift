@@ -188,4 +188,76 @@ final class ReturningIdentityTests: XCTestCase {
         after.send(.clicked, [], in: runtime)
         XCTAssertEqual(presses.wrappedValue, 1, "Edit lost its handler")
     }
+
+    /// A VIEW GONE AND BACK WITHIN ONE MESSAGE is told nothing it has: a document is not loaded again.
+    func testAnOpeningReturningWithinOneMessageDoesNotReloadItsSource() throws {
+        let stage = State(wrappedValue: 0)
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if stage.wrappedValue == 1 {
+                    Text("Choosing an opening")
+                        .onCreated { stage.wrappedValue = 2 }
+                } else {
+                    WebView(html: "<input value='original'>").id("document")
+                }
+            }
+            .identityScope(keeping: ["document"])
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let editor = try XCTUnwrap(
+            runtime.tree.root?.first(type: WebViewContract.nodeType))
+        let native = try XCTUnwrap(editor.native as? NoView)
+        let source = WebViewContract.source.token
+        XCTAssertNotNil(editor.properties[source])
+        native.appliedChanges = []
+
+        stage.wrappedValue = 1
+        runtime.pump.turn()
+
+        XCTAssertEqual(stage.wrappedValue, 2)
+        XCTAssertIdentical(
+            runtime.tree.root?.first(type: WebViewContract.nodeType), editor)
+        XCTAssertFalse(native.appliedChanges.contains {
+            $0.changed.contains(source)
+        }, "the unchanged document was loaded again on its return")
+    }
+
+    /// A SCOPE'S PARKING PLACE IS ITS OWN: a stack its content comes to be is another.
+    func testTheParkingPlaceCannotBecomeTheVisibleStack() throws {
+        let ready = State(wrappedValue: false)
+        let draft = State(wrappedValue: "Draft")
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                let view = ready.wrappedValue
+                    ? AnyView(ZStack { TextField(draft.projectedValue).id("field") })
+                    : AnyView(Text("Loading").id("loading"))
+                view.identityScope(keeping: ["loading"])
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        func parking() throws -> MountedElement {
+            func hidden(_ element: MountedElement) -> MountedElement? {
+                element.type == .zStack && element.value(.isVisible) == .bool(false) ? element : element.held.lazy.compactMap(hidden).first
+            }
+            return try XCTUnwrap(runtime.tree.root.flatMap(hidden), "no parking place")
+        }
+        let before = try parking()
+
+        ready.wrappedValue = true
+        runtime.pump.turn()
+
+        let field = try XCTUnwrap(runtime.tree.root?.first(id: .named("field")))
+        XCTAssertTrue(field.standsInSight)
+        XCTAssertIdentical(try parking(), before, "the parking place is another")
+        XCTAssertNotIdentical(field.parent, before, "the visible stack is the old parking place")
+        XCTAssertNotEqual(field.presented(.isEnabled), .bool(false),
+                          "the new field was presented disabled")
+    }
 }

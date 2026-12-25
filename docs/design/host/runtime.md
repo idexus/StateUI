@@ -842,14 +842,12 @@ a layout's `isEnabled` changes - described anew, or turned by the state it is
 bound to as a frame lands it - every element in it presents its own again
 (`enablementTurned`), so a native control in the branch is disabled and
 enabled with it. A view an identity scope keeps with no branch showing it stands
-in the scope's parking place, which is disabled, and is told nothing of it
-(`parksScopedViews`): a field told there that it is disabled gives up the
-keyboard for good. It is told as it stands in a branch again, where the branch
-gives it another enablement or direction than it was last told
-(`inheritedBeforeMove`). What it makes or turns meanwhile is shown as its branch
-was (`isShownEnabled`), though no hand reaches it: a document that finished
-loading behind another is typed in as it comes back. A sheet it shows stands
-over the window still, and answers. And what the hand begins on a control - a click, a press
+in the scope's parking place, which is hidden and not disabled: no hand reaches
+what is hidden, while a field told there that it is disabled gives up the
+keyboard for good, and a sheet its view still shows would answer nothing. So it
+has the scope's enablement and direction there, as any view has its parent's,
+and a kept view going from one parent to another is told them where they are
+others (`inheritedBeforeMove`). And what the hand begins on a control - a click, a press
 (`MountedElement.send`, `handBeginnings`) - reaches no handler from a view no
 input reaches, whatever its toolkit said; a release always does, ending a press
 begun before the branch turned, so the control is never left pressed. A host reads a view's members through `presented`, never
