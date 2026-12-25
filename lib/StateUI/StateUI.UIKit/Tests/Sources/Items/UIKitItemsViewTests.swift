@@ -1176,4 +1176,21 @@ final class UIKitItemsViewTests: XCTestCase {
             }
         }
     }
+
+    /// A SLOW HAND MOVES THE LIST TOO: steps of a pixel add up, and the kept row lets the list go.
+    func testASlowHandTakesTheListFromAKeptRow() throws {
+        let kept = try KeptRow()
+        defer { kept.host.finish() }
+        kept.records.wrappedValue = Array(0..<130)
+        kept.host.settle { kept.collection.contentOffset.y == 2017 }
+        for _ in 0..<5 { kept.host.frame() }
+
+        // The finger was down as the records came: no drag begins again.
+        let pixel = 1 / kept.collection.traitCollection.displayScale
+        for _ in 0..<20 {
+            kept.collection.contentOffset.y += pixel
+            kept.collection.layoutIfNeeded()
+        }
+        XCTAssertEqual(kept.collection.contentOffset.y, 2017 + 20 * pixel, accuracy: 0.5, "the kept row took the hand's way back")
+    }
 }

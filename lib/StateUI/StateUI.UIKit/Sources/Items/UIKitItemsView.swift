@@ -555,7 +555,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             guard moved >= min(0, measured) - 0.5, moved <= max(0, measured) + 0.5 else { return keptEntry = nil }
             let away = begins - offset - held.past
             if abs(away) > 0.5 { holders.shiftContent?(away) }
-            holdPlace(of: held.identity, past: held.past)
+            // Where UIKit measured nothing, a slow hand's steps are counted from the same place, and add up to a move.
+            if abs(away) > 0.5 || abs(measured) > 0.5 { holdPlace(of: held.identity, past: held.past) }
         }
     }
 
