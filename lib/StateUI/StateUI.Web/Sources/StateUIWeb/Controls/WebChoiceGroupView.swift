@@ -43,39 +43,40 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title words: String?) {
         let before = written.options
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
-        if let shown = write.options {
-            // The same values said otherwise keep their elements, and the keyboard with them; another value in one's place gets
-            // its own, so a press begun on the old one chooses nothing.
-            if before.elementsEqual(shown, by: { $0.number == $1.number }) {
-                zip(faces, shown).forEach { $0.show($1) }
-            } else {
-                offer(shown)
-            }
-        }
+        if let shown = write.options { offer(shown, after: before) }
         if write.writesSelection { mark(write.selectedIndex) }
     }
 
-    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it.
-    private func offer(_ shown: [ShownChoice]) {
-        releaseChoices()
+    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it. A value standing where
+    /// it stood `before` keeps its element, and the keyboard with it; another in its place gets its own, so a press begun on
+    /// the old one chooses nothing.
+    private func offer(_ shown: [ShownChoice], after before: [ShownChoice]) {
+        while options.count > shown.count { releaseChoice(at: options.count - 1) }
         for (place, choice) in shown.enumerated() {
+            if options.indices.contains(place) {
+                guard before[place].number != choice.number else {
+                    faces[place].show(choice)
+                    continue
+                }
+                releaseChoice(at: place)
+            }
             let option = WebDOMView(tag: inARow ? "button" : "label")
             option.attribute("class", choiceClass)
             if inARow {
                 option.attribute("type", "button")
                 option.attribute("role", "radio")
                 option.listen("click") { [weak self] in self?.userSelected(place) }
-                faces.append(WebChoiceFace(on: option))
+                faces.insert(WebChoiceFace(on: option), at: place)
             } else {
                 let input = WebDOMView(tag: "input")
                 input.attribute("type", "radio")
                 WebRelay.insert(input.node, into: option.node, at: 0)
                 input.listen("change") { [weak self] in self?.userSelected(place) }
-                inputs.append(input)
-                faces.append(WebChoiceFace(on: option, naming: input, after: 1))
+                inputs.insert(input, at: place)
+                faces.insert(WebChoiceFace(on: option, naming: input, after: 1), at: place)
             }
             faces[place].show(choice)
-            options.append(option)
+            options.insert(option, at: place)
             WebRelay.insert(option.node, into: node, at: place)
         }
         showEnabled()
@@ -106,6 +107,12 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     private func showEnabled() {
         for choice in inARow ? options : inputs { choice.attribute("disabled", enabled ? nil : "") }
         for label in inARow ? [] : options { label.attribute("aria-disabled", enabled ? nil : "true") }
+    }
+
+    private func releaseChoice(at place: Int) {
+        faces.remove(at: place).release()
+        if !inARow { inputs.remove(at: place).release() }
+        options.remove(at: place).release()
     }
 
     private func releaseChoices() {

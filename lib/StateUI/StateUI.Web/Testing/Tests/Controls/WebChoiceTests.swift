@@ -96,6 +96,26 @@ final class WebChoiceTests: XCTestCase {
         XCTAssertEqual(selected.wrappedValue, 0)
     }
 
+    /// Another value replaced leaves the keyboard on the one that stands where it stood.
+    func testReplacingAnotherValueKeepsTheFocusedChoice() throws {
+        let choices = State(wrappedValue: ["A", "B"])
+        let selected = State(wrappedValue: "B")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Picker(choices.wrappedValue, selection: selected.projectedValue).kind(.segmented)
+            }
+        }
+        defer { host.finish() }
+        let group = try XCTUnwrap(host.views(WebChoiceGroupView.self).first)
+        let focused = "document.activeElement === e.querySelectorAll('button')[1]"
+        try WebBrowser.run("e.querySelectorAll('button')[1].focus()", on: group.node)
+        XCTAssertTrue(try WebBrowser.truth(focused, on: group.node))
+
+        choices.wrappedValue = ["C", "B"]
+        host.settle { (try? WebBrowser.truth("e.textContent.includes('C')", on: group.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(focused, on: group.node), "replacing A took the keyboard from B")
+    }
+
     /// A press begun on one value never chooses the one put in its place meanwhile.
     func testAPressDoesNotChooseAValueReplacedUnderIt() throws {
         let choices = State(wrappedValue: ["A", "B"])
