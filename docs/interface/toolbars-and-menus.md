@@ -163,8 +163,8 @@ Whether the page has a bar follows from where it is:
 | --- | --- | --- |
 | in a `NavigationStack` | the stack's, with the title and the way back | with `.toolbar(.bottom)` |
 | in a sidebar view's half | that half's | with `.toolbar(.bottom)` |
-| alone in a window, or in a tab with no stack | on an iPhone, an iPad and Android its own, while it has an action or a search for it; on a desktop and the Web the window's | with `.toolbar(.bottom)` |
-| alone in a sheet | none | with `.toolbar(.bottom)` |
+| alone in a window, or in a tab of tabs alone in a window | on an iPhone, an iPad and Android its own, while it has an action or a search for it; on a desktop and the Web the window's | with `.toolbar(.bottom)` |
+| alone in a sheet, or in a tab of tabs alone in a sheet | none | with `.toolbar(.bottom)` |
 
 Only a stack brings a sheet a bar at its top. Without one, an action declared
 for it shows nowhere, its shortcut does nothing, and the log says `A sheet has

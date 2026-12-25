@@ -297,8 +297,11 @@ extension ControlDictionary {
             }
             ```
 
-            The typing lands on the state, and the page reading it follows. `.onSubmitted` hears Return, and `.collapses(.always)`
-            keeps the magnifier until it is pressed.
+            The typing lands on the state, and the page reading it follows. `.onSubmitted` hears Return.
+
+            `.collapses(.always)` stands an empty search as a magnifier, on a wide bar too. One holding words, a query kept from
+            the last visit, stands open, so the user sees what the page is narrowed by. On Android, and at the top of a GNOME
+            window, a search is behind its magnifier until it is pressed.
 
             A page has one search on its bars; a second is left out. The field's look and its button that empties it are the bar's.
             Typing heard by `.onTextChanged` keeps the field off the bar: follow the state instead
