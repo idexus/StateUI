@@ -27,12 +27,13 @@
 
     /// Whether this entry stands in a menu its window shows: one of a menu bar's while a page the window shows - its
     /// arrangement's, its sidebar's, a sheet's - composes it, an entry of its id declared further in standing in its
-    /// place though it stays mounted; any other entry always. A choice of one standing in none - its click held or
+    /// place though it stays mounted; a page's bar's item, and what its menu holds, while a bar the window shows has it; any other
+    /// entry always. A choice of one standing in none - its click held or
     /// queued from before, its shortcut - does nothing.
     /// Design: docs/design/host/pages.md#the-menus-of-a-path
     var standsInAShownMenu: Bool {
-        // A bar's item, and what its menu holds, while a bar the window shows has its group.
-        if let group = enclosing(type: .toolbarGroup) { return group.isShownThroughout }
+        // A toolbar standing in content may hide as its menu takes the pointer or the focus it was shown for, as a button may.
+        if let group = enclosing(type: .toolbarGroup), !group.standsInAToolbar { return group.isShownThroughout }
         guard enclosing(type: .menuBar) != nil, let window = enclosing(type: .window) else { return true }
         return window.inShownMenus.contains(ObjectIdentifier(self))
     }

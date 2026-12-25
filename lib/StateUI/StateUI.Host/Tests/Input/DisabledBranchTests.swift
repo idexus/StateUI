@@ -417,6 +417,40 @@ final class DisabledBranchTests: XCTestCase {
         XCTAssertFalse(runtime.framedHands.isOpen,
                        "the hidden card still holds the display clock")
     }
+
+    /// WHAT IS CHOSEN FROM A TOOLBAR'S MENU ACTS though the toolbar hid as the menu took the pointer or the focus it was shown for.
+    func testAChoiceFromAToolbarsMenuOutlivesTheToolbar() throws {
+      let hovered = State(wrappedValue: true)
+      var heard: [String] = []
+      Renderer.shared.setApplication(OneWindowApplication {
+          VStack {
+              Text("Draft")
+              Toolbar {
+                  Menu("Format") {
+                      Button("Bold") { heard.append("bold") }.id("bold")
+                  }
+                  Button("Archive") { heard.append("archive") }
+                      .id("archive")
+                      .placement(at: .overflow)
+              }
+              .isVisible(hovered.wrappedValue)
+              .id("tools")
+          }
+      })
+      let runtime = HostRuntime.still()
+      runtime.connectWindow()
+      runtime.pump.turn()
+      let bold = try element("bold", in: runtime)
+      let archive = try element("archive", in: runtime)
+
+      hovered.wrappedValue = false
+      runtime.pump.turn()
+      XCTAssertFalse(try element("tools", in: runtime).standsShown)
+
+      bold.chosen(in: runtime)
+      archive.chosen(in: runtime)
+      XCTAssertEqual(heard, ["bold", "archive"], "an open menu's entry did nothing")
+    }
 }
 
 /// What the views heard of the user's hand, in order.

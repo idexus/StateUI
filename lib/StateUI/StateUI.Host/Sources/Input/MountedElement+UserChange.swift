@@ -20,9 +20,10 @@ extension MountedElement {
             parent?.splitPresentation?.focus(focus, on: self)
         }
         // The hand begins nothing on a control no input reaches - a disabled branch's, one hidden since - whatever its toolkit
-        // says; a release still ends a press begun before. An open menu's entry outlives the button it opened from.
+        // says; a release still ends a press begun before. What is chosen from an open menu (`chosen`) outlives what opened it.
         // Design: docs/design/host/runtime.md#a-disabled-branch
-        guard !Self.handBeginnings.contains(event) || isTarget && (type == .menuItem || isShownThroughout) else { return }
+        let isChoice = event == .clicked && (type == .menuItem || type == .toolbarButton)
+        guard !Self.handBeginnings.contains(event) || isTarget && (isChoice || isShownThroughout) else { return }
         // A button holding an address - a link - opens it before its click is heard.
         if event == .clicked, let address = ButtonForm.address(of: self) { runtime.toolkit?.open(link: address) }
         if let handler = handler(event) { runtime.dispatch(handler, payload: values) }
