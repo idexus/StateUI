@@ -575,7 +575,7 @@ class WinUIView {
 
     /// What the view offers and takes of a drag, as last told to the relay; what hears it.
     private(set) var offered = DragAndDropOffer.none
-    private var onDragHeard: ((HeardInput) -> Void)?
+    private(set) var onDragHeard: ((HeardInput) -> Void)?
 
     /// Whether the view provides a value for its local drop surface.
     private(set) var carriesPart = false

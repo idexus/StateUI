@@ -84,6 +84,34 @@ final class UIKitLocalDropOwnerTests: XCTestCase {
         withExtendedLifetime((source, well)) {}
     }
 
+    /// A VALUE IS DROPPED WHERE THE FINGER IS, on a page under a navigation bar: the window's point and the surface's corner are in
+    /// one space.
+    func testAValueIsDroppedWhereTheFingerIs() throws {
+        let area = LocalDrag<Int>()
+        var heard: [Point] = []
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack {
+                    ZStack { Rectangle().width(60).height(60).translationX(20).dragValue(1, in: area).id("card") }
+                        .width(200).height(100).layoutDirection(.leftToRight)
+                        .onLocalDropUpdated(in: area) { heard.append($0.at) }.id("board")
+                }
+                .pageTitle("Board")
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let native = { (id: String) in host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement }
+        let board = try XCTUnwrap(native("board")?.view), drag = try XCTUnwrap(native("card")?.dragAndDrop)
+        host.settle { native("board")?.frameNumbers() != nil }
+        XCTAssertGreaterThan(board.convert(CGPoint.zero, to: nil).y, 40, "the board stands under no bar")
+        drag.partBegan(at: board.convert(CGPoint(x: 10, y: 12), to: nil))
+        drag.partMoved(to: board.convert(CGPoint(x: 150, y: 80), to: nil))
+        drag.partEnded(taken: true)
+        XCTAssertEqual(heard.map(\.x), [10, 150, 150])
+        XCTAssertEqual(heard.map(\.y), [12, 80, 80])
+    }
+
     /// A CARD THAT BEGINS TO CARRY A VALUE GIVES UP ITS PAN, and has it again as it carries none.
     func testEnablingALocalDragTakesOffTheOrdinaryPan() throws {
         let area = LocalDrag<Int>()

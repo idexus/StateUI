@@ -26,10 +26,6 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     /// Whether the view provides a value for its local drop surface.
     private(set) var carriesPart = false
 
-    /// Where the drag of a part began, in the window and in the view, and where it stands now, in the window.
-    private var began: (window: CGPoint, view: Point)?
-    private var now = CGPoint.zero
-
     init(view: UIView, heard: @escaping (HeardInput) -> Void) {
         self.view = view
         self.heard = heard
