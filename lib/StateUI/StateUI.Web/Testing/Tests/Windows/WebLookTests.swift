@@ -2653,6 +2653,46 @@ final class WebLookTests: XCTestCase {
         host.settle { !shown.wrappedValue }
         XCTAssertFalse(shown.wrappedValue, "it closes the sheet")
     }
+
+    /// A PRESS IN A POPOVER MOVES WHAT IS DRAWN ONCE, and nothing of where the view is laid out.
+    func testAPressInAPopoverMovesItsPresentationOnce() throws {
+        let open = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Button("Open") {}.popover(isPresented: open.projectedValue) {
+                Rectangle().fill(.red).width(100).height(40)
+                    .interaction(.press(values: .translation) { _ in
+                        PresentationOffset(translation: Point(x: 16, y: 0))
+                    })
+                    .id("card")
+            }
+        }
+        defer { host.finish() }
+
+        host.settle {
+            host.runtime.tree.root?.first(id: .named("card"))?
+                .native.frameNumbers() != nil
+        }
+        let card = try XCTUnwrap(
+            host.runtime.tree.root?.first(id: .named("card")))
+        let before = try XCTUnwrap(card.native.frameNumbers())
+        let start = try XCTUnwrap(card.native.cornerAsDrawn)
+
+        card.hear(.press(.began, at: Point(x: 50, y: 20),
+                         size: Size(width: 100, height: 40),
+                         byFinger: false), in: host.runtime)
+        host.settle { card.drawingTransform.translationX == 16 }
+
+        let after = try XCTUnwrap(card.native.frameNumbers())
+        let drawn = try XCTUnwrap(card.native.cornerAsDrawn)
+        let sample = try XCTUnwrap(card.presentationSample)
+
+        XCTAssertEqual(drawn.x - start.x, 16, accuracy: 0.1)
+        XCTAssertEqual(after[4], before[4], accuracy: 0.1)
+        XCTAssertEqual(after[0], before[0], accuracy: 0.1,
+                       "the press entered the parent-relative layout")
+        XCTAssertEqual(sample.presentationFrame.x - before[0],
+                       16, accuracy: 0.1, "the press was counted twice")
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the
