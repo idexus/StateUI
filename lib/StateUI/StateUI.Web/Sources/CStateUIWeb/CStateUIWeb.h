@@ -342,7 +342,8 @@ STATEUI_WEB(launch_address) void stateui_web_launch_address(const char *address,
 /// The element's drags: it carries the words as plain text where `draggable`, takes a drag of plain text where `takes`
 /// and of files from the system where `files`; `listener` hears event 0 started, 1 ended, 2 over, 3 left, 4 dropped
 /// words, 5 dropped files - the words, or the files as `file_words` says them, read by `drag_words`, their length,
-/// then `copy_read`.
+/// then `copy_read`. A value of the application's, `part`, carries its kind alone: event 6 began, 7 moved, 8 let go where its
+/// surface took it, 9 cancelled, each with where the pointer stands on the page, across and down, as numbers 1 and 2.
 STATEUI_WEB(offer_drag) void stateui_web_offer_drag(
     int32_t element, const char *words, int32_t length, int32_t draggable, int32_t takes, int32_t files, int32_t part,
     int32_t listener);

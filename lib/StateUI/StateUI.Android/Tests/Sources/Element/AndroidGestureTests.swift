@@ -515,8 +515,9 @@ final class AndroidGestureTests: XCTestCase {
                 let finger = try Finger(host, on: "card")
                 finger.down { !proposed.isEmpty }
                 // A move of its own is proposed, a finger's step off where it began.
-                finger.moves { proposed.last.map { $0.x > proposed[0].x + 2 } == true }
-                XCTAssertGreaterThan(proposed.last?.x ?? 0, proposed[0].x + 2, "the native drag never moved")
+                let moved = { zip(proposed.prefix(1), proposed.suffix(1)).contains { $1.x > $0.x + 2 } }
+                finger.moves(until: moved)
+                XCTAssertTrue(moved(), "the native drag never moved")
                 XCTAssertEqual(preview.wrappedValue, 2, "the native drag never previewed")
                 if changes { destination.wrappedValue = 3 }
                 finger.up { preview.wrappedValue == nil }

@@ -33,7 +33,7 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
     /** Where across the view the finger that may click it went down, in pixels; -1 for none. */
     private float downX = -1;
 
-    /** Where on the view the finger holding it went down, in pixels. */
+    /** Where on the screen the finger holding the view went down, in pixels. */
     private float heldX, heldY;
 
     /** The gestures the view's element listens for; none before it first listens for one. */
