@@ -250,7 +250,7 @@ extension MountedElement {
     var standsApartFromItsToolkit: Bool {
         var each: MountedElement? = self
         while let element = each {
-            if Self.transforms.contains(where: { (element.number($0.property) ?? $0.none) != $0.none }) { return true }
+            if Self.transforms.contains(where: { (element.drawn($0.property) ?? $0.none) != $0.none }) { return true }
             if element.placingTransform != nil { return true }
             each = element.layoutDrawnIn
         }

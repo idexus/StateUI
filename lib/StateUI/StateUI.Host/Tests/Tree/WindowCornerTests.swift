@@ -129,6 +129,40 @@ final class WindowCornerTests: XCTestCase {
         }
     }
 
+    /// A CORNER READ AS A PATCH IS APPLIED COUNTS THE TRANSFORM STILL DRAWN, not the one the patch brings.
+    func testACornerUsesTheTransformStillDrawnDuringThePatch() throws {
+        let tree = Self.tree()
+        var holder = HostPatch(id: .named("holder"), type: .stack)
+        holder.properties = [.translationX: .number(0)]
+        holder.children = .arranged([
+            HostPatch(id: .named("thumbnail"), type: .rectangle)
+        ])
+        var root = HostPatch(id: .named("root"), type: .stack)
+        root.children = .arranged([holder])
+        tree.apply(root, complete: true)
+
+        let parent = try XCTUnwrap(tree.root?.first(id: .named("holder")))
+        let child = try XCTUnwrap(tree.root?.first(id: .named("thumbnail")))
+
+        // received has taken the new value. settled has not presented it.
+        parent.stoodAt = [.translationX: 100]
+        XCTAssertEqual(parent.drawingTransform.translationX, 100)
+
+        let corner = child.cornerInWindow(
+            toolkit: {
+                if $0 === child { return Point(x: 150, y: 60) }
+                if $0 === parent { return Point(x: 140, y: 50) }
+                return .zero
+            },
+            place: {
+                $0 === child ? Point(x: 10, y: 10) : Point(x: 40, y: 50)
+            },
+            scrolled: { _ in .zero })
+
+        XCTAssertEqual(corner, Point(x: 50, y: 60),
+                       "the holder's old drawing entered the layout corner")
+    }
+
     /// A tree of plain views.
     private static func tree() -> MountedTree {
         let animator = Animator()

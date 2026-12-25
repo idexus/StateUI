@@ -44,7 +44,7 @@ extension MountedElement {
 
     /// The number of `property` the view is drawn with: a shared presentation's, else - while a patch changes it and
     /// has not set it moving - where it stood on the last frame, else its own.
-    private func drawn(_ property: PropertyKey) -> Double? {
+    func drawn(_ property: PropertyKey) -> Double? {
         presentationValue(property)?.number ?? stoodAt?[property] ?? number(property)
     }
 
