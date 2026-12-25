@@ -89,11 +89,20 @@ final class SplitSizeRecord {
     /// layout holds is dropped here, so a render writes no state.
     func reconcile(_ children: [RenderedNode], orientation: Orientation) {
         self.orientation = orientation
+        let keys = children.enumerated().map { SplitPanelKey($1.identity?.written.value, position: $0) }
+        var named: [SplitPanelKey: Int] = [:]
+        for key in keys { named[key, default: 0] += 1 }
         panels = children.enumerated().map { index, child in
+            // Two ids may be written alike - a case and its raw value: the sizes of those go by their places.
+            let shared = named[keys[index], default: 0] > 1
+            if shared {
+                complain("two panels of a split keep their sizes under one name, \(keys[index]): they are told apart by where they "
+                    + "stand; give each an id of its own words or number (`id:`).", code: .repeatedIdentity)
+            }
             // A panel on an anchor, or on one in another, is known by the name of the view held, which says its length too.
             var view = child
             while view.type == .anchor, let held = view.children.first { view = held }
-            return (child.id, SplitPanelKey(child.identity?.written.value, position: index),
+            return (child.id, shared ? .position(index) : keys[index],
                     view.properties[ViewContract.splitLength.token].flatMap(GridLength.init(memberValue:)) ?? .fill)
         }
     }

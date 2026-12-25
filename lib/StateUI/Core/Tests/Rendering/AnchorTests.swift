@@ -478,6 +478,54 @@ final class AnchorTests: XCTestCase {
             XCTAssertEqual(log, ["created", "destroyed"], "kept no more, it goes once, named \(named)")
         }
     }
+
+    /// A PANEL MADE ANEW UNDER ITS OLD NAME IS GIVEN THE KEPT VIEW WHOLE: its host made the panel from nothing.
+    func testAReplacementParentTransfersTheAnchoredViewItKeeps() throws {
+        let renders = Renders()
+
+        func tree(_ grid: Bool) -> Node {
+            func note() -> some View {
+                branches(false).id("note").onCreated {}
+            }
+            return VStack {
+                if grid {
+                    Grid { note() }.id("pane")
+                } else {
+                    VStack { note() }.id("pane")
+                }
+            }
+            .identityScope(keeping: ["note"]).node
+        }
+
+        let first = renders.render(tree(false))
+        let original = try XCTUnwrap(first.subtree.first {
+            $0.type == .anchor && $0.scopedIdentity
+        })
+
+        let update = renders.render(tree(true))
+        let pane = try XCTUnwrap(update.subtree.first {
+            $0.id == .named("pane")
+        })
+        XCTAssertTrue(pane.replace)
+        let kept = try XCTUnwrap(pane.children.first)
+        XCTAssertEqual(kept.id, original.id)
+        XCTAssertTrue(kept.scopedIdentity,
+                      "the new grid will release the kept opening with its old stack")
+        XCTAssertEqual(kept.children.first?.properties[.text], .string("Narrow"),
+                       "the replacement received an empty anchor")
+    }
+
+    /// A PANEL ON AN ANCHOR SAYS ITS LENGTH TO ITS SPLIT, and is no misplaced view.
+    func testAnAnchoredPanelsLengthBelongsToItsSplit() {
+        Renders().render(SplitView(.horizontal) {
+            branches(false).splitLength(.proportional(3)).onCreated {}
+            Text("Preview")
+        }.node)
+
+        XCTAssertFalse(hasComplained(
+            "Text's \(PropertyKey.splitLength) places it in a SplitView, and it stands in a Anchor"),
+            "a valid anchored panel was diagnosed as misplaced")
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.

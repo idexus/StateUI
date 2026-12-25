@@ -28,6 +28,9 @@ extension Differ {
     /// Says once a place `child` was given for a layout it does not stand in - a grid's row or column outside a
     /// Grid, an area outside a ZStack: the layout it stands in places it by its own rule.
     func saysAPlaceForAnotherLayout(_ child: RenderedNode, under parent: NodeType) {
+        // A view on an anchor stands where the anchor does.
+        guard parent != .anchor else { return }
+        if child.type == .anchor, let held = child.children.first { return saysAPlaceForAnotherLayout(held, under: parent) }
         guard !child.properties.isEmpty else { return }
 
         for (layout, members) in Self.placements where parent != layout {

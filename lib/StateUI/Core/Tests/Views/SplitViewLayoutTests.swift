@@ -203,4 +203,27 @@ final class SplitViewLayoutTests: XCTestCase {
             ? update : update.children.first { $0.type == SplitViewContract.nodeType }
         XCTAssertNotNil(splitUpdate?.properties[.adjustments], "the split shows it")
     }
+
+    /// WHAT A SPLIT WRITES IT READS BACK, two ids of one saved name told apart by their places.
+    func testDistinctPanelIDsCannotProduceAnUnreadableLayout() throws {
+        let layout = State(wrappedValue: SplitViewLayout())
+        let renders = Renders()
+        let first = renders.render(
+            SplitView(.horizontal, layout: layout.projectedValue) {
+                ItemsView(["A"]) { Text($0) }
+                    .id(Pane.files).onCreated {}
+                Text("Preview").id("files")
+            }.node)
+
+        let ids = panels(first)
+        XCTAssertEqual(Set(ids).count, 2)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?[.resized]),
+                                   with: [made(ids, [1.5, 0.5])]))
+        let saved = layout.wrappedValue
+        let axis = try XCTUnwrap(saved.axes.first)
+        XCTAssertEqual(Set(axis.panels.map(\.key)).count, 2,
+                       "two panels were saved under one key")
+        XCTAssertEqual(SplitViewLayout(persistentValue: saved.persistentValue),
+                       saved, "the split cannot read what it wrote")
+    }
 }
