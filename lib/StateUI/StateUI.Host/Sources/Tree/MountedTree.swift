@@ -540,8 +540,9 @@
 
         var transfers: [(MountedElement, @MainActor (Bool) -> Void)] = []
         if !scopedElements.isEmpty {
-            takeScopedElements(in: patch, standing: root, parent: nil)
-            for view in movingScopedElements.values.sorted(by: { $0.mount < $1.mount }) {
+            var views: [MountedElement] = []
+            takeScopedElements(in: patch, standing: root, parent: nil, moving: &views)
+            for view in views.sorted(by: { $0.mount < $1.mount }) {
                 if let finish = view.native.prepareToMove() { transfers.append((view, finish)) }
             }
         }
@@ -570,12 +571,27 @@
         element.roomTakerCameOrWent(whole: true)
     }
 
-    private func takeScopedElements(in patch: HostPatch, standing: MountedElement?, parent: MountedElement?) {
+    /// The view that moves as `element` does, going on under `patch`: an anchor's is the one it holds, which has the native view -
+    /// nil where the patch makes another in its place.
+    private static func movingView(_ element: MountedElement, under patch: HostPatch) -> MountedElement? {
+        guard element.type == .anchor else { return element }
+        guard let held = element.children.first, let next = patch.children.first,
+              next.id == held.id, next.type == held.type, !next.replace else { return nil }
+        return movingView(held, under: next)
+    }
+
+    /// Unlinks each kept element `patch` puts under another parent, `views` the ones to be readied for their native move.
+    private func takeScopedElements(
+        in patch: HostPatch, standing: MountedElement?, parent: MountedElement?, moving views: inout [MountedElement]
+    ) {
         var current = standing
         if patch.scopedIdentity, !patch.replace, let kept = scopedElements[patch.id]?.object,
            kept.type == patch.type, kept.parent !== parent || parent == nil && standing == nil {
             movingScopedElements[patch.id] = kept
-            travelingLayouts.moving(kept)
+            if let view = Self.movingView(kept, under: patch) {
+                travelingLayouts.moving(view)
+                views.append(view)
+            }
             // A declaring branch leaving a page's path goes from it here, before its former holder knows.
             if kept.holdsDeclarations { kept.declaringTurned() }
             kept.roomTakerCameOrWent(whole: true)
@@ -585,7 +601,7 @@
         if patch.replace { current = nil }
         for child in patch.children {
             let previous = current?.held.first { $0.id == child.id }
-            takeScopedElements(in: child, standing: previous, parent: current)
+            takeScopedElements(in: child, standing: previous, parent: current, moving: &views)
         }
     }
 

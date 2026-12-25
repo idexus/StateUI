@@ -109,6 +109,7 @@ final class HostRenderTests: XCTestCase {
             "replace": { $0.replace = true },
             "scopedIdentity": { $0.scopedIdentity = true },
             "wrapsContent": { $0.wrapsContent = false },
+            "parksScopedViews": { $0.parksScopedViews = true },
             "properties": { $0.properties[.text] = .string("Ready") },
             "clearedProperties": { $0.clearedProperties = [.text] },
             "driven": { $0.driven = .replace([:]) },

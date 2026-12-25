@@ -19,12 +19,12 @@ struct ScopedLayoutMove {
         guard let frame = element.native.frameNumbers(), frame.count >= 6,
               frame[2] > 0, frame[3] > 0 else { return nil }
         self.element = element
-        source = element.parent?.mount
+        source = element.placingParent?.mount
         window = Rect(x: frame[4], y: frame[5], width: frame[2], height: frame[3])
     }
 
     func starting(from local: Rect) -> (frame: Rect, motion: HostLayoutMotion?, body: LayoutBody?)? {
-        guard let element, element.parent?.mount != source, let frame = element.native.frameNumbers(), frame.count >= 6 else { return nil }
+        guard let element, element.placingParent?.mount != source, let frame = element.native.frameNumbers(), frame.count >= 6 else { return nil }
         let start = Rect(x: local.x + window.x - frame[4], y: local.y + window.y - frame[5],
                          width: window.width, height: window.height)
         return (start, element.placingParent?.layoutMotion, element.layoutValues.body)

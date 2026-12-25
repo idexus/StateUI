@@ -31,7 +31,7 @@ extension Differ {
 
         for index in written.indices {
             guard let work = childWork(written, at: index, matching: matching, under: patch.id, placer: placer,
-                                       atPageRoot: index == pageRoot) else { continue }
+                                       atPageRoot: index == pageRoot, inANewParent: previous == nil) else { continue }
             let complete = describeAll
             if work.movedWithinScope { describeAll = true }
             let child: RenderedNode
@@ -62,19 +62,22 @@ extension Differ {
 
     @inline(never)
     private func childWork(_ children: [Node], at index: Int, matching: ChildMatching,
-                           under parent: ElementID, placer: NodeType?, atPageRoot: Bool) -> ElementWork? {
+                           under parent: ElementID, placer: NodeType?, atPageRoot: Bool, inANewParent: Bool) -> ElementWork? {
         let written = children[index]
         // A bar holds its items in native views of its own: no scope carries a group, or an item of one, to another bar.
         // Design: docs/design/core/identity-and-diffing.md#identity-across-branches
+        // A list's entries are its own, known by its records: a record may be named as a view the scope keeps.
         let isABars = matching.isABarsGroup || written.type == .toolbarGroup
+        let isAnEntry = matching.isAList && !NodeType.slotTypes.contains(written.type)
         // A view on an anchor is kept with it, under the one key: the anchor claims it, and the view it holds goes with it.
-        if !isABars, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
+        if !isABars, !isAnEntry, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
            key != matching.anchored {
             guard scope.claim(key) else { return nil }
             let old = scope.previous[key]
             let id = old?.rendered.id ?? .numbered(allocateElementId())
             matching.claimed.insert(id)
-            let moved = old.map { $0.parent != standing } ?? false
+            // A parent made anew, under its old name too, holds nothing of what stood in the one before.
+            let moved = old.map { inANewParent || $0.parent != standing } ?? false
             let work = ElementWork(id: id, rendered: old?.rendered, node: written, forced: moved,
                                    atPageRoot: atPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
             work.movedWithinScope = moved
@@ -232,6 +235,9 @@ final class ChildMatching {
     /// Whether they are the items of a bar's group.
     let isABarsGroup: Bool
 
+    /// Whether they are the entries of a list, its items, headers and footers.
+    let isAList: Bool
+
     /// The identity the view under an anchor was given, where they are that anchor's children.
     let anchored: AuthoredIdentity?
 
@@ -243,6 +249,7 @@ final class ChildMatching {
     init(_ rendered: [RenderedNode], under parent: NodeType, known identity: AuthoredIdentity?) {
         self.rendered = rendered
         isABarsGroup = parent == .toolbarGroup
+        isAList = parent == .itemsView
         anchored = parent == .anchor ? identity?.written : nil
         unkeyed = rendered.filter {
             $0.key == nil && $0.identity == nil && (parent != .splitView || $0.type != .splitDivider)

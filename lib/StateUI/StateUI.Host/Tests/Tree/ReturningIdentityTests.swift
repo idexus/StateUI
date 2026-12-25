@@ -148,4 +148,44 @@ final class ReturningIdentityTests: XCTestCase {
             try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
         }
     }
+
+    /// A KEPT BUTTON GOES ON, words and action, as the layout around it turns from a stack into a grid of the same name.
+    func testAReplacementLayoutKeepsTheSameButtonAndItsAction() throws {
+        let grid = State(wrappedValue: false)
+        let presses = State(wrappedValue: 0)
+
+        @ViewBuilder func action(_ available: Bool) -> some View {
+            if available {
+                Button("Edit") { presses.wrappedValue += 1 }
+            } else {
+                Text("Wait")
+            }
+        }
+        func note() -> some View {
+            action(true).id("note").onCreated {}
+        }
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if grid.wrappedValue {
+                    Grid { note() }.id("pane")
+                } else {
+                    VStack { note() }.id("pane")
+                }
+            }
+            .identityScope(keeping: ["note"])
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let before = try XCTUnwrap(runtime.tree.root?.first(type: .button))
+
+        grid.wrappedValue = true
+        runtime.pump.turn()
+        let after = try XCTUnwrap(runtime.tree.root?.first(type: .button),
+                                  "the new grid has no Edit button")
+        XCTAssertIdentical(after, before)
+        after.send(.clicked, [], in: runtime)
+        XCTAssertEqual(presses.wrappedValue, 1, "Edit lost its handler")
+    }
 }

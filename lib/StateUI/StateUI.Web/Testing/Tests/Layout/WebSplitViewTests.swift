@@ -206,4 +206,104 @@ final class WebSplitViewTests: XCTestCase {
         host.frame()
         XCTAssertEqual(try WebBrowser.number(x, on: split.node), 70)
     }
+
+    /// A DOCUMENT IN A KEPT VIEW KEEPS WHAT WAS TYPED IN IT as the view goes to another panel, its lifetime heard or not.
+    func testAnAnchoredOpeningKeepsItsUnsavedDocumentAcrossPanes() throws {
+        let left = State(wrappedValue: true)
+
+        @ViewBuilder func content(_ editing: Bool) -> some View {
+            if editing {
+                VStack {
+                    WebView(html: "<input id='draft' value='original'>")
+                        .id("web-editor")
+                }
+            } else {
+                Text("No document")
+            }
+        }
+
+        func opening() -> some View {
+            content(true).id("opening").onCreated {}
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            SplitView(.horizontal) {
+                VStack { if left.wrappedValue { opening() } }
+                VStack { if !left.wrappedValue { opening() } }
+            }
+            .identityScope(keeping: ["opening"])
+        }
+        defer { host.finish() }
+
+        let editor = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        let ready = "!!e.querySelector('iframe').contentDocument?.querySelector('#draft')"
+        host.settle { (try? WebBrowser.truth(ready, on: editor.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(ready, on: editor.node))
+
+        try WebBrowser.run("""
+            const frame = e.querySelector('iframe');
+            const doc = frame.contentDocument;
+            const field = doc.querySelector('#draft');
+            e.originalDraft = { doc, field };
+            field.value = 'unsaved text';
+            field.focus();
+            field.setSelectionRange(2, 6);
+            """, on: editor.node)
+
+        for side in [false, true] {
+            left.wrappedValue = side
+            host.step()
+            host.step()
+            XCTAssertIdentical(host.views(WebIFrameView.self).first, editor)
+            XCTAssertTrue(try WebBrowser.truth("""
+                (() => {
+                    const frame = e.querySelector('iframe');
+                    const { doc, field } = e.originalDraft;
+                    return frame.contentDocument === doc
+                        && field.value === 'unsaved text'
+                        && doc.activeElement === field
+                        && field.selectionStart === 2
+                        && field.selectionEnd === 6;
+                })()
+                """, on: editor.node),
+                "moving the anchored opening discarded the edited document")
+        }
+    }
+
+    /// A KEPT FIELD TAKES WHAT ITS NEW PANEL GIVES: enabled or not, and the way it is read.
+    func testAScopedFieldTakesItsDestinationsEnablementAndDirection() throws {
+        let left = State(wrappedValue: true)
+        let text = State(wrappedValue: "Draft")
+        func field() -> some View {
+            TextField(text.projectedValue).id("draft")
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            HStack {
+                VStack { if left.wrappedValue { field() } }
+                    .isEnabled(false)
+                    .layoutDirection(.rightToLeft)
+                VStack { if !left.wrappedValue { field() } }
+                    .layoutDirection(.leftToRight)
+            }
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+        host.step()
+        let input = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        XCTAssertTrue(try WebBrowser.truth("e.disabled && e.dir === 'rtl'",
+                                           on: input.node))
+
+        for side in [false, true] {
+            left.wrappedValue = side
+            host.step()
+            host.step()
+            XCTAssertIdentical(host.views(WebTextInputView.self).first, input)
+            XCTAssertEqual(try WebBrowser.truth("e.disabled", on: input.node), side,
+                           "the editor kept its previous panel's enablement")
+            XCTAssertEqual(try WebBrowser.evaluate("e.dir", on: input.node),
+                           side ? "rtl" : "ltr",
+                           "the editor kept its previous panel's direction")
+        }
+    }
 }

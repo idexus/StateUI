@@ -167,6 +167,31 @@ final class DisabledBranchTests: XCTestCase {
         XCTAssertFalse(pad.pointerIsOver)
     }
 
+    /// A VIEW ITS SCOPE SETS ASIDE IS TOLD NOTHING OF IT - a field told there that it is disabled gives up the keyboard for good -
+    /// and stands as the branch it comes back to says, whatever turned around the scope meanwhile.
+    func testAKeptViewSetAsideIsToldOnlyWhereItComesBack() throws {
+        for (steps, enabled, mirrored, times) in [
+            ([Turn.aside, .plain], true, false, 0), ([.aside], true, false, 0),
+            ([.aside, .closed], false, true, 1), ([.closed, .aside, .plain], true, false, 2),
+            ([.aside, .lock, .unlock, .plain], true, false, 0), ([.aside, .lock, .plain], false, false, 1),
+            ([.closed, .aside, .mirror, .straight, .closed], false, true, 1),
+        ] {
+            KeptApplication.steps = steps
+            let runtime = running(KeptApplication.self)
+            let kept = try XCTUnwrap(runtime.tree.root?.first(type: .text), "the kept text stands before the other")
+            let view = try XCTUnwrap(kept.native as? TellingView)
+            told = []
+            for step in steps.indices {
+                try element("next", in: runtime).hear(.tap(run: step + 1), in: runtime)
+                settle(runtime)
+            }
+            XCTAssertIdentical(runtime.tree.root?.first(type: .text), kept)
+            XCTAssertEqual(view.isEnabled, enabled, "\(steps)")
+            XCTAssertEqual(view.isMirrored, mirrored, "\(steps)")
+            XCTAssertEqual(told.count { $0 == kept.id }, times, "\(steps)")
+        }
+    }
+
     /// Turns and frames enough for what a tap wrote to be shown, a bound state carried to its views by a frame.
     private func settle(_ runtime: HostRuntime) {
         for _ in 0..<5 {
@@ -181,7 +206,7 @@ final class DisabledBranchTests: XCTestCase {
         born = []
         application.register()
         let runtime = HostRuntime(
-            clock: StillClock(), reducesMotion: { false }, makeNative: { TellingView(id: $0.id) }, log: { _ in })
+            clock: StillClock(), reducesMotion: { false }, makeNative: { TellingView($0) }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
         return runtime
@@ -209,10 +234,16 @@ private final class TellingView: NativeElement {
     }
     let id: ElementID
     let presentsView = true
-    init(id: ElementID) { self.id = id }
+    private weak var element: MountedElement?
+    /// As it was last told.
+    private(set) var isEnabled = true
+    private(set) var isMirrored = false
+    init(_ element: MountedElement) { (id, self.element) = (element.id, element) }
+    func directionChanged() { isMirrored = element?.layoutDirection == .rightToLeft }
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     func animates(_ property: PropertyKey) -> Bool { false }
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
+        if changed.contains(.isEnabled) { isEnabled = element?.presented(.isEnabled)?.bool ?? true }
         if changed.contains(.isEnabled) { if wasDescribed { told.append(id) } else { born.append(id) } }
     }
     func presentFrame(_ changed: Set<PropertyKey>) {}
@@ -329,4 +360,38 @@ private struct LockingPage: View {
 
 private struct LockingApplication: Application {
     var body: some Scene { WindowGroup { LockingPage() } }
+}
+
+/// What the kept text's page turns to at a step: where the text stands, or what stands around its scope.
+private enum Turn { case plain, closed, aside, lock, unlock, mirror, straight }
+
+private struct KeptPage: View {
+    let steps: [Turn]
+    @State private var step = 0
+
+    /// Where the text stands after the steps taken.
+    private var place: Turn { last([.plain, .closed, .aside]) ?? .plain }
+
+    private func last(_ turns: [Turn]) -> Turn? { steps.prefix(step).last { turns.contains($0) } }
+
+    var body: some View {
+        VStack {
+            VStack {
+                if place == .plain { VStack { Text("Kept").id("kept") } }
+                VStack { if place == .closed { Text("Kept").id("kept") } }.isEnabled(false).layoutDirection(.rightToLeft)
+            }
+            .identityScope(keeping: ["kept"])
+            .isEnabled(last([.lock, .unlock]) != .lock)
+            .layoutDirection(last([.mirror, .straight]) == .mirror ? .rightToLeft : .leftToRight)
+            Text("Next").onTapped { step += 1 }.id("next")
+        }
+    }
+}
+
+private struct KeptApplication: Application {
+    @MainActor static var steps: [Turn] = []
+
+    var body: some Scene {
+        WindowGroup { KeptPage(steps: Self.steps) }
+    }
 }

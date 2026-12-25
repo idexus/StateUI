@@ -295,6 +295,7 @@ extension Differ {
         if describeAll || previous == nil ? node.wrapsPageContent : node.wrapsPageContent != previous!.wrapsPageContent {
             patch.wrapsContent = node.wrapsPageContent
         }
+        if describeAll || previous == nil { patch.parksScopedViews = node.parksScopedViews }
 
         // How this element's values animate: its own plan, or the application's.
         let plan = node.motion

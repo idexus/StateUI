@@ -46,6 +46,9 @@
     /// complete message.
     public var wrapsContent: Bool?
 
+    /// Whether the element is an identity scope's parking place, holding the views no branch shows now.
+    public internal(set) var parksScopedViews = false
+
     /// Only the properties that changed. All of them when `replace` is set, the
     /// element is new, or on a resync.
     public var properties: [PropertyKey: MemberValue] = [:]

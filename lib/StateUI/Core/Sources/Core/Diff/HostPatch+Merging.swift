@@ -9,6 +9,7 @@ extension HostPatch {
         !replace
             && !scopedIdentity
             && wrapsContent == nil
+            && !parksScopedViews
             && menuKey == nil
             && layoutMotion == nil
             && properties.isEmpty
@@ -54,6 +55,7 @@ extension HostPatch {
 
         merged.scopedIdentity = scopedIdentity || later.scopedIdentity
         merged.wrapsContent = later.wrapsContent ?? wrapsContent
+        merged.parksScopedViews = parksScopedViews || later.parksScopedViews
         merged.layoutMotion = later.layoutMotion ?? layoutMotion
         merged.menuKey = later.menuKey ?? menuKey
         merged.driven = HostDrivenUpdate.merging(driven, with: later.driven)

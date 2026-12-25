@@ -70,7 +70,7 @@ extension MountedElement {
 
     /// The branch's enablement turned: every element in it presents again what follows its enablement.
     func enablementTurned() {
-        for child in children + slots {
+        for child in children + slots where !parksScopedViews {
             child.native.applied(changed: child.followingEnablement, wasDescribed: true)
             child.enablementTurned()
         }

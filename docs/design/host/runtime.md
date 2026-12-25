@@ -841,7 +841,12 @@ again should the branch be enabled before it ends
 a layout's `isEnabled` changes - described anew, or turned by the state it is
 bound to as a frame lands it - every element in it presents its own again
 (`enablementTurned`), so a native control in the branch is disabled and
-enabled with it. And what the hand begins on a control - a click, a press
+enabled with it. A view an identity scope keeps with no branch showing it stands
+in the scope's parking place, which is disabled, and is told nothing of it
+(`parksScopedViews`): a field told there that it is disabled gives up the
+keyboard for good. It is told as it stands in a branch again, where the branch
+gives it another enablement or direction than it was last told
+(`inheritedBeforeMove`). And what the hand begins on a control - a click, a press
 (`MountedElement.send`, `handBeginnings`) - reaches no handler from a view no
 input reaches, whatever its toolkit said; a release always does, ending a press
 begun before the branch turned, so the control is never left pressed. A host reads a view's members through `presented`, never
