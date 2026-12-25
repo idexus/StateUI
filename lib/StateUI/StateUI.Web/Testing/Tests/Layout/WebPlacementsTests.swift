@@ -132,4 +132,33 @@ final class WebPlacementsTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: first.node, "width"), "")
         XCTAssertEqual(WebPage.style(of: first.node, "margin-inline-end"), "")
     }
+
+    /// A PANEL TAKES A VIEW HALFWAY THROUGH ITS TRAVEL and nothing of the travel is left on it.
+    func testAPaneTakesAViewHalfwayThroughItsFormerTravel() {
+        let (layout, first, second) = stack()
+        defer { for view in [layout, first, second] { view.release() } }
+
+        placements.beforeChange(along: [layout])
+        layout.places.patchArrived()
+        layout.setItems(
+            [first, second].map { ($0, { LayoutValues() }) },
+            travelers: [(1, nil), (2, nil)])
+        WebPage.layOut(second.node,
+                       at: Rect(x: 0, y: 100, width: 200, height: 40))
+        placements.settle()
+        frame(at: 100)
+
+        XCTAssertNotNil(second.traveling)
+        XCTAssertFalse(second.overridden.isEmpty)
+
+        let pane = WebSplitPane(child: second, onScroll: {})
+        defer { pane.release() }
+        let box = Rect(x: 0, y: 0, width: 80, height: 40)
+        pane.place(slot: box, childFrame: box, isShut: false)
+
+        XCTAssertNil(second.traveling, "the old layout still places the editor")
+        XCTAssertTrue(second.overridden.isEmpty)
+        XCTAssertEqual(WebPage.style(of: second.node, "transform"), "")
+        XCTAssertEqual(WebPage.style(of: second.node, "width"), "80px")
+    }
 }

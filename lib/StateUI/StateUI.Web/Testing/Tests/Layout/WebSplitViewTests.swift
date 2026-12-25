@@ -648,4 +648,92 @@ final class WebSplitViewTests: XCTestCase {
             "getComputedStyle(e).transform === 'none' && getComputedStyle(e).opacity === '1'", on: field.node),
             "the panel's editor is still drawn by the run it left")
     }
+
+    /// A FIELD COMING BACK TO A GRID STANDS IN ITS OWN CELL, whatever cell it stood in meanwhile.
+    func testAFieldReturningFromLayersKeepsItsGridColumn() throws {
+        let compact = State(wrappedValue: false)
+        let words = State(wrappedValue: "Draft")
+
+        func editor() -> some View {
+            TextField(words.projectedValue).height(36).id("draft")
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if compact.wrappedValue {
+                    ZStack { editor() }
+                        .width(360).height(60)
+                } else {
+                    Grid {
+                        Button("Files") {}.gridColumn(0)
+                        editor().gridColumn(1)
+                    }
+                    .columns(.fixed(120), .fill)
+                    .width(360).height(60)
+                }
+            }
+            .layoutDirection(.leftToRight)
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        let second = "getComputedStyle(e).gridColumnStart === '2'"
+        let first = "getComputedStyle(e).gridColumnStart === '1'"
+
+        host.settle { (try? WebBrowser.truth(second, on: field.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(second, on: field.node))
+
+        compact.wrappedValue = true
+        host.settle { (try? WebBrowser.truth(first, on: field.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(first, on: field.node))
+
+        compact.wrappedValue = false
+        host.settle {
+            (try? WebBrowser.truth("!!e.previousElementSibling",
+                                   on: field.node)) == true
+        }
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertTrue(try WebBrowser.truth(second, on: field.node),
+                      "the ZStack's grid area survived the return to column two")
+        XCTAssertTrue(try WebBrowser.truth("""
+            e.getBoundingClientRect().left >=
+              e.previousElementSibling.getBoundingClientRect().right - 0.5
+            """, on: field.node), "the editor covers Files")
+    }
+
+    /// WHAT A FITTING PANEL SHOWS PAST ITS VIEW'S EDGE is a target there.
+    func testAFrameSetLeavesAFittingPaneUnclipped() throws {
+        var frames: FrameSet<String>?
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    ZStack {
+                        Rectangle().fill(.red)
+                            .area(.absolute(Rect(
+                                x: 50, y: 10, width: 40, height: 30)))
+                            .frameKey("badge")
+                    }
+                    .width(60)
+                    .alignment(horizontal: .start)
+                    .splitLength(.fixed(100))
+                    Rectangle()
+                }
+                .layoutDirection(.leftToRight)
+                .dividerThickness(6).width(206).height(100)
+                .onFramesChanged(for: String.self) { frames = $0 }
+            }
+        }
+        defer { host.finish() }
+
+        host.settle { frames?["badge"] != nil }
+        let snapshot = try XCTUnwrap(frames)
+        XCTAssertEqual(try XCTUnwrap(snapshot["badge"]).width, 40,
+                       accuracy: 0.5)
+        XCTAssertEqual(try XCTUnwrap(snapshot.visible("badge")).width, 40,
+                       accuracy: 0.5, "a fitting pane clipped the badge")
+        XCTAssertTrue(snapshot.contains(Point(x: 75, y: 20), in: "badge"))
+    }
 }

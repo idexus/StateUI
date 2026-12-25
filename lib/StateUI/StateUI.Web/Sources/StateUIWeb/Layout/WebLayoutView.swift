@@ -279,7 +279,11 @@ class WebLayoutView: WebDOMView {
         readValues = items.map(\.values)
         valuesRead = Array(repeating: nil, count: items.count)
         self.travelers = travelers
-        for view in views { view.placingLayout = self }
+        for view in views where view.placingLayout !== self {
+            // `grid-area` writes a grid's row and column too: a cell of the layout before is gone whole before this one's is written.
+            for name in ["grid-area", "grid-row", "grid-column"] { view.style(name, nil) }
+            view.placingLayout = self
+        }
         if arrangement == .grid { writeTracks() }
         placeAll()
         if placesByChain { placing?.layOutAgain(self) }
