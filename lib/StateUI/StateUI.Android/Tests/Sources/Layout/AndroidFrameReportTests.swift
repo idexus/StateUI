@@ -15,7 +15,8 @@ final class AndroidFrameReportTests: XCTestCase {
             ("testAViewSaysNothingBeforeItIsLaidOut", testAViewSaysNothingBeforeItIsLaidOut),
             ("testAViewThatJoinsSaysNothingBeforeItIsLaidOut", testAViewThatJoinsSaysNothingBeforeItIsLaidOut),
             ("testAViewInAListSaysWhereItStandsOnceTheListMoved", testAViewInAListSaysWhereItStandsOnceTheListMoved),
-            ("testAPressedRowOfAListStandsWhereItIsLaidOut", testAPressedRowOfAListStandsWhereItIsLaidOut),
+            ("testAPressedRowOfAListStandsInItsRow", testAPressedRowOfAListStandsInItsRow),
+            ("testAPressMovesAViewInAScrollerByItselfAlone", testAPressMovesAViewInAScrollerByItselfAlone),
             ("testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn", testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn),
             ("testAViewKeepsItsSizeWhereverItStands", testAViewKeepsItsSizeWhereverItStands),
         ]
@@ -130,8 +131,67 @@ final class AndroidFrameReportTests: XCTestCase {
         }
     }
 
-    /// A ROW THAT GIVES UNDER THE FINGER STANDS WHERE IT IS LAID OUT in its list, all the while it is pressed.
-    func testAPressedRowOfAListStandsWhereItIsLaidOut() throws {
+    /// A VIEW A PRESS MOVES ACROSS STANDS AS FAR DOWN ITS SCROLLER AS EVER, under an inset and in the scroller's padding too.
+    func testAPressMovesAViewInAScrollerByItselfAlone() throws {
+        try onMainActor {
+            for several in [false, true] {
+                let driver = AndroidDriver()
+                let tree = driver.start(clock: nil, reducesMotion: true) {
+                    Grid {
+                        ScrollView {
+                            Rectangle().fill(.red).height(900)
+                                .interaction(.press(values: .translation) {
+                                    _ in PresentationOffset(
+                                        translation: Point(x: 8, y: 0))
+                                })
+                                .id("row")
+                            if several { Text("Last").height(40) }
+                        }
+                        .padding(12)
+                        .id("scroll")
+                    }
+                    .ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top) {
+                        Text("Heading").height(35)
+                    }
+                    .width(240).height(160)
+                }
+                defer { driver.close() }
+                let host = try XCTUnwrap(driver.runtime)
+                let row = try XCTUnwrap(tree.root?.first(id: .named("row")))
+                let scroll = try XCTUnwrap(tree.root?.first(id: .named("scroll")))
+
+                Self.settleInTheWindow(host) {
+                    guard let a = row.native.cornerAsDrawn,
+                          let b = scroll.native.cornerAsDrawn else {
+                        return false
+                    }
+                    return a.y - b.y > 45
+                }
+
+                let before = try XCTUnwrap(row.native.frameNumbers())
+                let top = try XCTUnwrap(scroll.native.cornerAsDrawn)
+                XCTAssertEqual(before[5] - top.y, 47, accuracy: 1)
+
+                row.hear(.press(.began,
+                    at: Point(x: 50, y: 20),
+                    size: Size(width: before[2], height: before[3]),
+                    byFinger: true), in: host.runtime)
+
+                Self.settleInTheWindow(host) {
+                    row.drawingTransform.translationX == 8
+                }
+                XCTAssertEqual(row.drawingTransform.translationX, 8)
+                let after = try XCTUnwrap(row.native.frameNumbers())
+                XCTAssertEqual(after[5], before[5], accuracy: 1,
+                               "the scroller lost its document, several \(several)")
+                XCTAssertEqual(after[4], before[4] + 8, accuracy: 1, "what the press moves is in the corner Android says")
+            }
+        }
+    }
+
+    /// A ROW THAT GIVES UNDER THE FINGER STANDS IN ITS ROW of the list, moved by the press alone.
+    func testAPressedRowOfAListStandsInItsRow() throws {
         try onMainActor {
             let driver = AndroidDriver()
             let tree = driver.start(clock: nil, reducesMotion: true) {
@@ -153,7 +213,9 @@ final class AndroidFrameReportTests: XCTestCase {
             row.hear(.press(.began, at: Point(x: 60, y: 30), size: Size(width: 120, height: 60), byFinger: true), in: host.runtime)
             Self.settleInTheWindow(host) { row.drawingTransform.translationX == 8 }
             XCTAssertEqual(row.drawingTransform.translationX, 8, "the press moved nothing")
-            XCTAssertEqual(row.native.frameNumbers(), before, "a pressed row left its place")
+            let after = try XCTUnwrap(row.native.frameNumbers())
+            XCTAssertEqual(after[5], before[5], "a pressed row left its place")
+            XCTAssertEqual(after[4], before[4] + 8, "what the press moves is in the corner Android says")
         }
     }
 

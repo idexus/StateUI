@@ -51,8 +51,7 @@ extension WebElement: ViewFrameReporter {
             place: { ($0.native as? WebElement)?.placeStanding.map { Point(x: $0.x, y: $0.y) } },
             scrolled: { ($0.native as? WebElement)?.view.map {
                 WebRelay.scroll(of: ($0 as? WebSplitView)?.viewport.node ?? $0.node)
-            } ?? .zero },
-            rowsStandInCells: false)
+            } ?? .zero })
     }
 
     /// Where the view's place stands now in the layout placing it: on its way where it travels - the browser lays

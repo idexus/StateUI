@@ -222,24 +222,17 @@ extension MountedElement {
     }
 
     /// Where the top left corner of the element's laid-out rectangle stands in its window, no transform in it: the
-    /// toolkit's own (`toolkit`) where it and every layout above it are drawn as they are laid out and no layout's program
-    /// places one of them, else the corner of the layout placing it, with its `place` there added and that layout's
-    /// `scrolled` offset taken away. `rowsStandInCells`: whether a list's row is placed in a cell, not in its list.
+    /// toolkit's own (`toolkit`) where no transform and no layout's program stands on the element or a layout above
+    /// it, else the corner of the layout placing it, with its `place` there added and that layout's `scrolled`
+    /// offset taken away. What the hand does to a view is no transform here: it is in its toolkit's corner.
     /// Design: docs/design/host/runtime.md#a-corner-in-the-window
     public func cornerInWindow(
         toolkit: (MountedElement) -> Point? = { $0.native.cornerAsDrawn },
-        place: (MountedElement) -> Point?, scrolled: (MountedElement) -> Point, rowsStandInCells: Bool = true
+        place: (MountedElement) -> Point?, scrolled: (MountedElement) -> Point
     ) -> Point? {
-        guard standsApartFromItsToolkit, let parent = layoutDrawnIn,
-              let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled, rowsStandInCells: rowsStandInCells)
+        guard standsApartFromItsToolkit, let parent = layoutDrawnIn, let at = place(self),
+              let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled)
         else { return toolkit(self) }
-        // A row's place is its place in its cell, which says nothing of its list: how far apart the toolkit draws the two does.
-        if parent.type == .itemsView, rowsStandInCells {
-            guard let row = toolkit(self), let list = toolkit(parent) else { return toolkit(self) }
-            let drawn = drawnTransform
-            return Point(x: above.x + row.x - list.x - drawn.translationX, y: above.y + row.y - list.y - drawn.translationY)
-        }
-        guard let at = place(self) else { return toolkit(self) }
         if let paneFrame {
             let local = paneFrame.place(at)
             return Point(x: above.x + local.x, y: above.y + local.y)
@@ -248,13 +241,14 @@ extension MountedElement {
         return Point(x: above.x + at.x - scroll.x, y: above.y + at.y - scroll.y)
     }
 
-    /// Whether its toolkit's corner may not be where the element stands: it or a layout above it is drawn moved, turned or sized -
-    /// by a transform, on its way to one, or by the hand - or a layout's program places one of them, which a toolkit laying out
-    /// apart from the display frame stands there only at its next pass.
+    /// Whether its toolkit's corner may not be where the element stands: a transform - a move, a turn, a size - stands
+    /// on it or on a layout above it, or a layout's program places one of them, which a toolkit laying out apart from
+    /// the display frame stands there only at its next pass.
     var standsApartFromItsToolkit: Bool {
         var each: MountedElement? = self
         while let element = each {
-            if element.placingTransform != nil || !element.drawingTransform.isIdentity { return true }
+            if Self.transforms.contains(where: { (element.number($0.property) ?? $0.none) != $0.none }) { return true }
+            if element.placingTransform != nil { return true }
             each = element.layoutDrawnIn
         }
         return false
@@ -266,4 +260,10 @@ extension MountedElement {
         guard type != .overlay, let holder = drawnIn else { return nil }
         return holder.native.presentsView ? holder : holder.layoutDrawnIn
     }
+
+    /// The properties transforming what a view draws, each with the value that leaves it as it stands.
+    private static let transforms: [(property: PropertyKey, none: Double)] = [
+        (.translationX, 0), (.translationY, 0), (.rotation, 0), (.rotationX, 0), (.rotationY, 0),
+        (.scale, 1), (.scaleX, 1), (.scaleY, 1),
+    ]
 }
