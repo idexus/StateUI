@@ -92,6 +92,9 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
             self, selector: #selector(userScrolls), name: NSScrollView.willStartLiveScrollNotification, object: scroller)
         NotificationCenter.default.addObserver(
             self, selector: #selector(userScrolled), name: NSScrollView.didEndLiveScrollNotification, object: scroller)
+        // A mouse's wheel stands in no live scroll: AppKit says its move alone.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(userMoved), name: NSScrollView.didLiveScrollNotification, object: scroller)
         addSubview(scroller)
         source = makeSource()
     }
@@ -510,7 +513,6 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         scroller.reflectScrolledClipView(scroller.contentView)
     }
 
-    /// The user takes the list: where it stands is theirs.
     /// Whether the user's hand, or its momentum, moves the list now.
     private var isScrolledLive = false
 
@@ -518,6 +520,15 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
 
     @objc private func userScrolls() {
         isScrolledLive = true
+        userTakes()
+    }
+
+    @objc private func userMoved() {
+        if !isScrolledLive { userTakes() }
+    }
+
+    /// The user takes the list: where it stands is theirs.
+    private func userTakes() {
         glides += 1
         gliding = false
         holders.userScrolled()

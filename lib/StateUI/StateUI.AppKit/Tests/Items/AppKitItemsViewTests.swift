@@ -589,5 +589,36 @@ final class AppKitItemsViewTests: XCTestCase {
             XCTAssertFalse(hidden.holder.asksAnotherSize(than: hidden.view.frame.size), "at the size it asks for, across \(across)")
         }
     }
+
+    /// A NOTCH OF A MOUSE'S WHEEL IS THE USER'S: no live scroll brackets it, and AppKit says the move alone.
+    @MainActor
+    func testARecordAtTheEndTakesNoNotchOfAMousesWheelBack() throws {
+        let data = State(wrappedValue: Array(0..<120))
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            ItemsView(data.wrappedValue) { Text("Record \($0)").height(44) }.height(240).width(300)
+                .preservesScrollPosition(true)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
+        let scroller = try XCTUnwrap(items.collection.enclosingScrollView)
+        func step() {
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
+            host.displayFrameForTesting()
+        }
+        for _ in 0..<20 { step() }
+        items.scrollForTesting(to: Point(x: 0, y: 440))
+        for _ in 0..<20 { step() }
+
+        data.wrappedValue.append(120)
+        host.runtime.pump.turn()
+        let clip = scroller.contentView
+        let before = clip.bounds.minY
+        clip.scroll(to: NSPoint(x: 0, y: before + 17))
+        scroller.reflectScrolledClipView(clip)
+        NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroller)
+        for _ in 0..<5 { step() }
+        XCTAssertEqual(clip.bounds.minY, before + 17, accuracy: 1, "the record took the wheel's notch back")
+    }
 }
 #endif
