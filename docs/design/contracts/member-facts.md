@@ -85,9 +85,10 @@ value and read in the body (`testNoRemakingMemberHasABindingTwin`).
 `moves` names the group of values a property is in, for `.motionLaw(_:_:)`,
 where its value alone cannot say: opacity, a size, a place, a transform,
 spacing or text. A color says its own group through its value, so no color member
-names one. A width or a height that a measured layout works out arrives at
-once rather than animating: carried through a motion, it would lay the page
-out at sizes nobody chose.
+names one. A width or a height worked out from a measurement moves as the view
+does; `.motionLaw(.none, .size)` gives it at once, where it is to follow the
+measurement ([sizes worked out from a
+measurement](../views/measured-layouts.md#sizes-worked-out-from-a-measurement)).
 
 ## One key one set of facts
 

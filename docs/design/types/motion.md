@@ -177,8 +177,10 @@ stays in the core, and only its resolved `MotionLaw` answers reach a host.
 A host works out where a child sits from native measurement, so a placement
 is not an ordinary property and cannot carry a property transition. A layout
 sends `HostLayoutMotion` instead: its motion, and which lanes of a place
-animate (`MotionLanes`: x, y, width and height). A measured layout's children
-take their sizes at once and animate only their place.
+animate (`MotionLanes`: x, y, width and height). Reading a frame changes none of
+them: a layout whose children are to take their sizes at once and animate only
+their place says `.motionLaw(.none, .size)`; one whose place alone snaps,
+`.motionLaw(.none, .place)`, keeps its own law for the sizes.
 
 A layout that animates the way the application does says nothing at all:
 `.inherited` is what it is until told otherwise, on both sides, so the

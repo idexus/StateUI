@@ -314,9 +314,10 @@ extension Differ {
         // One that said its own last time is heard giving it up, whatever it is.
         let saidItsOwn = previous.map { ($0.law ?? .inherited) != .inherited || $0.lanes != .all } == true
         if NodeType.saysMotion.contains(node.type) || plan?.base != nil || saidItsOwn {
-            let mine = node.type == .application
-                ? law
-                : (plan?.motion(for: .place) ?? .inherited)
+            // Where the place alone snaps, the sizes keep the layout's own law; a view placing none says that one alone.
+            let places = NodeType.places.contains(node.type)
+            let corner = plan?.motion(for: .place) ?? .inherited
+            let mine = node.type == .application ? law : places && corner.kind != .none ? corner : plan?.base ?? .inherited
 
             // Inherited until told otherwise; the application says its own once.
             let was: MotionLaw? = node.type == .application
@@ -326,8 +327,9 @@ extension Differ {
             // Which parts of a child's place animate. Left to the application, a place follows its law as it stands, which the
             // host asks: only what the plan itself holds still is said.
             var lanes = MotionLanes.all
-            let isStill = { (values: MotionValues) in
-                (mine.kind == .inherited ? plan?.motion(for: values) ?? .inherited : travel(values)).kind == .none
+            let isStill = { (values: MotionValues) -> Bool in
+                guard places else { return mine.kind == .none }
+                return (mine.kind == .inherited ? plan?.motion(for: values) ?? .inherited : travel(values)).kind == .none
             }
             if isStill(.place) { lanes.subtract(.place) }
             if isStill(.width) { lanes.subtract(.width) }

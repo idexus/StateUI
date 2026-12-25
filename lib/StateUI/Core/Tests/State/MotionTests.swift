@@ -954,4 +954,54 @@ final class MotionTests: XCTestCase {
         let again = renders.render(Text("x").id("l").node)
         XCTAssertEqual(again.layoutMotion?.law, MotionLaw.inherited, "the text kept the withdrawn law")
     }
+
+    /// A PLACE THAT SNAPS LEAVES THE SIZES THEIR LAW.
+    func testSnappingOnlyTheCornerLeavesTheSizesTheirLaw() throws {
+        let split = SplitView(.horizontal) {
+            Text("Files")
+            Text("Draft")
+        }
+        let inset = Text("Draft")
+            .safeAreaInset(edge: .bottom) { Text("Tools") }
+
+        for node in [
+            split.motionLaw(.none, .place).node,
+            inset.motionLaw(.none, .place).node,
+            VStack { Text("Draft") }.motionLaw(.none, .place).node
+        ] {
+            let motion = try XCTUnwrap(Renders().render(node).layoutMotion)
+            XCTAssertEqual(motion.lanes, [.width, .height])
+            XCTAssertEqual(motion.law, MotionLaw.inherited,
+                           "\(node.type) stopped the sizes with the corner")
+        }
+
+        let own = MotionLaw.spring(response: .milliseconds(260))
+        let patch = Renders().render(
+            split.motionLaw(own).motionLaw(.none, .place).node)
+        XCTAssertEqual(patch.layoutMotion?.law, own)
+    }
+
+    /// A LAW FOR THE PLACE ALONE STAYS ONE as a view gives up its own.
+    func testWithdrawingABaseLawLeavesASelectiveLawSelective() {
+        let renders = Renders()
+        let fresh = Text("Draft").motionLaw(.spring(), .place).id("d")
+        XCTAssertNil(Renders().render(fresh.node).layoutMotion)
+
+        renders.render(Text("Draft").motionLaw(.none).id("d").node)
+        let again = renders.render(fresh.node)
+
+        XCTAssertEqual(again.layoutMotion?.law, MotionLaw.inherited,
+                       "a translation law became the text's visibility law")
+        XCTAssertEqual(again.lanes, .all)
+    }
+
+    /// AN APPLICATION THAT SAYS NO LAW OF ITS OWN MOVES BY THE STANDARD ONE.
+    func testTheApplicationInheritsTheStandardLaw() {
+        let renders = Renders()
+        renders.render(panel(1), law: .inherited)
+        let patch = renders.render(panel(0.5), law: .inherited)
+
+        XCTAssertEqual(patch.describedMotions[.opacity]?.law, .standard,
+                       "the application passed on an unresolved law")
+    }
 }

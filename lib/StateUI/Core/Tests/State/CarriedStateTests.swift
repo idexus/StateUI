@@ -1049,4 +1049,42 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(offset.wrappedValue, 42, "and every road to it reads the same")
     }
 
+
+    /// A STATE MOVES BY THE APPLICATION'S LAW AS IT STANDS NOW, though the view showing it is carried.
+    func testACarriedReceiverInheritsTheCurrentApplicationLaw() {
+        let level = State(wrappedValue: 0.0)
+        let renders = Renders()
+
+        func tree(_ declares: Bool) -> Node {
+            VStack {
+                Driver(level: level.projectedValue)
+                if declares {
+                    Text("Timing")
+                        .motionLaw(.spring(), for: level.projectedValue)
+                }
+            }
+            .node
+        }
+
+        renders.render(tree(true), law: .none)
+        renders.render(tree(true), law: .standard)
+        renders.render(tree(false), law: .standard)
+        XCTAssertEqual(renders.builds(of: "Driver"), [1])
+
+        level.wrappedValue = 30
+        _ = HostBoundary.cycle(now: 16, reducesMotion: false)
+
+        XCTAssertEqual(
+            standing(level.number, as: ChannelLanes<Double>.self)?.law,
+            MotionLaw.standard,
+            "the carried binding kept the application's old stillness")
+
+        renders.render(tree(false), law: .none)
+        level.wrappedValue = 60
+        _ = HostBoundary.cycle(now: 32, reducesMotion: false)
+
+        XCTAssertEqual(
+            standing(level.number, as: ChannelLanes<Double>.self)?.law,
+            MotionLaw.none)
+    }
 }

@@ -33,8 +33,18 @@ final class Differ {
     /// The style sheet this walk resolves every element against.
     private(set) var styles: StyleSheet?
 
-    /// How a changed value animates where its element says nothing else.
-    var law: MotionLaw = .standard
+    /// How a changed value animates where its element says nothing else: the application's law, the standard one where it says none.
+    /// Every state shown hears it turn, the view showing it carried or not.
+    /// Design: docs/design/core/channels.md#which-motion
+    var law: MotionLaw = .standard {
+        didSet {
+            if law.kind == .inherited { law = .standard }
+            guard law != oldValue else { return }
+            for find in Renderer.shared.states.values {
+                if let state = find(), state.consumers > 0 { state.inherited = law }
+            }
+        }
+    }
 
     /// Whether the sheet moved at the top of this walk, which carries no view.
     /// Design: docs/design/core/identity-and-diffing.md#what-a-carry-cannot-see
