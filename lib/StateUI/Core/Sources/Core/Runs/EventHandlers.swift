@@ -52,6 +52,9 @@ final class EventHandlers {
     /// How many handlers the event runs.
     var count: Int { handlers.count }
 
+    /// The places the handlers stand at, each by the owner of its runs: the same for as long as as many are written.
+    var places: [RunOwner] { owners }
+
     /// Starts the handler written at `index` alone, through its gate - what asks an event's handlers one after
     /// another; its run's task, nil for a place that runs nothing.
     func start(at index: Int, payload: [MemberValue]?) -> Task<Void, Never>? {

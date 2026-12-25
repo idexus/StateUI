@@ -109,7 +109,9 @@ The asking belongs to the core, one per open window:
 - **What counts as consent.** Each handler answering `true`. A handler
   that threw, a run superseded - its page left, or is no longer asked - gives
   no answer, and no answer keeps the window: what the window shows now was not
-  asked.
+  asked. Nor does an answer count that was given as its view's answers came or
+  went: they are known by their places, so one withdrawn while it is awaited
+  would agree for the one that takes its place.
 - **All or none.** Several windows - a group, a scene - are asked in the order
   they opened and taken out in one write once all agreed; one refusal throws
   `WindowError.closeRefused` and closes nothing.

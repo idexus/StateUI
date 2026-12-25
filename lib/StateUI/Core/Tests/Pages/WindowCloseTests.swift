@@ -172,9 +172,10 @@ private struct SavingFirst: View {
 /// A page that answers twice: two answers written on one view.
 private struct AnsweringTwice: View {
     var body: some View {
-        Text("twice")
-            .onWindowCloseRequested { try await answers.decide("first") }
-            .onWindowCloseRequested { try await answers.decide("second") }
+        // Its first answer goes with the draft; the second stays.
+        let page = Text(showing.draft ? "twice" : "once")
+        let first = showing.draft ? page.onWindowCloseRequested { try await answers.decide("first") } : page
+        first.onWindowCloseRequested { try await answers.decide("second") }
     }
 }
 
@@ -607,5 +608,60 @@ final class WindowCloseTests: XCTestCase {
 
         XCTAssertNil(taken)
         XCTAssertTrue(OpenScenes.shared.list.isEmpty)
+    }
+
+    /// AN ANSWER WITHDRAWN AS IT IS GIVEN AGREES FOR NOBODY ELSE: the one after it, never asked, keeps the window.
+    func testAWithdrawnFirstAnswerCannotConsentForTheSecond() async throws {
+        try await application.openWindow(.twice)
+        whole()
+        let key = StructuralKey.window(kind: "twice", serial: 2)
+        answers.held = ["first"]
+        answers.refusing = ["second"]
+
+        let closing = Task { @MainActor in
+            await self.refusal { try await self.session(key).close() }
+        }
+        try await waitUntil("the first answer began") {
+            answers.asked == ["first"]
+        }
+
+        showing.draft = false
+        XCTAssertEqual(texts(in: whole()).last, "once")
+
+        let scene = try desk()
+        let remaining = Renderer.shared.closeAsked(
+            scene: scene.key, window: key)
+        XCTAssertEqual(remaining.map(\.count), [1])
+
+        answers.release("first")
+        let result = await closing.value
+
+        XCTAssertEqual(result, .closeRefused,
+                       "the remaining answer never consented")
+        XCTAssertEqual(try desk().windows.map(\.key), [main, key],
+                       "the unsaved draft lost its window")
+    }
+
+    /// NOR IS ONE THAT COMES AS ANOTHER IS GIVEN PASSED OVER: it stands before the one asked, and is asked by the next close.
+    func testAnAnswerThatCameMeanwhileIsNotPassedOver() async throws {
+        showing.draft = false
+        try await application.openWindow(.twice)
+        whole()
+        let key = StructuralKey.window(kind: "twice", serial: 2)
+        (answers.held, answers.refusing) = (["second"], ["first"])
+        let closing = Task { @MainActor in await self.refusal { try await self.session(key).close() } }
+        try await waitUntil("the only answer began") { answers.asked == ["second"] }
+
+        showing.draft = true
+        whole()
+        answers.release("second")
+        let result = await closing.value
+        XCTAssertEqual(result, .closeRefused, "the answer that came was never asked")
+        XCTAssertEqual(try desk().windows.map(\.key), [main, key])
+
+        answers.refusing = []
+        let next = await refusal { try await session(key).close() }
+        XCTAssertNil(next)
+        XCTAssertEqual(answers.asked, ["second", "first", "second"], "the next close asks both")
     }
 }

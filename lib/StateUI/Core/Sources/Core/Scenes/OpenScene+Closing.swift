@@ -73,15 +73,14 @@ extension OpenScene {
     }
 
     /// Asks the visible pages of window `key`, each one's answers one after another as written:
-    /// false at the first that refuses or never answers - its handler threw, its run was superseded. A window that
-    /// went meanwhile is asked no more.
+    /// false at the first that refuses or never answers - its handler threw, its run was superseded - and where a page's
+    /// answers came or went as one was given. A window that went meanwhile is asked no more.
     private func ask(_ asked: [EventHandlers], toClose key: String) async -> Bool {
         defer { closeQuestions[key] = nil }
 
         for handlers in asked {
-            var index = 0
-            // Read each turn: a render while an answer is awaited may write fewer.
-            while index < handlers.count {
+            let places = handlers.places
+            for index in places.indices {
                 let question = CloseQuestion(scene: self, window: key)
                 // The asking carries nothing: whatever the last event left is not its payload.
                 EventBuffer.current = []
@@ -91,7 +90,8 @@ extension OpenScene {
 
                 guard holds(key) else { return true }
                 guard run == nil || question.answer == true else { return false }
-                index += 1
+                // An answer is known by its place: with one more or one fewer by now, one that stands was never asked.
+                guard handlers.places.elementsEqual(places, by: ===) else { return false }
             }
         }
 
