@@ -200,8 +200,14 @@ final class AppKitItemsViewTests: XCTestCase {
     /// messages go in above.
     @MainActor
     func testRecordsComingBeforeUnderALiveScrollKeepWhatIsRead() throws {
+        for still in [true, false] { try scrollsAsRecordsComeBefore(still: still) }
+    }
+
+    /// Scrolls a list as records come before what is read, the change animated or not.
+    @MainActor
+    private func scrollsAsRecordsComeBefore(still: Bool) throws {
         let data = State(wrappedValue: Array(1_000..<1_120))
-        let host = AppKitRuntime.running(reducesMotion: true) {
+        let host = AppKitRuntime.running(reducesMotion: still) {
             ItemsView(data.wrappedValue) { id in Text("Record \(id)").height(Double(30 + id % 3 * 25)) }.height(240).width(300)
                 .preservesScrollPosition(true)
         }
@@ -237,8 +243,8 @@ final class AppKitItemsViewTests: XCTestCase {
         defer { NotificationCenter.default.post(name: NSScrollView.didEndLiveScrollNotification, object: scroller) }
         let steps = try (0..<12).map { _ in try drag(17) }
         // AppKit measures a row it guessed at now and then, a row's height off at most, and the hand's way is kept.
-        XCTAssertEqual(steps.reduce(0, +), 12 * 17, accuracy: 80, "\(steps)")
-        XCTAssertGreaterThan(steps.filter { abs($0 - 17) <= 1 }.count, 8, "\(steps)")
+        XCTAssertEqual(steps.reduce(0, +), 12 * 17, accuracy: 80, "\(steps), motion reduced \(still)")
+        XCTAssertGreaterThan(steps.filter { abs($0 - 17) <= 1 }.count, 8, "\(steps), motion reduced \(still)")
     }
 
     @MainActor
