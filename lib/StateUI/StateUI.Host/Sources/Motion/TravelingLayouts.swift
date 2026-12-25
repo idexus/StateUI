@@ -325,8 +325,9 @@ extension PlacedView {
         if transfer != nil { transfers[mount] = nil }
         var arrangement = arrangement
         if let transfer {
-            let motion = ArrangementMotion(law: law(of: transfer.motion) ?? .none,
-                                           lanes: transfer.motion?.lanes ?? .all, joins: true)
+            // Where nothing animates it arrives, as in any arrangement.
+            let law = law(of: transfer.motion)
+            let motion = ArrangementMotion(law: law ?? .none, lanes: law == nil ? [] : transfer.motion?.lanes ?? .all, joins: true)
             arrangement = transfer.body.map { self.arrangement(of: $0, said: true, resized: false, among: motion) } ?? motion
             if seats[mount] == nil { seats[mount] = Seat(view: view) }
             seats[mount]?.hidden = false

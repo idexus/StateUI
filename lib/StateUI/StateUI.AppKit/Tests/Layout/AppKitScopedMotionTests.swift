@@ -100,5 +100,37 @@ final class AppKitScopedMotionTests: XCTestCase {
         content.layoutSubtreeIfNeeded()
         XCTAssertEqual(view.convert(view.bounds, to: content).minX, shown, accuracy: 1)
     }
+
+    /// WHERE NOTHING MOVES, A KEPT VIEW STANDS IN ITS NEW PANEL AT ONCE: no frame of it in the old place.
+    func testAKeptViewStandsAtOnceWhereNothingMoves() throws {
+        for reduced in [false, true] {
+            let right = State(wrappedValue: false)
+            func tile() -> some View { VStack { Surface(.blue).height(80).id("surface") }.id("opening") }
+            let host = AppKitRuntime.running(reducesMotion: reduced, clock: { 0 }) {
+                SplitView(.horizontal) {
+                    VStack { if !right.wrappedValue { tile() } }
+                    VStack { if right.wrappedValue { tile() } }
+                }
+                .identityScope(keeping: ["opening"]).width(600).height(240)
+            }
+            defer {
+                HostBoundary.application.motionLaw = .standard
+                host.finish()
+            }
+            if !reduced { HostBoundary.application.motionLaw = .none }
+            host.runtime.pump.turn()
+            let room = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+            let view = try XCTUnwrap(host.viewForTesting(id: .named("surface")))
+            func x() -> CGFloat {
+                room.layoutSubtreeIfNeeded()
+                return view.convert(view.bounds, to: room).minX
+            }
+            let from = x()
+
+            right.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertGreaterThan(x() - from, 100, "it waits a frame in its old place, less motion \(reduced)")
+        }
+    }
 }
 #endif
