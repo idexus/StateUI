@@ -28,6 +28,15 @@ final class ScopedIdentities {
 
     func reserves(_ key: AuthoredIdentity) -> Bool { reserved.contains(key) }
 
+    /// Whether `holder`, carried as it stands, would keep a view this walk has shown elsewhere: it is built again without it.
+    func wouldRepeat(in holder: RenderedNode) -> Bool {
+        guard !claimed.isEmpty, holder.visitedAlways, holder.scopedEntries == nil else { return false }
+        return holder.children.contains { child in
+            if child.isScopeEntry, let key = child.identity?.written, claimed.contains(key) { return true }
+            return wouldRepeat(in: child)
+        }
+    }
+
     /// Whether what the scope sets aside is walked: it gives way to what shows, and nobody wrote it twice.
     var isParking = false
 

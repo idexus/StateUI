@@ -260,4 +260,48 @@ final class ReturningIdentityTests: XCTestCase {
         XCTAssertNotEqual(field.presented(.isEnabled), .bool(false),
                           "the new field was presented disabled")
     }
+
+    private struct DocumentPanel: View {
+        var body: some View {
+            VStack {
+                WebView(html: "<input id='draft'>").id("document")
+            }
+        }
+    }
+
+    /// A KEPT EDITOR SHOWN WITHOUT ITS KEPT PANEL, AND SET ASIDE AGAIN, IS THE SAME EDITOR as often as it goes and comes.
+    func testAnEditorTakenOutOfAParkedPanelCanBeParkedAgain() throws {
+        let stage = State(wrappedValue: 0)
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if stage.wrappedValue == 0 {
+                    DocumentPanel().id("panel")
+                }
+                if stage.wrappedValue == 2 {
+                    WebView(html: "<input id='draft'>").id("document")
+                }
+            }
+            .identityScope(keeping: ["panel", "document"])
+        })
+
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let original = try XCTUnwrap(
+            runtime.tree.root?.first(type: WebViewContract.nodeType))
+
+        for next in [1, 2, 1, 2, 0] {
+            stage.wrappedValue = next
+            runtime.pump.turn()
+
+            let editor = try XCTUnwrap(
+                runtime.tree.root?.first(type: WebViewContract.nodeType),
+                "the reserved document disappeared at stage \(next)")
+            XCTAssertIdentical(editor, original,
+                               "the reserved document was remade")
+            XCTAssertEqual(editor.standsInSight, next != 1)
+        }
+    }
 }

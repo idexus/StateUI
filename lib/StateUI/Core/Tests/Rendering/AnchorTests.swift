@@ -712,6 +712,32 @@ final class AnchorTests: XCTestCase {
         XCTAssertFalse(hasComplained("the identity \"lone-draft\" in two places"),
                        "the panel set aside was heard as a second place")
     }
+
+    private struct KeptPanel: View {
+        var body: some View {
+            VStack { Text("Inside").id("draft") }
+        }
+    }
+
+    /// A PANEL SET ASIDE GIVES WAY though nothing of it changed: what shows is described once.
+    func testACarriedParkedPanelCannotClaimTheVisibleDraft() {
+        let renders = Renders()
+
+        func tree(_ stage: Int) -> Node {
+            VStack {
+                if stage == 0 { KeptPanel().id("panel") }
+                if stage == 2 { Text("Outside").id("draft") }
+            }
+            .identityScope(keeping: ["panel", "draft"]).node
+        }
+
+        renders.render(tree(0))
+        renders.render(tree(1))
+        renders.render(tree(2))
+
+        XCTAssertEqual(renders.words(), ["Outside"],
+                       "the carried panel retained a second draft")
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.

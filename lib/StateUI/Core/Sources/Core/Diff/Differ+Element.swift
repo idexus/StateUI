@@ -223,6 +223,7 @@ extension Differ {
                         rendered.branch == work.branch,
                         let wrote = rendered.placeholder,
                         node.sameWriting(as: wrote),
+                        identityScopes.last?.wouldRepeat(in: rendered) != true,
                         Input.same(stateful.inputs, kept.inputs) {
                         if rendered.reads.isDisjoint(with: changed) {
                             if Inspection.recording {
