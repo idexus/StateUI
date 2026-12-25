@@ -468,13 +468,14 @@ class WebLayoutView: WebDOMView {
         }
     }
 
-    /// Lets go of a run's or a chain's place of `view`: drawn as transparent as the author wrote alone, its corner,
+    /// Lets go of a run's, a chain's or a split's place of `view`: drawn as transparent as the author wrote alone, its corner,
     /// move and layer gone, standing by its own positioning again - a layered layout the box its children stand in.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
     private func letGoOfOuterPlace(_ view: WebDOMView) {
-        if view.placedByRun != nil || view.standsByChain {
+        if view.placedByRun != nil || view.standsByChain || view.standsInAPane {
             view.placedByRun = nil
             view.standsByChain = false
+            view.standsInAPane = false
             view.setOpacity(view.opacity)
             view.style("position", (view as? WebLayoutView)?.arrangement == .layers ? "relative" : nil)
             for name in ["top", "left"] { view.style(name, nil) }

@@ -22,17 +22,18 @@ final class WebSplitPane: WebDOMView {
         style("overflow", "auto")
         style("direction", "ltr")
         document.style("position", "relative")
+        // The split's arithmetic has the child's margins and its most in the frame it gives: the layout before leaves none on it.
+        for (side, _) in WebCSS.sides(nil, margin: true) { child.style("margin-\(side)", nil) }
+        for name in ["max-width", "max-height"] { child.style(name, nil) }
         WebRelay.insert(document.node, into: node, at: 0)
         WebRelay.insert(child.node, into: document.node, at: 0)
         listen("scroll", onScroll)
     }
 
-    /// `inARoom`: whether the split has any room; a split with none, for a moment or not laid out yet, shuts no panel.
-    func place(slot: Rect, childFrame: Rect, inARoom: Bool) {
+    /// `isShut`: whether the split shows nothing of the panel (`SplitPresentation.shuts`), which then keeps no keyboard and takes none.
+    func place(slot: Rect, childFrame: Rect, isShut: Bool) {
         let pane = SplitPanePlacement(slot: slot, child: childFrame)
         let oldScroll = pane.offset != previousOffset && WebRelay.isLaidOut(node) ? WebRelay.scroll(of: node) : nil
-        // A panel shut to nothing keeps no keyboard and takes none.
-        let isShut = inARoom && (slot.width <= 0 || slot.height <= 0)
         attribute("inert", isShut ? "" : nil)
         let overflows = pane.extent.width > slot.width || pane.extent.height > slot.height
         style("overflow", isShut ? "hidden" : overflows ? "auto" : "visible")
@@ -43,6 +44,7 @@ final class WebSplitPane: WebDOMView {
         document.style("width", WebCSS.signedPixels(pane.extent.width))
         document.style("height", WebCSS.signedPixels(pane.extent.height))
         child?.placeDOMFrame(pane.content)
+        child?.standsInAPane = true
         if let current = oldScroll {
             WebRelay.scroll(node, to: pane.offset(following: current, from: previousOffset))
             previousOffset = pane.offset

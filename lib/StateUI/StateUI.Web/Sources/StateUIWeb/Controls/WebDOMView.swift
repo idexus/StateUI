@@ -93,6 +93,9 @@ class WebDOMView {
     /// Whether an inset chain stands the view at an absolute box of its place.
     var standsByChain = false
 
+    /// Whether the view stands where a split's panel placed it.
+    var standsInAPane = false
+
     /// How far the view is drawn from where the browser lays it out while its place travels.
     var travelOffset: (x: Double, y: Double)?
 

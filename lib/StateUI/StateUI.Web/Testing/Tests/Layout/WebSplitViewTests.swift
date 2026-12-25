@@ -477,4 +477,89 @@ final class WebSplitViewTests: XCTestCase {
         }
         XCTAssertTrue(try WebBrowser.truth("document.activeElement === e", on: field.node), "it lost the keyboard for good")
     }
+
+    /// AN EDITOR GOING FROM A PANEL INTO A STACK STANDS IN THE STACK, and in the panel again as it comes back.
+    func testAScopedEditorLeavesItsSplitPositionBehind() throws {
+        let narrow = State(wrappedValue: false)
+        let words = State(wrappedValue: "Draft")
+
+        func editor() -> some View {
+            TextField(words.projectedValue)
+                .height(36)
+                .margin(horizontal: 8, vertical: 0)
+                .id("draft")
+        }
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if narrow.wrappedValue {
+                    VStack {
+                        Text("Document").height(44)
+                        editor()
+                        Text("Status").height(24)
+                    }
+                    .spacing(0).width(300).height(104)
+                } else {
+                    SplitView(.horizontal) {
+                        editor()
+                        Text("Preview")
+                    }
+                    .width(408).height(104)
+                }
+            }
+            .identityScope(keeping: ["draft"])
+        }
+        defer { host.finish() }
+
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        let inPane = "!!e.closest('[id^=\"stateui-split-pane-\"]')"
+        host.settle { (try? WebBrowser.truth(inPane, on: field.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(inPane, on: field.node))
+
+        narrow.wrappedValue = true
+        host.settle { (try? WebBrowser.truth(inPane, on: field.node)) == false }
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertTrue(try WebBrowser.truth("""
+            getComputedStyle(e).position !== 'absolute'
+            && e.previousElementSibling !== null
+            && e.getBoundingClientRect().top >=
+               e.previousElementSibling.getBoundingClientRect().bottom - 0.5
+            """, on: field.node),
+            "the split's editor still stands outside the stack's flow")
+
+        narrow.wrappedValue = false
+        host.settle { (try? WebBrowser.truth(inPane, on: field.node)) == true }
+        XCTAssertIdentical(host.views(WebTextInputView.self).first, field)
+        XCTAssertTrue(try WebBrowser.truth("""
+            !e.style.marginInlineStart && !e.style.marginInlineEnd
+            """, on: field.node), "the panel counted the margin twice")
+    }
+
+    /// WHAT A PANEL DOES NOT SHOW OF ITS VIEW IS NO TARGET.
+    func testAFrameSetClipsTheDocumentToItsPanel() throws {
+        var frames: FrameSet<String>?
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    Rectangle().minimumWidth(120)
+                        .splitLength(.fixed(60)).frameKey("wide")
+                    Rectangle()
+                }
+                .layoutDirection(.leftToRight)
+                .dividerThickness(6).width(206).height(100)
+                .onFramesChanged(for: String.self) { frames = $0 }
+            }
+        }
+        defer { host.finish() }
+
+        host.settle { frames?["wide"]?.width == 120 }
+        let first = try XCTUnwrap(frames)
+        XCTAssertEqual(first["wide"]?.width, 120)
+        XCTAssertEqual(first.visible("wide")?.width, 60,
+                       "the document's invisible half is a target")
+        XCTAssertFalse(first.contains(Point(x: 90, y: 30), in: "wide"),
+                       "a drop in the other panel reached this one")
+    }
 }
