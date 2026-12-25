@@ -541,9 +541,9 @@ final class DrivenPatchTests: XCTestCase {
         let isOn = ToggleElementContract.isOn.token
         let isEnabled = EnabledElementContract.isEnabled.token
         let write = try XCTUnwrap(Toggle("Ruler", isOn: flag.projectedValue).node.driven[isOn]?.write)
-        write(true.carried)
+        _ = write(true.carried)
         XCTAssertTrue(flag.wrappedValue, "the state written through the switch's tie")
-        write(.string("on"))
+        _ = write(.string("on"))
         XCTAssertTrue(flag.wrappedValue, "and nothing written by what stands for no value of its")
         XCTAssertNil(Button("Save").isEnabled(flag.projectedValue).node.driven[isEnabled]?.write, "one way: no writer")
     }

@@ -496,7 +496,7 @@ final class UIKitSheetsTests: XCTestCase {
                 && UIKitDriver.closeAction(on: owner) != nil
         }
         XCTAssertNotNil(UIKitDriver.closeAction(on: owner))
-        weak var original = tabs.selectedTab
+        weak let original = tabs.selectedTab
 
         offered.wrappedValue = [1]
         host.settle {

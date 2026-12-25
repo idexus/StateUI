@@ -465,9 +465,9 @@
                         try s.place(of: s.element("record\(id)")).y - s.place(of: list).y
                     }
                     /// Steps the host until the first row in sight stands still, so nothing it measures late is taken for a move.
-                    @MainActor func rest() throws -> (id: Int, y: Double) {
+                    @MainActor func rest() -> (id: Int, y: Double) {
                         var (still, last) = (0, (id: -1, y: 0.0))
-                        try s.settle {
+                        s.settle {
                             guard let first = reports.values.last?.first, let y = try? stands(first) else { return false }
                             still = first == last.id && abs(y - last.y) < 0.01 ? still + 1 : 0
                             last = (first, y)
@@ -475,7 +475,7 @@
                         }
                         return last
                     }
-                    let read = try rest()
+                    let read = rest()
                     s.expect(read.id > 10, true, "far down the list: record \(read.id)")
                     for said in grouped ? ["a footer", "a day"] : ["a record", "thirty more"] {
                         switch said {
@@ -485,7 +485,7 @@
                         default: extra.wrappedValue = 31
                         }
                         s.turn()
-                        let now = try rest()
+                        let now = rest()
                         s.expect(now.id, read.id, "the first row in sight, \(said) added")
                         s.expect(try stands(read.id), read.y, within: 1, "where it stood, \(said) added")
                     }
