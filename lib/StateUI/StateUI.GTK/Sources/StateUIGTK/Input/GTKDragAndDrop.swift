@@ -30,7 +30,7 @@ final class GTKDragAndDrop {
     /// The part whose drag is under way, its surface's target telling its way.
     private(set) static var carried: GTKDragAndDrop?
 
-    /// Where the part's drag began, in its widget and in its surface's, and where it stands, in its surface's.
+    /// Where the part was pressed, in the view and in its widget, then where its drag began and stands, in the window.
     private var from = Point.zero
     private var pressedInWidget = Point.zero
     private var start: Point?
