@@ -124,10 +124,11 @@
     public var bringItem: ((String) -> Void)?
     /// Corrects the current content offset by this many logical units.
     public var shiftContent: ((Double) -> Void)?
-    /// Hears the item kept in its place through a change of the records each time the list is moved to it, and as it is found
-    /// standing there: a toolkit that measures items out of sight later moves it, and its host holds it where it stands.
+    /// Hears what the list is to hold where it stands now, as an item is kept in its place through a change of the records: the
+    /// item each time the list is moved to it, and the first entry in sight, a header too, as the item is found there. A
+    /// toolkit that measures entries out of sight later moves them all.
     /// Design: docs/design/host/items.md#the-visible-rows
-    public var keptItemStands: ((String) -> Void)?
+    public var keptEntryStands: ((String) -> Void)?
     private var restoring: (id: String, offset: Double, attempts: Int)?
 
     // Only the cells requested from the toolkit can intersect the viewport.
@@ -197,17 +198,22 @@
             if waiting.attempts < 3, hit == nil || abs(delta) > 0.001 {
                 restoring = (waiting.id, waiting.offset, waiting.attempts + 1)
                 if hit == nil { bringItem?(waiting.id) } else { shiftContent?(delta) }
-                keptItemStands?(waiting.id)
+                keptEntryStands?(waiting.id)
                 runtime?.frames.laidOut()
                 return
             }
-            if hit != nil { keptItemStands?(waiting.id) }
+            if hit != nil, let first = firstInSight(in: frame) { keptEntryStands?(first) }
         }
         anchor = request.preserveItem ? hits.first.map { ($0.id, $0.offset) } : nil
         let now = hits.map(\.id)
         guard now != visible else { return }
         visible = now
         request.items?(now)
+    }
+
+    /// The first entry in the list's view, the list standing at `frame`: an item, a header or a footer.
+    private func firstInSight(in frame: [Double]) -> String? {
+        held.filter { origin(of: $0, in: frame) != nil }.min { positions[$0, default: .max] < positions[$1, default: .max] }
     }
 
     private func restore(_ previous: [String]) {

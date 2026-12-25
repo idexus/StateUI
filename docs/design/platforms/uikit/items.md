@@ -161,7 +161,7 @@ moved, the status bar's tap or the keyboard's focus, is left where it went; a
 drag and that tap give the item up whole (`userScrolled`), so a change of the
 list's room brings it back no more. The item a list keeps in its place as records
 come before it (`.preservesScrollPosition(true)`) is stood again the same way, by how
-far past the list's offset it began as the list was moved to it (`ItemHolders.keptItemStands`):
+far past the list's offset it began as the list was moved to it (`ItemHolders.keptEntryStands`):
 the ten rows UIKit makes ahead above it, each twelve points shorter than its estimate,
 moved it three rows of forty points.
 

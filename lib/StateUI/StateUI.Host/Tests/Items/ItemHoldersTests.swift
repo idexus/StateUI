@@ -693,7 +693,7 @@ final class ItemHoldersTests: XCTestCase {
         items.bringItem = { _ in XCTFail("the anchor is already visible") }
         items.shiftContent = { shifts.append($0) }
         var stands: [String] = []
-        items.keptItemStands = { stands.append($0) }
+        items.keptEntryStands = { stands.append($0) }
         items.reportVisible()
 
         data.wrappedValue = [6, 7, 8]
@@ -724,6 +724,41 @@ final class ItemHoldersTests: XCTestCase {
         items.reportVisible()
         XCTAssertEqual(shifts, [-19], "once measured, the list is free to move")
         XCTAssertEqual(stands, [anchor, anchor], "told no more")
+    }
+
+    /// WHAT IS HELD ONCE THE KEPT ITEM STANDS IS THE FIRST ENTRY IN SIGHT: a header over it, which pushes the item down as it
+    /// grows, and the item where the header is out of sight.
+    func testAHeaderInSightIsHeldBeforeTheKeptItem() throws {
+        for headerShows in [true, false] {
+            let data = State(wrappedValue: [7, 8])
+            Renderer.shared.setApplication(OneWindowApplication {
+                ItemsView(data.wrappedValue) { Text("\($0)") }.header { Text("Header") }.preservesScrollPosition(true)
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+            let items = ItemHolders(list, in: runtime)
+            items.takeEntries()
+            let (header, anchor) = (try XCTUnwrap(items.identities.first), try XCTUnwrap(items.identities.dropFirst().first))
+            let (over, cell) = (Cell(), Cell())
+            items.hold(header, in: over)
+            items.hold(anchor, in: cell)
+            try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 120, 0, 0, 0, 0]
+            try XCTUnwrap(over.shown?.placed?.native as? NoView).frame = [0, 0, 100, 30, 0, headerShows ? 0 : -30, 0, 0]
+            try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = [0, 0, 100, 52, 0, headerShows ? 30 : 0, 0, 0]
+            var stands: [String] = []
+            items.bringItem = { _ in XCTFail("the item is in sight") }
+            items.shiftContent = { XCTFail("the item stands: \($0)") }
+            items.keptEntryStands = { stands.append($0) }
+            items.reportVisible()
+
+            data.wrappedValue = [7, 8, 9]
+            runtime.pump.turn()
+            XCTAssertNotNil(items.takeEntries())
+            items.reportVisible()
+            XCTAssertEqual(stands, [headerShows ? header : anchor], "the header in sight: \(headerShows)")
+        }
     }
 
     /// A kept item waits for no cell made ahead of the list's sight, which may be measured only once it shows.

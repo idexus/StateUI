@@ -1068,4 +1068,31 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(items.collection.contentOffset.y, 0, accuracy: 1,
                        "the inset brought the old destination back")
     }
+
+    /// A HEADER IN SIGHT GROWS DOWN, pushing the rows: a list keeping its place holds the first thing it shows, not the first
+    /// row under it.
+    func testAHeaderInSightPushesTheKeptRowDown() throws {
+        let (records, tall) = (State(wrappedValue: Array(0..<30)), State(wrappedValue: false))
+        var reports: [[Int]] = []
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(records.wrappedValue) { Text("Record \($0)").height(40) }
+                .header { Rectangle().height(tall.wrappedValue ? 160 : 60) }
+                .width(300).height(300)
+                .onVisibleItemsChanged { reports.append($0) }
+                .preservesScrollPosition(true)
+        }
+        defer { host.finish() }
+        let collection = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+        let row = { collection.layoutAttributesForItem(at: IndexPath(item: 0, section: 0))?.frame.minY }
+        host.settle { row() == 60 && reports.last?.first == 0 }
+        records.wrappedValue = Array(0..<60)
+        for _ in 0..<10 { host.frame() }
+        XCTAssertEqual(collection.contentOffset.y, 0)
+
+        tall.wrappedValue = true
+        host.settle { row() == 160 }
+        for _ in 0..<10 { host.frame() }
+        XCTAssertEqual(row(), 160)
+        XCTAssertEqual(collection.contentOffset.y, 0, "the header grew out of sight above the list")
+    }
 }

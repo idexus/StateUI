@@ -18,9 +18,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Where the list stood as the program's item was last stood, while the list has moved nowhere since.
     private var stoodAt: CGPoint?
 
-    /// The item kept in its place through a change of the records, how far past the list's offset it begins, and that offset -
-    /// while the list has moved nowhere since.
-    private var keptItem: (identity: String, past: Double, offset: CGPoint)?
+    /// The entry held in its place since the records changed, how far past the list's offset it begins, and that offset - while
+    /// the list has moved nowhere since.
+    private var keptEntry: (identity: String, past: Double, offset: CGPoint)?
     private(set) lazy var refresh = UIKitRefresh(collection)
     private var source: UICollectionViewDiffableDataSource<String, String>!
     private var layout = ItemsLayout.list()
@@ -221,9 +221,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
                 if self.layout.isAcross { point.x += delta } else { point.y += delta }
                 collection.setContentOffset(point, animated: false)
             }
-            holders.keptItemStands = { [weak self] identity in
+            holders.keptEntryStands = { [weak self] identity in
                 guard let self else { return }
-                keptItem = past(identity).map { (identity, $0, self.collection.contentOffset) }
+                keptEntry = past(identity).map { (identity, $0, self.collection.contentOffset) }
             }
         }
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
@@ -231,7 +231,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         guard !asking else { return wait(applying: (layout, mode)) }
         let changes = holders.takeEntries()
         let framed = (header: holders.entries.header != nil, footer: holders.entries.footer != nil)
-        if changes != nil || layout != self.layout { keptItem = nil }
+        if changes != nil || layout != self.layout { keptEntry = nil }
         if layout != self.layout || framed != self.framed {
             self.layout = layout
             self.framed = framed
@@ -522,7 +522,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     private func userScrolled() {
-        (gliding, glideOwed, keptItem) = (false, false, nil)
+        (gliding, glideOwed, keptEntry) = (false, false, nil)
         holders.userScrolled()
     }
 
@@ -532,7 +532,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         settle()
     }
 
-    /// The program's item, or the one kept through a change of the records, stands where it was put though the rows before it
+    /// The program's item, or the entry held since the records changed, stands where it was put though the rows before it
     /// take another room now: UIKit measures cells it makes ahead of the list's sight in its own time, and shifts what shows
     /// by what they turn out to be. A list anything else moved since is left where it is.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
@@ -540,18 +540,29 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         guard !gliding, !glideOwed else { return }
         if let target = holders.roomChanged() {
             if stoodAt == collection.contentOffset { stand(target, animated: false) }
-        } else if let keptItem, keptItem.offset == collection.contentOffset, let now = past(keptItem.identity),
-                  abs(now - keptItem.past) > 0.5 {
-            holders.shiftContent?(now - keptItem.past)
-            self.keptItem?.offset = collection.contentOffset
+        } else if let keptEntry, keptEntry.offset == collection.contentOffset, let now = past(keptEntry.identity),
+                  abs(now - keptEntry.past) > 0.5 {
+            holders.shiftContent?(now - keptEntry.past)
+            self.keptEntry?.offset = collection.contentOffset
         }
     }
 
-    /// How far past the list's offset the item of `identity` begins, as its layout holds it now.
+    /// How far past the list's offset the entry of `identity` begins, as its layout holds it now.
     private func past(_ identity: String) -> Double? {
-        guard let path = source.indexPath(for: identity), let frame = collection.layoutAttributesForItem(at: path)?.frame
-        else { return nil }
+        guard let frame = frame(of: identity) else { return nil }
         return layout.isAcross ? frame.minX - collection.contentOffset.x : frame.minY - collection.contentOffset.y
+    }
+
+    /// Where the layout holds the entry of `identity`: an item, or a header or a footer the list shows.
+    private func frame(of identity: String) -> CGRect? {
+        if let path = source.indexPath(for: identity) { return collection.layoutAttributesForItem(at: path)?.frame }
+        for kind in [UIKitItemsLayout.listHeader, UIKitItemsLayout.header, UIKitItemsLayout.footer, UIKitItemsLayout.listFooter] {
+            for path in collection.indexPathsForVisibleSupplementaryElements(ofKind: kind)
+            where supplement(kind, at: path) == identity {
+                return collection.layoutAttributesForSupplementaryElement(ofKind: kind, at: path)?.frame
+            }
+        }
+        return nil
     }
 
     /// Stands `target` where its alignment says from the frames the layout holds now; whether the collection moved.
