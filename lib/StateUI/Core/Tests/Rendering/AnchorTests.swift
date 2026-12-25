@@ -738,6 +738,52 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(renders.words(), ["Outside"],
                        "the carried panel retained a second draft")
     }
+
+    /// A KEPT VIEW WHOSE KEY IS TAKEN AWAY ENDS ONCE, and no panel set aside makes it again.
+    func testClosingADraftEndsItThoughItsPanelIsParked() {
+        for undocked in [false, true] {
+            let renders = Renders()
+            var life: [String] = []
+
+            func draft() -> some View {
+                Text("Draft")
+                    .id("draft")
+                    .onCreated { life.append("created") }
+                    .onDestroying { life.append("destroyed") }
+            }
+
+            func tree(_ stage: Int) -> Node {
+                let keys = stage < 2
+                    ? ["panel", "draft"] : ["panel"]
+
+                return VStack {
+                    if stage == 0 {
+                        VStack { draft() }.id("panel")
+                    }
+                    if stage == 1 && undocked {
+                        draft()
+                    }
+                }
+                .identityScope(keeping: keys).node
+            }
+
+            renders.render(tree(0))
+            renders.render(tree(1))
+            XCTAssertEqual(life, ["created"])
+
+            for stage in [2, 3, 4] {
+                renders.render(tree(stage))
+                XCTAssertEqual(
+                    renders.words(), [],
+                    "the parked panel holds a closed draft, "
+                        + "undocked \(undocked), stage \(stage)")
+                XCTAssertEqual(
+                    life, ["created", "destroyed"],
+                    "closing the draft gave it another life, "
+                        + "undocked \(undocked), stage \(stage)")
+            }
+        }
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.

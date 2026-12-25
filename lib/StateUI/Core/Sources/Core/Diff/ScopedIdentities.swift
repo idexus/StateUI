@@ -9,10 +9,12 @@ final class ScopedIdentities {
         let rendered: RenderedNode
         let parent: [ElementID]
         let providers: [(key: ObjectIdentifier, object: AnyObject)]
+        /// The keys the scope kept as the view was last written where it showed.
+        let reservations: Set<AuthoredIdentity>
     }
 
     private let keys: [AuthoredIdentity]
-    private let reserved: Set<AuthoredIdentity>
+    let reserved: Set<AuthoredIdentity>
     let keysChanged: Bool
     let previous: [AuthoredIdentity: Entry]
     var current: [AuthoredIdentity: Entry] = [:]
@@ -40,6 +42,9 @@ final class ScopedIdentities {
     /// How deep the parking place stands, while what it takes is walked: it gives way to what shows, and nobody wrote it twice. A view
     /// in it holds only what it held before - one shown elsewhere since is kept by what that place said of it.
     var parkingDepth: Int?
+
+    /// The keys kept as the view now set aside was last written: one given up since is no child of its own to make again.
+    var parkedReservations: Set<AuthoredIdentity> = []
 
     func claim(_ key: AuthoredIdentity) -> Bool {
         guard claimed.insert(key).inserted else {

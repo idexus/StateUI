@@ -73,10 +73,14 @@ extension Differ {
         let isABars = matching.isABarsGroup || written.type == .toolbarGroup
         let isAnEntry = matching.isAList && !NodeType.slotTypes.contains(written.type)
         // A view on an anchor is kept with it, under the one key: the anchor claims it, and the view it holds goes with it.
-        if !isABars, !isAnEntry, placer == nil, let scope = identityScopes.last, let key = written.identity?.written, scope.reserves(key),
-           key != matching.anchored {
+        if !isABars, !isAnEntry, placer == nil, let scope = identityScopes.last, let key = written.identity?.written,
+           key != matching.anchored, scope.reserves(key) || scope.parkedReservations.contains(key) {
+            guard scope.reserves(key) else { return nil }
             let old = scope.previous[key]
-            if let depth = scope.parkingDepth, standing.count > depth, let old, !old.parent.contains(standing[depth]) { return nil }
+            if let depth = scope.parkingDepth {
+                if standing.count == depth { scope.parkedReservations = old?.reservations ?? [] }
+                else if old?.parent.contains(standing[depth]) != true { return nil }
+            }
             guard scope.claim(key) else { return nil }
             let id = old?.rendered.id ?? .numbered(allocateElementId())
             matching.claimed.insert(id)
@@ -97,10 +101,13 @@ extension Differ {
     private func record(_ child: RenderedNode, from work: ElementWork, in scope: ScopedIdentities,
                         key: AuthoredIdentity, parked: Bool) {
         child.standAsScopeEntry()
+        let reservations = scope.parkingDepth == nil ? scope.reserved : scope.previous[key]?.reservations ?? scope.reserved
         if parked, let old = scope.previous[key] {
-            scope.current[key] = .init(written: old.written, rendered: child, parent: standing, providers: old.providers)
+            scope.current[key] = .init(
+                written: old.written, rendered: child, parent: standing, providers: old.providers, reservations: reservations)
         } else {
-            scope.current[key] = .init(written: work.authored, rendered: child, parent: standing, providers: self.scope)
+            scope.current[key] = .init(
+                written: work.authored, rendered: child, parent: standing, providers: self.scope, reservations: reservations)
         }
     }
 
