@@ -493,4 +493,56 @@ final class WebLongPressMenuTests: XCTestCase {
             "capturedDraft.deref() === undefined", on: 0),
             "the relay retained a released capture target")
     }
+
+    /// A PRESS WAITING UNDER A VIEW THAT HIDES ENDS: it is no long press, and opens no menu.
+    func testAWaitingPressEndsWhenItsViewHides() throws {
+        for asksForMenu in [false, true] {
+            let visible = State(wrappedValue: true)
+            var holds = 0
+            let host = WebRuntime.running(reducesMotion: true) {
+                VStack {
+                    let row = Text("Draft").height(44)
+                        .isVisible(visible.projectedValue)
+                    if asksForMenu {
+                        row.contextMenu { Button("Archive") {} }.id("draft")
+                    } else {
+                        row.onLongPressed { holds += 1 }.id("draft")
+                    }
+                    Text("Stays")
+                }
+            }
+            defer {
+                try? WebBrowser.run("""
+                    delete window.holdEnded;
+                    document.querySelectorAll('.stateui-menu:popover-open')
+                      .forEach(m => m.hidePopover())
+                    """)
+                host.finish()
+            }
+
+            let item = try XCTUnwrap(
+                host.runtime.tree.root?.first(id: .named("draft")))
+            let view = try XCTUnwrap((item.native as? WebElement)?.view)
+            try WebBrowser.run("""
+                window.holdEnded = false;
+                e.dispatchEvent(new PointerEvent('pointerdown', {
+                  pointerId: 7, pointerType: 'touch', isPrimary: true,
+                  button: 0, bubbles: true, clientX: 10, clientY: 10
+                }));
+                setTimeout(() => window.holdEnded = true,
+                           \(HandReading.longPress));
+                """, on: view.node)
+
+            visible.wrappedValue = false
+            host.settle { !view.isShown }
+            XCTAssertTrue(item.lifecycle == .active)
+            XCTAssertFalse(item.standsInSight)
+            host.settle {
+                (try? WebBrowser.truth("window.holdEnded", on: 0)) == true
+            }
+            XCTAssertTrue(try WebBrowser.truth("window.holdEnded", on: 0))
+            XCTAssertEqual(holds, 0, "a hidden view heard a long press")
+            XCTAssertFalse(menuShows, "a hidden view opened its menu")
+        }
+    }
 }

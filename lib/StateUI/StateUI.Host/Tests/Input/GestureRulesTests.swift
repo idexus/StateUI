@@ -52,4 +52,32 @@ final class GestureRulesTests: XCTestCase {
         XCTAssertEqual(PinchSteps.share(of: Point(x: 50, y: 10), width: 100, height: 40), Point(x: 0.5, y: 0.25))
         XCTAssertEqual(PinchSteps.share(of: nil, width: 100, height: 40), Point(x: 0.5, y: 0.5))
     }
+
+    /// A LONG PRESS WAITING AS ITS VIEW GOES OUT OF SIGHT IS NONE, whatever its toolkit tells; one in sight again is heard.
+    func testALongPressOfAViewOutOfSightIsNone() throws {
+        let visible = State(wrappedValue: true)
+        var heard = 0
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Text("Draft").isVisible(visible.wrappedValue).onLongPressed { heard += 1 }.id("draft")
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let draft = try XCTUnwrap(runtime.tree.root?.first(id: .named("draft")))
+        func hold() {
+            draft.hear(.longPress, in: runtime)
+            for _ in 0..<3 { runtime.pump.turn() }
+        }
+        visible.wrappedValue = false
+        for _ in 0..<5 { runtime.pump.turn() }
+        XCTAssertFalse(draft.standsInSight)
+        hold()
+        XCTAssertEqual(heard, 0, "a hidden view heard a long press")
+        visible.wrappedValue = true
+        for _ in 0..<5 { runtime.pump.turn() }
+        hold()
+        XCTAssertEqual(heard, 1)
+    }
 }

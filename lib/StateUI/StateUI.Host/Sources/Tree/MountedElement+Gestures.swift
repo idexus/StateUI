@@ -129,8 +129,9 @@ extension MountedElement {
             let taps = bool(.takesOneTapPerRun) == true ? run <= 1 : run == 0 || run % count == 0
             if taps { send(.tapped, [], in: runtime) }
         case .longPress:
-            // A long press is no tap.
+            // A long press is no tap, and one waiting as its view went, or set out to go, is none.
             pressed(.cancelled, over: false, in: runtime)
+            guard acceptsContact else { return false }
             send(.longPressed, [], in: runtime)
         case .pointer(let event, let point, let byFinger):
             var holder: MountedElement? = self
