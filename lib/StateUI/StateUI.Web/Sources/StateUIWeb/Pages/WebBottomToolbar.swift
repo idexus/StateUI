@@ -124,6 +124,7 @@ final class WebBottomToolbar: WebDOMView {
         var roomPool = rooms
         var kept: [ObjectIdentifier: WebBarButton] = [:]
         search.show((actions.search?.native as? WebElement)?.view, collapses: actions.search?.alwaysCollapses == true)
+        if actions.search == nil { WebRelay.detach(search.part.node) }
         runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         WebBarGroup.release(&pool, &buttons, standingForNoneOf: runs)
         let spaces = (actions.start + actions.end).compactMap { if case .space(let room) = $0 { room } else { nil } }

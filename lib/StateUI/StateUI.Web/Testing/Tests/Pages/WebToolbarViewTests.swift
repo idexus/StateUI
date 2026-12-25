@@ -577,4 +577,43 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertFalse(room())
         XCTAssertEqual(try WebBrowser.number("window.barMoves", on: 0), 0, "Save was taken out as the room before it went")
     }
+
+    /// WHAT STAYS ON A TOOLBAR IS NOT TAKEN OUT as the search before it goes.
+    func testSaveStaysInThePageAsTheSearchBeforeItGoes() throws {
+        let searching = State(wrappedValue: true)
+        let query = State(wrappedValue: "")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    if searching.wrappedValue {
+                        SearchField(query.projectedValue).id("search")
+                    }
+                    ToolbarGroup {
+                        Button("Save") {}.id("save")
+                    }.id("end")
+                }.width(500)
+            }
+        }
+        defer { host.finish() }
+
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        host.settle { bar.search.field != nil }
+        XCTAssertNotNil(bar.search.field)
+        try WebBrowser.run("""
+            const save = e.querySelector('button[aria-label=Save]');
+            window.saveMoves = 0;
+            new MutationObserver(records => records.forEach(record => {
+              if ([...record.removedNodes].some(n => n.contains(save)))
+                window.saveMoves++;
+            })).observe(e, {childList:true, subtree:true});
+            """, on: bar.node)
+        defer { try? WebBrowser.run("delete window.saveMoves") }
+
+        searching.wrappedValue = false
+        host.settle { bar.search.field == nil }
+        host.step()
+        XCTAssertNil(bar.search.field)
+        XCTAssertEqual(try WebBrowser.number("window.saveMoves", on: 0), 0,
+                       "Save was taken out as the search before it went")
+    }
 }
