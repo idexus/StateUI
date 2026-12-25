@@ -308,7 +308,10 @@ the host waits for held entries and pending cell layouts before accepting
 or correcting the offset. The next layout reports the new frames.
 The list is moved within its reach alone (`ScrollArithmetic.moved`): filtered to fewer rows than its room holds, or its
 header gone from over them, its rows begin at its start, whatever distance the item stood at.
-Only actual moves spend the correction budget. A new scroll takes over. Verify the item's frame relative to the viewport.
+Waiting for a cell spends no correction; each request to bring the item into sight or to move the list spends one, one the
+list's reach leaves nothing of too. A new scroll takes over: an item on its way back is given up. What was read last
+stays what is kept, as a key or a press a toolkit tells for a scroll may move nothing.
+A change before the item stands keeps the item that was on its way, or the next one, where it was to stand. Verify the item's frame relative to the viewport.
 The host layer says each time it moved the list to the item, and as it finds it standing (`keptEntryStands`): a toolkit
 that measures entries out of sight in its own time, as UIKit does, holds it there itself, within the pass that measured
 them. Left to the budget alone, rows measured between two moves would spend it, and the item be given up out of sight.

@@ -693,7 +693,7 @@ final class ItemHoldersTests: XCTestCase {
         items.bringItem = { _ in XCTFail("the anchor is already visible") }
         items.shiftContent = { shifts.append($0) }
         var stands: [String] = []
-        items.keptEntryStands = { stands.append($0) }
+        items.keptEntryStands = { stands += [$0].compactMap { $0 } }
         items.reportVisible()
 
         data.wrappedValue = [6, 7, 8]
@@ -750,7 +750,7 @@ final class ItemHoldersTests: XCTestCase {
             var stands: [String] = []
             items.bringItem = { _ in XCTFail("the item is in sight") }
             items.shiftContent = { XCTFail("the item stands: \($0)") }
-            items.keptEntryStands = { stands.append($0) }
+            items.keptEntryStands = { stands += [$0].compactMap { $0 } }
             items.reportVisible()
 
             data.wrappedValue = [7, 8, 9]
@@ -1150,6 +1150,116 @@ final class ItemHoldersTests: XCTestCase {
         holders.showing([last])
         _ = runtime.frames.reportLaidOut()
         XCTAssertEqual(Heard.ends, 1, "an empty pass rearmed the end")
+    }
+
+    /// A SECOND CHANGE BEFORE THE KEPT ROW STANDS KEEPS THE NEXT ROW, no row that is gone.
+    func testTwoRemovalsBeforeTheKeptRowStandsFollowTheNextRow() throws {
+        let data = State(wrappedValue: ["A", "B", "C", "D"])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text($0) }
+                .preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold("A", in: cell)
+        try XCTUnwrap(list.native as? NoView).frame =
+            [0, 0, 100, 120, 0, 0, 0, 0]
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame =
+            [0, 0, 100, 40, 0, -17, 0, 0]
+
+        var brought: [String] = []
+        items.bringItem = { brought.append($0) }
+        items.reportVisible()
+
+        data.wrappedValue = ["B", "C", "D"]
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+
+        data.wrappedValue = ["C", "D"]
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        items.reportVisible()
+
+        XCTAssertEqual(brought, ["C"],
+                       "the second removal left the list seeking a deleted row")
+    }
+
+    /// A HANDLER COME LATER HEARS WHAT SHOWS, though the list worked it out before for keeping its place.
+    func testANewObserverHearsTheRowsAlreadyBeingPreserved() throws {
+        let observing = State(wrappedValue: false)
+        var reports: [[Int]] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            let rows = ItemsView([7]) { _ in Text("Seven") }
+                .preservesScrollPosition(true)
+            (observing.wrappedValue
+                ? rows.onVisibleItemsChanged { reports.append($0) }
+                : rows).id("list")
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold(try XCTUnwrap(items.identities.first), in: cell)
+        let frame: [Double] = [0, 0, 100, 100, 0, 0, 0, 0]
+        try XCTUnwrap(list.native as? NoView).frame = frame
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = frame
+        items.reportVisible()
+        XCTAssertTrue(reports.isEmpty)
+
+        observing.wrappedValue = true
+        runtime.pump.turn()
+        items.takeEntries()
+        items.childrenChanged()
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = frame
+        items.reportVisible()
+        XCTAssertEqual(reports, [[7]],
+                       "the first report was suppressed before anybody heard it")
+    }
+
+    /// WHAT THE USER READS IS KEPT WHERE A KEY OR A PRESS MOVED NOTHING: a toolkit tells the user taking the list before it knows
+    /// whether it scrolls; an item on its way back is given up all the same.
+    func testAUsersInputThatMovesNothingKeepsWhatIsRead() throws {
+        let data = State(wrappedValue: [7, 8])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text("\($0)") }.preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        let read = try XCTUnwrap(items.identities.first)
+        items.hold(read, in: cell)
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 120, 0, 0, 0, 0]
+        let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+        row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
+        var shifts: [Double] = []
+        items.shiftContent = { shifts.append($0) }
+        items.bringItem = { _ in XCTFail("the row is in sight") }
+        items.reportVisible()
+
+        items.userScrolled()
+        data.wrappedValue = [6, 7, 8]
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        row.frame = [0, 0, 100, 52, 0, 35, 0, 0]
+        items.reportVisible()
+        XCTAssertEqual(shifts, [52], "the row read is brought back where it was")
+
+        row.frame = [0, 0, 100, 52, 0, 35, 0, 0]
+        items.userScrolled()
+        items.reportVisible()
+        XCTAssertEqual(shifts, [52], "the user took the list while the row was on its way")
     }
 }
 

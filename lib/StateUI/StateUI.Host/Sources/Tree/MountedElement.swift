@@ -678,7 +678,9 @@
         if case .replace(let request) = patch.frames {
             let changedScope = frameRequest?.collects != request?.collects
             if changedScope { collectedFrames = nil }
+            let keptPlace = frameRequest?.preserveItem == true
             frameRequest = request
+            if keptPlace, request?.preserveItem != true { cells?.placeIsKeptNoMore() }
             if request?.collects != nil || request?.items != nil || request?.preserveItem == true {
                 tree.frameCollectors.insert(mount)
             } else {

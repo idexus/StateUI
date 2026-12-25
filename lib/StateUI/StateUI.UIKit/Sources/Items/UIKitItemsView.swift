@@ -224,7 +224,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             }
             holders.keptEntryStands = { [weak self] identity in
                 guard let self else { return }
-                keptEntry = past(identity).map { (identity, $0, self.collection.contentOffset) }
+                keptEntry = identity.flatMap { identity in past(identity).map { (identity, $0, self.collection.contentOffset) } }
             }
         }
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
@@ -232,7 +232,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         guard !asking else { return wait(applying: (layout, mode)) }
         let changes = holders.takeEntries()
         let framed = (header: holders.entries.header != nil, footer: holders.entries.footer != nil)
-        if changes != nil || layout != self.layout { keptEntry = nil }
+        if layout != self.layout { keptEntry = nil }
         if layout != self.layout || framed != self.framed {
             self.layout = layout
             self.framed = framed
@@ -523,7 +523,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     private func userScrolled() {
-        (gliding, glideOwed, keptEntry) = (false, false, nil)
+        (gliding, glideOwed) = (false, false)
         holders.userScrolled()
     }
 

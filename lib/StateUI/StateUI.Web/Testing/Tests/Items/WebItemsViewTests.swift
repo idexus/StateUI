@@ -258,4 +258,46 @@ final class WebItemsViewTests: XCTestCase {
         XCTAssertEqual(ends.wrappedValue, 2,
                        "the same nearby cells hid the second arrival")
     }
+
+    /// A KEY OR A PRESS THAT SCROLLS NOTHING LEAVES THE ROW BEING READ: records coming before it leave it where it stands.
+    func testAKeyThatScrollsNothingKeepsTheRowBeingRead() throws {
+        let records = State(wrappedValue: Array(50..<130))
+        var visible: [Int] = []
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                ItemsView(records.wrappedValue) {
+                    Text("Record \($0)").height(40)
+                }
+                .width(300).height(120)
+                .onVisibleItemsChanged { visible = $0 }
+                .preservesScrollPosition(true)
+                Button("Earlier") {}
+            }
+        }
+        defer { host.finish() }
+
+        let list = try XCTUnwrap(host.views(WebItemsView.self).first)
+        host.settle { visible == [50, 51, 52] }
+        XCTAssertEqual(visible, [50, 51, 52])
+        try WebBrowser.run("e.focus({preventScroll:true})", on: list.node)
+        for _ in 0..<5 { host.step() }
+
+        try WebBrowser.run("""
+            e.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'mouse', isPrimary: true, bubbles: true }));
+            e.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'mouse', isPrimary: true, bubbles: true }));
+            e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true, cancelable: true }));
+            """, on: list.node)
+        XCTAssertEqual(try WebBrowser.number("e.scrollTop", on: list.node), 0)
+
+        records.wrappedValue = Array(0..<130)
+        let changed = "e.querySelectorAll('.stateui-item').length === 130"
+        host.settle {
+            (try? WebBrowser.truth(changed, on: list.node)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth(changed, on: list.node))
+        for _ in 0..<20 { host.step() }
+
+        XCTAssertEqual(visible, [50, 51, 52],
+                       "a key that scrolled nothing lost the kept row")
+    }
 }

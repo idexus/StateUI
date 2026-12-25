@@ -125,10 +125,10 @@
     /// Corrects the current content offset by this many logical units.
     public var shiftContent: ((Double) -> Void)?
     /// Hears what the list is to hold where it stands now, as an item is kept in its place through a change of the records: the
-    /// item each time the list is moved to it, and the first entry in sight, a header too, as the item is found there. A
-    /// toolkit that measures entries out of sight later moves them all.
+    /// item each time the list is moved to it, and the first entry in sight, a header too, as the item is found there; nil as it
+    /// is to hold nothing any more. A toolkit that measures entries out of sight later moves them all.
     /// Design: docs/design/host/items.md#the-visible-rows
-    public var keptEntryStands: ((String) -> Void)?
+    public var keptEntryStands: ((String?) -> Void)?
     private var restoring: (id: String, offset: Double, attempts: Int)?
 
     // Only the cells requested from the toolkit can intersect the viewport.
@@ -205,10 +205,18 @@
             if hit != nil, let first = firstInSight(in: frame) { keptEntryStands?(first) }
         }
         anchor = request.preserveItem ? hits.first.map { ($0.id, $0.offset) } : nil
+        // Told to nobody, the items in sight are news to a handler that comes later.
+        guard let report = request.items else { return visible = nil }
         let now = hits.map(\.id)
         guard now != visible else { return }
         visible = now
-        request.items?(now)
+        report(now)
+    }
+
+    /// The list keeps its place no more: nothing is brought back, or held.
+    func placeIsKeptNoMore() {
+        (anchor, restoring) = (nil, nil)
+        keptEntryStands?(nil)
     }
 
     /// The first entry in the list's view, the list standing at `frame`: an item, a header or a footer.
@@ -217,7 +225,10 @@
     }
 
     private func restore(_ previous: [String]) {
-        guard let anchor, element?.frameRequest?.preserveItem == true, scrollTarget == nil,
+        // An item still on its way back is the one kept, where it was to stand: another change came before it stood.
+        let kept = restoring.map { (id: $0.id, offset: $0.offset) } ?? anchor
+        restoring = nil
+        guard let anchor = kept, element?.frameRequest?.preserveItem == true, scrollTarget == nil,
               let index = previous.firstIndex(of: anchor.id) else { return }
         let next = previous[index...].first(where: isItem) ?? previous[..<index].reversed().first(where: isItem)
         guard let next else {
@@ -286,11 +297,9 @@
     public func takeEntries() -> ItemsChanges? {
         let now = element?.value(.items).flatMap(ItemsEntries.init(memberValue:)) ?? ItemsEntries(sections: [])
         if element?.frameRequest?.items == nil { visible = nil }
-        if element?.frameRequest?.preserveItem != true {
-            anchor = nil
-            restoring = nil
-        }
+        if element?.frameRequest?.preserveItem != true { placeIsKeptNoMore() }
         guard now != entries else { return nil }
+        keptEntryStands?(nil)
         let old = identities
         let items = Set(itemPositions.keys)
         entries = now
@@ -327,7 +336,8 @@
     /// it ends.
     public func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
         endAwaited()
-        (anchor, restoring, scrollTarget, stood) = (nil, nil, nil, nil)
+        placeIsKeptNoMore()
+        (scrollTarget, stood) = (nil, nil)
         // An item gone between the call and its turn here is nowhere to stand.
         guard isItem(identity) else {
             if let call { CoreLink().cancel(call) }
@@ -384,12 +394,13 @@
     /// Design: docs/design/host/layout.md#a-scrollers-end
     public var endStands: Bool { endTold != nil && endTold == identities.last }
 
-    /// The user moved the list: where it stands is theirs.
+    /// The user may move the list - a drag, a wheel, a key, a press: where it stands is theirs. A press or a key that moves
+    /// nothing leaves it where it was last told to stand, so what is read there is still what is kept.
     public func userScrolled() {
-        anchor = nil
         restoring = nil
         scrollTarget = nil
         stood = nil
+        keptEntryStands?(nil)
         endAwaited()
     }
 

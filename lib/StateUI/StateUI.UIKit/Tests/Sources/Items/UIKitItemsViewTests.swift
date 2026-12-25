@@ -600,13 +600,13 @@ final class UIKitItemsViewTests: XCTestCase {
         private var layout: UICollectionViewCompositionalLayout!
         private var grown = 0.0
 
-        init() throws {
+        init(preserving: State<Bool> = State(wrappedValue: true)) throws {
             let told = Told()
             let records = records
             host = UIKitRuntime.running(reducesMotion: true) {
                 ItemsView(records.wrappedValue) { Text("Record \($0)").height(40) }.width(300).height(120)
                     .onVisibleItemsChanged { told.rows = $0 }
-                    .preservesScrollPosition(true)
+                    .preservesScrollPosition(preserving.wrappedValue)
             }
             collection = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
             self.told = told
@@ -1094,5 +1094,25 @@ final class UIKitItemsViewTests: XCTestCase {
         for _ in 0..<10 { host.frame() }
         XCTAssertEqual(row(), 160)
         XCTAssertEqual(collection.contentOffset.y, 0, "the header grew out of sight above the list")
+    }
+
+    /// A LIST ASKED TO KEEP ITS PLACE NO MORE HOLDS NOTHING.
+    func testTurningPreservationOffLetsTheKeptEntryGo() throws {
+        let preserving = State(wrappedValue: true)
+        let kept = try KeptRow(preserving: preserving)
+        defer { kept.host.finish() }
+        kept.records.wrappedValue = Array(0..<130)
+        kept.host.settle { kept.collection.contentOffset.y == 2017 }
+        for _ in 0..<5 { kept.host.frame() }
+        XCTAssertEqual(try kept.off(), -17, accuracy: 0.5)
+
+        preserving.wrappedValue = false
+        kept.host.runtime.pump.turn()
+        for _ in 0..<5 { kept.host.frame() }
+        let before = kept.collection.contentOffset.y
+
+        kept.grow(120)
+        XCTAssertEqual(kept.collection.contentOffset.y, before, accuracy: 0.5,
+                       "the list still held an entry after preservation ended")
     }
 }
