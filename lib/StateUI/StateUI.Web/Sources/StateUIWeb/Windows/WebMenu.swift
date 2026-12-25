@@ -63,8 +63,8 @@ final class WebMenu {
     /// the window.
     func show(under anchor: WebDOMView? = nil, at point: Point = Point(x: 0, y: 0), of source: MountedElement? = nil) {
         guard !isEmpty else { return }
-        // A view gone, out of sight or on its way there takes no input: a finger held on it as it went opens nothing.
-        if let source, source.lifecycle != .active || !source.standsInSight || source.ignoresInput { return }
+        // A view gone, out of sight or on its way there is under no hand: a finger held on it as it went opens nothing.
+        if let source, !source.isUnderTheHand { return }
         // One in a sheet, on no page of its own there, goes by the page in front: the page under the sheet is out of sight.
         var each = source
         while let element = each, element.type != .page, element.type != .sheet { each = element.parent }

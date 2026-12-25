@@ -545,4 +545,33 @@ final class WebLongPressMenuTests: XCTestCase {
             XCTAssertFalse(menuShows, "a hidden view opened its menu")
         }
     }
+
+    /// A PRESS WAITING IN A CARD THAT FADES OUT OPENS NO MENU: what holds the row takes no input, though the row says nothing of it.
+    func testAWaitingPressEndsAsWhatHoldsItsViewFades() throws {
+        let visible = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            VStack {
+                VStack { Text("Draft").height(44).contextMenu { Button("Archive") {} }.id("draft") }
+                    .isVisible(visible.wrappedValue).motionLaw(.eased(.milliseconds(3000))).id("card")
+                Text("Stays")
+            }
+        }
+        defer {
+            try? WebBrowser.run("delete window.holdEnded; document.querySelectorAll('.stateui-menu:popover-open').forEach(m => m.hidePopover())")
+            host.finish()
+        }
+        let row = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("draft")))
+        let view = try XCTUnwrap((row.native as? WebElement)?.view)
+        try WebBrowser.run("""
+            window.holdEnded = false;
+            e.dispatchEvent(new PointerEvent('pointerdown', {
+              pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, bubbles: true, clientX: 10, clientY: 10
+            }));
+            setTimeout(() => window.holdEnded = true, \(HandReading.longPress) + 100);
+            """, on: view.node)
+        visible.wrappedValue = false
+        host.settle { (try? WebBrowser.truth("window.holdEnded", on: 0)) == true }
+        XCTAssertTrue(row.standsInSight, "the card still fades")
+        XCTAssertFalse(menuShows, "a row of a card fading out opened its menu")
+    }
 }

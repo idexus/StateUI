@@ -15,8 +15,11 @@ extension MountedElement {
     public var acceptsAction: Bool { lifecycle == .active && standsInSight && isEffectivelyEnabled }
 
     /// Whether contact can begin here, before testing the point against the native layout.
-    public var acceptsContact: Bool {
-        guard acceptsAction, isDrawnAtASize else { return false }
+    public var acceptsContact: Bool { isEffectivelyEnabled && isUnderTheHand }
+
+    /// Whether a hand meets the view, one that is disabled too: in sight, drawn at a size, nothing around it ignoring input.
+    public var isUnderTheHand: Bool {
+        guard lifecycle == .active, standsInSight, isDrawnAtASize else { return false }
         var ancestor: MountedElement? = self
         while let view = ancestor {
             if view.ignoresInput { return false }
