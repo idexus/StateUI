@@ -216,23 +216,23 @@ final class DisabledBranchTests: XCTestCase {
         try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
     }
 
-  /// WHAT A VIEW SET ASIDE MAKES OR TURNS MEANWHILE stands, as it comes back, as its branch says: a document that finished loading
-  /// behind another is typed in.
-  func testWhatAViewSetAsideMakesMeanwhileStandsAsItsBranchSays() throws {
-      (LoadingApplication.shown.wrappedValue, LoadingApplication.loaded.wrappedValue) = (true, false)
-      let runtime = running(LoadingApplication.self)
-      LoadingApplication.shown.wrappedValue = false
-      settle(runtime)
-      LoadingApplication.loaded.wrappedValue = true
-      settle(runtime)
-      LoadingApplication.shown.wrappedValue = true
-      settle(runtime)
-      for id in ["late", "save"] {
-          let view = try XCTUnwrap(try element(id, in: runtime).native as? TellingView)
-          XCTAssertTrue(view.isEnabled, "\(id) came back disabled")
-          XCTAssertTrue(view.isMirrored, "\(id) came back in the scope's direction")
-      }
-  }
+    /// WHAT A VIEW SET ASIDE MAKES OR TURNS MEANWHILE stands, as it comes back, as its branch says: a document that finished loading
+    /// behind another is typed in.
+    func testWhatAViewSetAsideMakesMeanwhileStandsAsItsBranchSays() throws {
+        (LoadingApplication.shown.wrappedValue, LoadingApplication.loaded.wrappedValue) = (true, false)
+        let runtime = running(LoadingApplication.self)
+        LoadingApplication.shown.wrappedValue = false
+        settle(runtime)
+        LoadingApplication.loaded.wrappedValue = true
+        settle(runtime)
+        LoadingApplication.shown.wrappedValue = true
+        settle(runtime)
+        for id in ["late", "save"] {
+            let view = try XCTUnwrap(try element(id, in: runtime).native as? TellingView)
+            XCTAssertTrue(view.isEnabled, "\(id) came back disabled")
+            XCTAssertTrue(view.isMirrored, "\(id) came back in the scope's direction")
+        }
+    }
 }
 
 /// What the views heard of the user's hand, in order.
@@ -416,33 +416,33 @@ private struct KeptApplication: Application {
 
 /// A document that a branch shows or not, and that finishes loading meanwhile.
 private struct LoadingDocument: View {
-  @Binding var loaded: Bool
+    @Binding var loaded: Bool
 
-  var body: some View {
-      VStack {
-          if loaded { Text("Words").id("late") }
-          Button("Save") {}.isEnabled(loaded).id("save")
-      }
-  }
+    var body: some View {
+        VStack {
+            if loaded { Text("Words").id("late") }
+            Button("Save") {}.isEnabled(loaded).id("save")
+        }
+    }
 }
 
 private struct LoadingPage: View {
-  @Binding var shown: Bool
-  @Binding var loaded: Bool
+    @Binding var shown: Bool
+    @Binding var loaded: Bool
 
-  var body: some View {
-      VStack {
-          VStack { if shown { LoadingDocument(loaded: $loaded).id("document") } }.layoutDirection(.rightToLeft)
-      }
-      .identityScope(keeping: ["document"])
-  }
+    var body: some View {
+        VStack {
+            VStack { if shown { LoadingDocument(loaded: $loaded).id("document") } }.layoutDirection(.rightToLeft)
+        }
+        .identityScope(keeping: ["document"])
+    }
 }
 
 private struct LoadingApplication: Application {
-  @MainActor static let shown = State(wrappedValue: true)
-  @MainActor static let loaded = State(wrappedValue: false)
+    @MainActor static let shown = State(wrappedValue: true)
+    @MainActor static let loaded = State(wrappedValue: false)
 
-  var body: some Scene {
-      WindowGroup { LoadingPage(shown: Self.shown.projectedValue, loaded: Self.loaded.projectedValue) }
-  }
+    var body: some Scene {
+        WindowGroup { LoadingPage(shown: Self.shown.projectedValue, loaded: Self.loaded.projectedValue) }
+    }
 }

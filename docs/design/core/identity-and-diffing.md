@@ -821,3 +821,7 @@ A bar's groups and their items are none of a scope's (`Differ.childWork`),
 whatever keys they wear: a bar holds its items in native views of its own, so
 an item on another bar is another element
 ([a page's actions](../host/pages.md#a-pages-actions)).
+Nor is what the library names by a value of the application's: a list's
+entries, by their records; a page, by a sheet's item, a tab or a route; and
+what a popover shows for an item (`PresentedItem`). The value may be spelled
+as a view the scope keeps.
