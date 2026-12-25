@@ -10,7 +10,7 @@
     "evidence.json" : "b9b871fa8666ceef8523fb37d072b559a7ba9b0b1ff2a466e249e963d7b8aafe",
     "symbols.jsonl" : "94f3a101167757c364746dc7cf21654e8e44ab2f898cc5d06a273cf22f496f5b"
   },
-  "fingerprint" : "a5c451f5c5e920e3b69bcb4d64c279a6edc07a56bda4354dfafa47b4f69901d9",
+  "fingerprint" : "3bae5c752821e418a3b3d629238801dcdb0edc9e9349c96e48d55b359c89d53f",
   "schema" : 1,
   "swift" : "Apple Swift version 6.4.2 (swift-6.4.2-RELEASE)",
   "target" : "arm64-apple-macosx26.6",
