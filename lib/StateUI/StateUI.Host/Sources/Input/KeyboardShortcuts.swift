@@ -203,7 +203,7 @@
     public var standsInSight: Bool {
         guard standsShown else { return false }
         var child = self
-        while let parent = child.parent {
+        while let parent = child.standsOn {
             // A sheet stands over its window wherever the view presenting it stands: the top one is in sight.
             if parent.type == .sheet {
                 guard let window = parent.enclosing(type: .window) else { return false }
@@ -221,5 +221,17 @@
         // Under the window's sheets, none in sight.
         guard let window = enclosing(type: .window) else { return true }
         return tree?.presentedSheets(in: window).isEmpty != false
+    }
+
+    /// What this element comes and goes with: its parent, but for an overlay, which stands over the page, the sheet or the window
+    /// whatever view on it declared the overlay.
+    /// Design: docs/design/host/pages.md#the-overlays-of-a-window
+    var standsOn: MountedElement? {
+        guard type == .overlay else { return parent }
+        var each = parent
+        while let view = each, !NodeType.pageTypes.contains(view.type), view.type != .window, view.type != .sheet {
+            each = view.parent
+        }
+        return each
     }
 }

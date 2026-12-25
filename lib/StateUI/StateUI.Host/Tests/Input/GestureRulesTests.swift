@@ -80,4 +80,68 @@ final class GestureRulesTests: XCTestCase {
         hold()
         XCTAssertEqual(heard, 1)
     }
+
+    /// A LAYER OF ITS OWN HEARS ITS LONG PRESSES, whatever the view that declared it is: a sheet over a view ignoring input, an
+    /// overlay of a hidden one.
+    func testASeparateLayerHearsItsOwnLongPress() throws {
+        for sheet in [true, false] {
+            let presented = State(wrappedValue: true)
+            var heard = 0
+            Renderer.shared.setApplication(OneWindowApplication {
+                if sheet {
+                    Text("Behind").ignoresInput(true)
+                        .sheet(isPresented: presented.projectedValue) {
+                            Text("Open").onLongPressed { heard += 1 }.id("open")
+                        }
+                } else {
+                    VStack {
+                        Text("Declarer").isVisible(false)
+                            .overlays {
+                                Text("Open").onLongPressed { heard += 1 }.id("open")
+                            }
+                        Text("Page")
+                    }
+                }
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            let window = try XCTUnwrap(runtime.tree.root?.first(type: .window))
+            let shown = ShownWindow()
+            _ = shown.show(window, in: runtime.sessionPhases)
+            let layer = try XCTUnwrap(
+                sheet ? shown.sheets.last : shown.overlays.last)
+            let open = try XCTUnwrap(layer.first(id: .named("open")))
+
+            open.hear(.longPress, in: runtime)
+            for _ in 0..<3 { runtime.pump.turn() }
+            XCTAssertEqual(heard, 1,
+                           "a separate layer lost its long press, sheet \(sheet)")
+        }
+    }
+
+    /// A popover of a view ignoring input hears its long presses too, and none once the view is taken out of sight with it.
+    func testAPopoverHearsItsOwnLongPress() throws {
+        let shown = State(wrappedValue: true)
+        var heard = 0
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Text("Behind").ignoresInput(true).popover(isPresented: State(wrappedValue: true).projectedValue) {
+                    Text("Open").onLongPressed { heard += 1 }.id("open")
+                }
+            }.isVisible(shown.wrappedValue)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        for _ in 0..<5 { runtime.pump.turn() }
+        let open = try XCTUnwrap(runtime.tree.root?.first(id: .named("open")))
+        open.hear(.longPress, in: runtime)
+        for _ in 0..<3 { runtime.pump.turn() }
+        XCTAssertEqual(heard, 1)
+        shown.wrappedValue = false
+        for _ in 0..<5 { runtime.pump.turn() }
+        open.hear(.longPress, in: runtime)
+        for _ in 0..<3 { runtime.pump.turn() }
+        XCTAssertEqual(heard, 1, "its presenter is out of sight")
+    }
 }

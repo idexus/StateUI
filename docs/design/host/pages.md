@@ -703,6 +703,10 @@ surface - its dialog, card or window - as it lays the window's in the
 window. Each is one layer holding the views declared together. A page that
 stops being shown - a page pushed over it, another tab selected - takes its
 overlays with it; nothing is restored, because nothing was overwritten.
+A layer is drawn in no view that declares it: the content of a sheet, a popover or an
+overlay is under the hand though that view is deaf to input or drawn at no size
+(`isUnderTheHand`), and a sheet's and an overlay's though it is hidden; a branch
+disabled disables its layers.
 
 ## A popover
 

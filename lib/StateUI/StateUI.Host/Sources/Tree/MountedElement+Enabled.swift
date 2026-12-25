@@ -23,9 +23,15 @@ extension MountedElement {
         var ancestor: MountedElement? = self
         while let view = ancestor {
             if view.ignoresInput { return false }
-            ancestor = view.parent
+            ancestor = view.drawnIn
         }
         return true
+    }
+
+    /// What this element is drawn in: its parent, but for a layer standing over its window whatever view declared it - a sheet or
+    /// a popover in none, an overlay over the page.
+    private var drawnIn: MountedElement? {
+        type == .sheet || type == .popover ? nil : standsOn
     }
 
     /// Whether the view is drawn at a size: its own scale and the scale of every element holding it are numbers
@@ -34,7 +40,7 @@ extension MountedElement {
     var isDrawnAtASize: Bool {
         let scale = number(.scale) ?? 1
         let (across, down) = (scale * (number(.scaleX) ?? 1), scale * (number(.scaleY) ?? 1))
-        return across.isFinite && down.isFinite && across != 0 && down != 0 && parent?.isDrawnAtASize != false
+        return across.isFinite && down.isFinite && across != 0 && down != 0 && drawnIn?.isDrawnAtASize != false
     }
 
     /// Whether the user's input may begin on the view: enabled, and drawn at a size.
