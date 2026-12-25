@@ -20,7 +20,7 @@ final class ScopedIdentities {
     var current: [AuthoredIdentity: Entry] = [:]
     private var claimed: Set<AuthoredIdentity> = []
 
-    /// The keys claimed where they show, in the order of the walk.
+    /// The keys met where they show, in the order of the walk.
     private var shown: [AuthoredIdentity] = []
 
     init(keys: [AuthoredIdentity], before: RenderedNode?) {
@@ -50,15 +50,16 @@ final class ScopedIdentities {
     var parkedReservations: Set<AuthoredIdentity> = []
 
     func claim(_ key: AuthoredIdentity) -> Bool {
+        // One left out here for its other place is still what the view around it wrote.
+        if parkingDepth == nil { shown.append(key) }
         guard claimed.insert(key).inserted else {
             if parkingDepth == nil { complain("an identity scope shows the identity \"\(Node.described(key))\" in two places") }
             return false
         }
-        if parkingDepth == nil { shown.append(key) }
         return true
     }
 
-    /// The kept views in the one of `key`, just walked: every one claimed since it was; as it was last shown, where it is set aside.
+    /// The kept views in the one of `key`, just walked: every one met since it was; as it was last shown, where it is set aside.
     func reservations(below key: AuthoredIdentity) -> Set<AuthoredIdentity> {
         guard parkingDepth == nil else { return previous[key]?.reservations ?? [] }
         return shown.lastIndex(of: key).map { Set(shown[($0 + 1)...]) } ?? []

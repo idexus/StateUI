@@ -784,6 +784,32 @@ final class AnchorTests: XCTestCase {
             }
         }
     }
+
+    /// A VIEW LEFT OUT OF ITS PANEL IS NOT MADE BY IT once its key is given up.
+    func testAPanelMakesNoClosedViewThatWasLeftOutOfIt() {
+        let renders = Renders()
+        var life: [String] = []
+        func draft() -> some View {
+            Text("Draft").id("left-out")
+                .onCreated { life.append("created") }
+                .onDestroying { life.append("destroyed") }
+        }
+        func tree(_ shown: Bool) -> Node {
+            VStack {
+                if shown {
+                    draft()
+                    VStack { draft() }.id("panel")
+                }
+            }
+            .identityScope(keeping: shown ? ["panel", "left-out"] : ["panel"]).node
+        }
+        renders.render(tree(true))
+        XCTAssertTrue(hasComplained("the identity \"left-out\" in two places"))
+        renders.render(tree(false))
+        renders.render(tree(false))
+        XCTAssertEqual(renders.words(), [], "the parked panel made the closed draft")
+        XCTAssertEqual(life, ["created", "destroyed"])
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.
