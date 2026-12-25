@@ -71,7 +71,8 @@ struct TopicAnchor: View {
         VStack {
             Button("Why?") { topic.wrappedValue = "Sync" }
                 .popover(item: topic) { topic in
-                    Text(topic).padding(12).id(topic)
+                    // What a popover shows is known by its value: the words in it are found by an id of their own.
+                    VStack { Text(topic).id(topic) }.padding(12)
                 }
         }
     }
