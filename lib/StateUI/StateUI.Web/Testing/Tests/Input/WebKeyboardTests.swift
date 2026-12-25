@@ -981,4 +981,39 @@ final class WebKeyboardTests: XCTestCase {
             """, on: field.node), "the manual menu took composition Escape")
         XCTAssertTrue(try WebBrowser.truth(open, on: 0))
     }
+
+    /// A FIELD HEARING TAPS KEEPS ITS SPACE: the keys that activate are a tap of what has none of its own, and end with the handler.
+    func testATapListenerLeavesSpaceToTheField() throws {
+        let words = State(wrappedValue: "")
+        let listening = State(wrappedValue: true)
+        var taps = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                let field = TextField(words.projectedValue)
+                if listening.wrappedValue {
+                    field.onTapped { taps += 1 }.id("field")
+                } else {
+                    field.id("field")
+                }
+            }
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.focus()", on: field.node)
+        let space = """
+            e.dispatchEvent(new KeyboardEvent('keydown', {
+              key: ' ', code: 'Space', bubbles: true, cancelable: true
+            }))
+            """
+        XCTAssertTrue(try WebBrowser.truth(space, on: field.node),
+                      "a tap listener took the field's Space")
+        XCTAssertEqual(taps, 0)
+        listening.wrappedValue = false
+        host.settle {
+            host.runtime.tree.root?.first(id: .named("field"))?
+                .hearing.contains(.taps) == false
+        }
+        XCTAssertTrue(try WebBrowser.truth(space, on: field.node),
+                      "a removed tap listener still took Space")
+    }
 }

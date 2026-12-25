@@ -13,7 +13,8 @@ run, and a tap made with no pointer. A click on a `<label>` beside its control
 browser clicks the control next, and that click is the one tap. An element the
 user taps that is no control of the browser's own is a button for assistive
 technology and the keyboard: it takes the focus, and Return or Space pressed on
-it is a tap - a tap assistive technology makes, which the host layer answers at
+it while it takes taps (`data-taps`) is a tap - a control keeps its own keys, a
+field its spaces - a tap assistive technology makes, which the host layer answers at
 once whatever the count asked for. The pointer's events are the DOM's
 `pointerenter`, `pointerleave`, `pointermove`, `pointerdown` and `pointerup`,
 where the pointer is told from the element's top left corner.
