@@ -33,7 +33,9 @@ holds it already is no change: its native half hears changed only a value or
 a tie the message names otherwise, as a control writing what it is told anew
 - a web view loading its source again, a field its words - would undo what
 the user did with it. A sparse message leaves what it does not name as it
-stands. The mounted tree knows which a message is from
+stands - all but a subtree marked `scopedIdentity`, a view its scope keeps
+described whole as it goes to another parent, or goes and comes back within the
+message: that is taken as a complete one (`applyTransfer`). The mounted tree knows which a message is from
 `apply(_:complete:)`; a test host applying patches of its own says a message
 is complete only where it describes another root than the one standing
 (`holdsRoot(of:)`).

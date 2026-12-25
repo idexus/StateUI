@@ -5,9 +5,10 @@
 ///
 /// Every update field is empty or optional when it did not change, so an
 /// element that is only carrying the path down to a changed child is two
-/// fields wide. The one rule every host reads it by: **absence means
-/// unchanged**. A property removed from an element is named explicitly in
-/// `clearedProperties`; replacement is reserved for changes a control cannot
+/// fields wide. The one rule every host reads a change by: **absence means
+/// unchanged**; what is described whole - a complete message, a subtree under
+/// `scopedIdentity` - holds only what it names. A property removed from an element
+/// is named explicitly in `clearedProperties`; replacement is reserved for changes a control cannot
 /// accept in place.
 @_spi(Host) public struct HostPatch: Sendable {
     /// Stable identity used to find or retain the native control.
@@ -38,7 +39,8 @@
     /// typed boundary.
     var fresh = false
 
-    /// This numbered element continues in its identity scope, including across parent layouts.
+    /// The element, kept by an identity scope, is described whole with all it holds: made, made anew, gone to another parent, or
+    /// gone and back within the one message. A change of one that stays says nothing here.
     public internal(set) var scopedIdentity = false
 
     /// Whether the element wraps its content: its first child as written is the content, standing for it, and its
