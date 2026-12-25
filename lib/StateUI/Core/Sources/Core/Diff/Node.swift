@@ -258,9 +258,10 @@ public struct Node {
     /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
     var wrapsPageContent = false
 
-    /// Writes `value` as who this element is.
+    /// Writes `value` as who this element is; on an anchor, as who the view it holds is.
     mutating func identify(_ value: some Hashable) {
-        identity = AuthoredIdentity(AnyHashable(value))
+        let identity = AuthoredIdentity(AnyHashable(value))
+        if type == .anchor, !children.isEmpty { identifyHeld(identity) } else { self.identity = identity }
     }
 
     /// An authored identity described for diagnostics; never used to allocate or match a host key.

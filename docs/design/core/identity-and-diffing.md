@@ -472,7 +472,9 @@ child alone. It takes the environments provided on the view, so what it
 presents sees them. An identity written on the view - before the anchor was
 made or after - stays with the view it is written on, so `.id("list")` finds
 the list and not its anchor, and the anchor stands under an identity made from
-it (`AnchorIdentity`), which matches it among its siblings as they reorder; a
+it (`AnchorIdentity`), which matches it among its siblings as they reorder - a key an
+arrangement gives a page too, a tab's value or a route (`Node.identify`), which hosts read
+off the page and not its anchor; a
 branch's own identity stays the branch's. Every modifier written after it lands
 through it (`Node.writing`): what outlives a branch on the anchor, the rest -
 values, handlers, motion, the laws declared for bindings, engines,

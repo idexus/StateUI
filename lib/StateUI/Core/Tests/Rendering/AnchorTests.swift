@@ -410,6 +410,29 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(narrow.subtree.first { $0.type == .page }?.properties["PageElement.title"], .string("Narrow"))
         XCTAssertEqual(widened.subtree.first { $0.type == .page }?.properties["PageElement.title"], .string("Wide"))
     }
+
+    /// THE KEY AN ARRANGEMENT GIVES A PAGE IS WHO THE PAGE IS, an anchor over it or not, whatever id the page's own arrangement was
+    /// given: a tab's value, a route of a stack, what a sheet shows.
+    func testAPagesKeyIsWhoTheViewUnderItsAnchorIs() throws {
+        let path = State(wrappedValue: [Int]())
+        @ViewBuilder func either(_ other: Bool) -> some View {
+            if other {
+                NavigationStack(path.projectedValue) { Text("Note") } destination: { _ in Text("Next") }
+            } else {
+                NavigationStack(path.projectedValue) { Text("Log") } destination: { _ in Text("Next") }
+            }
+        }
+        func page() -> some View { either(false).id("home").onCreated {} }
+        let tabs = TabView(["home", "work"]) { _ in page() }.node.built.children
+        XCTAssertEqual(tabs.map(\.type), [.anchor, .anchor])
+        XCTAssertEqual(tabs.map { $0.children.first?.identity }, [AuthoredIdentity("home"), AuthoredIdentity("work")])
+        XCTAssertEqual(Set(tabs.map(\.identity)).count, 2)
+
+        let pushed = NavigationStack(State(wrappedValue: ["log", "log"]).projectedValue) { Text("Root") } destination: { _ in page() }
+        let pages = pushed.node.built.children.dropFirst().map { $0.children.first?.identity }
+        XCTAssertEqual(pages.count, 2)
+        XCTAssertEqual(Set(pages).count, 2, "two pages of a stack are one")
+    }
 }
 
 /// The two roads what is written on a view takes onto what it builds.
