@@ -304,6 +304,9 @@
         }
         element.presentation = entry
         if let keyed = leaving?.element, let kept = pair.kept {
+            // The rectangle it sets out from has the hand's move in it: drawn by the run now, it is moved by the hand no more.
+            keyed.handOffset.stop()
+            keyed.local = HandOffsetSprings()
             keyed.presentation = entry
             kept.lends(keyed, to: entry, under: law)
             keyed.drawKeptInFront(under: pair.scope, besides: element, leads: !entry.comingCrosses)

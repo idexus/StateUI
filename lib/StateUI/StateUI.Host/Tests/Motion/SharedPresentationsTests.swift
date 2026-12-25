@@ -1177,4 +1177,31 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertEqual(leaving?.lifecycle, .released, "its partner stands over it: it is drawn no more")
         XCTAssertNotNil(kept.drawn(.translationX, of: "detail"))
     }
+
+    /// A THUMBNAIL KEPT FOR ITS PARTNER IS DRAWN WITH IT, the press it was opened under counted once.
+    func testAKeptThumbnailGivesItsPressToThePresentationOnce() throws {
+        let bench = Bench(keeps: true)
+        _ = try standingList(bench)
+        let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
+        thumbnail.local.pressed = PresentationOffset(
+            translation: Point(x: 16, y: 0))
+
+        paged(bench)
+        let detail = try XCTUnwrap(bench.element("detail"))
+        XCTAssertEqual(thumbnail.lifecycle, .exiting)
+
+        let original = Rect(x: 50, y: 60, width: 40, height: 40)
+        let destination = Rect(x: 30, y: 150, width: 200, height: 100)
+        let start = Rect(x: 66, y: 60, width: 40, height: 40)
+
+        assertAlike(drawn(detail, at: destination, in: bench),
+                    start, "the detail begins where the press drew it")
+        assertAlike(drawn(thumbnail, at: original, in: bench),
+                    start, "the thumbnail applied its press twice")
+
+        bench.frame(at: 100)
+        assertAlike(drawn(thumbnail, at: original, in: bench),
+                    drawn(detail, at: destination, in: bench),
+                    "the two parted during the crossing")
+    }
 }
