@@ -753,7 +753,7 @@ final class ItemHoldersTests: XCTestCase {
             items.keptEntryStands = { stands += [$0].compactMap { $0 } }
             items.reportVisible()
 
-            data.wrappedValue = [7, 8, 9]
+            data.wrappedValue = [6, 7, 8]
             runtime.pump.turn()
             XCTAssertNotNil(items.takeEntries())
             items.reportVisible()
@@ -1294,6 +1294,57 @@ final class ItemHoldersTests: XCTestCase {
         runtime.pump.turn()
         try report()
         XCTAssertEqual(reports, [[7], [7]], "the observer put back heard nothing")
+    }
+
+    /// WHERE THE USER LEFT THE LIST IS READ AS THE RECORDS CHANGE, not as it was last told: a record that comes before the frame does
+    /// takes no move back.
+    func testAnAppendBeforeTheScrollReportLeavesTheUsersMoveAlone() throws {
+        let data = State(wrappedValue: ["A", "B", "C"])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text($0) }
+                .preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+
+        let cell = Cell()
+        items.hold("A", in: cell)
+        let room = try XCTUnwrap(list.native as? NoView)
+        let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+        room.frame = [0, 0, 100, 20, 0, 0, 0, 0]
+        row.frame = [0, 0, 100, 52, 0, -7, 0, 0]
+
+        var shifts: [Double] = []
+        items.bringItem = { _ in XCTFail("the row is in sight") }
+        items.shiftContent = { shifts.append($0) }
+        items.reportVisible()
+
+        items.userScrolled()
+        row.frame = [0, 0, 100, 52, 0, -24, 0, 0]
+        items.showing(["A"])
+
+        // The records arrive before the display's next report.
+        data.wrappedValue.append("D")
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        items.reportVisible()
+
+        XCTAssertEqual(shifts, [],
+                       "an append took back the user's seventeen points")
+
+        // One coming before what is read brings it back to where the user left it, and no farther.
+        items.userScrolled()
+        row.frame = [0, 0, 100, 52, 0, -30, 0, 0]
+        data.wrappedValue.insert("Z", at: 0)
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        row.frame = [0, 0, 100, 52, 0, 15, 0, 0]
+        items.reportVisible()
+        XCTAssertEqual(shifts, [45], "the row read goes back where the user left it")
     }
 }
 

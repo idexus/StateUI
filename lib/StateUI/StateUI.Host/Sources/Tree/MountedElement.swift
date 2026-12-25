@@ -638,6 +638,7 @@
         let complete = tree.appliesCompleteMessage
         var changed = Set(patch.clearedProperties)
         changed.formUnion(patch.properties.keys.filter { !complete || properties[$0] != patch.properties[$0] })
+        if changed.contains(.items) { cells?.recordsWillChange() }
         switch patch.driven {
         case .replace(let replacement, let covered)?:
             let named = Set(driven.keys).union(replacement.keys)

@@ -154,6 +154,48 @@ final class AppKitItemsViewTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(leadingOffset(50)), offset, accuracy: 1)
     }
 
+    /// RECORDS THAT COME AT THE END WHILE THE USER SCROLLS TAKE NO MOVE BACK: each step of the hand stands, whichever side of a
+    /// frame the records come on.
+    @MainActor
+    func testRecordsAddedUnderALiveScrollTakeNoMoveBack() throws {
+        let data = State(wrappedValue: Array(0..<120))
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            ItemsView(data.wrappedValue) { id in Text("Record \(id)").height(Double(30 + id % 3 * 25)) }.height(240).width(300)
+                .preservesScrollPosition(true)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
+        let scroller = try XCTUnwrap(items.collection.enclosingScrollView)
+        func step() {
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
+            host.displayFrameForTesting()
+        }
+        for _ in 0..<20 { step() }
+        /// Moves the list as the hand does, and says how far the record at its top went.
+        func drag(_ by: Double) throws -> Double {
+            let clip = scroller.contentView
+            let path = try XCTUnwrap(items.collection.indexPathForItem(at: NSPoint(x: 10, y: clip.bounds.minY + 1)))
+            func stands() throws -> Double {
+                try XCTUnwrap(items.collection.layoutAttributesForItem(at: path)).frame.minY - clip.bounds.minY
+            }
+            let before = try stands()
+            clip.scroll(to: NSPoint(x: 0, y: clip.bounds.minY + by))
+            scroller.reflectScrolledClipView(clip)
+            data.wrappedValue.append(data.wrappedValue.count)
+            step()
+            return try before - stands()
+        }
+        for _ in 0..<20 { _ = try drag(40) }
+        for _ in 0..<20 { step() }
+        NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: scroller)
+        defer { NotificationCenter.default.post(name: NSScrollView.didEndLiveScrollNotification, object: scroller) }
+        let steps = try (0..<12).map { _ in try drag(17) }
+        // At the first change after a rest AppKit guesses again what it had measured, a row's height at most.
+        XCTAssertGreaterThan(steps[0], 17 - 80)
+        for (at, step) in steps.enumerated().dropFirst() { XCTAssertEqual(step, 17, accuracy: 1, "step \(at) of the hand") }
+    }
+
     @MainActor
     func testPrependWithVariableRowsGridAndHorizontalReadingDirections() throws {
         for (layout, rtl) in [(ItemsLayout.list(), false), (.grid(minimumItemWidth: 90, spacing: 0), false),

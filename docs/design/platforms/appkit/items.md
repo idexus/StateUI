@@ -58,6 +58,15 @@ registered before it - the collection then refuses to make an item, "must
 register a nib or a class for the identifier" - so the classes are
 registered again each time the layout is set.
 
+Every change of the records makes AppKit guess the height of each item out of
+sight again, one added at the end too: the same offset is another item's then, six
+rows on in a list of rows of three heights. So the list notes the first item in
+sight as it takes the records and, where nothing up to it changed
+(`ItemHolders.stands`), leaves it where it was at once. AppKit measures on over the
+next frames, and a list keeping its place is brought back by those too
+(`laterRecordsMoveItems`) - but not under a hand scrolling it, which it would take
+back.
+
 ## A cell
 
 A cell holds its entry's subtree in a single-child view, placed by the

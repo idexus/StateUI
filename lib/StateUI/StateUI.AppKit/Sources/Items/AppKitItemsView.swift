@@ -90,6 +90,8 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
             self, selector: #selector(scrolled), name: NSView.frameDidChangeNotification, object: collection)
         NotificationCenter.default.addObserver(
             self, selector: #selector(userScrolls), name: NSScrollView.willStartLiveScrollNotification, object: scroller)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(userScrolled), name: NSScrollView.didEndLiveScrollNotification, object: scroller)
         addSubview(scroller)
         source = makeSource()
     }
@@ -210,6 +212,8 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
                 stand(at: ScrollArithmetic.moved(standing.offset, by: delta, across: layoutShape.isAcross, reach: standing.reach))
             }
         }
+        let read = read
+        holders.laterRecordsMoveItems = !isScrolledLive
         let changes = holders.takeEntries()
         if layout != layoutShape {
             layoutShape = layout
@@ -231,6 +235,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
                 }
             }
             source.apply(snapshot, animatingDifferences: changes?.isEmpty == false && !reducesMotion())
+            if let read, let changes, holders.stands(read.identity, after: changes) { leave(read) }
         }
         if mode != self.mode {
             self.mode = mode
@@ -239,6 +244,30 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         }
         select(holders.selected)
     }
+
+    /// The first item in the list's sight past what it keeps clear, and how far past the list's offset it begins.
+    private var read: (identity: String, past: Double)? {
+        let origin = along(scroller.contentView.bounds.origin)
+        let begins = origin + (layoutShape.isAcross ? clearance.left : clearance.top)
+        return collection.indexPathsForVisibleItems().sorted().lazy.compactMap { [self] path in
+            guard let frame = collection.layoutAttributesForItem(at: path)?.frame, let identity = source.itemIdentifier(for: path),
+                  (layoutShape.isAcross ? frame.maxX : frame.maxY) > begins else { return nil }
+            return (identity, along(frame.origin) - origin)
+        }.first
+    }
+
+    /// Leaves what is read where it is as records come or go after it, at once: AppKit guesses the height of each item out of sight
+    /// again at every change, and the same offset is another item's then.
+    /// Design: docs/design/platforms/appkit/items.md#the-layout
+    private func leave(_ read: (identity: String, past: Double)) {
+        collection.layoutSubtreeIfNeeded()
+        guard let path = source.indexPath(for: read.identity), let frame = collection.layoutAttributesForItem(at: path)?.frame else { return }
+        let moved = along(frame.origin) - along(scroller.contentView.bounds.origin) - read.past
+        guard abs(moved) > 0.5 else { return }
+        stand(at: ScrollArithmetic.moved(standing.offset, by: moved, across: layoutShape.isAcross, reach: standing.reach))
+    }
+
+    private func along(_ point: NSPoint) -> Double { layoutShape.isAcross ? point.x : point.y }
 
     /// Lays the collection out as `layout` says, and tells it the cells it makes: a new layout forgets the
     /// registrations made before it.
@@ -482,7 +511,13 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
     }
 
     /// The user takes the list: where it stands is theirs.
+    /// Whether the user's hand, or its momentum, moves the list now.
+    private var isScrolledLive = false
+
+    @objc private func userScrolled() { isScrolledLive = false }
+
     @objc private func userScrolls() {
+        isScrolledLive = true
         glides += 1
         gliding = false
         holders.userScrolled()

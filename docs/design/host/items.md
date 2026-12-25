@@ -300,7 +300,9 @@ record order, excludes headers and footers, and suppresses repeated IDs.
 The nearby range is larger than this set. An item without a measured
 frame cannot contribute a hit.
 
-For a change of records, keep the first visible ID and its leading offset.
+For a change of records, keep the first visible ID and its leading offset, read as the records
+change (`recordsWillChange`): what the last frame told may be a scroll old. Where nothing up to that item
+changed - a message added at the end - nothing is brought back, and a list under a scrolling hand is left to it.
 If the ID disappeared, look forward in the old order, then backward.
 The toolkit can bring the record into view and correct the offset as
 estimates give way to measurements. After bringing the item into view,

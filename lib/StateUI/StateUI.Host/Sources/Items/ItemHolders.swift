@@ -129,6 +129,10 @@
     /// is to hold nothing any more. A toolkit that measures entries out of sight later moves them all.
     /// Design: docs/design/host/items.md#the-visible-rows
     public var keptEntryStands: ((String?) -> Void)?
+    /// Whether the toolkit moves what is read though only records after it changed: it is brought back then too. A host says so
+    /// while no hand scrolls the list, which would be taken back.
+    /// Design: docs/design/platforms/appkit/items.md#the-layout
+    public var laterRecordsMoveItems = false
     private var restoring: (id: String, offset: Double, attempts: Int)?
 
     // Only the cells requested from the toolkit can intersect the viewport.
@@ -176,16 +180,30 @@
         return element?.layoutDirection == .rightToLeft ? box.x + box.width <= view.x : box.x >= view.x + view.width
     }
 
-    func reportVisible() {
-        guard let element, let request = element.frameRequest, request.items != nil || request.preserveItem,
-              let frame = element.native.frameNumbers(), frame.count >= 6 else { return }
+    /// The items in the list's view, the list standing at `frame`, in order, each with where it begins.
+    private func itemsInSight(in frame: [Double]) -> [(index: Int, id: String, offset: Double)] {
         let across = layout.isAcross
         var hits: [(index: Int, id: String, offset: Double)] = []
         for id in held {
             guard let index = itemPositions[id], let point = visibleOrigin(of: id, in: frame) else { continue }
             hits.append((index, id, across ? point.x : point.y))
         }
-        hits.sort { $0.index < $1.index }
+        return hits.sorted { $0.index < $1.index }
+    }
+
+    /// The records are about to change: the item kept is the one read now, where it stands now. A list scrolled since it last told
+    /// a frame would be taken back by as much else.
+    /// Design: docs/design/host/items.md#the-visible-rows
+    func recordsWillChange() {
+        guard restoring == nil, scrollTarget == nil, let element, element.frameRequest?.preserveItem == true, element.standsInSight,
+              let frame = element.native.frameNumbers(), frame.count >= 6, let first = itemsInSight(in: frame).first else { return }
+        anchor = (first.id, first.offset)
+    }
+
+    func reportVisible() {
+        guard let element, let request = element.frameRequest, request.items != nil || request.preserveItem,
+              let frame = element.native.frameNumbers(), frame.count >= 6 else { return }
+        let hits = itemsInSight(in: frame)
         if let waiting = restoring, request.preserveItem {
             let hit = hits.first { $0.id == waiting.id }
             // The cell's layout reports the next frame. An estimate spends no correction and proves no landing.
@@ -212,6 +230,11 @@
         report(now)
     }
 
+    /// Whether `changes`, the last taken, left the entry of `identity` and everything before it where they were.
+    public func stands(_ identity: String, after changes: ItemsChanges) -> Bool {
+        positions[identity].map(changes.leaves) ?? false
+    }
+
     /// Nobody hears what shows: the items in sight are news to a handler that comes later.
     func nobodyHearsWhatShows() { visible = nil }
 
@@ -226,12 +249,17 @@
         held.filter { origin(of: $0, in: frame) != nil }.min { positions[$0, default: .max] < positions[$1, default: .max] }
     }
 
-    private func restore(_ previous: [String]) {
+    private func restore(_ previous: [String], after changes: ItemsChanges) {
         // An item still on its way back is the one kept, where it was to stand: another change came before it stood.
-        let kept = restoring.map { (id: $0.id, offset: $0.offset) } ?? anchor
+        let pending = restoring.map { (id: $0.id, offset: $0.offset) }
+        let kept = pending ?? anchor
+        let place = kept.flatMap { previous.firstIndex(of: $0.id) }
+        // Records come or gone after what is read move nothing of it: nothing is brought back, under a scrolling hand too.
+        if pending == nil, let place, changes.leaves(place), !laterRecordsMoveItems { return }
         restoring = nil
-        guard let anchor = kept, element?.frameRequest?.preserveItem == true, scrollTarget == nil,
-              let index = previous.firstIndex(of: anchor.id) else { return }
+        keptEntryStands?(nil)
+        guard let anchor = kept, let index = place, element?.frameRequest?.preserveItem == true, scrollTarget == nil
+        else { return }
         let next = previous[index...].first(where: isItem) ?? previous[..<index].reversed().first(where: isItem)
         guard let next else {
             if let first = identities.first(where: isItem) {
@@ -300,7 +328,6 @@
         let now = element?.value(.items).flatMap(ItemsEntries.init(memberValue:)) ?? ItemsEntries(sections: [])
         if element?.frameRequest?.preserveItem != true { placeIsKeptNoMore() }
         guard now != entries else { return nil }
-        keptEntryStands?(nil)
         let old = identities
         let items = Set(itemPositions.keys)
         entries = now
@@ -323,11 +350,12 @@
             self.scrollTarget = nil
             endAwaited()
         }
-        if old != identities {
+        let changes = ItemsChanges(from: old, to: identities)
+        if !changes.isEmpty {
             stood = nil
-            restore(old)
+            restore(old, after: changes)
         }
-        return ItemsChanges(from: old, to: identities)
+        return changes
     }
 
     // MARK: - The program's scroll
@@ -407,6 +435,7 @@
 
     /// The list left: a scroll its caller awaits ends, and no room turning under it as it is drawn on stands an item again.
     func left() {
+        placeIsKeptNoMore()
         (scrollTarget, stood) = (nil, nil)
         endAwaited()
     }

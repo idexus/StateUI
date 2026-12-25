@@ -1115,4 +1115,23 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(kept.collection.contentOffset.y, before, accuracy: 0.5,
                        "the list still held an entry after preservation ended")
     }
+
+    /// A LIST THAT LEFT HOLDS NOTHING as it is drawn on.
+    func testAListLeavingLetsItsKeptEntryGo() throws {
+        let kept = try KeptRow()
+        defer { kept.host.finish() }
+        kept.records.wrappedValue = Array(0..<130)
+        kept.host.settle { kept.collection.contentOffset.y == 2017 }
+        for _ in 0..<5 { kept.host.frame() }
+        XCTAssertEqual(try kept.off(), -17, accuracy: 0.5)
+
+        let list = try XCTUnwrap(
+            kept.host.runtime.tree.root?.first(type: .itemsView))
+        list.deactivate()
+        let before = kept.collection.contentOffset.y
+        kept.grow(120)
+
+        XCTAssertEqual(kept.collection.contentOffset.y, before, accuracy: 0.5,
+                       "the departing list still corrected its kept entry")
+    }
 }
