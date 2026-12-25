@@ -63,17 +63,16 @@ final class StateUIDrags {
      * tells none to a view taken off it meanwhile, its page covered or its parent another, nor to a disabled one.
      */
     private static boolean start(View view, long number, ClipData clip, View.DragShadowBuilder shadow, Consumer<Boolean> ended) {
-        View window = view.getRootView();
-        window.setOnDragListener((target, event) -> {
+        // Refused, another being under way, it leaves that one its listener. Android tells the beginning in a message of its own.
+        if (!view.startDragAndDrop(clip, shadow, number, 0)) return false;
+        view.getRootView().setOnDragListener((target, event) -> {
             if (event.getAction() == DragEvent.ACTION_DRAG_ENDED) {
                 target.setOnDragListener(null);
                 ended.accept(event.getResult());
             }
             return event.getAction() == DragEvent.ACTION_DRAG_STARTED;
         });
-        if (view.startDragAndDrop(clip, shadow, number, 0)) return true;
-        window.setOnDragListener(null);
-        return false;
+        return true;
     }
 
     /**
@@ -88,17 +87,14 @@ final class StateUIDrags {
                 touch.set(Math.round(x), Math.round(y));
             }
         };
-        carried = number;
-        carriedView = new WeakReference<>(view);
-        droppedX = droppedY = Float.NaN;
         // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
         if (!start(view, number, kind, shadow, taken -> {
             carried = 0;
             StateUIHost.partDragged(number, taken ? Part.ENDED : Part.CANCELLED, droppedX, droppedY);
-        })) {
-            carried = 0;
-            return false;
-        }
+        })) return false;
+        carried = number;
+        carriedView = new WeakReference<>(view);
+        droppedX = droppedY = Float.NaN;
         int[] at = new int[2];
         view.getLocationInWindow(at);
         StateUIHost.partDragged(number, Part.BEGAN, at[0] + x, at[1] + y);

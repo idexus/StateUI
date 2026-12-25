@@ -18,6 +18,7 @@ final class AndroidGestureTests: XCTestCase {
             ("testAPrivateCardIsLiftedWhereTheFingerPressed", testAPrivateCardIsLiftedWhereTheFingerPressed),
             ("testADragEndsThoughItsPageWasCovered", testADragEndsThoughItsPageWasCovered),
             ("testACardMovedInItsSurfaceIsDraggedToItsEnd", testACardMovedInItsSurfaceIsDraggedToItsEnd),
+            ("testARefusedDragLeavesTheOneUnderWayItsEnd", testARefusedDragLeavesTheOneUnderWayItsEnd),
             ("testASwipePastItsThresholdSaysItsDirection", testASwipePastItsThresholdSaysItsDirection),
             ("testAPinchSaysItsScaleAndWhereItIsCentered", testAPinchSaysItsScaleAndWhereItIsCentered),
             ("testAPinchIsNoTapAndACancelledOneIsCancelled", testAPinchIsNoTapAndACancelledOneIsCancelled),
@@ -617,6 +618,41 @@ final class AndroidGestureTests: XCTestCase {
             finger.up { ends > 0 }
             XCTAssertEqual(phases.last, .ended, "the lift told nothing")
             XCTAssertEqual(ends, 1)
+        }
+    }
+
+    /// A DRAG REFUSED WHILE ANOTHER IS UNDER WAY leaves that one its way and its end.
+    func testARefusedDragLeavesTheOneUnderWayItsEnd() throws {
+        try onMainActor {
+            for carriesValue in [false, true] {
+                let area = LocalDrag<Int>()
+                var (said, phases): ([String], [GesturePhase]) = ([], [])
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    ZStack {
+                        VStack {
+                            if carriesValue {
+                                Rectangle().fill(.red).width(160).height(100).dragValue(1, in: area)
+                                    .onDragStarting { said.append("start") }.onDragEnded { said.append("end") }.id("one")
+                                Rectangle().fill(.blue).width(160).height(100).dragValue(2, in: area).id("two")
+                            } else {
+                                Rectangle().fill(.red).width(160).height(100).dragText("One")
+                                    .onDragStarting { said.append("start") }.onDragEnded { said.append("end") }.id("one")
+                                Rectangle().fill(.blue).width(160).height(100).dragText("Two").id("two")
+                            }
+                        }
+                    }
+                    .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+                }
+                defer { host.finish() }
+                let finger = try Finger(host, on: "one")
+                finger.down { said == ["start"] }
+                let second = try XCTUnwrap(host.view(id: .named("two")))
+                XCTAssertFalse(second.startDrag(), "Android carries one drag at a time")
+                if carriesValue { finger.moves { phases.contains(.changed) } }
+                finger.up { said.count == 2 }
+                XCTAssertEqual(said, ["start", "end"], "a value: \(carriesValue)")
+                if carriesValue { XCTAssertEqual(phases.last, .ended, "the refused one took its way") }
+            }
         }
     }
 
