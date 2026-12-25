@@ -8,6 +8,9 @@ import AppKit
 
 /// What the user does: clicks, reported values, gestures, scrolling and frame reports.
 extension AppKitElement {
+    /// AppKit converts a point by frames alone, a layer's drawing left out.
+    var pressStandsOverItsFrame: Bool { true }
+
     /// A menu's entry or a bar's item chosen (`MountedElement.chosen`).
     @objc func clicked(_ sender: Any?) {
         guard let host else { return }

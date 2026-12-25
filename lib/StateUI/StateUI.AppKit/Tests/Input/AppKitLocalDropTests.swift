@@ -231,5 +231,33 @@ final class AppKitLocalDropTests: XCTestCase {
             XCTAssertEqual(native.dragSource?.carriesPart == true, next, "a surface around it: \(next)")
         }
     }
+
+    /// A CARD DRAWN ASIDE FROM WHERE IT IS LAID OUT IS LIFTED UNDER THE POINTER, moved by itself or by what holds it.
+    func testACardDrawnAsideIsLiftedUnderThePointer() throws {
+        for byItsHolder in [false, true] {
+            let area = LocalDrag<Int>()
+            var heard: [Point] = []
+            let host = AppKitRuntime.running(reducesMotion: true) {
+                ZStack {
+                    VStack { Rectangle().width(40).height(40).translationX(byItsHolder ? 0 : 80).dragValue(7, in: area).id("card") }
+                        .translationX(byItsHolder ? 80 : 0)
+                        .area(.absolute(Rect(x: 0, y: 0, width: 40, height: 40)))
+                }
+                .width(200).height(80).layoutDirection(.leftToRight)
+                .onLocalDropUpdated(in: area) { heard.append($0.at) }
+                .id("board")
+            }
+            defer { host.finish() }
+            host.runtime.pump.turn()
+            let board = try XCTUnwrap(host.viewForTesting(id: .named("board")))
+            board.window?.contentView?.layoutSubtreeIfNeeded()
+            let card = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("card"))?.native as? AppKitElement)
+            let drag = try XCTUnwrap(card.dragSource)
+            let inWindow = { (x: Double) in board.convert(NSPoint(x: x, y: board.isFlipped ? 10 : board.bounds.height - 10), to: nil) }
+            drag.partBegan(at: inWindow(90))
+            drag.partMoved(to: inWindow(150))
+            XCTAssertEqual(heard.map(\.x), [90, 150], "moved by its holder: \(byItsHolder)")
+        }
+    }
 }
 #endif

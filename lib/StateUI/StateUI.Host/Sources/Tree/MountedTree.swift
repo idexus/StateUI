@@ -125,6 +125,9 @@
     /// Design: docs/design/host/runtime.md#where-a-view-stands
     func frameNumbers() -> [Double]?
 
+    /// Whether the toolkit tells a press from the corner of the view's frame rather than from the view as it is drawn.
+    var pressStandsOverItsFrame: Bool { get }
+
     /// What reads where the element stands changed outside a patch - a reading of its frame by key began or
     /// ended: its host follows where its view stands, or lets go, as it does once a patch is in.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
@@ -204,6 +207,9 @@
 
     /// A native half with no view on a page stands nowhere.
     public func frameNumbers() -> [Double]? { nil }
+
+    /// A press stands where the view is drawn.
+    public var pressStandsOverItsFrame: Bool { false }
 
     /// And follows no frame.
     public func viewFrameReadersChanged() {}

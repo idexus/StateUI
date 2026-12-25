@@ -180,4 +180,181 @@ final class WebLocalDropOwnerTests: XCTestCase {
         XCTAssertEqual(performed, [],
                        "release replaced the preview and performed 3")
     }
+
+    /// A SOURCE TURNED OFF AS IT IS DRAGGED HEARS ITS END, and can be turned on by it.
+    func testTurningOffATextSourceDoesNotLoseItsEnd() throws {
+        let available = State(wrappedValue: true)
+        var events: [String] = []
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Letter")
+                .dragText("Letter")
+                .isDraggable(available.projectedValue)
+                .onDragStarting {
+                    events.append("start")
+                    available.wrappedValue = false
+                }
+                .onDragEnded {
+                    events.append("end")
+                    available.wrappedValue = true
+                }
+                .accessibilityIdentifier("source")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const source = document.querySelector(
+                '[data-identifier=source]');
+            window.textTransfer = new DataTransfer();
+            source.dispatchEvent(new DragEvent('dragstart', {
+                bubbles: true, cancelable: true,
+                dataTransfer: window.textTransfer
+            }));
+            """)
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(events, ["start"])
+        XCTAssertFalse(available.wrappedValue)
+
+        try WebBrowser.run("""
+            const source = document.querySelector(
+                '[data-identifier=source]');
+            source.dispatchEvent(new DragEvent('dragend', {
+                bubbles: true, dataTransfer: window.textTransfer
+            }));
+            delete window.textTransfer;
+            """)
+        for _ in 0..<4 { host.step() }
+
+        XCTAssertEqual(events, ["start", "end"],
+                       "the source lost the end of its first drag")
+        XCTAssertTrue(available.wrappedValue,
+                      "the next drag is permanently disabled")
+    }
+
+    /// A CARD DRAWN ASIDE FROM WHERE IT IS LAID OUT IS DROPPED UNDER THE POINTER.
+    func testADragFromATranslatedCardLandsUnderThePointer() throws {
+        let area = LocalDrag<Int>()
+        var endings: [Point] = []
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                ZStack { Text("Card") }
+                    .width(40).height(40)
+                    .area(.absolute(Rect(
+                        x: 0, y: 0, width: 40, height: 40)))
+                    .translationX(80)
+                    .dragValue(1, in: area)
+                    .accessibilityIdentifier("source")
+            }
+            .width(200).height(80)
+            .layoutDirection(.leftToRight)
+            .onLocalDropUpdated(in: area) {
+                if $0.phase == .ended { endings.append($0.at) }
+            }
+            .accessibilityIdentifier("surface")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const source = document.querySelector('[data-identifier=source]');
+            const surface = document.querySelector('[data-identifier=surface]');
+            const room = surface.getBoundingClientRect();
+            const card = source.getBoundingClientRect();
+            if (Math.abs(card.left - room.left - 80) > 1)
+                throw new Error('the card was not translated');
+
+            const data = {
+                types: [], dropEffect: 'none',
+                setData(type) { this.types.push(type); },
+                setDragImage() {}
+            };
+            const send = (node, type, x) => {
+                const e = new Event(type, {
+                    bubbles: true, cancelable: true
+                });
+                for (const [name, value] of [
+                    ['dataTransfer', data],
+                    ['clientX', room.left + x],
+                    ['clientY', room.top + 10]
+                ]) Object.defineProperty(e, name, { value });
+                node.dispatchEvent(e);
+            };
+            send(source, 'dragstart', 90);
+            send(surface, 'dragover', 150);
+            send(surface, 'drop', 150);
+            send(source, 'dragend', 150);
+            """)
+        host.step()
+
+        XCTAssertEqual(endings.count, 1)
+        XCTAssertEqual(try XCTUnwrap(endings.last).x, 150,
+                       accuracy: 1, "the drop lost the card's translation")
+    }
+
+    /// WORDS CHANGED AS A CARD IS DRAGGED leave its drag as it was.
+    func testChangingTheOfferKeepsThePrivateDragsMoves() throws {
+        let area = LocalDrag<Int>()
+        let words = State(wrappedValue: "Before")
+        var phases: [GesturePhase] = []
+
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                Rectangle().width(40).height(40)
+                    .dragText(words.projectedValue)
+                    .dragValue(1, in: area)
+                    .accessibilityIdentifier("source")
+            }
+            .width(200).height(100)
+            .onLocalDropUpdated(in: area) {
+                phases.append($0.phase)
+            }
+            .accessibilityIdentifier("surface")
+        }
+        defer { host.finish() }
+        for _ in 0..<4 { host.step() }
+
+        try WebBrowser.run("""
+            const source = document.querySelector('[data-identifier=source]');
+            const surface = document.querySelector('[data-identifier=surface]');
+            const box = source.getBoundingClientRect();
+            const data = {
+                types: [], dropEffect: 'none',
+                setData(type) { this.types.push(type); },
+                setDragImage() {}
+            };
+            window.movePart = (type) => {
+                const e = new Event(type, {
+                    bubbles: true, cancelable: true
+                });
+                for (const [name, value] of [
+                    ['dataTransfer', data],
+                    ['clientX', box.left + 5],
+                    ['clientY', box.top + 5]
+                ]) Object.defineProperty(e, name, { value });
+                const node = type === 'dragstart' || type === 'dragend'
+                    ? source : surface;
+                node.dispatchEvent(e);
+            };
+            window.movePart('dragstart');
+            """)
+        host.step()
+        XCTAssertEqual(phases, [.began])
+
+        words.wrappedValue = "After"
+        host.frame()
+        host.step()
+
+        try WebBrowser.run("""
+            window.movePart('dragover');
+            window.movePart('drop');
+            window.movePart('dragend');
+            delete window.movePart;
+            """)
+        host.step()
+
+        XCTAssertEqual(phases, [.began, .changed, .ended],
+                       "the replacement offer silenced the move")
+    }
 }

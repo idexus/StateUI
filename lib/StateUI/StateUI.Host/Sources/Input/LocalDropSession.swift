@@ -101,6 +101,18 @@ extension MountedElement {
         return nil
     }
 
+    /// How far aside from where it is laid out in `surface` the view is drawn: its own move and those of what holds it there. A frame
+    /// counts no transform, while a press is told from the view as it is drawn.
+    private func drawnAside(below surface: MountedElement) -> Point {
+        var (aside, each): (Point, MountedElement?) = (.zero, self)
+        while let view = each, view !== surface {
+            let drawing = view.drawnTransform
+            (aside.x, aside.y) = (aside.x + drawing.translationX, aside.y + drawing.translationY)
+            each = view.parent
+        }
+        return aside
+    }
+
     /// Private sources use their native drag. Only an accepted lift within the original active surface can commit.
     func localDrop(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
         guard case let .drag(phase, x, y, from) = input, let tree else { return false }
@@ -109,7 +121,8 @@ extension MountedElement {
                   let nativeSource = native.frameNumbers(), nativeSource.count >= 6,
                   let surface = target.native.frameNumbers(), surface.count >= 6 else { return false }
             tree.localDrag?.cancel(in: tree)
-            let start = Point(x: nativeSource[4] + from.x, y: nativeSource[5] + from.y)
+            let aside = native.pressStandsOverItsFrame ? .zero : drawnAside(below: target)
+            let start = Point(x: nativeSource[4] + aside.x + from.x, y: nativeSource[5] + aside.y + from.y)
             let at = Point(x: start.x - surface[4], y: start.y - surface[5])
             tree.localDrag = LocalDropSession(source: self, target: target, scope: scope, start: start, at: at)
             ownDragBegan(carriesValue: true)
