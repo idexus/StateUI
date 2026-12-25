@@ -305,7 +305,8 @@ change (`recordsWillChange`): what the last frame told may be a scroll old. Wher
 changed - a message added at the end - nothing is brought back, and a list under a scrolling hand is left to it.
 One toolkit guesses the rows before it again even then, and asks for the correction (`laterRecordsMoveItems`):
 AppKit, outside a live scroll, which also puts what is read back as it takes the records
-([the layout](../platforms/appkit/items.md#the-layout)). An item on its way back keeps its target through a second change.
+([the layout](../platforms/appkit/items.md#the-layout)). UIKit measures them again as a group, a header or a footer comes or goes, and holds the
+first entry in sight itself ([the layout](../platforms/uikit/items.md#the-layout)). An item on its way back keeps its target through a second change.
 If the ID disappeared, look forward in the old order, then backward.
 The toolkit can bring the record into view and correct the offset as
 estimates give way to measurements. After bringing the item into view,

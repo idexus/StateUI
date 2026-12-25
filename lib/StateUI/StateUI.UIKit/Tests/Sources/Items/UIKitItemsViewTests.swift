@@ -1193,4 +1193,92 @@ final class UIKitItemsViewTests: XCTestCase {
         }
         XCTAssertEqual(kept.collection.contentOffset.y, 2017 + 20 * pixel, accuracy: 0.5, "the kept row took the hand's way back")
     }
+
+    /// A HAND'S MOVE AFTER THE FIRST CORRECTION ENDS THE WHOLE RETURN: the row is neither held nor brought back.
+    func testAMoveAfterTheFirstCorrectionEndsBothHolds() throws {
+        let kept = try KeptRow()
+        defer { kept.host.finish() }
+
+        let items = try XCTUnwrap(kept.host.views(UIKitItemsView.self).first)
+        let list = kept.collection
+        let bring = try XCTUnwrap(items.holders.bringItem)
+        let hold = try XCTUnwrap(items.holders.keptEntryStands)
+        var brings = 0
+        var taken: CGFloat?
+
+        items.holders.bringItem = { identity in
+            brings += 1
+            bring(identity)
+        }
+        items.holders.keptEntryStands = { identity in
+            hold(identity)
+            guard identity != nil, brings == 1, taken == nil else { return }
+
+            // Between the first bring and the next report, with the same
+            // finger down and no change of the layout's measurements.
+            let next = list.contentOffset.y + 160
+            taken = next
+            list.contentOffset.y = next
+            list.setNeedsLayout()
+            list.layoutIfNeeded()
+        }
+
+        items.scrollViewWillBeginDragging(list)
+        kept.records.wrappedValue = Array(0..<130)
+        kept.host.settle { taken != nil }
+        let position = try XCTUnwrap(taken, "the first bring was exercised")
+
+        for _ in 0..<20 {
+            kept.host.runtime.pump.turn()
+            list.layoutIfNeeded()
+            kept.host.frame()
+            kept.host.runtime.tree.reportFrameSets()
+        }
+
+        XCTAssertEqual(brings, 1, "the discarded row was brought back")
+        XCTAssertEqual(list.contentOffset.y, position, accuracy: 0.5,
+                       "the common correction took the hand's movement back")
+    }
+
+    /// A LIST THAT KEEPS ITS PLACE NO MORE HOLDS NOTHING as a group comes in the same change.
+    func testAGroupComingAsPreservationEndsLeavesNoHold() throws {
+        let count = State(wrappedValue: 1)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(sections: (0..<count.wrappedValue).map { day in
+                ItemsSection(Array(day * 80..<(day + 1) * 80)) { Text("Row \($0)").height(40) }.id(day)
+            })
+                .width(300).height(120)
+                .preservesScrollPosition(count.wrappedValue == 1)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        let list = items.collection
+        var extra = 0.0
+        let layout = UICollectionViewCompositionalLayout { section, _ in
+            let size = NSCollectionLayoutSize(
+                widthDimension: .fractionalWidth(1), heightDimension: .absolute(40))
+            let group = NSCollectionLayoutGroup.vertical(
+                layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
+            let result = NSCollectionLayoutSection(group: group)
+            result.contentInsets.top = section == 0 ? extra : 0
+            return result
+        }
+        list.setCollectionViewLayout(layout, animated: false)
+        host.settle { !list.visibleCells.isEmpty }
+        list.contentOffset.y = 417
+        list.layoutIfNeeded()
+        for _ in 0..<5 { host.frame() }
+
+        count.wrappedValue = 2
+        host.settle { list.numberOfSections == 2 }
+        for _ in 0..<5 { host.frame() }
+        XCTAssertFalse(items.holders.keepsPlace)
+        let before = list.contentOffset.y
+
+        extra = 120
+        layout.invalidateLayout()
+        list.layoutIfNeeded()
+        XCTAssertEqual(list.contentOffset.y, before, accuracy: 0.5,
+                       "adding a group rearmed preservation")
+    }
 }

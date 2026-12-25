@@ -61,11 +61,11 @@ registered again each time the layout is set.
 Every change of the records makes AppKit guess the height of each item out of
 sight again, one added at the end too: the same offset is another item's then, six
 rows on in a list of rows of three heights. So the list notes the first item in
-sight as it takes the records and, where nothing up to it changed
-(`ItemHolders.stands`), leaves it where it was at once. AppKit measures on over the
-next frames, and a list keeping its place is brought back by those too
-(`laterRecordsMoveItems`) - but not under a hand scrolling it, which it would take
-back.
+sight as it takes the records and leaves it where it was at once, where the list
+keeps its place or nothing up to the item changed (`ItemHolders.stands`). AppKit
+measures on over the next frames, and a list keeping its place is brought back by
+those too (`laterRecordsMoveItems`) - but not under a hand scrolling it, which it
+would take back: each move of the user's gives up what is still on its way.
 
 ## A cell
 

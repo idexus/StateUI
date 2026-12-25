@@ -43,8 +43,8 @@ changes the layout's shape, which the snapshot does not say when its items
 stay, so the layout is invalidated then - and only then: an invalidation
 drops every size the layout measured, and the items a change moves would
 travel towards places estimated, then jump to the places measured. As a group
-comes after what is read, or the last group gains a footer, the entry read is
-held in its place (`standAgain`): UIKit measures the rows before it again in its
+comes after what is read, or the last group gains a footer, the entry read in a
+list keeping its place is held in it (`standAgain`): UIKit measures the rows before it again in its
 own time, and moves the list by a part of what they turned out to be.
 
 What the list keeps clear at its sides ([between the

@@ -213,10 +213,12 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         if holders.bringItem == nil {
             holders.bringItem = { [weak self] identity in
                 guard let self else { return }
+                keptEntry = nil
                 _ = stand(ItemsScrollTarget(identity: identity, alignment: .start), animated: false)
             }
             holders.shiftContent = { [weak self] delta in
                 guard let self else { return }
+                keptEntry = nil
                 // UIKit takes an offset past the list's end or before its start as it is given.
                 let (standing, reach) = kept.stands(collection)
                 let moved = ScrollArithmetic.moved(standing, by: delta, across: self.layout.isAcross, reach: reach)
@@ -272,7 +274,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         if asking { appliedWhileAskingForTesting += 1 }
         source.apply(snapshot, animatingDifferences: !changes.isEmpty && !reducesMotion())
         // What a group comes or goes after is held where it is, though the sizes before it are guessed and measured again.
-        if let read, holders.stands(read.identity, after: changes) {
+        if holders.keepsPlace, let read, holders.stands(read.identity, after: changes) {
             holdPlace(of: read.identity, past: read.past)
             standAgain()
         }
@@ -552,7 +554,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             // UIKit moves the list by what it measured before the entry, or by a part of it; any other move is the user's or the
             // program's, and lets the entry go.
             let (measured, moved) = (begins - held.begins, offset - held.offset)
-            guard moved >= min(0, measured) - 0.5, moved <= max(0, measured) + 0.5 else { return keptEntry = nil }
+            guard moved >= min(0, measured) - 0.5, moved <= max(0, measured) + 0.5 else { return holders.userScrolled() }
             let away = begins - offset - held.past
             if abs(away) > 0.5 { holders.shiftContent?(away) }
             // Where UIKit measured nothing, a slow hand's steps are counted from the same place, and add up to a move.
