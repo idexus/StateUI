@@ -451,6 +451,82 @@ final class DisabledBranchTests: XCTestCase {
         archive.chosen(in: runtime)
         XCTAssertEqual(heard, ["bold", "archive"], "an open menu's entry did nothing")
     }
+
+    /// A PANEL SHUT TO NOTHING TAKES NO CLICK, and a hand waiting in it begins no drag.
+    func testShuttingAPanelEndsItsWaitingHandAndRefusesItsClick() throws {
+        let shut = State(wrappedValue: false)
+        var clicks = 0
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal) {
+                VStack {
+                    Button("Delete") { clicks += 1 }.id("delete")
+                    Rectangle().height(40)
+                        .interaction(.drag(.all, begins: .longPress))
+                        .id("card")
+                }
+                .splitLength(shut.wrappedValue ? .fixed(0) : .fill)
+                .id("files")
+                Text("Draft")
+            }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let owner = try XCTUnwrap(runtime.tree.root?.first(type: .splitView))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let room = Rect(x: 0, y: 0, width: 300, height: 120)
+        _ = split.places(in: room)
+        let card = try element("card", in: runtime)
+        let button = try element("delete", in: runtime)
+
+        card.hear(.hand(.began, moved: .zero, velocity: nil,
+                        point: Point(x: 5, y: 5)), in: runtime)
+        XCTAssertTrue(runtime.framedHands.isOpen)
+
+        shut.wrappedValue = true
+        runtime.pump.turn()
+        _ = split.places(in: room)
+        XCTAssertFalse(card.standsInSight)
+
+        button.send(.clicked, [], in: runtime)
+        runtime.framedHands.pace(now: HandReading.longPress + 1, in: runtime)
+
+        XCTAssertEqual(clicks, 0, "a shut panel accepted Delete")
+        XCTAssertFalse(card.holdsView, "a shut panel began dragging")
+        XCTAssertFalse(runtime.framedHands.isOpen)
+    }
+
+    /// A VIEW COMING INTO A PANEL THAT OPENS WITH IT IS OFFERED ITS KEYBOARD, though the split was last laid out with the panel shut.
+    func testAViewComingIntoAnOpeningPanelIsOfferedTheKeyboard() throws {
+        KeptApplication.steps = []
+        let opens = State(wrappedValue: false)
+        func draft() -> some View { Text("Draft").id("draft") }
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if !opens.wrappedValue { VStack { draft() } }
+                SplitView(.horizontal) {
+                    VStack { if opens.wrappedValue { draft() } }.splitLength(opens.wrappedValue ? .fill : .fixed(0)).id("side")
+                    Rectangle()
+                }
+            }
+            .identityScope(keeping: ["draft"])
+        })
+        let runtime = HostRuntime(
+            clock: StillClock(), reducesMotion: { false }, makeNative: { TellingView($0) }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let split = try XCTUnwrap(runtime.tree.root?.first(type: .splitView)?.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 300, height: 100))
+        XCTAssertTrue(split.shuts(.named("side")))
+        let kept = try XCTUnwrap(runtime.tree.root?.first(type: .text))
+        offered = []
+
+        opens.wrappedValue = true
+        runtime.pump.turn()
+        XCTAssertEqual(offered.filter { $0.id == kept.id }.map(\.keyboard), [true])
+    }
 }
 
 /// What the views heard of the user's hand, in order.

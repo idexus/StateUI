@@ -62,7 +62,7 @@ extension MountedElement {
             if step.phase != .changed { takenAway.remove(step.gesture) }
             if step.phase != .began { return false }
         }
-        guard isTarget, isShownThroughout else {
+        guard isTarget, isInReach else {
             // A view that is no target, or stands hidden, hears no beginning: what began on it ends there, as cancelled, at the
             // first step it hears - and takes nothing.
             // Design: docs/design/host/runtime.md#a-disabled-branch
@@ -389,7 +389,7 @@ extension MountedElement {
     /// A frame at `now` found the element's wheel open or its hand's reports waiting: the wheel let go where it has
     /// stood still long enough, then what the hand said since the last frame said at once.
     func paced(now: Double, in runtime: HostRuntime) {
-        if !isTarget || !isShownThroughout { endUnderTheHand(at: now, in: runtime) }
+        if !isTarget || !isInReach { endUnderTheHand(at: now, in: runtime) }
         tell(buttonPress.paced(now: now), in: runtime)
         pacedLocally(in: runtime)
         for each in wheelPinch.paced(now: now) { hear(each, in: runtime) }

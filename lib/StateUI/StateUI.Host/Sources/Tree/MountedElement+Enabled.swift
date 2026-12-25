@@ -35,12 +35,19 @@ extension MountedElement {
     }
 
     /// Whether neither the view nor anything it is drawn in is hidden - a bar's group by the bars its window shows.
-    var isShownThroughout: Bool {
+    var isShownThroughout: Bool { isShown(inAShutPanel: true) }
+
+    /// Whether a hand can be on the view: shown throughout, and in no panel its split shut to nothing.
+    var isInReach: Bool { isShown(inAShutPanel: false) }
+
+    /// `inAShutPanel`: whether a panel shut to nothing, as its split was last laid out, still counts as showing what it holds.
+    private func isShown(inAShutPanel: Bool) -> Bool {
         guard standsShown else { return false }
         if type == .toolbarGroup, !standsInAToolbar, let window = enclosing(type: .window) {
             return window.groupsOnShownBars.contains(ObjectIdentifier(self))
         }
-        return drawnIn?.isShownThroughout != false
+        guard let holder = drawnIn else { return true }
+        return (inAShutPanel || holder.splitPresentation?.shuts(id) != true) && holder.isShown(inAShutPanel: inAShutPanel)
     }
 
     /// Whether the view is drawn at a size: its own scale and the scale of every element holding it are numbers
