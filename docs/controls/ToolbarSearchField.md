@@ -40,9 +40,10 @@ struct Notes: View {
 
 The typing lands on the state, and the page reading it follows. `.onSubmitted` hears Return.
 
-`.collapses(.always)` stands an empty search as a magnifier, on a wide bar too. One holding words, a query kept from
-the last visit, stands open, so the user sees what the page is narrowed by. On Android, and at the top on an iPhone, an
-iPad and GNOME, it is behind its magnifier until it is pressed: say on the page there what narrows it.
+`.collapses(.always)` starts an empty search as a magnifier, on a wide bar too. Opened, it stays open while the user
+types, the last letter taken off too, and folds as it gives up the keyboard empty. One holding words, a query kept
+from the last visit, stands open, so the user sees what the page is narrowed by. On Android, and at the top on an
+iPhone, an iPad and GNOME, it is behind its magnifier until it is pressed: say on the page there what narrows it.
 
 A page has one search on its bars; a second is left out. The field's look and its button that empties it are the bar's.
 Typing heard by `.onTextChanged` keeps the field off the bar: follow the state instead

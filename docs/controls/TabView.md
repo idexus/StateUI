@@ -73,8 +73,8 @@ struct Mail: View {
 ```
 
 Where the tabs stand alone in a window, a tab's page has a bar of its own on an iPhone, an iPad and Android while it has
-an action or a search to show. A desktop's window and the Web's show it on their own bar. In a sheet a tab's page has no
-bar at its top: put a stack in the tab.
+an action or a search to show. A desktop's window and the Web's show it on their own bar. Tabs alone in a sheet have no
+bar at the top: put a stack around the tabs, or in the tab.
 
 ## Tabs that change
 

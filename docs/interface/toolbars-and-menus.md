@@ -166,11 +166,14 @@ Whether the page has a bar follows from where it is:
 | alone in a window, or in a tab of tabs alone in a window | on an iPhone, an iPad and Android its own, while it has an action or a search for it; on a desktop and the Web the window's | with `.toolbar(.bottom)` |
 | alone in a sheet, or in a tab of tabs alone in a sheet | none | with `.toolbar(.bottom)` |
 
-Only a stack brings a sheet a bar at its top. Without one, an action declared
-for it shows nowhere, its shortcut does nothing, and the log says `A sheet has
-no bar of its own: the toolbar of a page in it stands nowhere until the sheet
-holds a NavigationStack`. `.showsNavigationBar(false)` on a page hides the bar
-at its top with its items, and leaves the one at its foot.
+A page or tabs alone in a sheet have no bar at the top: a stack brings one.
+Without it, an action declared for the top shows nowhere, its shortcut does
+nothing, and the log says `A sheet has no bar of its own: the toolbar of a page
+in it stands nowhere until the sheet holds a NavigationStack`. In a sheet holding
+a sidebar view, an iPhone, an iPad, Android and GNOME show each half's actions on
+that half's own bar; a Mac, Windows and the Web show them once a stack brings the
+sheet its bar. `.showsNavigationBar(false)` on a page hides the bar at its top
+with its items, and leaves the one at its foot.
 
 Items at one edge stand by their `order:`, lower first. At the same order, what
 an arrangement declares is at the edge, and what the page declares nearer

@@ -55,7 +55,7 @@ SearchField($query)
 ## On a bar
 
 Written in `.toolbar(.searchEdge)` it is where the platform searches a page from: at an iPhone's foot, at the top
-elsewhere. `.collapses(.always)` stands it as a magnifier while it is empty, on a wide bar too:
+elsewhere. `.collapses(.always)` starts an empty search as a magnifier, on a wide bar too:
 
 ```swift
 @State var query = ""

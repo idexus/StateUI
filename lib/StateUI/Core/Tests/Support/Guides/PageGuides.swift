@@ -74,7 +74,7 @@ extension ControlDictionary {
             - Android, GNOME and Windows show the way back as an arrow with no words, so `.backButtonTitle` is not seen there.
             - In a window, a page in no stack and no sidebar view, one in a tab too, has a bar at its top on an iPhone, an iPad and
               Android only while it has an action or a search to show on it. A desktop's window and the Web's show their own bar,
-              with the title alone too. In a sheet only a stack brings a bar at the top.
+              with the title alone too. A page alone in a sheet has no bar at its top: a stack brings one.
             """#),
 
         (NavigationStackContract.self, #"""
@@ -235,8 +235,8 @@ extension ControlDictionary {
             ```
 
             Where the tabs stand alone in a window, a tab's page has a bar of its own on an iPhone, an iPad and Android while it has
-            an action or a search to show. A desktop's window and the Web's show it on their own bar. In a sheet a tab's page has no
-            bar at its top: put a stack in the tab.
+            an action or a search to show. A desktop's window and the Web's show it on their own bar. Tabs alone in a sheet have no
+            bar at the top: put a stack around the tabs, or in the tab.
 
             ## Tabs that change
 
