@@ -30,7 +30,8 @@
         case "Layout":
             return dressing.dress(Layout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] })
         case "Text": return dressing.dress(Text())
-        case "Toolbar": return dressing.dress(Toolbar { Button("Item") {} })
+        // Words alone: a press on a button of its would be the button's, not the toolbar's.
+        case "Toolbar": return dressing.dress(Toolbar { Label("Item", icon: nil) })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
         case "Map": return dressing.dress(Map())
         case "Path": return dressing.dress(Bare(contract: PathContract.self))
