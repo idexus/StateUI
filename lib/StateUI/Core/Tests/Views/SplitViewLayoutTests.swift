@@ -247,4 +247,36 @@ final class SplitViewLayoutTests: XCTestCase {
                        "the integer-backed panel was saved by position")
         XCTAssertNil(saved[panel: .position(0), along: .horizontal])
     }
+
+    /// A PANEL KEPT FOLDED THROUGH A CHANGE OF ITS PLACE is not told to open.
+    func testATransferredPositionDoesNotClearTheSameAdjustment() throws {
+        enum Document: Hashable { case draft }
+        let layout = State(wrappedValue: SplitViewLayout())
+        let renders = Renders()
+        let folded = try XCTUnwrap(SplitPanelAdjustment(
+            declared: .fill, value: .proportional(0)))
+
+        func tree(_ tools: Bool) -> Node {
+            SplitView(.horizontal, layout: layout.projectedValue) {
+                if tools { Text("Tools").id("tools") }
+                Text("Draft").id(Document.draft)
+                Text("Preview").id("preview")
+            }.node
+        }
+
+        layout.wrappedValue[panel: .position(0), along: .horizontal] = folded
+        let first = renders.render(tree(false))
+        let original = try XCTUnwrap(first.properties[.adjustments])
+
+        var next = SplitViewLayout()
+        next[panel: .position(1), along: .horizontal] = folded
+        layout.wrappedValue = next
+        let update = renders.render(
+            tree(true), changed: [ObjectIdentifier(layout.storage)])
+
+        XCTAssertEqual(renders.elements.first?.properties[.adjustments],
+                       original)
+        XCTAssertFalse(update.clearedProperties.contains(.adjustments),
+                       "the same folded panel was told to open")
+    }
 }

@@ -113,6 +113,8 @@ final class SplitSizeRecord {
         let value = adjustments.isEmpty ? nil : adjustments.memberValue
         guard properties[member] != value else { return }
         properties[member] = value
+        // Read before the panels were known, it may have been named as gone.
+        if value != nil { patch.clearedProperties.removeAll { $0 == member } }
         patch.properties[member] = value == old && !patch.fresh ? nil : value
         if old != nil && value == nil && !patch.clearedProperties.contains(member) {
             patch.clearedProperties.append(member)
