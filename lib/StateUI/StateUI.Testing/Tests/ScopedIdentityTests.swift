@@ -158,4 +158,28 @@ final class ScopedIdentityTests: XCTestCase {
             }
         }
     }
+
+  /// A SHEET STILL ANSWERS, or is gone, once the kept view that shows it is set aside.
+  func testASheetOfAViewSetAsideIsNoDeadSheet() async throws {
+      let (shown, asking) = (State(wrappedValue: true), State(wrappedValue: true))
+      var answered = 0
+      let window = try await TestWindow(motionLaw: .none) {
+          VStack {
+              if shown.wrappedValue {
+                  VStack { Text("Inspector") }.id("inspector")
+                      .sheet(isPresented: asking.projectedValue) {
+                          Button("Done") { answered += 1 }.accessibilityIdentifier("done")
+                      }
+              }
+          }
+          .identityScope(keeping: ["inspector"])
+      }
+      shown.wrappedValue = false
+      try await window.flush()
+      if let done = try? window.element("done") {
+          try await done.perform(.activate)
+          XCTAssertEqual(answered, 1, "the sheet is on top and dead")
+      }
+      try await window.close()
+  }
 }

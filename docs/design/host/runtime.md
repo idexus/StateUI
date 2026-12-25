@@ -846,7 +846,10 @@ in the scope's parking place, which is disabled, and is told nothing of it
 (`parksScopedViews`): a field told there that it is disabled gives up the
 keyboard for good. It is told as it stands in a branch again, where the branch
 gives it another enablement or direction than it was last told
-(`inheritedBeforeMove`). And what the hand begins on a control - a click, a press
+(`inheritedBeforeMove`). What it makes or turns meanwhile is shown as its branch
+was (`isShownEnabled`), though no hand reaches it: a document that finished
+loading behind another is typed in as it comes back. A sheet it shows stands
+over the window still, and answers. And what the hand begins on a control - a click, a press
 (`MountedElement.send`, `handBeginnings`) - reaches no handler from a view no
 input reaches, whatever its toolkit said; a release always does, ending a press
 begun before the branch turned, so the control is never left pressed. A host reads a view's members through `presented`, never

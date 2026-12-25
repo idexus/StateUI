@@ -52,7 +52,8 @@
     /// inset's, a scope's - and its other children are its own (`wrappedContent`).
     public private(set) var wrapsContent = false
 
-    /// Whether this is an identity scope's parking place: a view in it is told nothing of being there, and goes on as it stood.
+    /// Whether this is an identity scope's parking place: a view in it is told nothing of being there, and it and what it holds
+    /// go on as the branch it left had them.
     private(set) var parksScopedViews = false
 
     /// The properties bound to states, by property.
@@ -644,7 +645,7 @@
         changed.formUnion(patch.properties.keys.filter { !complete || properties[$0] != patch.properties[$0] })
         if let before = inheritedBeforeMove, parent?.parksScopedViews != true {
             inheritedBeforeMove = nil
-            if before.enabled != (parent?.isEffectivelyEnabled ?? true) { changed.insert(.isEnabled) }
+            if before.enabled != isHeldEnabled { changed.insert(.isEnabled) }
             if inheritsDirection, before.direction != layoutDirection { changed.insert(.layoutDirection) }
         }
         if changed.contains(.items) { cells?.recordsWillChange() }
@@ -896,7 +897,7 @@
         // Made in a disabled branch, it presents an `isEnabled` it never wrote; a page made under an arrangement's
         // ground, a `background` it never wrote; untouched, it presents nothing.
         var presenting = changed
-        if !described, parent?.isEffectivelyEnabled == false { presenting.insert(.isEnabled) }
+        if !described, !isHeldEnabled { presenting.insert(.isEnabled) }
         if presenting.contains(.isEnabled) { presenting.formUnion(followingEnablement) }
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
@@ -969,11 +970,11 @@
 
     /// What a kept element going to another parent was last told of the one before, a parking place aside: what it takes from the
     /// new one is told only where it is another.
-    private var inheritedBeforeMove: (enabled: Bool, direction: LayoutDirection)?
+    private(set) var inheritedBeforeMove: (enabled: Bool, direction: LayoutDirection)?
 
     /// Unlinks a scoped child before either branch applies its new arrangement.
     func takeScopedChild(_ child: MountedElement) {
-        if child.inheritedBeforeMove == nil { child.inheritedBeforeMove = (isEffectivelyEnabled, layoutDirection) }
+        if child.inheritedBeforeMove == nil { child.inheritedBeforeMove = (isShownEnabled, layoutDirection) }
         children.removeAll { $0 === child }
         slots.removeAll { $0 === child }
         presentedOrder?.removeAll { $0 === child }
@@ -1439,7 +1440,9 @@
         switch value(.layoutDirection)?.enumeration.flatMap(LayoutDirection.init(rawValue:)) {
         case .leftToRight?: return .leftToRight
         case .rightToLeft?: return .rightToLeft
-        default: return parent?.layoutDirection ?? tree?.core.languageDirection ?? .leftToRight
+        default:
+            if parent?.parksScopedViews == true, let before = inheritedBeforeMove { return before.direction }
+            return parent?.layoutDirection ?? tree?.core.languageDirection ?? .leftToRight
         }
     }
 
