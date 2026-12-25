@@ -23,6 +23,8 @@ final class WebOwnButtons {
 
     /// Follows what the user does to `button`, showing it in each state's look.
     func follow(_ button: WebDOMView) {
+        // A press on it is its own, never a row's or a view's around its bar.
+        button.attribute("data-control", "")
         let key = ObjectIdentifier(button)
         let moves: [(String, (inout (pressed: Bool, over: Bool)) -> Void)] = [
             ("pointerenter", { $0.over = true }), ("pointerleave", { $0 = (false, false) }),

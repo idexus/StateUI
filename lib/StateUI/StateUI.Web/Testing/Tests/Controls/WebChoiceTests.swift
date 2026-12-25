@@ -95,6 +95,46 @@ final class WebChoiceTests: XCTestCase {
                       "renaming a value removed its keyboard owner")
         XCTAssertEqual(selected.wrappedValue, 0)
     }
+
+    /// A press begun on one value never chooses the one put in its place meanwhile.
+    func testAPressDoesNotChooseAValueReplacedUnderIt() throws {
+        let choices = State(wrappedValue: ["A", "B"])
+        let selected = State(wrappedValue: "B")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Picker(choices.wrappedValue, selection: selected.projectedValue)
+                    .kind(.segmented)
+                    .width(320)
+            }
+        }
+        defer { host.finish() }
+
+        let group = try XCTUnwrap(host.views(WebChoiceGroupView.self).first)
+        let first = "e.querySelector('.stateui-segment')"
+        let x = try XCTUnwrap(WebBrowser.number(
+            "\(first).getBoundingClientRect().left + 12", on: group.node))
+        let y = try XCTUnwrap(WebBrowser.number(
+            "\(first).getBoundingClientRect().top + 12", on: group.node))
+
+        func mouse(_ event: String) {
+            WebBrowser.ask([
+                ("mouse", .words(event)), ("x", .number(x)), ("y", .number(y))
+            ])
+        }
+
+        mouse("mousePressed")
+        choices.wrappedValue = ["C", "B"]
+        let caption = "\(first).textContent.trim()"
+        host.settle {
+            (try? WebBrowser.evaluate(caption, on: group.node)) == "C"
+        }
+        XCTAssertEqual(try WebBrowser.evaluate(caption, on: group.node), "C")
+        mouse("mouseReleased")
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertEqual(selected.wrappedValue, "B",
+                       "a press on A chose its replacement C")
+    }
 }
 
 /// A filter a summary chooses.

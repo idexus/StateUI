@@ -750,6 +750,58 @@ final class WebLeaveTests: XCTestCase {
             "lastTarget.deref() === undefined", on: 0),
             "the menu holder retained the last ordinary press target")
     }
+
+    /// A view on its way out opens no menu for the finger that was held on it.
+    func testAWaitingMenuCannotOpenDuringItsViewsExit() throws {
+        let shown = State(wrappedValue: true)
+        let clock = DriverClock()
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                if shown.wrappedValue {
+                    Text("Draft").height(60)
+                        .contextMenu { Button("Archive") {} }
+                        .motionLaw(.eased(.milliseconds(900), curve: .linear))
+                        .transition(Transition(enter: .identity, exit: .opacity))
+                        .id("leaving")
+                }
+                Text("Stays")
+            }
+        }
+        defer {
+            try? WebBrowser.run("""
+                delete window.menuWaitEnded;
+                document.querySelectorAll('.stateui-menu:popover-open')
+                  .forEach(m => m.hidePopover())
+                """)
+            host.finish()
+        }
+
+        let item = try XCTUnwrap(
+            host.runtime.tree.root?.first(id: .named("leaving")))
+        let view = try XCTUnwrap((item.native as? WebElement)?.view)
+        try WebBrowser.run("""
+            window.menuWaitEnded = false;
+            e.dispatchEvent(new PointerEvent('pointerdown', {
+              pointerType: 'touch', pointerId: 17, isPrimary: true,
+              bubbles: true, clientX: 20, clientY: 20
+            }));
+            setTimeout(() => window.menuWaitEnded = true,
+                       \(HandReading.longPress));
+            """, on: view.node)
+
+        shown.wrappedValue = false
+        host.step()
+        XCTAssertTrue(item.lifecycle == .exiting)
+
+        host.settle {
+            (try? WebBrowser.truth("window.menuWaitEnded", on: 0)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth("window.menuWaitEnded", on: 0))
+        XCTAssertTrue(item.lifecycle == .exiting)
+        XCTAssertFalse(try WebBrowser.truth(
+            "!!document.querySelector('.stateui-menu:popover-open')", on: 0),
+            "a view already leaving opened its menu")
+    }
 }
 
 /// A stack whose pushed page holds a full bar: groups, a split button's menu, a menu its click opens, a setting, an

@@ -30,6 +30,9 @@ final class WebBarButton: WebDOMView {
     /// Whether it stands for words nobody chooses (`ToolbarLabel`): no button, words on the bar itself.
     let isLabel: Bool
 
+    /// A press on it is its own, never a row's or a view's around its bar.
+    override var isControl: Bool { !isLabel }
+
     /// The button standing for `item` among `buttons`, taken out of them - one opening its menu another way, or
     /// another kind, let go of - else a new one.
     static func standing(for item: MountedElement, from buttons: inout [ObjectIdentifier: WebBarButton]) -> WebBarButton {

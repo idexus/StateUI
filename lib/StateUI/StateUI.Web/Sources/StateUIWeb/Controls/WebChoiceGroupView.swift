@@ -41,15 +41,22 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     func setText(_ text: String) {}
 
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title words: String?) {
+        let before = written.options
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
-        if let shown = write.options { offer(shown) }
+        if let shown = write.options {
+            // The same values said otherwise keep their elements, and the keyboard with them; another value in one's place gets
+            // its own, so a press begun on the old one chooses nothing.
+            if before.elementsEqual(shown, by: { $0.number == $1.number }) {
+                zip(faces, shown).forEach { $0.show($1) }
+            } else {
+                offer(shown)
+            }
+        }
         if write.writesSelection { mark(write.selectedIndex) }
     }
 
-    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it. As many as before keep
-    /// their elements, written anew: one the keyboard stands on keeps it.
+    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it.
     private func offer(_ shown: [ShownChoice]) {
-        guard shown.count != faces.count else { return zip(faces, shown).forEach { $0.show($1) } }
         releaseChoices()
         for (place, choice) in shown.enumerated() {
             let option = WebDOMView(tag: inARow ? "button" : "label")

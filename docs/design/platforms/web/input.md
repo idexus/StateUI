@@ -7,16 +7,16 @@ turns the page's events into what the host layer hears (`hear`).
 
 ## Taps
 
-A tap is the element's `click`, the run of clicks its count. A click on a
-`<label>` beside its control - a toggle's words, a radio button's caption - is no tap of its
-own: the browser clicks the control next, and that click is the one tap. An
-element the
+A pointer's single tap comes from its press; a `click` gives the count of a
+run, and a tap made with no pointer. A click on a `<label>` beside its control
+- a toggle's words, a radio button's caption - is no tap of its own: the
+browser clicks the control next, and that click is the one tap. An element the
 user taps that is no control of the browser's own is a button for assistive
-technology and the keyboard: it takes the focus, and Return or Space pressed
-on it is a tap - a tap assistive technology makes, which the host layer
-answers at once whatever the count asked for. The pointer's events are the
-DOM's `pointerenter`, `pointerleave`, `pointermove`, `pointerdown` and
-`pointerup`, where the pointer is told from the element's top left corner.
+technology and the keyboard: it takes the focus, and Return or Space pressed on
+it is a tap - a tap assistive technology makes, which the host layer answers at
+once whatever the count asked for. The pointer's events are the DOM's
+`pointerenter`, `pointerleave`, `pointermove`, `pointerdown` and `pointerup`,
+where the pointer is told from the element's top left corner.
 
 A pointer's tap is its press, taken as a button takes one by the host
 layer's rule ([a press as a button takes it](../../host/runtime.md#a-press-as-a-button-takes-it)):

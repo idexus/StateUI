@@ -340,4 +340,157 @@ final class WebLongPressMenuTests: XCTestCase {
         XCTAssertTrue(try WebBrowser.truth("rowHold.fire === null", on: 0),
                       "the cell's release left the child's timer alive")
     }
+
+    /// A view that hears no long press any longer has its tap, however long the finger stays.
+    func testARemovedLongPressLeavesTheTapAlone() throws {
+        let listens = State(wrappedValue: true)
+        var taps = 0
+        var holds = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                let row = Text("Draft").width(200).height(44)
+                    .onTapped { taps += 1 }
+                if listens.wrappedValue {
+                    row.onLongPressed { holds += 1 }.id("draft")
+                } else {
+                    row.id("draft")
+                }
+            }
+        }
+        defer {
+            try? WebBrowser.run("delete window.waitedForHold")
+            host.finish()
+        }
+
+        let item = try XCTUnwrap(
+            host.runtime.tree.root?.first(id: .named("draft")))
+        let view = try XCTUnwrap((item.native as? WebElement)?.view)
+        XCTAssertTrue(item.hearing.contains(.longPresses))
+
+        listens.wrappedValue = false
+        host.settle { !item.hearing.contains(.longPresses) }
+        XCTAssertTrue(host.runtime.tree.root?.first(id: .named("draft")) === item)
+        XCTAssertFalse(item.hearing.contains(.longPresses))
+
+        let pointer = """
+            const r = e.getBoundingClientRect();
+            const p = { pointerId: 7, pointerType: 'touch',
+              clientX: r.left + 10, clientY: r.top + 10,
+              isPrimary: true, button: 0, bubbles: true };
+            """
+        try WebBrowser.run(pointer + """
+            window.waitedForHold = false;
+            e.dispatchEvent(new PointerEvent('pointerdown', p));
+            setTimeout(() => window.waitedForHold = true,
+                       \(HandReading.longPress));
+            """, on: view.node)
+        host.settle {
+            (try? WebBrowser.truth("window.waitedForHold", on: 0)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth("window.waitedForHold", on: 0))
+        try WebBrowser.run(pointer + """
+            e.dispatchEvent(new PointerEvent('pointerup', p));
+            """, on: view.node)
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertEqual(holds, 0)
+        XCTAssertEqual(taps, 1, "a removed long press took the tap")
+    }
+
+    /// A toolbar standing in a row has its own taps: its button's, More's and its magnifier's open no row.
+    func testARowLeavesItsToolbarsButtonsTheirTaps() throws {
+        for name in ["Pin", "More", "Search"] {
+            var opened = 0
+            var pinned = 0
+            let query = State(wrappedValue: "")
+            let host = WebRuntime.running(reducesMotion: true) {
+                ItemsView(["Draft"]) { _ in
+                    Toolbar {
+                        Button("Pin") { pinned += 1 }
+                        SearchField(query.projectedValue).collapses(.always)
+                        Button("Archive") {}.placement(at: .overflow)
+                    }
+                    .height(56)
+                }
+                .onItemActivated { _ in opened += 1 }
+                .height(200)
+            }
+            defer { host.finish() }
+
+            let button = """
+                document.querySelector('.stateui-item .stateui-toolbar \
+                button[aria-label="\(name)"]')
+                """
+            host.settle {
+                (try? WebBrowser.truth(
+                    "!!\(button)?.getClientRects().length", on: 0)) == true
+            }
+            let point = try XCTUnwrap(place(of: button), name)
+            touch("touchStart", [point])
+            touch("touchEnd", [])
+            for _ in 0..<5 { host.step() }
+
+            XCTAssertEqual(opened, 0, "\(name) opened its toolbar's row")
+            switch name {
+            case "Pin":
+                XCTAssertEqual(pinned, 1)
+            case "More":
+                XCTAssertTrue(menuShows)
+            default:
+                XCTAssertTrue(try WebBrowser.truth(
+                    "document.activeElement?.type === 'search'", on: 0))
+            }
+        }
+    }
+
+    /// The view that last took the pointer leaves nothing on the page as it goes.
+    func testTheLastCapturedTargetCanLeaveThePage() throws {
+        let shown = State(wrappedValue: true)
+        var taps = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                if shown.wrappedValue {
+                    Text("Draft").width(200).height(44)
+                        .onTapped { taps += 1 }
+                        .contextMenu { Button("Archive") {} }
+                        .id("draft")
+                }
+                Text("Stays")
+            }
+        }
+        defer {
+            try? WebBrowser.run("delete window.capturedDraft")
+            host.finish()
+        }
+
+        let row = "document.querySelector('[data-taps]')"
+        host.settle {
+            (try? WebBrowser.truth("!!\(row)?.getClientRects().length",
+                                   on: 0)) == true
+        }
+        let point = try XCTUnwrap(place(of: row))
+        try WebBrowser.run("window.capturedDraft = new WeakRef(\(row))")
+
+        for event in ["mousePressed", "mouseReleased"] {
+            WebBrowser.ask([
+                ("mouse", .words(event)),
+                ("x", .number(point.x)), ("y", .number(point.y))
+            ])
+        }
+        host.settle { taps == 1 }
+        XCTAssertEqual(taps, 1)
+
+        shown.wrappedValue = false
+        host.settle { host.runtime.tree.root?.first(id: .named("draft")) == nil }
+        WebBrowser.ask([
+            ("mouse", .words("mouseMoved")),
+            ("x", .number(-10)), ("y", .number(-10))
+        ])
+        for _ in 0..<3 { host.step() }
+        WebBrowser.ask([("collect", .truth(true))])
+
+        XCTAssertTrue(try WebBrowser.truth(
+            "capturedDraft.deref() === undefined", on: 0),
+            "the relay retained a released capture target")
+    }
 }

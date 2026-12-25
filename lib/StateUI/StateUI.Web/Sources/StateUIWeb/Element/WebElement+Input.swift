@@ -51,6 +51,10 @@ extension WebElement {
                 view.listenForLongPress { [weak self] in self?.longPressed() }
             }
         }
+        // The listener stays; the mark says whether the view hears a long press now, and one that hears none has its taps.
+        if listening.contains(.longPresses) {
+            view.attribute("data-holds", hearing.contains(.longPresses) ? "" : nil)
+        }
         if !hearing.isDisjoint(with: Self.presses), listening.isDisjoint(with: Self.presses) {
             listening.formUnion(Self.presses)
             listenForPresses(view)
