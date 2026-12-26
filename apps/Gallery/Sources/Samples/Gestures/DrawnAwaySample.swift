@@ -28,9 +28,9 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
                 .onTapped { turned += 1 }
                 .accessibilityIdentifier("drawnAway.turned")
 
-            // Moved 120 points to the right: a tap where it stands counts, one where its frame lies does not.
+            // Moved 70 points to the right: a tap where it stands counts, one where its frame lies does not.
             card("Tap the moved card")
-                .translationX(120)
+                .translationX(70)
                 .onTapped { moved += 1 }
                 .accessibilityIdentifier("drawnAway.moved")
 
@@ -52,10 +52,10 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
         ZStack {
             Text(words)
                 .font(.size(15))
-                .padding(20)
+                .padding(horizontal: 12, vertical: 20)
                 .textAlignment(horizontal: .center)
         }
-        .width(220)
+        .width(180)
         .style(.card)
         // Lit while pressed, so a tap shows where it landed.
         .controlState(.pressed) { $0.background(Palette.selected) }

@@ -104,6 +104,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     .alignment(vertical: .center)
             }
             .spacing(12)
+            .wraps(true)
 
             Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 

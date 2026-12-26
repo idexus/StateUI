@@ -165,6 +165,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                 SwitchRow("Right to left", $rightToLeft)
             }
             .spacing(16)
+            .wraps(true)
             .alignment(horizontal: .center)
             .gridRow(4)
         }

@@ -25,7 +25,7 @@ struct LocalDropSample: SampleContent, ExampleContent {
             ZStack {
                 HStack {
                     ForEach(labels, id: \.self) { label in
-                        ZStack { Text(label.rawValue) }
+                        ZStack { Text(label.rawValue).alignment(horizontal: .center, vertical: .center) }
                             .width(80).height(48)
                             .stroke(label == target?.destination ? Palette.accent : Palette.outline)
                             .lineWidth(2)

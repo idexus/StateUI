@@ -1988,6 +1988,7 @@ enum Listings {
                         .alignment(vertical: .center)
                 }
                 .spacing(12)
+                .wraps(true)
 
                 Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
@@ -2270,6 +2271,7 @@ enum Listings {
                     SwitchRow("Right to left", $rightToLeft)
                 }
                 .spacing(16)
+                .wraps(true)
                 .alignment(horizontal: .center)
                 .gridRow(4)
             }
@@ -4516,9 +4518,9 @@ enum Listings {
                     .onTapped { turned += 1 }
                     .accessibilityIdentifier("drawnAway.turned")
 
-                // Moved 120 points to the right: a tap where it stands counts, one where its frame lies does not.
+                // Moved 70 points to the right: a tap where it stands counts, one where its frame lies does not.
                 card("Tap the moved card")
-                    .translationX(120)
+                    .translationX(70)
                     .onTapped { moved += 1 }
                     .accessibilityIdentifier("drawnAway.moved")
 
@@ -4540,10 +4542,10 @@ enum Listings {
             ZStack {
                 Text(words)
                     .font(.size(15))
-                    .padding(20)
+                    .padding(horizontal: 12, vertical: 20)
                     .textAlignment(horizontal: .center)
             }
-            .width(220)
+            .width(180)
             .style(.card)
             // Lit while pressed, so a tap shows where it landed.
             .controlState(.pressed) { $0.background(Palette.selected) }
@@ -9521,7 +9523,7 @@ enum Listings {
                 ZStack {
                     HStack {
                         ForEach(labels, id: \.self) { label in
-                            ZStack { Text(label.rawValue) }
+                            ZStack { Text(label.rawValue).alignment(horizontal: .center, vertical: .center) }
                                 .width(80).height(48)
                                 .stroke(label == target?.destination ? Palette.accent : Palette.outline)
                                 .lineWidth(2)
