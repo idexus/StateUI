@@ -26,7 +26,9 @@ layout gives a view, and the colors of what it draws, which hold no native
 value to read ([a drawing read by its colors](#a-drawing-read-by-its-colors)). A
 toolkit lays its views out on whole pixels - at 125% a pixel is four fifths
 of a point - so a case compares a size or a place it reads within a point,
-never exactly: a third of 280 points stands at 92.8 there.
+never exactly: a third of 280 points stands at 92.8 there. Half a point is too
+close: Android takes each edge outward, so a view standing at half a pixel is a
+pixel longer, which is half a point at two pixels a point.
 
 ## A case
 

@@ -100,7 +100,7 @@
                     shown.wrappedValue = visible
                     // A view hidden fades out first: its toolkit hides it once that ends.
                     try s.settle { try s.held(VisualElementContract.isVisible, on: heading) == visible
-                        && abs(relative(s, "content").y - top) < 0.5 && abs(relative(s, "content").height - 180 + top) < 0.5 }
+                        && abs(relative(s, "content").y - top) < 1 && abs(relative(s, "content").height - 180 + top) < 1 }
                     s.expect(try relative(s, "content"), Rect(x: 0, y: top, width: 300, height: 180 - top), within: 1,
                              "the content under a heading \(visible ? "shown" : "gone")")
                 }
@@ -146,7 +146,7 @@
                 s.expect(try content(), Rect(x: 0, y: 56, width: 300, height: 124), within: 1, "apart by its spacing")
 
                 spacing.wrappedValue = -10
-                try s.settle { try abs(content().y - 30) < 0.5 && abs(content().height - 150) < 0.5 }
+                try s.settle { try abs(content().y - 30) < 1 && abs(content().height - 150) < 1 }
                 s.expect(try content(), Rect(x: 0, y: 30, width: 300, height: 150), within: 1, "over its last ten points")
             },
         ] + atAPagesFoot + aroundAnArrangement
