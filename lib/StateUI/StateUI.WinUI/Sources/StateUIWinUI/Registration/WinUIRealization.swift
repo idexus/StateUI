@@ -268,6 +268,9 @@ enum WinUIRealization {
         .partial(TextFieldContract.isPassword,
             missing: "A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps "
             + "none of these."),
+        .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
+            reason: "WinUI's text box shows its own button that empties it while the user types in it, and no property of "
+            + "it says when."),
         .notPlanned(TextFieldElementContract.showsClearButton, on: SearchFieldContract.self,
             reason: "WinUI's search box shows its own button that empties it while it holds words, and no property of "
             + "it takes the button away."),
