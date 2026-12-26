@@ -13,6 +13,8 @@ import CStateUIAndroid
 final class AndroidToggleButtonView: AndroidToggleView {
     init(holdsContent: Bool = false) {
         super.init(form: .button, holdsContent: holdsContent) { _ in Java.new(JavaAPI.toggleButton, JavaAPI.newToggleButton, .object(AndroidRuntime.context)) }
+        // A toggle with no words is handed none: Android's own "on" and "off" go as it is made.
+        show("")
     }
 
     /// The picture it shows, as it holds it.

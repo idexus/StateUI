@@ -26,6 +26,7 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testALookIsOneShapeUnderThePlatformsRipple", testALookIsOneShapeUnderThePlatformsRipple),
             ("testAToggleButtonGivenABackgroundStandsInItAloneWhileOn", testAToggleButtonGivenABackgroundStandsInItAloneWhileOn),
             ("testAToggleButtonsPictureStandsInItsWordsColor", testAToggleButtonsPictureStandsInItsWordsColor),
+            ("testAToggleButtonWithNoWordsShowsNone", testAToggleButtonWithNoWordsShowsNone),
             ("testALookThePageShowsThroughCastsNoShadow", testALookThePageShowsThroughCastsNoShadow),
             ("testADisabledLookDimsAsTheThemesControlsDo", testADisabledLookDimsAsTheThemesControlsDo),
             ("testAFingerDownAndUpArePressedAndReleased", testAFingerDownAndUpArePressedAndReleased),
@@ -209,6 +210,22 @@ final class AndroidButtonViewTests: XCTestCase {
             XCTAssertEqual(toggles[0].pixels(at: [(2, 2)]), button.pixels(at: [(2, 2)]), "the box a button given it stands in")
             XCTAssertEqual(Self.face(of: toggles[0]), Self.face(of: toggles[1]), "on as off: no line lit over it")
             XCTAssertNotEqual(Self.face(of: toggles[2]), Self.face(of: toggles[3]), "the theme's face shows its state")
+        }
+    }
+
+    /// A toggle's button given no words shows none, off or on: Android's own never stand in it.
+    func testAToggleButtonWithNoWordsShowsNone() throws {
+        try onMainActor {
+            let on = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                VStack { Toggle(on.projectedValue).kind(.button) }
+            }
+            let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
+            XCTAssertEqual(toggle.text, "", "off")
+            on.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertTrue(toggle.isOn)
+            XCTAssertEqual(toggle.text, "", "on")
         }
     }
 
