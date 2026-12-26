@@ -53,11 +53,7 @@ extension WebDriver {
             let shown = try WebBrowser.truth("!e.querySelector(':scope > span').hidden", on: e)
             let pictured = try WebBrowser.truth("!!e.querySelector(':scope > img')", on: e)
             return TextAndIconReading.said(text: shown, icon: pictured)
-        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
-        case (.icon, is WebToggleButtonView), (.offIcon, is WebToggleButtonView):
-            if property == .offIcon, try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e) {
-                throw DriverCannot("read the off picture while it stands on")
-            }
+        case (.icon, is WebToggleButtonView):
             return try picture("e.querySelector(':scope > img')", on: e)
         case (ToggleContract.kind.token, is WebToggleButtonView): return ToggleForm.button.kind.memberValue
         // What the page holds: an element wearing a link's look, or a button's.

@@ -25,7 +25,7 @@ extension AppKitRegistrations {
         }, members: { (toggle: Registration<ToggleContract, NSView>) in
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
-                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                TextAndIconElementContract.shows, IconElementContract.icon,
                 IconPlacementElementContract.iconSize, TextMembers.captionMembers + TextMembers.captionFontMembers
             ) { view, values in
                 let control = view as! any AppKitToggling
@@ -50,7 +50,7 @@ extension AppKitRegistrations {
                     font: look.saysFont ? appKitFont(look, fallback: NSFont.systemFont(ofSize: NSFont.systemFontSize)) : nil,
                     face: ToggleFace(
                         said: values[TextAndIconElementContract.shows], form: control.form, hasText: !text.isEmpty,
-                        icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
+                        icon: resolve(values[IconElementContract.icon])))
             }
             // A toggle's button paints its own box and stands its picture as a button does; under a switch and a box
             // a layer paints the fill, as under any view.

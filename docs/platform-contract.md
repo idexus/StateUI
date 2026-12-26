@@ -150,7 +150,7 @@ is a platform with none. The classes may change; what the element does may not.
 | `SafeAreaInset` | custom `NSView`, the layout's holder | custom `UIView`, the layout's holder | custom `ViewGroup`, the layout's holder | custom `Panel`, the layout's holder | custom `GtkWidget`, the layout's holder | CSS grid, one shared cell |
 | `ScrollEdge` | structure | structure | structure | structure | structure | structure |
 | `ToolbarGroup` / `ToolbarButton` | `NSToolbarItem`; `NSMenuToolbarItem` overflow; at the page's foot a strip of native controls | `UIBarButtonItemGroup` / `UIBarButtonItem`; at the page's foot the navigation controller's `UIToolbar` | `Toolbar` `MenuItem`; at the page's foot a `Toolbar` of its own | a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`, a group's on a capsule; `AppBarButton` behind More; at the page's foot a `CommandBar` of its own | `GtkButton` in an `AdwHeaderBar`; at the page's foot in a `GtkActionBar`, `AdwToolbarView`'s bottom bar | `<button>` in an ARIA `toolbar`; at the page's foot a `toolbar` of its own |
-| `ToolbarToggle` | an `NSToolbarItem` showing the picture of its state, prominent while on with one picture; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
+| `ToolbarToggle` | an `NSToolbarItem`, prominent while on; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
 | `ToolbarLabel` | an `NSTextField` label as an `NSToolbarItem`'s view; a disabled `NSMenuItem` in the overflow | a `UIBarButtonItem` holding a label, off its shared background; a disabled `UIAction` in the overflow | a `TextView` as a `Toolbar` `MenuItem`'s action view | a `TextBlock` in a `CommandBar`'s `AppBarElementContainer` | a `GtkLabel` in an `AdwHeaderBar` or a `GtkActionBar` | `<span>` in an ARIA `toolbar` |
 | `ToolbarSearchField` | `NSSearchToolbarItem` at the bar's end, which AppKit keeps in sight as the other items go behind its overflow; an `NSSearchField` on the strip at the page's foot | the navigation item's `UISearchController`, on its bar or among a phone's `toolbarItems`; its `UISearchBar` in another `UIToolbar` | the search field as the `Toolbar`'s collapsible action view, behind a magnifier | `AutoSuggestBox` in the `TitleBar`'s content, or between a foot's `CommandBar`s | a search `GtkToggleButton` in the `AdwHeaderBar` revealing a `GtkSearchBar` with its `GtkSearchEntry`; the entry in a `GtkActionBar` at the page's foot | `<input type="search">` at the end of the window's bar, or in the free room of a strip |
 | `ToolbarSpacer` | `NSToolbarItem.Identifier.flexibleSpace`, `.space`; a view on the strip at the page's foot | `UIBarButtonItem.flexibleSpace()`, `fixedSpace(_:)` in the `UIToolbar` at the page's foot | none | none | none | a `div` among the groups at the page's foot, flexible or as wide as it says; none on the window's bar |
@@ -387,14 +387,14 @@ leads to the element's page.
 | [TextEditor](controls/TextEditor.md) | 112 | 65 ✅ · 4 ☑️ · 39 ✓ · 3 – | 66 ✅ · 3 ☑️ · 40 ✓ · 3 – | 88 ✅ · 6 ☑️ · 13 ✓ · 3 – | 72 ✅ · 4 ☑️ · 30 ✓ · 6 – | 71 ✅ · 5 ☑️ · 29 ✓ · 7 – | 85 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [TextField](controls/TextField.md) | 115 | 64 ✅ · 5 ☑️ · 39 ✓ · 4 – | 69 ✅ · 3 ☑️ · 40 ✓ · 3 – | 90 ✅ · 6 ☑️ · 13 ✓ · 4 – | 72 ✅ · 6 ☑️ · 30 ✓ · 6 – | 73 ✅ · 5 ☑️ · 29 ✓ · 8 – | 87 ✅ · 2 ☑️ · 22 ✓ · 4 – |
 | [TimePicker](controls/TimePicker.md) | 99 | 48 ✅ · 3 ☑️ · 40 ✓ · 8 – | 44 ✅ · 2 ☑️ · 38 ✓ · 11 – | 74 ✅ · 6 ☑️ · 12 ✓ · 5 – | 55 ✅ · 4 ☑️ · 30 ✓ · 6 – | 64 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 7 – |
-| [Toggle](controls/Toggle.md) | 111 | 56 ✅ · 11 ☑️ · 39 ✓ · 4 – | 54 ✅ · 12 ☑️ · 39 ✓ · 6 – | 75 ✅ · 17 ☑️ · 12 ✓ · 5 – | 63 ✅ · 12 ☑️ · 30 ✓ · 6 – | 67 ✅ · 12 ☑️ · 25 ✓ · 7 – | 75 ✅ · 11 ☑️ · 22 ✓ · 3 – |
+| [Toggle](controls/Toggle.md) | 110 | 56 ✅ · 10 ☑️ · 39 ✓ · 4 – | 54 ✅ · 11 ☑️ · 39 ✓ · 6 – | 75 ✅ · 16 ☑️ · 12 ✓ · 5 – | 63 ✅ · 11 ☑️ · 30 ✓ · 6 – | 67 ✅ · 11 ☑️ · 25 ✓ · 7 – | 75 ✅ · 10 ☑️ · 22 ✓ · 3 – |
 | [Toolbar](controls/Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
 | ✅ |  | 1838 | 1824 | 2569 | 1969 | 2187 | 2406 |
 | ✓ |  | 1458 | 1431 | 401 | 1095 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3541 | **3392** | **3392** | **3200** | **3310** | **3314** | **3345** |
+| **Met** | 3540 | **3392** | **3392** | **3200** | **3310** | **3314** | **3345** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -414,7 +414,7 @@ leads to the element's page.
 | [MenuItem](controls/MenuItem.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 4 ✅ · 3 – | 7 ✅ |
 | [MenuPicker](controls/MenuPicker.md) | 7 | 6 ✅ · 1 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [MenuToggle](controls/MenuToggle.md) | 8 | 7 ✅ · 1 ☑️ | 7 ✅ · 1 ☑️ | 5 ✅ · 3 – | 8 ✅ | 5 ✅ · 3 – | 8 ✅ |
+| [MenuToggle](controls/MenuToggle.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 5 ✅ · 2 – | 7 ✅ |
 | [NavigationStack](controls/NavigationStack.md) | 11 | 4 ✅ · 2 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 5 ✅ · 1 ☑️ · 1 ✓ · 3 – | 9 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ |
@@ -432,12 +432,12 @@ leads to the element's page.
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
 | [ToolbarSearchField](controls/ToolbarSearchField.md) | 7 | 6 ✅ · 1 – | 7 ✅ | 7 ✅ | 5 ✅ · 1 ✓ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
-| [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
+| [ToolbarToggle](controls/ToolbarToggle.md) | 25 | 6 ✅ · 1 ☑️ · 17 – | 7 ✅ · 1 ☑️ · 17 – | 5 ✅ · 2 ☑️ · 18 – | 6 ✅ · 2 ✓ · 17 – | 7 ✅ · 18 – | 25 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 135 | 137 | 112 | 152 | 127 | 209 |
+| ✅ |  | 133 | 135 | 111 | 150 | 126 | 207 |
 | ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
-| – |  | 69 | 74 | 92 | 70 | 90 | 18 |
-| **Met** | 256 | **232** | **240** | **231** | **244** | **237** | **241** |
+| – |  | 69 | 74 | 91 | 70 | 89 | 18 |
+| **Met** | 254 | **230** | **238** | **229** | **242** | **235** | **239** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -483,7 +483,7 @@ each element's page. Acts are under [Host acts](#host-acts).
 | [ControlContentElement](controls/tiers/ControlContentElement.md) | `showsContent` | 1 |
 | [PresentedElement](controls/tiers/PresentedElement.md) | `isPresented`, `isPresentedChanged` | 2 |
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
-| [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`), `offIcon` | 3 |
+| [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`) | 2 |
 | [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `optionNumbers`, `options`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 5 |
 | [TextColorElement](controls/tiers/TextColorElement.md) | `textColor` | 1 |
 | [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textRole`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |

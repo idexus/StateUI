@@ -291,13 +291,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   checked entry and written on a bar its two-state item - its picture, keys and look carried there - where it was
   `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and
   their initializers and the builders' overloads taking them are a host's (`@_spi(Host)`).
-- **A setting's icon is its picture while on.** A toggle's label says its picture, and `.offIcon(_:)` another for off:
-  `Toggle(isOn: $shows) { Label("Inspector", icon: "sidebar_filled.png") }.offIcon("sidebar.png")`, where a bar's was
-  `.icon("sidebar.png", on: "sidebar_filled.png")`; without it the one picture stands both ways. A toggle's button, a
-  bar's item and a menu's entry show the pair, where the platform's menus draw pictures; a switch or a check box among
-  views shows its words alone. The member is
-  `ToggleElementContract.offIcon`, worn by every toggle, where it was `ToolbarToggleContract.onIcon`: a host reads
-  `icon` as the picture shown while on, and `MountedElement.itemPicture` answers the one to show.
+- **A setting's picture is its label's, and so is another for off.** A label that reads the state says one for each:
+  `Toggle(isOn: $shows) { Label("Inspector", icon: shows ? "sidebar_filled.png" : "sidebar.png") }`, where a bar's was
+  `.icon("sidebar.png", on: "sidebar_filled.png")`. A toggle's button, a bar's item and a menu's entry show it, where the
+  platform's menus draw pictures; a switch or a check box among views shows its words alone. A bar marks a setting that is
+  on whatever its picture. `ToolbarToggleContract.onIcon` is gone: `icon` is the one picture a host is handed.
 - **Which of a button's words and picture show is one choice, `shows`.** `.shows(.iconOnly)` replaces
   `.showsText(false)` and `.shows(.textAndIcon)` `.showsText(true)`; `.shows(.textOnly)` shows the words alone, its
   picture left out, and `.shows(.automatic)` is what saying nothing does - a button's words beside its picture, a
@@ -1178,21 +1176,21 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   [A place in a sequence](docs/controls/PositionDots.md)
 - **Nine platform icons for a panel's acts.** `PlatformIcon.maximize` and `.restore` - two arrows apart and together,
   corner to corner - `.splitRight` and `.splitDown`, `.newWindow`, `.move`, `.preview`, `.save` and `.unlock`, a
-  padlock standing open beside `.lock` - `Label("Lock", icon: .lock)` with `.offIcon(.unlock)` - each drawn by its
+  padlock standing open beside `.lock` - `Label("Lock", icon: locked ? .lock : .unlock)` - each drawn by its
   platform: an SF Symbol, a Segoe Fluent glyph, the GNOME theme's symbolic icon (the host's own where Adwaita has
   none), a Material Symbol on Android, and StateUI's own on the Web. [Images and media providers](docs/controls/Image.md)
 - **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's
   on/off button, UIKit's selecting button, Android's and WinUI's `ToggleButton`, GNOME's toggle button, the Web's
   pressed button. In a `Toolbar` a toggle saying no form takes it, as a bar draws a setting.
-  The button shows its label's picture as a button does, or the one `.offIcon(_:)` says while it is off - and `.shows(.iconOnly)` stands the picture alone, its words naming it; a switch and a check box
-  still leave a picture out, which is said. [Controls](docs/interface/controls-and-input.md)
+  The button shows its label's picture as a button does, and `.shows(.iconOnly)` stands the picture alone, its words
+  naming it; a switch and a check box still leave a picture out, which is said. [Controls](docs/interface/controls-and-input.md)
 - **A toggle's button stands in a box and places its picture as a button does.** `Toggle` wears `BorderElement`,
   `PaddingElement` and `IconPlacementElement`: `.background`, `.stroke`, `.lineWidth` and `.shape` draw its button's
   box, `.padding` keeps room inside it, and
   its label places its picture. A box the tree paints is the button's face on and
   off - the platform's on look, filled in the tint, stands only where nothing is painted; a style's `.controlState(.on)`
   gives one of its own. A switch and a check box draw their own control and leave these out, which is said. In a
-  `Toolbar` a toggle saying no form or style is as plain as the tools beside it: it shows its state by the picture of each state, `.offIcon(_:)`, or by a fill its
+  `Toolbar` a toggle saying no form or style is as plain as the tools beside it: it shows its state by a picture for each, or by a fill its
   style gives while on. [Controls](docs/interface/controls-and-input.md)
 - **A picker's values show by pictures.** `Picker(values, selection: $x) { … }` takes a `Label` for a value, its words
   with their picture, `icon: nil` for one with none; `.shows(_:)` asks for the words or the

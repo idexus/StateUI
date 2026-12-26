@@ -28,7 +28,7 @@ extension AndroidRegistrations {
                 view.setLook(TextMembers.captionLook(values))
             }
             toggle.applies(
-                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                TextAndIconElementContract.shows, IconElementContract.icon,
                 IconPlacementElementContract.iconSize, IconPlacementElementContract.iconSide,
                 IconPlacementElementContract.iconSpacing) { view, values in
                 // Only a button shows a picture, and one the host finds: a switch's or a box's is never taken.
@@ -41,7 +41,7 @@ extension AndroidRegistrations {
                     size: values[IconPlacementElementContract.iconSize])
                 view.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
-                    icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
+                    icon: picture(values[IconElementContract.icon])))
             }
             toggle.property(PaddingElementContract.padding) { view, padding in
                 (view as? AndroidToggleButtonView)?.setPadding(padding)

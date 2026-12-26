@@ -8,7 +8,7 @@ Find what you want to do, and read that page.
 | make a first application | [Getting started](getting-started.md) |
 | know what holds everywhere, before the rest | [Why StateUI is shaped this way](concepts/why.md) |
 | find a control and how it is written | [The control dictionary](controls/README.md) |
-| look up one name, offline | `stateui explain Toggle.offIcon` ([how](authoring/README.md#look-up-a-symbol-offline)) |
+| look up one name, offline | `stateui explain Toggle.onToggled` ([how](authoring/README.md#look-up-a-symbol-offline)) |
 | go from a request to a passing test, with an agent or alone | [One way of working](authoring/README.md) |
 | run on another platform, or package | [Hosts](hosts/README.md) |
 | know what a platform cannot do | [The platforms side by side](platform-contract.md), and each control's page |

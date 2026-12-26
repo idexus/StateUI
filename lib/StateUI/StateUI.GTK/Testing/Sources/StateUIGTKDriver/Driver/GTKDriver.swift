@@ -480,13 +480,11 @@ final class GTKDriver: HostDriver {
             let shown = [button.widget] + GTKTestHost.descendants(of: button.widget)
             return TextAndIconReading.said(
                 text: !button.text.isEmpty, icon: shown.contains { GTKTestHost.holds($0, gtk_image_get_type()) })
-        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
-        case (.icon, let button as GTKToggleButtonView), (.offIcon, let button as GTKToggleButtonView):
-            if property == .offIcon, button.isOn { throw DriverCannot("read the off picture while it stands on") }
+        case (.icon, let button as GTKToggleButtonView):
             // The file its image shows, standing for the name the tree gave where it is one of that name's files.
             guard let shown = Self.shownFile(under: button.widget) else { return nil }
-            let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
-            return .string(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown)
+            let named = element.value(.icon)?.string
+            return .string(named.flatMap { PictureArithmetic.files(for: $0).contains(shown) ? $0 : nil } ?? shown)
         case (.color, let picker as GTKColorPickerView):
             let held = picker.rgba
             return Color(fractions: (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha))).memberValue

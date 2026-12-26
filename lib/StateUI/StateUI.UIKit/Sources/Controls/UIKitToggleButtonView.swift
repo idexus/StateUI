@@ -20,7 +20,7 @@ final class UIKitToggleButtonView: UIButton {
 
     private var words = ""
 
-    /// What it shows of its words and pictures, on and off.
+    /// What it shows of its words and its picture.
     private var face = ToggleFace<UIImage>(said: nil, form: .button, hasText: false)
 
     /// Its own box, on its configuration as a button's, and the face it stands in: UIKit's gray one, selected in its
@@ -48,7 +48,6 @@ final class UIKitToggleButtonView: UIButton {
         changesSelectionAsPrimaryAction = true
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            self.showFace()
             self.onToggled?(self.isSelected)
         }, for: .primaryActionTriggered)
     }
@@ -83,10 +82,10 @@ final class UIKitToggleButtonView: UIButton {
         showFace()
     }
 
-    /// Its words, its title where they stand in sight; the picture of the state it stands in. Its name for VoiceOver is the
+    /// Its words, its title where they stand in sight; its picture. Its name for VoiceOver is the
     /// element's to say (`applyAccessibility`), whatever shows.
     private func showFace() {
-        let shown = face.shown(isOn: isSelected)
+        let shown = face.shown
         // Holding content it shows that in place of its words; the host layer hands it no picture.
         configuration?.title = words.isEmpty || !shown.text || contentLayout != nil ? nil : words
         configuration?.image = shown.picture
@@ -139,12 +138,10 @@ extension UIKitToggleButtonView: UIKitToggling {
 
     func setOn(_ on: Bool) {
         isSelected = on
-        showFace()
     }
 
     func turnAsTheUser() {
         isSelected.toggle()
-        showFace()
         onToggled?(isSelected)
     }
 

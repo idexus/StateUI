@@ -28,14 +28,14 @@
     /// box or its form.
     static func complain(in root: MountedElement?, after patch: HostPatch) {
         guard let root else { return }
-        if touched(by: patch, [.icon, .offIcon]), leavesAPictureOut(under: root) { Complaints.say(togglePicture) }
+        if touched(by: patch, [.icon]), leavesAPictureOut(under: root) { Complaints.say(togglePicture) }
         if touched(by: patch, buttonsOwn), leavesABoxOut(under: root) { Complaints.say(toggleBox) }
     }
 
     /// Whether a toggle among views under `root` holds a picture its form leaves out: every form but a button's - a
     /// menu's and a bar's settings are other elements.
     static func leavesAPictureOut(under root: MountedElement) -> Bool {
-        if root.type == .toggle, root.value(.icon) != nil || root.value(.offIcon) != nil,
+        if root.type == .toggle, root.value(.icon) != nil,
            root.value(ToggleContract.kind.token).flatMap(ToggleKind.init(memberValue:)) != .button {
             return true
         }

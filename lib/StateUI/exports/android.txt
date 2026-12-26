@@ -377,7 +377,6 @@ Toggle
   isFontAutoScalingEnabled
   isOn
   lineWidth
-  offIcon
   padding
   shape
   shows

@@ -228,8 +228,7 @@ reads it - `ToggleSwitchHeaderForeground`, a check box's
 `CheckBoxForeground` in each state, a toggle button's `ToggleButtonForeground`
 off and checked - as lightweight styling. A toggle button's words are its
 content; with a picture its content is a button's - the picture in a box
-beside a text block, or alone - the picture of the state it stands in, written
-again as the turn is heard.
+beside a text block, or alone.
 
 A background given to one of them is what it is drawn over in every state:
 its templates paint their own backgrounds under the pointer, pressed and

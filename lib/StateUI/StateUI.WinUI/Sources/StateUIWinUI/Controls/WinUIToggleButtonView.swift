@@ -6,7 +6,7 @@
 import CStateUIWinUI
 
 /// A toggle as a button that stays pressed while it is on - its form on a toolbar: a WinUI `ToggleButton`, its words
-/// its content, the picture of its state beside them or in their place as a button stands one, in a button's box.
+/// its content, its picture beside them or in their place as a button stands one, in a button's box.
 @MainActor
 final class WinUIToggleButtonView: WinUIToggleView {
     init(holdsContent: Bool = false) {

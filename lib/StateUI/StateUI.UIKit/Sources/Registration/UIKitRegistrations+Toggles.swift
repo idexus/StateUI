@@ -32,7 +32,7 @@ extension UIKitRegistrations {
                 (view as! any UIKitToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.applies(
-                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                TextAndIconElementContract.shows, IconElementContract.icon,
                 IconPlacementElementContract.iconSize, IconPlacementElementContract.iconSide,
                 IconPlacementElementContract.iconSpacing) { view, values in
                 let control = view as! any UIKitToggling
@@ -46,7 +46,7 @@ extension UIKitRegistrations {
                 }
                 control.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
-                    icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
+                    icon: resolve(values[IconElementContract.icon])))
                 (view as? UIKitToggleButtonView)?.setPlacement(
                     side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing])

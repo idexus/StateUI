@@ -115,9 +115,8 @@ extension GTKDriver {
         case .icon:
             // The file its image shows, standing for the name the tree gave where it is one of that name's files.
             guard let shown = child.flatMap(Self.shownFile(under:)) else { return nil }
-            // Its icon, or a setting's off picture.
-            let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
-            return .string(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown)
+            let named = element.value(.icon)?.string
+            return .string(named.flatMap { PictureArithmetic.files(for: $0).contains(shown) ? $0 : nil } ?? shown)
         case .shows:
             let shown = child.map { [$0] + GTKTestHost.descendants(of: $0) } ?? []
             let picture = shown.contains { GTKTestHost.holds($0, gtk_image_get_type()) }

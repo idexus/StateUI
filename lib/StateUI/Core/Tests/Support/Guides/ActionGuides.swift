@@ -251,19 +251,32 @@ extension ControlDictionary {
 
             ## A picture
 
-            A toggle's button, a menu and a bar show a picture; a switch and a check box show words alone. `.offIcon(_:)` gives
-            another picture for off, and `.shows(.iconOnly)` leaves the picture alone. On a switch or a box it hides the words, which
-            still name it to a screen reader:
+            A toggle's button, a menu and a bar show a picture; a switch and a check box show words alone. Another picture for off
+            is a label that reads the state:
+
+            ```swift
+            @State var locked = false
+
+            Toggle(isOn: $locked) {
+                Label("Lock", icon: locked ? .lock : .unlock)
+            }
+            .kind(.button)
+            .shows(.iconOnly)
+            ```
+
+            `.shows(.iconOnly)` leaves the picture alone; on a switch or a box it hides the words. They still name the toggle to a
+            screen reader, which says the state itself - "Lock, on". So keep the words of a toggle the same in both states: they
+            name what is set. Words that say what a press will do, "Play" and then "Stop", belong to a [Button](Button.md), which has
+            no state to say beside them:
 
             ```swift
             @State var playing = false
 
-            Toggle(isOn: $playing) {
-                Label("Play", icon: .pause)
+            Button {
+                playing.toggle()
+            } label: {
+                playing ? Label("Stop", icon: .pause) : Label("Play", icon: .play)
             }
-            .offIcon(.play)
-            .kind(.button)
-            .shows(.iconOnly)
             ```
 
             ## Hearing the user
@@ -302,9 +315,8 @@ extension ControlDictionary {
             @State var locked = false
 
             Toggle(isOn: $locked) {
-                Label("Lock", icon: .lock).iconSize(16)
+                Label("Lock", icon: locked ? .lock : .unlock).iconSize(16)
             }
-            .offIcon(.unlock)
             .kind(.button)
             .background(.transparent)
             .shape(.roundedRectangle(6))

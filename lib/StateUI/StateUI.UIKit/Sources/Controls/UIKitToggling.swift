@@ -27,7 +27,7 @@ protocol UIKitToggling: UIView {
     /// The words beside it, in their look.
     func setWords(_ text: String, look: TextLook)
 
-    /// What it shows of its words and pictures, on and off; words out of sight name it still
+    /// What it shows of its words and its picture; words out of sight name it still
     /// (`MountedElement.accessibilityDescription`).
     func setFace(_ face: ToggleFace<UIImage>)
 

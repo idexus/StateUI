@@ -229,7 +229,6 @@ final class CompleteContractTests: XCTestCase {
         // `.id()`, written on every view, says what its presentation is shared by.
         "VisualElement.swift": ["View"],
         "ItemElement.swift": ["MenuItem", "MenuToggle", "ToolbarButton", "ToolbarToggle"],
-        // A setting's two pictures: its icon, the one while on, beside its `offIcon`.
         "ToggleElement.swift": ["Toggle", "MenuToggle", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
         // A view's words, carried onto what a menu or a bar makes of it.

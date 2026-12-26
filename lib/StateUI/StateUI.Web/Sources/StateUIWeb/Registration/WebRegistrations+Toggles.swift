@@ -26,7 +26,7 @@ extension WebRegistrations {
                 (view as! any WebToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.applies(
-                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                TextAndIconElementContract.shows, IconElementContract.icon,
                 IconPlacementElementContract.iconSize, IconPlacementElementContract.iconSide,
                 IconPlacementElementContract.iconSpacing) { view, values in
                 let control = view as! any WebToggling
@@ -38,7 +38,7 @@ extension WebRegistrations {
                     size: values[IconPlacementElementContract.iconSize])
                 control.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
-                    icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
+                    icon: picture(values[IconElementContract.icon])))
             }
             toggle.property(PaddingElementContract.padding) { view, padding in
                 (view as? WebToggleButtonView)?.setPadding(padding)

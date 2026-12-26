@@ -126,8 +126,8 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let on = State(wrappedValue: false)
         let host = AppKitRuntime.running {
             VStack {
-                Toggle(isOn: on.projectedValue) { Label("Play", icon: .pause) }
-                    .offIcon(.play).kind(.button).shows(.iconOnly)
+                Toggle(isOn: on.projectedValue) { Label("Play", icon: on.wrappedValue ? .pause : .play) }
+                    .kind(.button).shows(.iconOnly)
             }
         }
         defer { host.finish() }

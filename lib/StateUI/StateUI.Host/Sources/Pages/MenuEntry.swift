@@ -155,15 +155,6 @@
         }
     }
 
-    /// The picture `element` shows: a setting's `off:` picture while it stands off, else its icon.
-    /// Design: docs/design/host/pages.md#a-checked-entry
-    static func picture(of element: MountedElement?) -> MemberValue? {
-        guard let element else { return nil }
-        guard element.type == .toolbarToggle || element.type == .menuToggle else { return element.value(.icon) }
-        return TextAndIconArithmetic.settingPicture(
-            icon: element.value(.icon), offIcon: element.value(.offIcon), isOn: element.value(.isOn)?.bool == true)
-    }
-
     /// A line between two sections.
     public static var separator: MenuEntry { MenuEntry(nil, kind: .separator, entries: []) }
 
@@ -218,7 +209,7 @@
         self.kind = kind
         self.element = element
         title = element?.value(.text)?.string ?? ""
-        icon = HostPicture(Self.picture(of: element))
+        icon = HostPicture(element?.value(.icon))
         isEnabled = element.map { $0.type != .toolbarLabel && $0.isEffectivelyEnabled } ?? true
         isDestructive = element?.value(ActionElementContract.role.token).flatMap(ActionRole.init(memberValue:)) == .destructive
         identifier = element?.value(.accessibilityIdentifier)?.string

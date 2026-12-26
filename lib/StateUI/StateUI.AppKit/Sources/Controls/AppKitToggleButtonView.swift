@@ -24,7 +24,7 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     /// The color of its face while it is on; nil for the platform's.
     private(set) var tint: NSColor?
 
-    /// What it shows of its words and pictures, on and off.
+    /// What it shows of its words and its picture.
     private var face = ToggleFace<NSImage>(said: nil, form: .button, hasText: false)
 
     /// Its words, and the color they stand in where the tree gives one.
@@ -60,7 +60,7 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     }
 
     /// Whether it stands pressed, whether it can be turned, its tint - its face while it is on - and its words, in
-    /// their color where the tree gives one, and pictures as `face` shows them: its words name it either way.
+    /// their color where the tree gives one, and its picture as `face` shows them: its words name it either way.
     func apply(
         on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont?, face: ToggleFace<NSImage>
     ) {
@@ -86,11 +86,11 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     }
 
     /// Its face as it stands: its tint while on - on the bezel alone, a painted face keeping what the tree paints -
-    /// its words where they show, the picture of its state.
+    /// its words where they show, its picture.
     private func showFace() {
         let on = state == .on
         bezelColor = on && buttonFace.wearsAccentWhileOn ? tint : nil
-        let shown = face.shown(isOn: on)
+        let shown = face.shown
         // Holding content it shows that in place of its words and picture, which name it still.
         let title = shown.text && contentLayout == nil ? words.text : ""
         font = words.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)

@@ -3720,8 +3720,7 @@ enum Listings {
 
         /// One picture while on, another while off.
         private var lock: Toggle {
-            Toggle(isOn: $locked) { Label("Lock", icon: .lock) }
-                .offIcon(.unlock)
+            Toggle(isOn: $locked) { Label("Lock", icon: locked ? .lock : .unlock) }
         }
 
         private var docs: Link {
@@ -15395,8 +15394,7 @@ enum Listings {
                             .id("sheet.add")
                         }
 
-                        Toggle(isOn: $pinned) { Label("Pin", icon: "menu_star_on.png") }
-                            .offIcon("menu_star.png")
+                        Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? "menu_star_on.png" : "menu_star.png") }
                             .id("sheet.pin")
 
                         Button("Delete") { said = "Deleted." }
@@ -16894,6 +16892,7 @@ enum Listings {
         @State private var said = "not flipped yet"
         @State private var extras = [false, false, false]
         @State private var locked = false
+        @State private var starred = false
         @State private var playing = false
         @State private var pinned = false
         @State private var fillsWhileOn = false
@@ -16958,12 +16957,19 @@ enum Listings {
                         .kind(.button)
                         .shows(showsWords ? .automatic : .iconOnly)
                         .accessibilityIdentifier("toggle.lock")
-                    // One picture while on, another while off: the words name it.
-                    Toggle(isOn: $playing) { Label("Play", icon: .pause) }
-                        .offIcon(.play)
+                    // One picture while on, another while off: the label reads
+                    // the state, and its words name what is set.
+                    Toggle(isOn: $starred) { Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png") }
                         .kind(.button)
                         .shows(.iconOnly)
-                        .accessibilityIdentifier("toggle.play")
+                        .accessibilityIdentifier("toggle.star")
+                    // Words that say what a press will do are a button's.
+                    Button {
+                        playing.toggle()
+                    } label: {
+                        playing ? Label("Stop", icon: .pause) : Label("Play", icon: .play)
+                    }
+                    .accessibilityIdentifier("toggle.play")
                 }
                 .spacing(8)
 
@@ -16973,8 +16979,7 @@ enum Listings {
                     // The box it is given is its face on and off: the padlock
                     // shows its state, and a fill only where its look says so
                     // while on.
-                    Toggle(isOn: $pinned) { Label("Pin", icon: .lock).iconSize(18) }
-                        .offIcon(.unlock)
+                    Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? .lock : .unlock).iconSize(18) }
                         .kind(.button)
                         .shows(.iconOnly)
                         .background(.transparent)
@@ -17238,8 +17243,7 @@ enum Listings {
                     }
 
                     // A setting: on and off, its filled star while on.
-                    Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
-                        .offIcon("menu_star.png")
+                    Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                         .id("favorite")
 
                     // A choice: the bar's button says the size chosen, its menu
@@ -17303,8 +17307,7 @@ enum Listings {
                         Separator()
 
                         // The bar's setting again, checked as the state is.
-                        Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
-                            .offIcon("menu_star.png")
+                        Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                             .id("favorite")
 
                         Menu("Recent") {

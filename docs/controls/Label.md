@@ -100,7 +100,7 @@ its picture: padding written on it was left out. Write it on the Button`.
 | You want | Write |
 | --- | --- |
 | the picture alone, the words still read aloud | `.shows(.iconOnly)` on the control ([TextAndIconElement](tiers/TextAndIconElement.md)) |
-| another picture while a toggle is off | `.offIcon(.play)` on the toggle |
+| another picture while a toggle is off | `Label("Lock", icon: locked ? .lock : .unlock)` in its `label:` |
 | one size for the icons of every button | `Style<Button>().iconSize(18)` ([IconPlacementElement](tiers/IconPlacementElement.md)) |
 | a card with two lines in a button | `content:` ([ControlContent](ControlContent.md)) |
 

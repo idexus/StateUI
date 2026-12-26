@@ -6,7 +6,7 @@
 import CStateUIGTK
 
 /// A button that stays pressed while it is on - a toggle's form on a toolbar: GNOME's own toggle button, its words
-/// its label, the picture of its state beside them or in their place, standing in a button's box.
+/// its label, its picture beside them or in their place, standing in a button's box.
 /// Design: docs/design/platforms/gtk/controls.md#on-or-off
 @MainActor
 final class GTKToggleButtonView: GTKToggleView {
@@ -95,17 +95,16 @@ final class GTKToggleButtonView: GTKToggleView {
 
     override func setOn(_ on: Bool) {
         gtk_toggle_button_set_active(widget.of(GtkToggleButton.self), on ? 1 : 0)
-        showWords()
     }
 
-    /// Its words and the picture of the state it stands in, as its face says: a picture beside the words in a box of
+    /// Its words and its picture, as its face says: a picture beside the words in a box of
     /// their own, or alone in their place - its words then its tooltip - libadwaita's image buttons both.
     override func showWords() {
         // Holding content it shows that as its child, in place of its words and picture, which name it still.
         guard contentLayout == nil else { return }
         var face = face
         face.hasText = !words.isEmpty
-        let shown = face.shown(isOn: isOn)
+        let shown = face.shown
         let button = widget.of(GtkButton.self)
         let size = PictureArithmetic.iconRoom(placement.size).map { Int32($0.width.rounded()) } ?? 16
         let image = shown.picture.flatMap { GTKPictures.icon($0, size: size) }

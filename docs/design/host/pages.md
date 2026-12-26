@@ -572,13 +572,11 @@ A switch or a box among views shows no picture: its control stands where a
 picture would, so `.iconOnly` leaves the control alone, its words out of sight
 naming it (`MountedElement.wordsOutOfSight`) - each host writes that name as it
 writes any, and its view only takes its words out of sight. A toggle's button
-shows its words and its picture as a button does, the picture of the state it
-stands in - its `off:` picture while off, else its icon
-(`TextAndIconArithmetic.settingPicture`, the rule a menu's checked entry
-reads) - and with no picture for that state it keeps its words whatever it
-says. One value says all of it, `ToggleFace`: a host keeps the face it was
-given and asks it again as the user turns the toggle, so a turn never waits for
-the tree to change the picture. A picture written on a switch or a box is left
+shows its words and its picture as a button does, and with no picture it keeps
+its words whatever it says. One value says all of it, `ToggleFace`. Another
+picture or other words for a state are the label's, which reads that state: the
+turn writes it, the toggle is described again and the host is handed the label
+as it stands then. A picture written on a switch or a box is left
 out and said once (`LeftOutAmongViews`), judged by what the tree holds once a
 message is taken - a later message writing a picture carries no form - and a
 `.toggle` node is always one among views, as a menu's and a bar's are other
@@ -911,15 +909,14 @@ why, and the ⌘Z walk proves the platform.
 
 A setting's entry - a `MenuToggle` - stands checked or not
 (`ToggleElementContract.isOn`), which each host shows as its toolkit marks a
-setting: a check beside it, and the picture of its state. Choosing an entry is one rule on every host
+setting: a check beside it. Choosing an entry is one rule on every host
 (`MountedElement.chosen`): a setting's turns the other way - `toggled` with
 the way it turned to, written through a binding - and a `MenuItem`, what a
 `Button` in a menu is, which acts and shows no mark, is clicked. A setting on a bar - a `ToolbarToggle` -
 turns by the same rule. The picture a setting shows - a menu's, a bar's, and
-behind its overflow - is its `off:` picture while it stands off, else its
-icon (`MountedElement.itemPicture`, which every host's entry reads); one
-picture stands both ways, and a host whose item holds no state marks one
-standing on itself (`standsOutAsOn`).
+behind its overflow - is its label's (`MountedElement.itemPicture`, which every
+host's entry reads), and a host whose item holds no state marks one standing on
+itself (`standsOutAsOn`).
 
 A menu is walked from the tree, never a channel of its own, so the two-way
 `MenuToggle(_:isOn: $state)` - and a `Toggle` of a state written in a menu,

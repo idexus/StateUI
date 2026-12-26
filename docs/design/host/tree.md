@@ -98,7 +98,7 @@ the hand by the values the tree gives it, so the hand and the reader meet the
 control.
 
 Its picture is none: a button or a toggle standing content presents no
-picture of its own to its registration - `icon` and `offIcon` are nil in
+picture of its own to its registration - `icon` is nil in
 `MountedElement.presented` - so no host decides it again, and a native
 control is never handed a picture to put beside the content. A menu's entry
 and a bar's item made of the same control keep theirs: they are other

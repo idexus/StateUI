@@ -76,8 +76,9 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
     ///     Toggle(isOn: $favorite) { Label("Favorite", icon: .star) }
     ///         .kind(.button)
     ///
-    /// Its picture shows on a toggle's button, in a menu and on a bar, on and off alike unless `.offIcon(_:)` says one for
-    /// off; a switch or a box among views shows its words alone, the picture left out, said.
+    /// Its picture shows on a toggle's button, in a menu and on a bar - another one for off where the label reads the state,
+    /// `Label("Lock", icon: locked ? .lock : .unlock)`; a switch or a box among views shows its words alone, the picture left
+    /// out, said.
     public init(isOn: Binding<Bool>, label: () -> Label) {
         self = label().describing(Toggle(isOn), called: "Toggle")
     }

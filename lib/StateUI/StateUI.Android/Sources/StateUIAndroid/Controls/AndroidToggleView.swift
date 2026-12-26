@@ -39,7 +39,6 @@ class AndroidToggleView: AndroidTextualView {
     /// Turns the control on or off.
     func setOn(_ on: Bool) {
         Java.call(reference, JavaAPI.setChecked, .bool(on))
-        showFace()
     }
 
     /// Its words, beside it where they stand in sight; out of sight they name it still
@@ -49,15 +48,14 @@ class AndroidToggleView: AndroidTextualView {
         showFace()
     }
 
-    /// What it shows of its words - and, a button, of its pictures - on and off.
+    /// What it shows of its words - and, a button, of its picture.
     func setFace(_ face: ToggleFace<HostPicture>) {
         self.face = face
         showFace()
     }
 
-    /// The user turned it: its face follows the state it now stands in, then the turn is reported.
+    /// The user turned it.
     func turned(_ on: Bool) {
-        showFace()
         onToggled?(on)
     }
 
@@ -66,18 +64,18 @@ class AndroidToggleView: AndroidTextualView {
         super.setText(text)
     }
 
-    /// Shows `picture` - the one of the state it stands in, nil for none: a switch and a box show none.
+    /// Shows `picture`, nil for none: a switch and a box show none.
     func show(picture: HostPicture?) {}
 
     private var words = ""
     private var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: false)
     private var shown: (text: String, picture: HostPicture?)?
 
-    /// Its words and picture as its face shows them standing as it stands, each written where it changed.
+    /// Its words and picture as its face shows them, each written where it changed.
     private func showFace() {
         var face = self.face
         face.hasText = !words.isEmpty
-        let now = face.shown(isOn: isOn)
+        let now = face.shown
         // Holding content it shows that in place of its words, which name it still.
         let text = now.text && contentHolder == nil ? words : ""
         if shown?.text != text { show(text) }

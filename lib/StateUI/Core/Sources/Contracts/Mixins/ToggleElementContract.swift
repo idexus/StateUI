@@ -12,10 +12,6 @@ public enum ToggleElementContract: Tier {
     /// The user turned it, to the position it carries.
     public static let toggled = ElementEvent<Self, Bool>("toggled", layer: .native)
 
-    /// The picture it shows while off, in place of its icon - the picture it shows while on; unwritten, its icon both
-    /// ways.
-    public static let offIcon = ElementProperty<Self, ImageSource>("offIcon", layer: .adaptive)
-
     /// The tier's own members.
-    public static let members: [any ContractMember] = [isOn, toggled, offIcon]
+    public static let members: [any ContractMember] = [isOn, toggled]
 }

@@ -42,7 +42,7 @@ final class PlacedShapesTests: XCTestCase {
                     .id("sort").style(key).hidesWithSidebar(true))
             }),
             ("a toggle, every kept member after its place", bar {
-                ToolbarBuilder.buildExpression(Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }.offIcon("ruler.png").placement(.sidebar, at: .end, order: 2)
+                ToolbarBuilder.buildExpression(Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }.placement(.sidebar, at: .end, order: 2)
                     .id("ruler").keyboardShortcut("r")
                     .style(StyleKey<Toggle>("barSetting")).hidesWithSidebar(true).onToggled { _ in })
             }),
@@ -72,7 +72,7 @@ final class PlacedShapesTests: XCTestCase {
         "a menu, every kept member after its place":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(1.0)", "ToolbarGroup.position=enumeration(2)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarButton "sort" ["ButtonMenuElement.menuOpening=enumeration(3)", "TextElement.text=string(\"Sort\")"] [] [ButtonMenu 4 [] [] [MenuItem 5 ["TextElement.text=string(\"By name\")"] ["ClickElement.clicked"] []]]]]]"#,
         "a toggle, every kept member after its place":
-            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(2.0)", "ToolbarGroup.pane=enumeration(0)", "ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle "ruler" ["IconElement.icon=string(\"ruler_on.png\")", "ShortcutElement.keyboardShortcut=values([StateUI.MemberValue.string(\"r\"), StateUI.MemberValue.enumeration(1)])", "TextElement.text=string(\"Ruler\")", "ToggleElement.isOn=bool(true)", "ToggleElement.offIcon=string(\"ruler.png\")"] ["ToggleElement.toggled"] []]]]"#,
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(2.0)", "ToolbarGroup.pane=enumeration(0)", "ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle "ruler" ["IconElement.icon=string(\"ruler_on.png\")", "ShortcutElement.keyboardShortcut=values([StateUI.MemberValue.string(\"r\"), StateUI.MemberValue.enumeration(1)])", "TextElement.text=string(\"Ruler\")", "ToggleElement.isOn=bool(true)"] ["ToggleElement.toggled"] []]]]"#,
         "a toggle hiding with its sidebar first":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(false)", "ToolbarGroup.position=enumeration(1)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle 4 ["TextElement.text=string(\"Grid\")", "ToggleElement.isOn=bool(false)"] [] []]]]"#,
         "a link, every kept member after its place":

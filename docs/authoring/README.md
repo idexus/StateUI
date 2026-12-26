@@ -61,7 +61,7 @@ application's folder:
 
 ```sh
 stateui explain Toggle
-stateui explain Toggle.offIcon
+stateui explain Toggle.onToggled
 stateui explain TextEditor.selection --full
 stateui explain Picker.kind --host uikit
 ```

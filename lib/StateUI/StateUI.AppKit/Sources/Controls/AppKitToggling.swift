@@ -13,7 +13,7 @@ protocol AppKitToggling: NSView {
 
     /// Writes whether it is on, whether it can be flipped, its tint where its form takes one, its words - naming it
     /// whether they show or not - in their color and font, the platform's where nil, and what `face` shows of them
-    /// and its pictures.
+    /// and its picture.
     func apply(
         on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont?, face: ToggleFace<NSImage>)
 
@@ -34,7 +34,7 @@ extension AppKitSwitchView: AppKitToggling {
     func apply(
         on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont?, face: ToggleFace<NSImage>
     ) {
-        apply(toggled: on, enabled: enabled, text: text, textColor: textColor, font: font, wordsShown: face.shown(isOn: on).text)
+        apply(toggled: on, enabled: enabled, text: text, textColor: textColor, font: font, wordsShown: face.shown.text)
     }
 }
 
@@ -49,7 +49,7 @@ extension AppKitCheckBoxView: AppKitToggling {
         on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont?, face: ToggleFace<NSImage>
     ) {
         apply(checked: on, enabled: enabled, tint: tint, text: text, textColor: textColor, font: font,
-              wordsShown: face.shown(isOn: on).text)
+              wordsShown: face.shown.text)
     }
 }
 

@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// A button that stays pressed while it is on - a toggle's form on a toolbar: the page's own button, its state said to
-/// assistive technology (`aria-pressed`), its words and the picture of its state in it, standing in a button's box; a
+/// assistive technology (`aria-pressed`), its words and its picture in it, standing in a button's box; a
 /// click turns it and says so.
 /// Design: docs/design/platforms/web/controls.md#toggles
 @MainActor
@@ -20,10 +20,10 @@ final class WebToggleButtonView: WebDOMView {
 
     private var words = ""
 
-    /// What it shows of its words and pictures, on and off.
+    /// What it shows of its words and its picture.
     private var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: false)
 
-    /// The picture of the state it stands in, before its words; nil where none shows.
+    /// Its picture, before its words; nil where none shows.
     private var picture: WebImageView?
 
     /// The pictures found under none of their names, which stand nowhere.
@@ -71,7 +71,6 @@ final class WebToggleButtonView: WebDOMView {
             guard let self else { return }
             isOn.toggle()
             attribute("aria-pressed", isOn ? "true" : "false")
-            showFace()
             onToggled(isOn)
         }
     }
@@ -82,14 +81,13 @@ final class WebToggleButtonView: WebDOMView {
         attribute("disabled", enabled ? nil : "")
     }
 
-    /// Its words where they show, and the picture of the state it stands in - alone where the words show not. Its name
+    /// Its words where they show, and its picture - alone where the words show not. Its name
     /// for a screen reader is the element's to say, whatever shows.
     private func showFace() {
         var face = self.face
         face.hasText = !words.isEmpty
         if let icon = face.icon, notFound.contains(icon) { face.icon = nil }
-        if let off = face.offIcon, notFound.contains(off) { face.offIcon = nil }
-        let shown = face.shown(isOn: isOn)
+        let shown = face.shown
         // Holding content it shows that in place of its words and picture.
         let wordsShown = shown.text && contentLayout == nil
         caption.attribute("hidden", wordsShown ? nil : "")
@@ -125,7 +123,6 @@ extension WebToggleButtonView: WebToggling {
     func setOn(_ on: Bool) {
         isOn = on
         attribute("aria-pressed", on ? "true" : "false")
-        showFace()
     }
 
     func turnAsTheUser() {

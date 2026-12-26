@@ -652,7 +652,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a toggle's picture while on from a control state",
             closed: #"_ = Style<Toggle>().controlState(.on) { $0.icon("ruler_on.png") }"#,
-            open: #"_ = Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }.offIcon("ruler.png")"#),
+            open: #"_ = Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }"#),
         Road(
             name: "an outline around a slider",
             closed: #"_ = Slider(0.5).stroke(.gray)"#,

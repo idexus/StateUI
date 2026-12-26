@@ -142,8 +142,8 @@ final class WebToggleTests: XCTestCase {
         let on = State(wrappedValue: false)
         let host = WebRuntime.running {
             VStack {
-                Toggle(isOn: on.projectedValue) { Label("Lock", icon: .lock) }
-                    .kind(.button).offIcon(.unlock).shows(.iconOnly).accessibilityLabel("Lock this document")
+                Toggle(isOn: on.projectedValue) { Label("Lock", icon: on.wrappedValue ? .lock : .unlock) }
+                    .kind(.button).shows(.iconOnly).accessibilityLabel("Lock this document")
                 Toggle(isOn: true) { Label("Mute", icon: .heart) }.kind(.button).shows(.iconOnly)
                 Toggle(isOn: true) { Label("Bold", icon: nil) }.kind(.button)
             }

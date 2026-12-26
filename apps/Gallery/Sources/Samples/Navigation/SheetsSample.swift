@@ -89,8 +89,7 @@ private struct DraftSheet: View {
                     .id("sheet.add")
                 }
 
-                Toggle(isOn: $pinned) { Label("Pin", icon: "menu_star_on.png") }
-                    .offIcon("menu_star.png")
+                Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? "menu_star_on.png" : "menu_star.png") }
                     .id("sheet.pin")
 
                 Button("Delete") { said = "Deleted." }

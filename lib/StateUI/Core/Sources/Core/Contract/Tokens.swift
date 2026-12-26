@@ -180,7 +180,6 @@ extension NodeType {
     static let horizontalScrollIndicator = ScrollViewContract.horizontalScrollIndicator.token
     static let horizontalTextAlignment = TextAlignmentElementContract.horizontalTextAlignment.token
     static let icon = IconElementContract.icon.token
-    static let offIcon = ToggleElementContract.offIcon.token
     static let step = StepperContract.step.token
     static let ignoresInput = VisualElementContract.ignoresInput.token
     static let isOn = ToggleElementContract.isOn.token

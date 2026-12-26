@@ -11,7 +11,7 @@ private struct PicturesPage: View {
         VStack {
             Image("photo.png")
             Button {} label: { Label("Save", icon: "save.png") }
-            Toggle(isOn: true) { Label("Lock", icon: "locked.png") }.offIcon("unlocked.png").kind(.button)
+            Toggle(isOn: true) { Label("Lock", icon: "locked.png") }.kind(.button)
             Menu {
                 Button {} label: { Label("Up", icon: "up.png") }
                 Toggle(isOn: false) { Label("Pinned", icon: "pin.png") }
@@ -29,7 +29,7 @@ private struct PicturesPage: View {
         .pageIcon("page.png")
         .toolbar {
             Button {} label: { Label("Add", icon: "add.png") }
-            Toggle(isOn: false) { Label("Grid", icon: "grid_on.png") }.offIcon("grid_off.png")
+            Toggle(isOn: false) { Label("Grid", icon: "grid_on.png") }
             Menu {
                 Button {} label: { Label("Open", icon: "open.png") }
             } label: {

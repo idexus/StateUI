@@ -39,7 +39,6 @@ final class LeftOutAmongViewsTests: XCTestCase {
     func testASwitchOrABoxAmongViewsSaysItsPictureIsLeftOut() {
         let button = ToggleKind.button.memberValue
         XCTAssertTrue(leavesOut(toggle(.toggle, [.icon: .string("ruler.png")])), "the automatic form, a switch or a box")
-        XCTAssertTrue(leavesOut(toggle(.toggle, [.offIcon: .string("ruler.png")])))
         XCTAssertTrue(leavesOut(toggle(.toggle, [.icon: .string("ruler.png"), ToggleContract.kind.token: ToggleKind.switch.memberValue])))
         XCTAssertFalse(leavesOut(toggle(.toggle, [:])), "no picture, nothing said")
         XCTAssertFalse(leavesOut(toggle(.toggle, [.icon: .string("ruler.png"), ToggleContract.kind.token: button])), "a button shows it")

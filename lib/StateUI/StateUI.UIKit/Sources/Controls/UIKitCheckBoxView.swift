@@ -57,7 +57,7 @@ final class UIKitCheckBoxView: UIButton {
 
     /// Whether its words stand beside its box, as `face` shows them. Out of sight they name it still.
     func setFace(_ face: ToggleFace<UIImage>) {
-        wordsShown = face.shown(isOn: isOn).text
+        wordsShown = face.shown.text
         setText(words)
     }
 

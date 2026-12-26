@@ -2435,7 +2435,6 @@ swift.method TimePickerProperties.format(_:): @MainActor func format(_ format: T
 swift.method TintElement.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TintElement.tint(_:): @MainActor func tint(_ value: Color) -> Self.Modified
 swift.method Toggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Toggle.Modified
-swift.method ToggleElement.offIcon(_:): @MainActor func offIcon(_ value: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarGroup
@@ -3846,7 +3845,6 @@ swift.type.property Toggle.contentOwner: @MainActor static var contentOwner: Nod
 swift.type.property ToggleContract.kind: static let kind: ElementProperty<ToggleContract, ToggleKind>
 swift.type.property ToggleElementContract.isOn: static let isOn: ElementProperty<ToggleElementContract, Bool>
 swift.type.property ToggleElementContract.name: static let name: String
-swift.type.property ToggleElementContract.offIcon: static let offIcon: ElementProperty<ToggleElementContract, ImageSource>
 swift.type.property ToggleElementContract.toggled: static let toggled: ElementEvent<ToggleElementContract, Bool>
 swift.type.property ToolbarEdge.searchEdge: @MainActor static var searchEdge: ToolbarEdge { get }
 swift.type.property ToolbarGroupContract.barEdge: static let barEdge: ElementProperty<ToolbarGroupContract, ToolbarEdge>

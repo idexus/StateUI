@@ -20,24 +20,3 @@ extension ToggleElement where Modified == Self {
         modified { $0.addHandler(ToggleElementContract.toggled, policy: policy, handler) }
     }
 }
-
-extension ToggleElement where Modified == Self {
-    /// Its picture while off, in the place its label's picture stands in while on; without it that one stands both ways. A
-    /// menu's entry, a bar's item and a toggle's button show it; a switch or a box among views shows its words alone.
-    ///
-    ///     Toggle(isOn: $playing) { Label("Playback", icon: .pause) }
-    ///         .kind(.button)
-    ///         .offIcon(.play)
-    public func offIcon(_ value: ImageSource) -> Modified {
-        // A file with no name and a picture of no bytes are none.
-        let base = node.properties[IconElementContract.icon.token].flatMap(ImageSource.init(memberValue:))
-        if base?.isEmpty != false { complain(ToggleElementContract.offIconAlone, code: .unsupportedContext) }
-        return setValue(ToggleElementContract.offIcon, value)
-    }
-}
-
-extension ToggleElementContract {
-    /// What is said of a toggle given a picture for off and none for on.
-    static let offIconAlone = "A Toggle's .offIcon stands for its Label's picture while it is off, and its Label says none: "
-        + "write one, Label(\"Lock\", icon: .lock)"
-}

@@ -367,7 +367,6 @@ Toggle
   isOn
   keyboardShortcut
   lineWidth
-  offIcon
   padding
   shape
   shows

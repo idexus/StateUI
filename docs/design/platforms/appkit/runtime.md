@@ -166,9 +166,9 @@ detail's items start past the sidebar. AppKit hides what the sidebar's part
 has no room for and offers no overflow there, so the part fits itself by the
 host layer's rule (`BarFit`): the first groups in reading order stay, the
 others stand behind its More, and it fits again as the sidebar takes another
-width - a setting's item showing the picture of its state, prominent
-while on where it gives one picture, its state held by the menu item AppKit shows for it as
-words alone or in the overflow (`menuFormRepresentation`) - each group of
+width - a setting's item prominent while on, its state held by the menu item
+AppKit shows for it as words alone or in the overflow
+(`menuFormRepresentation`) - each group of
 actions a run of items with a space between it and the next, and the
 overflow's button apart after the last, so each keeps a background of its
 own, the leading groups before the flexible space and the trailing ones

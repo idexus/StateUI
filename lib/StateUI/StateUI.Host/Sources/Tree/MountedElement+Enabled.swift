@@ -74,7 +74,7 @@ extension MountedElement {
         case .ignoresInput where isFadingOut: .bool(true)
         // A control standing content in place of its words and picture presents no picture of its own.
         // Design: docs/design/host/tree.md#a-controls-content
-        case .icon where standsContent, .offIcon where standsContent: nil
+        case .icon where standsContent: nil
         default: value(property)
         }
     }

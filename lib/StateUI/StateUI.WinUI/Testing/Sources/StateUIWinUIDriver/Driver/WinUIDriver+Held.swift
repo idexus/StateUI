@@ -106,14 +106,10 @@ extension WinUIDriver {
             // No picture shown is none: a button holding content, or one given none - as a toggle's button reads.
             let shown = try read(view, "icon")
             return shown.isEmpty ? nil : Self.picture(shown, named: element)
-        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
-        case .toggle where ["icon", "offIcon"].contains(property.memberName) && view is WinUIToggleButtonView:
-            let button = view as! WinUIToggleButtonView
-            if property.memberName == "offIcon", button.isOn { throw DriverCannot("read the off picture while it stands on") }
-            let shown = try read(button, "icon")
-            guard !shown.isEmpty else { return nil }
-            let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
-            return .string(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown)
+        case .toggle where property.memberName == "icon" && view is WinUIToggleButtonView:
+            guard let view else { throw cannot }
+            let shown = try read(view, "icon")
+            return shown.isEmpty ? nil : Self.picture(shown, named: element)
         default: break
         }
         guard let view else { throw cannot }
@@ -730,10 +726,7 @@ extension WinUIDriver {
         case "text": return .string(titleBar.drawn[place].title)
         case "isEnabled": return said.enabled.memberValue
         case "icon":
-            // Its icon, or a setting's off picture.
-            let shown = try action("icon")
-            if let off = element.value(.offIcon)?.string, PictureArithmetic.files(for: off).contains(shown) { return .string(off) }
-            return Self.picture(shown, named: element)
+            return Self.picture(try action("icon"), named: element)
         case "isOn": return (try action("checked") == "1").memberValue
         case "role": return (try action("destructive") == "1" ? ActionRole.destructive : .normal).memberValue
         case "shows":

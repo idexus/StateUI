@@ -259,7 +259,7 @@ extension ControlDictionary {
             | Of | Write |
             | --- | --- |
             | a button, a toggle, a link, a [menu](../Menu.md), a picker's value | `Label("Save", icon: .save)` in its `label:` ([Label](../Label.md)) |
-            | a toggle while it is off | `.offIcon(.play)` |
+            | a toggle, another one while it is off | `Label("Lock", icon: locked ? .lock : .unlock)` |
             | a page: its tab, its mark in a sidebar | `.pageIcon("notes.png")` |
             | every link of the application | `Style<Link>().icon(.link)` |
 

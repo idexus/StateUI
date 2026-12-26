@@ -6,7 +6,7 @@
 import CStateUIAndroid
 
 /// A toggle as a button that stays pressed while it is on - its form on a toolbar: an `android.widget.ToggleButton`,
-/// its words its own both ways, where Android's would say its own "on" and "off", and the picture of its state
+/// its words its own both ways, where Android's would say its own "on" and "off", and its picture
 /// beside them or alone, standing in a button's box as a button stands one.
 /// Design: docs/design/platforms/android/controls.md#a-toggle-buttons-words
 @MainActor
@@ -75,7 +75,7 @@ final class AndroidToggleButtonView: AndroidToggleView {
         if let picture { place(picture.held, source: picture.source) }
     }
 
-    /// The picture of the state it stands in, at its own size: beside its words, or alone in the middle.
+    /// Its picture, at its own size: beside its words, or alone in the middle.
     override func show(picture source: HostPicture?) {
         if let picture { AndroidPictures.letGo(picture.held) }
         picture = source.flatMap { source in AndroidPictures.take(source, sample: 1).map { (source, $0) } }

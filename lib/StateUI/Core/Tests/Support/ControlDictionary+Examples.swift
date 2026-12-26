@@ -271,8 +271,9 @@ extension ControlDictionary {
 
             Text("Draft")
                 .toolbar {
-                    Toggle(isOn: $showsInspector) { Label("Inspector", icon: "sidebar_filled.png") }
-                        .offIcon("sidebar.png")
+                    Toggle(isOn: $showsInspector) {
+                        Label("Inspector", icon: showsInspector ? "sidebar_filled.png" : "sidebar.png")
+                    }
                 }
             """#),
 

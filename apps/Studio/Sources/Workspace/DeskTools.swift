@@ -29,7 +29,8 @@ struct DeskTools: View {
     }
 
     private func lock(_ file: NoteFile) -> Toggle {
-        Toggle(isOn: session.documents[file].$locked) { Label(session.word(.lock), icon: .lock) }.offIcon(.unlock)
+        let note = session.documents[file]
+        return Toggle(isOn: note.$locked) { Label(session.word(.lock), icon: note.locked ? .lock : .unlock) }
     }
     // The bar's Save takes ⌘S: the panel holding the keyboard saves its own note.
     private func save(_ file: NoteFile) -> Button {

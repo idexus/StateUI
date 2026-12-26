@@ -159,8 +159,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 }
 
                 // A setting: on and off, its filled star while on.
-                Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
-                    .offIcon("menu_star.png")
+                Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                     .id("favorite")
 
                 // A choice: the bar's button says the size chosen, its menu
@@ -224,8 +223,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     Separator()
 
                     // The bar's setting again, checked as the state is.
-                    Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
-                        .offIcon("menu_star.png")
+                    Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                         .id("favorite")
 
                     Menu("Recent") {

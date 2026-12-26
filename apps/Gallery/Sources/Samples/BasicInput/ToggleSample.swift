@@ -12,6 +12,7 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var said = "not flipped yet"
     @State private var extras = [false, false, false]
     @State private var locked = false
+    @State private var starred = false
     @State private var playing = false
     @State private var pinned = false
     @State private var fillsWhileOn = false
@@ -83,12 +84,19 @@ struct ToggleSample: SampleContent, ExampleContent {
                     .kind(.button)
                     .shows(showsWords ? .automatic : .iconOnly)
                     .accessibilityIdentifier("toggle.lock")
-                // One picture while on, another while off: the words name it.
-                Toggle(isOn: $playing) { Label("Play", icon: .pause) }
-                    .offIcon(.play)
+                // One picture while on, another while off: the label reads
+                // the state, and its words name what is set.
+                Toggle(isOn: $starred) { Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png") }
                     .kind(.button)
                     .shows(.iconOnly)
-                    .accessibilityIdentifier("toggle.play")
+                    .accessibilityIdentifier("toggle.star")
+                // Words that say what a press will do are a button's.
+                Button {
+                    playing.toggle()
+                } label: {
+                    playing ? Label("Stop", icon: .pause) : Label("Play", icon: .play)
+                }
+                .accessibilityIdentifier("toggle.play")
             }
             .spacing(8)
 
@@ -98,8 +106,7 @@ struct ToggleSample: SampleContent, ExampleContent {
                 // The box it is given is its face on and off: the padlock
                 // shows its state, and a fill only where its look says so
                 // while on.
-                Toggle(isOn: $pinned) { Label("Pin", icon: .lock).iconSize(18) }
-                    .offIcon(.unlock)
+                Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? .lock : .unlock).iconSize(18) }
                     .kind(.button)
                     .shows(.iconOnly)
                     .background(.transparent)

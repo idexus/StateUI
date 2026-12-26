@@ -23,7 +23,7 @@ protocol WebToggling: WebDOMView {
     /// The words it says, and their font and color; empty words, or words out of sight, show none.
     func setWords(_ words: String, look: TextLook)
 
-    /// What it shows of its words - and, a button, of its pictures - on and off; words out of sight name it still.
+    /// What it shows of its words - and, a button, of its picture; words out of sight name it still.
     func setFace(_ face: ToggleFace<HostPicture>)
 
     /// The color it shows when on; nil for the page's accent.

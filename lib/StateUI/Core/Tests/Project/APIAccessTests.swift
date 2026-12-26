@@ -158,7 +158,7 @@ final class APIAccessTests: XCTestCase {
                 #"Button(action: save) { if busy { Label("Done", icon: .checkmark) } else { Label("Edit", icon: .edit) } }"#,
             ], [
                 "Toggle(on)", "Toggle(true)", #"Toggle("Wi-Fi", isOn: on)"#, #"Toggle(title, isOn: true) { Text("Card") }"#,
-                #"Toggle(isOn: on) { Label("Lock", icon: .lock) }.kind(.button).offIcon(.unlock).shows(.iconOnly)"#,
+                #"Toggle(isOn: on) { busy ? Label("Stop", icon: .pause) : Label("Play", icon: .play) }.kind(.button).shows(.iconOnly)"#,
                 #"Toggle(isOn: true) { Label("Lock", icon: .lock) }"#,
                 #"Toggle(isOn: on) { Label("Mail", icon: .mail) } content: { Text("Card") }"#,
                 #"Toggle(isOn: false) { Label("Mail", icon: .mail) } content: { Text("a"); Text("b") }"#,

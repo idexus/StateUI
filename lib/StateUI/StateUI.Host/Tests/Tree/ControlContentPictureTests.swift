@@ -10,7 +10,7 @@ import XCTest
 /// Design: docs/design/host/tree.md#a-controls-content
 @MainActor
 final class ControlContentPictureTests: XCTestCase {
-    private static let (icon, offIcon) = (IconElementContract.icon.token, ToggleElementContract.offIcon.token)
+    private static let icon = IconElementContract.icon.token
 
     /// The elements `patches` make, mounted under one stack, from their first patch.
     private func mounted(_ patches: [HostPatch]) -> [MountedElement] {
@@ -23,7 +23,7 @@ final class ControlContentPictureTests: XCTestCase {
 
     private func control(_ name: String, _ type: NodeType, content: Bool) -> HostPatch {
         var patch = HostPatch(id: .named(name), type: type)
-        patch.properties = [Self.icon: .string("test_dot.png"), Self.offIcon: .string("test_wide.png")]
+        patch.properties = [Self.icon: .string("test_dot.png")]
         if content { patch.properties[.showsContent] = .bool(true) }
         return patch
     }
@@ -38,9 +38,8 @@ final class ControlContentPictureTests: XCTestCase {
         ])
         XCTAssertNil(elements[0].presented(Self.icon), "a button holding content")
         XCTAssertNil(elements[1].presented(Self.icon), "a toggle holding content")
-        XCTAssertNil(elements[1].presented(Self.offIcon), "nor its picture while off")
         XCTAssertEqual(elements[2].presented(Self.icon), .string("test_dot.png"), "a button holding none")
-        XCTAssertEqual(elements[3].presented(Self.offIcon), .string("test_wide.png"), "a toggle holding none")
+        XCTAssertEqual(elements[3].presented(Self.icon), .string("test_dot.png"), "a toggle holding none")
         XCTAssertEqual(elements[4].presented(Self.icon), .string("test_dot.png"), "a menu's entry")
         XCTAssertEqual(elements[5].presented(Self.icon), .string("test_dot.png"), "a bar's item")
     }

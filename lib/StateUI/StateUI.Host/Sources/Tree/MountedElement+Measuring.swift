@@ -26,7 +26,7 @@ extension MountedElement {
     /// The properties drawn without changing any measurement; any other one measures the element again.
     public static let unmeasuredProperties = Set<PropertyKey>([
         .opacity, .background, .textColor, .placeholderColor, .tint, .isEnabled,
-        .value, RangeElementContract.minimum.token, RangeElementContract.maximum.token,
+        .isOn, .value, RangeElementContract.minimum.token, RangeElementContract.maximum.token,
         DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .selection,
         ShapeContract.stroke.token, BorderElementContract.stroke.token, .fill, ShapeContract.lineWidth.token,
         BorderElementContract.lineWidth.token, .dash, .dashPhase, .lineCap, .lineJoin,

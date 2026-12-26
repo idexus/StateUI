@@ -143,10 +143,11 @@ final class GTKCheckBoxViewTests: XCTestCase {
     /// it, which GTK reads from no box of a toggle button's.
     func testAToggleButtonWithAPictureIsNamedByItsWords() {
         onUIThread {
+            let on = State(wrappedValue: false)
             let host = GTKRuntime.running {
                 VStack {
-                    Toggle(isOn: false) { Label("Play", icon: "test_wide.png") }
-                        .offIcon("test_dot.png").kind(.button).shows(.iconOnly)
+                    Toggle(isOn: on.projectedValue) { Label("Play", icon: on.wrappedValue ? "test_wide.png" : "test_dot.png") }
+                        .kind(.button).shows(.iconOnly)
                     Toggle(isOn: false) { Label("Lock", icon: "test_dot.png") }.kind(.button)
                 }
             }

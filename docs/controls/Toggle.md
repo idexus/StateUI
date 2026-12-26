@@ -65,19 +65,32 @@ VStack {
 
 ## A picture
 
-A toggle's button, a menu and a bar show a picture; a switch and a check box show words alone. `.offIcon(_:)` gives
-another picture for off, and `.shows(.iconOnly)` leaves the picture alone. On a switch or a box it hides the words, which
-still name it to a screen reader:
+A toggle's button, a menu and a bar show a picture; a switch and a check box show words alone. Another picture for off
+is a label that reads the state:
+
+```swift
+@State var locked = false
+
+Toggle(isOn: $locked) {
+    Label("Lock", icon: locked ? .lock : .unlock)
+}
+.kind(.button)
+.shows(.iconOnly)
+```
+
+`.shows(.iconOnly)` leaves the picture alone; on a switch or a box it hides the words. They still name the toggle to a
+screen reader, which says the state itself - "Lock, on". So keep the words of a toggle the same in both states: they
+name what is set. Words that say what a press will do, "Play" and then "Stop", belong to a [Button](Button.md), which has
+no state to say beside them:
 
 ```swift
 @State var playing = false
 
-Toggle(isOn: $playing) {
-    Label("Play", icon: .pause)
+Button {
+    playing.toggle()
+} label: {
+    playing ? Label("Stop", icon: .pause) : Label("Play", icon: .play)
 }
-.offIcon(.play)
-.kind(.button)
-.shows(.iconOnly)
 ```
 
 ## Hearing the user
@@ -116,9 +129,8 @@ the rest. A toggle's button takes a box as a button does:
 @State var locked = false
 
 Toggle(isOn: $locked) {
-    Label("Lock", icon: .lock).iconSize(16)
+    Label("Lock", icon: locked ? .lock : .unlock).iconSize(16)
 }
-.offIcon(.unlock)
 .kind(.button)
 .background(.transparent)
 .shape(.roundedRectangle(6))
@@ -175,13 +187,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (111)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>56 ✅ · 11 ☑️ · 39 ✓ · 4 –</td><td><code>NSButton</code> checkbox; <code>.switch</code>, <code>NSSwitch</code> beside an <code>NSTextField</code>; <code>.button</code>, <code>NSButton</code> push on push off</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>54 ✅ · 12 ☑️ · 39 ✓ · 6 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol; <code>.button</code>, <code>UIButton</code> changing its selection</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>75 ✅ · 17 ☑️ · 12 ✓ · 5 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>63 ✅ · 12 ☑️ · 30 ✓ · 6 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>67 ✅ · 12 ☑️ · 25 ✓ · 7 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code>; <code>.button</code>, <code>GtkToggleButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>75 ✅ · 11 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code>; <code>.button</code>, <code>&lt;button aria-pressed&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (110)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>56 ✅ · 10 ☑️ · 39 ✓ · 4 –</td><td><code>NSButton</code> checkbox; <code>.switch</code>, <code>NSSwitch</code> beside an <code>NSTextField</code>; <code>.button</code>, <code>NSButton</code> push on push off</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>54 ✅ · 11 ☑️ · 39 ✓ · 6 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol; <code>.button</code>, <code>UIButton</code> changing its selection</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>75 ✅ · 16 ☑️ · 12 ✓ · 5 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>63 ✅ · 11 ☑️ · 30 ✓ · 6 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>67 ✅ · 11 ☑️ · 25 ✓ · 7 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code>; <code>.button</code>, <code>GtkToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>75 ✅ · 10 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code>; <code>.button</code>, <code>&lt;button aria-pressed&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ToggleContract.swift`.
@@ -447,8 +459,6 @@ What a control turned on and off holds and reports: a check box, a switch, a men
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>isOn</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>onToggled</code> (<code>toggled</code>)</td><td>event</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>offIcon</code></td><td>property</td><td><code>ImageSource</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td></tr>
-<tr><td colspan="9">AppKit: A Mac's switch and check box in a view show their words alone: a toggle's picture stands on its button, in a menu and on a bar.<br>UIKit: UIKit's switch and check box in a view show their words alone: a toggle's picture stands on its button, in a menu and on a bar.<br>Android Views: Android's switch and check box in a view show their words alone: a toggle's picture stands on its button and on a bar.<br>WinUI 3: WinUI's toggle switch and check box in a view show their words alone: a toggle's picture stands on its button, in a menu and on a bar.<br>GTK 4: GTK's switch and check button in a view show their words alone: a toggle's picture stands on its button and on a bar.<br>Web: A check box and a switch in a page show their words alone: a toggle's picture stands on its button, in a menu and on a bar.</td></tr></tbody>
 </table>
 
 ## From [TextColorElement](tiers/TextColorElement.md)

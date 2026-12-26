@@ -238,12 +238,13 @@ extension ControlDictionary {
             }
             ```
 
-            `.offIcon(.play)` says the picture for off, `.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it
-            is checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
+            A label that reads the state says a picture for off too, `Label("Pin", icon: pinned ? .lock : .unlock)`;
+            `.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it is checked or not. Its form and its tint are
+            the page's and stay behind ([Toggle](Toggle.md)).
 
             ## Where platforms differ
 
-            - Android's bar shows the state by the picture alone: write `.offIcon` there.
+            - Android's bar shows the state by the picture alone: give each state its own there.
             """#),
 
         (ToolbarLabelContract.self, #"""

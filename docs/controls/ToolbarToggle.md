@@ -9,8 +9,9 @@ A setting on the page's bar, standing on or off - a two-state button.
 
 Text("Draft")
     .toolbar {
-        Toggle(isOn: $showsInspector) { Label("Inspector", icon: "sidebar_filled.png") }
-            .offIcon("sidebar.png")
+        Toggle(isOn: $showsInspector) {
+            Label("Inspector", icon: showsInspector ? "sidebar_filled.png" : "sidebar.png")
+        }
     }
 ```
 
@@ -36,12 +37,13 @@ struct Editor: View {
 }
 ```
 
-`.offIcon(.play)` says the picture for off, `.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it
-is checked or not. Its form and its tint are the page's and stay behind ([Toggle](Toggle.md)).
+A label that reads the state says a picture for off too, `Label("Pin", icon: pinned ? .lock : .unlock)`;
+`.keyboardShortcut("p")` turns it from the keyboard, and behind the overflow it is checked or not. Its form and its tint are
+the page's and stay behind ([Toggle](Toggle.md)).
 
 ## Where platforms differ
 
-- Android's bar shows the state by the picture alone: write `.offIcon` there.
+- Android's bar shows the state by the picture alone: give each state its own there.
 
 ## On each host
 
@@ -66,13 +68,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [StyledElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (26)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>7 ✅ · 1 ☑️ · 17 –</td><td>an <code>NSToolbarItem</code> showing the picture of its state, prominent while on with one picture; a checked <code>NSMenuItem</code> in the overflow</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>8 ✅ · 1 ☑️ · 17 –</td><td>a <code>UIBarButtonItem</code> with <code>changesSelectionAsPrimaryAction</code>, <code>isSelected</code> while on</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>6 ✅ · 2 ☑️ · 18 –</td><td>a checkable <code>Toolbar</code> <code>MenuItem</code>, its state on the bar by its picture</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>7 ✅ · 2 ✓ · 17 –</td><td>a <code>ToggleButton</code> in a <code>CommandBar</code>'s <code>AppBarElementContainer</code> in the <code>TitleBar</code>; <code>AppBarToggleButton</code> behind More</td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>8 ✅ · 18 –</td><td><code>GtkToggleButton</code> in an <code>AdwHeaderBar</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>26 ✅</td><td><code>&lt;button aria-pressed&gt;</code> in an ARIA <code>toolbar</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (25)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>6 ✅ · 1 ☑️ · 17 –</td><td>an <code>NSToolbarItem</code>, prominent while on; a checked <code>NSMenuItem</code> in the overflow</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>7 ✅ · 1 ☑️ · 17 –</td><td>a <code>UIBarButtonItem</code> with <code>changesSelectionAsPrimaryAction</code>, <code>isSelected</code> while on</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>5 ✅ · 2 ☑️ · 18 –</td><td>a checkable <code>Toolbar</code> <code>MenuItem</code>, its state on the bar by its picture</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>6 ✅ · 2 ✓ · 17 –</td><td>a <code>ToggleButton</code> in a <code>CommandBar</code>'s <code>AppBarElementContainer</code> in the <code>TitleBar</code>; <code>AppBarToggleButton</code> behind More</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>7 ✅ · 18 –</td><td><code>GtkToggleButton</code> in an <code>AdwHeaderBar</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>25 ✅</td><td><code>&lt;button aria-pressed&gt;</code> in an ARIA <code>toolbar</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarToggleContract.swift`.
@@ -178,10 +180,9 @@ What a control turned on and off holds and reports: a check box, a switch, a men
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>isOn</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">Android Views: An Android bar shows a setting's state by its on picture alone; behind the overflow, by its check.<br>WinUI 3: only through the host's own: activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed</td></tr></tbody>
+<tr><td colspan="9">Android Views: An Android bar shows a setting's state by its label's picture alone; behind the overflow, by its check.<br>WinUI 3: only through the host's own: activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onToggled</code> (<code>toggled</code>)</td><td>event</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">WinUI 3: only through the host's own: activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>offIcon</code></td><td>property</td><td><code>ImageSource</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [TextColorElement](tiers/TextColorElement.md)

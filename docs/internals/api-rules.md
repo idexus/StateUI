@@ -128,8 +128,7 @@ value - a switch's state, a slider's value, a field's words, a picker's
 selection - given as a value or as a state, a button's action, and its words,
 the face its user and a screen reader know it by. A control with a picture says
 the two together, by the `Label` its `label:` closure returns, a menu as a
-button; the picture a toggle shows while off is a modifier, `.offIcon(x)`.
-Everything else - its look, which of its parts show (`.shows`), its options, what it
+button; another picture for a state is a label that reads it. Everything else - its look, which of its parts show (`.shows`), its options, what it
 observes and where it stands - is a modifier. A `kind` is a control's form: a
 switch, a check box or a button that stays pressed, a different native control
 made anew.

@@ -42,8 +42,7 @@ struct ControlLabelSample: SampleContent, ExampleContent {
 
     /// One picture while on, another while off.
     private var lock: Toggle {
-        Toggle(isOn: $locked) { Label("Lock", icon: .lock) }
-            .offIcon(.unlock)
+        Toggle(isOn: $locked) { Label("Lock", icon: locked ? .lock : .unlock) }
     }
 
     private var docs: Link {

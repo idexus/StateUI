@@ -33,12 +33,6 @@
         guard form == .button else { return (shown(said, hasText: true, hasPicture: true, onABar: false).text, false) }
         return shown(said, hasText: hasText, hasPicture: hasPicture, onABar: false)
     }
-
-    /// The picture a setting shows: its `off:` picture while it stands off, else its icon.
-    /// Design: docs/design/host/pages.md#a-checked-entry
-    static func settingPicture<Picture>(icon: Picture?, offIcon: Picture?, isOn: Bool) -> Picture? {
-        isOn ? icon : offIcon ?? icon
-    }
 }
 
 extension MountedElement {

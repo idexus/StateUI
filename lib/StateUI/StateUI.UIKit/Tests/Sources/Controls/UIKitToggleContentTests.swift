@@ -148,10 +148,11 @@ final class UIKitToggleContentTests: XCTestCase {
 
     /// A toggle's own name for a screen reader is the author's: turning it, which shows its other picture, names it no other.
     func testTurningKeepsTheNameItsAuthorGave() throws {
+        let locked = State(wrappedValue: false)
         let host = UIKitRuntime.running {
             VStack {
-                Toggle(isOn: false) { Label("Lock", icon: .lock) }
-                    .kind(.button).offIcon(.unlock).shows(.iconOnly).accessibilityLabel("Lock this document")
+                Toggle(isOn: locked.projectedValue) { Label("Lock", icon: locked.wrappedValue ? .lock : .unlock) }
+                    .kind(.button).shows(.iconOnly).accessibilityLabel("Lock this document")
                 Toggle(isOn: false) { Label("Mute", icon: .heart) }.kind(.button).shows(.iconOnly)
             }
         }
@@ -196,10 +197,9 @@ final class UIKitToggleContentTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             HStack {
                 Toggle(isOn: on.projectedValue) {
-                    Label("Play", icon: "test_wide.png")
+                    Label("Play", icon: on.wrappedValue ? "test_wide.png" : "test_dot.png")
                 }
                 .kind(.button)
-                .offIcon("test_dot.png")
                 Text("Next")
             }
         }

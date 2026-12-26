@@ -13,17 +13,13 @@
         return value(.isOn)?.bool != true
     }
 
-    /// The picture this item shows - on its bar, in a menu, behind an overflow: a setting's `off:` picture while it
-    /// stands off, else its icon.
+    /// The picture this item shows - on its bar, in a menu, behind an overflow.
     public var itemPicture: HostPicture? {
-        HostPicture(MenuEntry.picture(of: self))
+        HostPicture(value(.icon))
     }
 
-    /// Whether this is a setting standing on with one picture both ways, or with none while it is on, so its host marks it
-    /// on itself; two pictures say it by the picture.
-    public var standsOutAsOn: Bool {
-        turnsWhenChosen == false && (value(.offIcon) == nil || HostPicture(value(.icon)) == nil)
-    }
+    /// Whether this is a setting standing on, which its host marks on itself.
+    public var standsOutAsOn: Bool { turnsWhenChosen == false }
 
     /// Whether this entry stands in a menu its window shows: one of a menu bar's while a page the window shows - its
     /// arrangement's, its sidebar's, a sheet's - composes it, an entry of its id declared further in standing in its

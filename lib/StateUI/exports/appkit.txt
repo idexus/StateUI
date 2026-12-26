@@ -323,7 +323,6 @@ Toggle
   isFontAutoScalingEnabled
   isOn
   lineWidth
-  offIcon
   shape
   shows
   stroke

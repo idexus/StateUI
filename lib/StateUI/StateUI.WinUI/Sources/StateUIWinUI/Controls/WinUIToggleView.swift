@@ -35,7 +35,6 @@ class WinUIToggleView: WinUIView {
     /// Turns the control on or off.
     func setOn(_ on: Bool) {
         stateui_winui_toggle_set_on(handle, on)
-        showFace()
     }
 
     /// Turns it as the user does: the control flips through its own toggle and reports the turn.
@@ -43,9 +42,8 @@ class WinUIToggleView: WinUIView {
         stateui_winui_toggle_press(handle)
     }
 
-    /// The user turned it: its face follows the state it now stands in, then the turn is reported.
+    /// The user turned it.
     func turned(_ on: Bool) {
-        showFace()
         onToggled?(on)
     }
 
@@ -56,13 +54,13 @@ class WinUIToggleView: WinUIView {
         showFace()
     }
 
-    /// What it shows of its words - and, a button, of its pictures - on and off.
+    /// What it shows of its words - and, a button, of its picture.
     func setFace(_ face: ToggleFace<HostPicture>) {
         self.face = face
         showFace()
     }
 
-    /// Shows `picture` - the one of the state it stands in, nil for none - beside `words` or in their place: a switch
+    /// Shows `picture`, nil for none, beside `words` or in their place: a switch
     /// and a box show none.
     func show(picture: HostPicture?, words: String) {}
 
@@ -70,11 +68,11 @@ class WinUIToggleView: WinUIView {
     private var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: false)
     private var shown: (words: String, argb: UInt32?, picture: HostPicture?)?
 
-    /// Its words and picture as its face shows them standing as it stands, written where any of them changed.
+    /// Its words and picture as its face shows them, written where any of them changed.
     private func showFace() {
         var face = self.face
         face.hasText = !words.text.isEmpty
-        let now = face.shown(isOn: isOn)
+        let now = face.shown
         let next = (words: now.text ? words.text : "", argb: words.color?.argb, picture: now.picture)
         if let shown, shown.words == next.words, shown.argb == next.argb, shown.picture == next.picture { return }
         shown = next

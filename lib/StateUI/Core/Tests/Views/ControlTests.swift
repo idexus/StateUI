@@ -209,7 +209,6 @@ final class ControlTests: XCTestCase {
                     .kind(.checkbox)
                     .textCase(.uppercase)
                     .tint(.firebrick)
-                    .offIcon("ruler_off.png")
                     .onToggled { _ in }),
 
 
@@ -899,7 +898,7 @@ final class ControlTests: XCTestCase {
             // Named rather than valued.
             "style", "source", "userAgent", "data", "content",
             // A value the host cannot be handed whole - a gradient among them.
-            "icon", "offIcon", "pageIcon", "dash", "points", "options", "columns", "rows",
+            "icon", "pageIcon", "dash", "points", "options", "columns", "rows",
             "shape", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",
             "layoutBodies", "transition",
             "id", "assign", "area",

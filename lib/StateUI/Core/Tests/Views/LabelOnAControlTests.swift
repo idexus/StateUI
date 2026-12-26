@@ -9,8 +9,8 @@ import XCTest
 /// Design: docs/design/views/builders.md#a-label-read-by-what-shows-it
 @MainActor
 final class LabelOnAControlTests: XCTestCase {
-    private let (text, icon, offIcon) = (
-        TextElementContract.text.token, IconElementContract.icon.token, ToggleElementContract.offIcon.token)
+    private let (text, icon) = (
+        TextElementContract.text.token, IconElementContract.icon.token)
     private let (side, size, gap) = (
         IconPlacementElementContract.iconSide.token, IconPlacementElementContract.iconSize.token,
         IconPlacementElementContract.iconSpacing.token)
@@ -193,41 +193,28 @@ final class LabelOnAControlTests: XCTestCase {
         XCTAssertEqual(content.times, 0, "content is a page's")
     }
 
-    /// A toggle's label shows in both states but where `.offIcon` says a picture for off, which a menu and a bar take too; said
-    /// with no picture of the label's to stand for, it is told.
-    func testATogglesOffPictureStandsForItsLabels() throws {
-        let lock = { (picture: ImageSource?) in Toggle(isOn: true) { Label("Lock", icon: picture) } }
-        XCTAssertNil(lock(.lock).node.properties[offIcon])
-        let both = lock(.lock).offIcon(.unlock)
-        XCTAssertFalse(hasComplained(ToggleElementContract.offIconAlone))
-        for node in [both.node, both.entry(on: Node(contract: MenuToggleContract.self)).made,
-                     both.entry(on: Node(contract: ToolbarToggleContract.self)).made] {
-            XCTAssertEqual(node.properties[icon], ImageSource.lock.memberValue)
-            XCTAssertEqual(node.properties[offIcon], ImageSource.unlock.memberValue)
+    /// A toggle whose label reads its state says that state's words and picture, in place - among views, in a menu and on a bar.
+    func testATogglesLabelFollowsTheStateItReads() throws {
+        let on = State(wrappedValue: false)
+        let toggle = {
+            Toggle(isOn: on.projectedValue) { on.wrappedValue ? Label("Stop", icon: .pause) : Label("Play", icon: .play) }.id("player")
         }
-        XCTAssertEqual(lock(.lock).placement(at: .end).offIcon(.unlock).node.properties[offIcon], ImageSource.unlock.memberValue)
-
-        // A file with no name is no picture either, as every host draws none.
-        _ = lock("").offIcon(.unlock)
-        XCTAssertTrue(hasComplained(ToggleElementContract.offIconAlone))
-    }
-
-    /// The picture for off changes and goes in place: the toggle stands, and the host is told of each.
-    func testTheOffPictureChangesAndGoesInPlace() throws {
-        let renders = Renders()
-        func show(_ picture: ImageSource?) throws -> HostPatch {
-            let base = Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).id("lock")
-            let toggle = picture.map { base.offIcon($0) } ?? base
-            return try XCTUnwrap(renders.render(VStack { toggle }.node).subtree.first { $0.id == .named("lock") })
+        for (place, page) in [
+            ("content", { AnyView(VStack { toggle().kind(.button) }) }),
+            ("menu", { AnyView(Text("Row").contextMenu { toggle() }) }), ("bar", { AnyView(Text("Page").toolbar { toggle() }) }),
+        ] as [(String, () -> AnyView)] {
+            on.wrappedValue = false
+            let renders = Renders()
+            func player() throws -> HostPatch {
+                try XCTUnwrap(renders.render(page().node).subtree.first { $0.id == .named("player") }, place)
+            }
+            let first = try player()
+            XCTAssertEqual([first.properties[icon], first.properties[.text]], [ImageSource.play.memberValue, .string("Play")], place)
+            on.wrappedValue = true
+            let turned = try player()
+            XCTAssertEqual([turned.properties[icon], turned.properties[.text]], [ImageSource.pause.memberValue, .string("Stop")], place)
+            XCTAssertFalse(turned.replace, place)
         }
-        let first = try show(.unlock)
-        let changed = try show(.play)
-        XCTAssertEqual(changed.id, first.id)
-        XCTAssertFalse(changed.replace)
-        XCTAssertEqual(changed.properties[offIcon], ImageSource.play.memberValue)
-        let removed = try show(nil)
-        XCTAssertFalse(removed.replace)
-        XCTAssertEqual(removed.clearedProperties, [offIcon], "the old picture for off, and nothing else")
     }
 
     /// Each control takes every side as it is said, square and gap with it, whichever way the page is read: the side is the

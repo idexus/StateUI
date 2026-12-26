@@ -741,11 +741,7 @@ final class UIKitDriver: HostDriver {
         case (.shows, let button as UIKitToggleButtonView):
             return TextAndIconReading.said(
                 text: button.configuration?.title != nil, icon: button.configuration?.image != nil)
-        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
         case (.icon, let button as UIKitToggleButtonView):
-            return button.configuration?.image?.accessibilityIdentifier.map { .string($0) }
-        case (.offIcon, let button as UIKitToggleButtonView):
-            if button.isOn { throw DriverCannot("read the off picture while it stands on") }
             return button.configuration?.image?.accessibilityIdentifier.map { .string($0) }
         case (ToggleContract.kind.token, is UIKitSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is UIKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue

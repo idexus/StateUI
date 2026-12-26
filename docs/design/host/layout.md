@@ -102,8 +102,9 @@ measures nothing. Which change is which is one list on every
 native host (`MountedElement.arrangedProperties`,
 `unmeasuredProperties`): a property a parent reads into its child's place
 arranges the parent again, and one that is only drawn - an opacity, a color,
-a transform, what assistive technology meets - measures
-nothing. A toggle's state measures: its label may have another picture for off.
+a transform, a toggle's position, what assistive technology meets - measures
+nothing. A toggle whose label reads its state is handed the other words or the
+other picture beside the turn, and those measure.
 
 ## The user's text size
 

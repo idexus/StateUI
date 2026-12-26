@@ -104,7 +104,7 @@ Slider 5
 Spinner 3
 Capsule 2
 Toggle 2
-ToggleElement 8
+ToggleElement 9
 TextElement 9
 web TextElement 2
 Ellipse 2
@@ -159,6 +159,7 @@ winui PresentedElement 2
 winui PressElement 3
 winui SessionElement 2
 winui TextAndIconElement 3
+android ToggleElement 2
 winui ToggleElement 2
 winui View 3
 winui BackgroundElement 4
