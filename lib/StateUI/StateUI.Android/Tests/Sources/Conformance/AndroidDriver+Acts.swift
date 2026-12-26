@@ -302,6 +302,7 @@ extension AndroidDriver {
         testPicker, "shows", "(Landroid/view/ViewGroup;ILandroid/graphics/Bitmap;)Z")
     static let choiceSide = Java.staticMethod(testPicker, "side", "(Landroid/view/ViewGroup;I)I")
     static let spare = Java.staticMethod(testPicker, "spare", "(Landroid/view/ViewGroup;I)I")
+    static let cut = Java.staticMethod(testPicker, "cut", "(Landroid/widget/Spinner;)I")
     static let chosenPlace = Java.staticMethod(testPicker, "chosen", "(Landroid/view/ViewGroup;)I")
     static let tapChoice = Java.staticMethod(testPicker, "tap", "(Landroid/view/ViewGroup;I)V")
     static let getSelectedItemPosition = Java.method(

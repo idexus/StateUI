@@ -95,6 +95,12 @@ public final class TestPicker {
         return face.getWidth() - face.getCompoundPaddingLeft() - face.getCompoundPaddingRight() - words;
     }
 
+    /** How many letters the closed field cuts of its words, as they are laid out now. */
+    public static int cut(Spinner picker) {
+        TextView field = (TextView) picker.getSelectedView();
+        return field.getLayout() == null ? -1 : field.getLayout().getEllipsisCount(0);
+    }
+
     /** The place of the radio button checked or the tab selected; -1 for none. */
     public static int chosen(ViewGroup group) {
         for (int place = 0; place < group.getChildCount(); place++) {

@@ -19,6 +19,7 @@ final class AndroidPickerViewTests: XCTestCase {
             ("testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne", testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne),
             ("testABarAtItsNaturalWidthCutsNoTabsWords", testABarAtItsNaturalWidthCutsNoTabsWords),
             ("testAPictureStandsWithItsWordsInWiderRoom", testAPictureStandsWithItsWordsInWiderRoom),
+            ("testAClosedFieldOfItsOwnWidthShowsItsWordsWhole", testAClosedFieldOfItsOwnWidthShowsItsWordsWhole),
         ]
     }
 
@@ -235,6 +236,43 @@ final class AndroidPickerViewTests: XCTestCase {
                         AndroidDriver.testPicker, AndroidDriver.spare, .object(picker.reference), .int(0))
                     XCTAssertLessThanOrEqual(abs(spare), 2, "\(kind), \(next)")
                 }
+            }
+        }
+    }
+
+    /// A CLOSED FIELD NARROWER THAN ITS ROOM SHOWS ITS WORDS WHOLE, whichever option it stands on: a row beside a spacer
+    /// gives it the width it asks for, and it asks for what its words take.
+    func testAClosedFieldOfItsOwnWidthShowsItsWordsWhole() throws {
+        try onMainActor {
+            let (chosen, path) = (State(wrappedValue: 0), State(wrappedValue: [Int]()))
+            let words = ["Rising", "Growing", "From outside"]
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    Text("Root")
+                } destination: { _ in
+                    ScrollView {
+                        VStack {
+                            HStack {
+                                Picker(Array(words.indices), selection: chosen.projectedValue) { words[$0] }
+                                Spacer()
+                            }
+                        }
+                        .padding(40)
+                    }
+                }
+            }
+            defer { host.finish() }
+            host.layOut()
+            path.wrappedValue = [1]
+            host.runtime.pump.turn()
+            host.layOut()
+            let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
+            for place in words.indices {
+                chosen.wrappedValue = place
+                host.runtime.pump.turn()
+                host.layOut()
+                let cut = Java.callStaticInt(AndroidDriver.testPicker, AndroidDriver.cut, .object(picker.reference))
+                XCTAssertEqual(cut, 0, "\(words[place]) is cut")
             }
         }
     }

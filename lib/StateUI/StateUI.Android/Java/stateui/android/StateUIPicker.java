@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -202,6 +203,8 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
             row.setTypeface(typeface);
             row.setFontFeatureSettings(fontFeatures);
             row.setGravity(gravity);
+            // Android's rows run their words past as a marquee, which squeezes ones that just fit and cuts them measured again.
+            row.setEllipsize(TextUtils.TruncateAt.END);
             return row;
         }
     }

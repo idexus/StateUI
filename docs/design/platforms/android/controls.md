@@ -389,6 +389,11 @@ as what it shows, and the spinner stands it across the field as the words are
 aligned; a tab, whose width is its share of the bar, pads itself on both sides by
 half of what the two leave (`Tab.onMeasure`).
 
+Android's own rows run words longer than their field past as a marquee, and
+squeeze the ones that nearly fit instead: a field exactly as wide as its words
+had them squeezed, then cut as it was measured again. The picker's rows end
+long words in an ellipsis, so a field as wide as its words shows them whole.
+
 The bar shares its width equally among its tabs, so at the width it asks it asks
 for as many of its widest as it has. A tab's icon takes its color by its own
 drawing, never by the text view's tint: a tint taken off the view again leaves
