@@ -1620,6 +1620,10 @@ int32_t stateui_winui_drag_offers(void);
 /// How many views' drag handlers hang on their elements now - what a test counts to see each hung once.
 int32_t stateui_winui_drag_hangs(void);
 
+/// What a test does: drops `given` on `view` as another application would, handed over on a thread of its own - words,
+/// or the file at the path `given` - and ends the drop as XAML's deferral ends, on the UI thread alone.
+void stateui_winui_drop_from_elsewhere(int64_t view, char const *given, bool file);
+
 
 /// How many views listen for the user's input - what a test counts to see every one stop.
 int32_t stateui_winui_listeners(void);

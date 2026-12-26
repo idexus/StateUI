@@ -190,6 +190,15 @@ went - and its `Drop` reads the text, or each item's path and name, holding the
 drop's deferral until they are read. The host layer's rule makes over once
 and no leave after a drop.
 
+What another application drops is handed over later, and the read ends on a
+thread of its own (`readDrop`). The trap: XAML takes a deferral's end on the UI
+thread alone. Completed where the read ended it throws `0x8001010e`; the words
+or the files told after it are lost, and the drag's picture stays on the screen.
+So the view is told, and the deferral completed, on the UI thread. No test can
+raise XAML's `Drop`: `stateui_winui_drop_from_elsewhere` hands the same read a
+package whose data comes from another thread, with an end that throws off the UI
+thread as XAML's does.
+
 A local value stays in Swift. The native data package advertises a private
 format, and its enclosing drop surface accepts a move. A XAML button can
 consume the pointer press before XAML starts its drag. The source observes

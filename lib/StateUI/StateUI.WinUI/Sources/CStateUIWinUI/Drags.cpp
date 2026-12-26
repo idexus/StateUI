@@ -10,8 +10,10 @@
 
 #include <limits>
 #include <memory>
+#include <thread>
 #include <unordered_map>
 
+#include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 #include <winrt/Windows.Storage.h>
 
@@ -117,14 +119,43 @@ namespace {
             || (entry.takesFiles && data.Contains(transfer::StandardDataFormats::StorageItems()));
     }
 
-    /// The files a drop holds, told on the UI thread by their paths and names.
-    void tellFiles(int64_t view, std::vector<std::string> paths, std::vector<std::string> names) {
-        runOnUIThread([view, paths = std::move(paths), names = std::move(names)] {
-            std::vector<char const *> pathPointers, namePointers;
-            for (auto const &path : paths) pathPointers.push_back(path.c_str());
-            for (auto const &name : names) namePointers.push_back(name.c_str());
-            callbacks.filesDragged(view, static_cast<int32_t>(paths.size()), pathPointers.data(), namePointers.data());
-        });
+    /// The files a drop held, told by their paths and names.
+    void tellFiles(int64_t view, std::vector<std::string> const &paths, std::vector<std::string> const &names) {
+        std::vector<char const *> pathPointers, namePointers;
+        for (auto const &path : paths) pathPointers.push_back(path.c_str());
+        for (auto const &name : names) namePointers.push_back(name.c_str());
+        callbacks.filesDragged(view, static_cast<int32_t>(paths.size()), pathPointers.data(), namePointers.data());
+    }
+
+    /// What a drop holds, its files or its words, read and told, and then its deferral completed by `end`: both on the
+    /// UI thread, the one XAML takes a deferral's end on. What comes from another application is read on another.
+    /// Design: docs/design/platforms/winui/input.md#a-drag-between-views
+    void readDrop(transfer::DataPackageView const &data, int64_t view, bool files, std::function<void()> const &end) {
+        if (files) {
+            data.GetStorageItemsAsync().Completed(guarded("handling a drop's files", [view, end](
+                IAsyncOperation<IVectorView<storage::IStorageItem>> const &found, AsyncStatus status) {
+                std::vector<std::string> paths, names;
+                if (status == AsyncStatus::Completed) {
+                    for (auto const &item : found.GetResults()) {
+                        paths.push_back(winrt::to_string(item.Path()));
+                        names.push_back(winrt::to_string(item.Name()));
+                    }
+                }
+                runOnUIThread([view, end, paths, names] {
+                    tellFiles(view, paths, names);
+                    end();
+                });
+            }));
+            return;
+        }
+        data.GetTextAsync().Completed(guarded("handling a drop's words", [view, end](
+            IAsyncOperation<winrt::hstring> const &text, AsyncStatus status) {
+            auto words = status == AsyncStatus::Completed ? winrt::to_string(text.GetResults()) : std::string{};
+            runOnUIThread([view, end, words] {
+                tell(view, StateUIDragHeardDropped, words);
+                end();
+            });
+        }));
     }
 
     /// Hangs every handler on `element`, once.
@@ -184,28 +215,8 @@ namespace {
             auto data = args.DataView();
             if (!entry || !taken(*entry, data)) return;
             args.Handled(true);
-            auto deferral = args.GetDeferral();
-            if (entry->takesFiles && data.Contains(transfer::StandardDataFormats::StorageItems())) {
-                data.GetStorageItemsAsync().Completed(guarded("handling a drop's files", [view, deferral](
-                    IAsyncOperation<IVectorView<storage::IStorageItem>> const &found, AsyncStatus status) {
-                    std::vector<std::string> paths, names;
-                    if (status == AsyncStatus::Completed) {
-                        for (auto const &item : found.GetResults()) {
-                            paths.push_back(winrt::to_string(item.Path()));
-                            names.push_back(winrt::to_string(item.Name()));
-                        }
-                    }
-                    deferral.Complete();
-                    tellFiles(view, std::move(paths), std::move(names));
-                }));
-                return;
-            }
-            data.GetTextAsync().Completed(guarded("handling a drop's words", [view, deferral](
-                IAsyncOperation<winrt::hstring> const &text, AsyncStatus status) {
-                auto words = status == AsyncStatus::Completed ? winrt::to_string(text.GetResults()) : std::string{};
-                deferral.Complete();
-                runOnUIThread([view, words] { tell(view, StateUIDragHeardDropped, words); });
-            }));
+            auto files = entry->takesFiles && data.Contains(transfer::StandardDataFormats::StorageItems());
+            readDrop(data, view, files, [deferral = args.GetDeferral()] { deferral.Complete(); });
         }));
         return hung;
     }
@@ -327,6 +338,34 @@ extern "C" void stateui_winui_drag_read(StateUIObjectRef handle, bool *canDrag, 
         *allowsDrop = element.AllowDrop();
     } catch (...) {
         report("reading a drag");
+    }
+}
+
+extern "C" void stateui_winui_drop_from_elsewhere(int64_t view, char const *given, bool file) {
+    try {
+        transfer::DataPackage package;
+        auto format = file ? transfer::StandardDataFormats::StorageItems() : transfer::StandardDataFormats::Text();
+        package.SetDataProvider(format, [given = winrt::to_hstring(given), file](transfer::DataProviderRequest const &request) {
+            std::thread([request, deferral = request.GetDeferral(), given, file] {
+                winrt::init_apartment();
+                guarded("dropping from elsewhere", [&] {
+                    if (file) {
+                        auto item = storage::StorageFile::GetFileFromPathAsync(given).get();
+                        request.SetData(winrt::single_threaded_vector<storage::IStorageItem>({item}));
+                    } else {
+                        request.SetData(winrt::box_value(given));
+                    }
+                })();
+                deferral.Complete();
+            }).detach();
+        });
+        readDrop(package.GetView(), view, file, [] {
+            // As XAML's own deferral does off the UI thread.
+            auto queue = winrt::Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread();
+            if (!queue) winrt::throw_hresult(RPC_E_WRONG_THREAD);
+        });
+    } catch (...) {
+        report("dropping from elsewhere");
     }
 }
 
