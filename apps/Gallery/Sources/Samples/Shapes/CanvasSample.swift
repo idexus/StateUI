@@ -80,14 +80,14 @@ private struct FollowsAFinger: ExampleContent {
             Canvas {
                 Draw.strokeColor(Palette.outline)
                 Draw.lineWidth(1)
-                Draw.strokeRoundedRectangle(x: 1, y: 1, width: 298, height: 118, cornerRadius: 8)
+                Draw.strokeRoundedRectangle(x: 1, y: 1, width: 268, height: 118, cornerRadius: 8)
 
                 Draw.fillColor(Palette.accent)
                 for point in trail {
                     Draw.fillEllipse(x: point.x - 4, y: point.y - 4, width: 8, height: 8)
                 }
             }
-            .width(300)
+            .width(270)
             .height(120)
             .alignment(horizontal: .center)
             .onPointerPressed { trail = [$0] }

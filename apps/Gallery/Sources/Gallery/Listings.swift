@@ -2840,16 +2840,17 @@ enum Listings {
 
         /// The handle of THE BOARD the changes are made on: what holds the card
         /// and its detail.
-        @State private var board = Control<Stack>()
+        @State private var board = Control<ZStack>()
 
         var body: some View {
-            VStack {
+            Grid {
                 // AN ORDINARY FIELD beside the board: what is typed, and the
                 // cursor, stay through every change below.
                 TextField($name)
                     .accessibilityIdentifier("board.name")
 
-                VStack {
+                // THE BOARD TAKES THE ROOM THAT IS LEFT, on a phone as on a desktop.
+                ZStack {
                     if let opened {
                         // Pulled down, it goes back as Back takes it.
                         BoardDetail(card: opened) {
@@ -2861,62 +2862,67 @@ enum Listings {
                     }
                 }
                 .control(board)
-                .height(300)
+                .gridRow(1)
 
-                // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change
-                // takes away - a card opened, the detail closed - takes with it
-                // every run it began, and a wait in it would never be answered.
-                HStack {
-                    Button("Open", policy: .runConcurrently, action: openFront)
-                        .accessibilityIdentifier("board.open")
-
-                    Button("Back", policy: .runConcurrently, action: back)
-                        .accessibilityIdentifier("board.back")
-
-                    Button("Close", policy: .runConcurrently, action: closeFront)
-                        .accessibilityIdentifier("board.close")
-
-                    // UNDO: the card last closed joins the board again where it stood.
-                    Button("Undo", policy: .runConcurrently, action: undo)
-                        .accessibilityIdentifier("board.undo")
-                }
-                .spacing(8)
-                .wraps(true)
-                .lineSpacing(8)
-                .lineAlignment(.center)
-                .alignment(horizontal: .center)
-
-                // THE LAYOUT CHANGES: the same cards, another arithmetic - each
-                // travels from where it stood.
-                SwitchRow("As a grid", $asGrid)
-                    .accessibilityIdentifier("board.grid")
-
-                // A SCROLLER OF THE PLATFORM'S OWN beside the hand: the cards
-                // closed, any of them brought back by a press.
-                ScrollView {
+                VStack {
+                    // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change
+                    // takes away - a card opened, the detail closed - takes with it
+                    // every run it began, and a wait in it would never be answered.
                     HStack {
-                        ForEach(closed, id: \.name) { card in
-                            // The button leaves with its card: it waits for nothing.
-                            Button(card.name) { bringBackSaying(card) }
-                                .accessibilityIdentifier("board.closed.\(card.name)")
-                        }
+                        Button("Open", policy: .runConcurrently, action: openFront)
+                            .accessibilityIdentifier("board.open")
+
+                        Button("Back", policy: .runConcurrently, action: back)
+                            .accessibilityIdentifier("board.back")
+
+                        Button("Close", policy: .runConcurrently, action: closeFront)
+                            .accessibilityIdentifier("board.close")
+
+                        // UNDO: the card last closed joins the board again where it stood.
+                        Button("Undo", policy: .runConcurrently, action: undo)
+                            .accessibilityIdentifier("board.undo")
                     }
                     .spacing(8)
+                    .wraps(true)
+                    .lineSpacing(8)
+                    .lineAlignment(.center)
+                    .alignment(horizontal: .center)
+
+                    // THE LAYOUT CHANGES: the same cards, another arithmetic - each
+                    // travels from where it stood.
+                    SwitchRow("As a grid", $asGrid)
+                        .accessibilityIdentifier("board.grid")
+
+                    // A SCROLLER OF THE PLATFORM'S OWN beside the hand: the cards
+                    // closed, any of them brought back by a press.
+                    ScrollView {
+                        HStack {
+                            ForEach(closed, id: \.name) { card in
+                                // The button leaves with its card: it waits for nothing.
+                                Button(card.name) { bringBackSaying(card) }
+                                    .accessibilityIdentifier("board.closed.\(card.name)")
+                            }
+                        }
+                        .spacing(8)
+                    }
+                    .orientations(.horizontal)
+                    .height(44)
+                    .accessibilityIdentifier("board.closed")
+
+                    // Where a throw or the hand settles: the card the turn is bound for.
+                    Text("In front · \(front?.name ?? "none")")
+                        .accessibilityIdentifier("board.front")
+                        .textAlignment(horizontal: .center)
+
+                    Text(said)
+                        .accessibilityIdentifier("board.said")
+                        .textAlignment(horizontal: .center)
                 }
-                .orientations(.horizontal)
-                .height(44)
-                .accessibilityIdentifier("board.closed")
-
-                // Where a throw or the hand settles: the card the turn is bound for.
-                Text("In front · \(front?.name ?? "none")")
-                    .accessibilityIdentifier("board.front")
-                    .textAlignment(horizontal: .center)
-
-                Text(said)
-                    .accessibilityIdentifier("board.said")
-                    .textAlignment(horizontal: .center)
+                .spacing(12)
+                .gridRow(2)
             }
-            .spacing(12)
+            .rows(.automatic, .fill, .automatic)
+            .rowSpacing(12)
             // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
             .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $turn)
         }
@@ -2956,7 +2962,6 @@ enum Listings {
             // The cards reaching new places - a move, a card closed or come back,
             // the grid - travel on a spring of their own.
             .layoutBodies(.onChange(response: .milliseconds(360), damping: 0.8))
-            .height(300)
             .accessibilityIdentifier("board.deck")
         }
 
@@ -2973,11 +2978,10 @@ enum Listings {
             @State private var size = 1.0
 
             var body: some View {
-                VStack {
+                Grid {
                     Rectangle()
                         .fill(card.color)
                         .cornerRadius(16)
-                        .height(200)
                         // THE CARD'S TRANSITION ID: the detail and its card are drawn as one.
                         .transitionID(card.name)
                         // Slow enough to see the way.
@@ -2992,8 +2996,10 @@ enum Listings {
                         .alignment(horizontal: .center)
                         .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
                         .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
+                        .gridRow(1)
                 }
-                .spacing(10)
+                .rows(.fill, .automatic)
+                .rowSpacing(10)
                 // THE DETAIL AS THE HAND DRAWS IT: gone back, it goes on from
                 // there into its card at the speed it had.
                 .translationY($down)
@@ -5123,14 +5129,14 @@ enum Listings {
                 Canvas {
                     Draw.strokeColor(Palette.outline)
                     Draw.lineWidth(1)
-                    Draw.strokeRoundedRectangle(x: 1, y: 1, width: 298, height: 118, cornerRadius: 8)
+                    Draw.strokeRoundedRectangle(x: 1, y: 1, width: 268, height: 118, cornerRadius: 8)
 
                     Draw.fillColor(Palette.accent)
                     for point in trail {
                         Draw.fillEllipse(x: point.x - 4, y: point.y - 4, width: 8, height: 8)
                     }
                 }
-                .width(300)
+                .width(270)
                 .height(120)
                 .alignment(horizontal: .center)
                 .onPointerPressed { trail = [$0] }
@@ -6555,7 +6561,7 @@ enum Listings {
                     Rectangle()
                         .fill(Palette.accent)
                         .cornerRadius(12)
-                        .width(100)
+                        .width(90)
                         .height(80)
                         .alignment(horizontal: .start)
                         // WHAT SHOWS THE STATE: the panel stands where the value is.
@@ -6564,12 +6570,12 @@ enum Listings {
                         // less past an end; let go, it is thrown on to the place nearest where the throw would end.
                         .interaction(
                             .value($offset, gesture: .translation(.horizontal))
-                                .range(0...240)
-                                .snaps([120])
+                                .range(0...180)
+                                .snaps([90])
                                 .release(.projected(.spring())))
                         .accessibilityIdentifier("panel")
                 }
-                .width(340)
+                .width(270)
                 .height(80)
                 .alignment(horizontal: .center)
 
@@ -6577,9 +6583,9 @@ enum Listings {
                     // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
                     Button("Start") { offset = 0 }
 
-                    Button("Middle") { offset = 120 }
+                    Button("Middle") { offset = 90 }
 
-                    Button("End") { offset = 240 }
+                    Button("End") { offset = 180 }
                 }
                 .spacing(8)
                 .alignment(horizontal: .center)
@@ -7501,6 +7507,7 @@ enum Listings {
                     }
                     .spacing(4)
                 }
+                .wraps(true)
                 .spacing(16)
                 .alignment(horizontal: .center)
 
@@ -9787,7 +9794,7 @@ enum Listings {
                 // Built again only for the selection and the row opened: scrolling
                 // builds rows, never the page.
                 DebugInfoLabel()
-                    .gridRow(2)
+                    .gridRow(3)
 
                 Text((selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
                     + (openedRowID.map { " Row \($0) opened." } ?? ""))
@@ -9795,7 +9802,7 @@ enum Listings {
                     .textColor(Palette.accent)
                     .gridRow(2)
             }
-            .rows(.automatic, .fill, .automatic)
+            .rows(.automatic, .fill, .automatic, .automatic)
             .rowSpacing(10)
         }
         """#,
@@ -13015,6 +13022,7 @@ enum Listings {
                     }
                     .spacing(6)
                 }
+                .wraps(true)
                 .spacing(32)
                 .alignment(horizontal: .center)
             }

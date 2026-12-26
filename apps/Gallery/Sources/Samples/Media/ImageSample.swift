@@ -80,6 +80,7 @@ struct ImageSample: SampleContent, ExampleContent {
                 }
                 .spacing(4)
             }
+            .wraps(true)
             .spacing(16)
             .alignment(horizontal: .center)
 

@@ -42,7 +42,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
 
     /// The handle of THE BOARD the changes are made on: what holds the card
     /// and its detail.
-    @State private var board = Control<Stack>()
+    @State private var board = Control<ZStack>()
     // listing: end
 
     // The cards are moved by a hand of their own, so the example is not put in
@@ -54,13 +54,14 @@ struct CommonBoardSample: SampleContent, ExampleContent {
 
     // listing: CommonBoardSample
     var body: some View {
-        VStack {
+        Grid {
             // AN ORDINARY FIELD beside the board: what is typed, and the
             // cursor, stay through every change below.
             TextField($name)
                 .accessibilityIdentifier("board.name")
 
-            VStack {
+            // THE BOARD TAKES THE ROOM THAT IS LEFT, on a phone as on a desktop.
+            ZStack {
                 if let opened {
                     // Pulled down, it goes back as Back takes it.
                     BoardDetail(card: opened) {
@@ -72,62 +73,67 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 }
             }
             .control(board)
-            .height(300)
+            .gridRow(1)
 
-            // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change
-            // takes away - a card opened, the detail closed - takes with it
-            // every run it began, and a wait in it would never be answered.
-            HStack {
-                Button("Open", policy: .runConcurrently, action: openFront)
-                    .accessibilityIdentifier("board.open")
-
-                Button("Back", policy: .runConcurrently, action: back)
-                    .accessibilityIdentifier("board.back")
-
-                Button("Close", policy: .runConcurrently, action: closeFront)
-                    .accessibilityIdentifier("board.close")
-
-                // UNDO: the card last closed joins the board again where it stood.
-                Button("Undo", policy: .runConcurrently, action: undo)
-                    .accessibilityIdentifier("board.undo")
-            }
-            .spacing(8)
-            .wraps(true)
-            .lineSpacing(8)
-            .lineAlignment(.center)
-            .alignment(horizontal: .center)
-
-            // THE LAYOUT CHANGES: the same cards, another arithmetic - each
-            // travels from where it stood.
-            SwitchRow("As a grid", $asGrid)
-                .accessibilityIdentifier("board.grid")
-
-            // A SCROLLER OF THE PLATFORM'S OWN beside the hand: the cards
-            // closed, any of them brought back by a press.
-            ScrollView {
+            VStack {
+                // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change
+                // takes away - a card opened, the detail closed - takes with it
+                // every run it began, and a wait in it would never be answered.
                 HStack {
-                    ForEach(closed, id: \.name) { card in
-                        // The button leaves with its card: it waits for nothing.
-                        Button(card.name) { bringBackSaying(card) }
-                            .accessibilityIdentifier("board.closed.\(card.name)")
-                    }
+                    Button("Open", policy: .runConcurrently, action: openFront)
+                        .accessibilityIdentifier("board.open")
+
+                    Button("Back", policy: .runConcurrently, action: back)
+                        .accessibilityIdentifier("board.back")
+
+                    Button("Close", policy: .runConcurrently, action: closeFront)
+                        .accessibilityIdentifier("board.close")
+
+                    // UNDO: the card last closed joins the board again where it stood.
+                    Button("Undo", policy: .runConcurrently, action: undo)
+                        .accessibilityIdentifier("board.undo")
                 }
                 .spacing(8)
+                .wraps(true)
+                .lineSpacing(8)
+                .lineAlignment(.center)
+                .alignment(horizontal: .center)
+
+                // THE LAYOUT CHANGES: the same cards, another arithmetic - each
+                // travels from where it stood.
+                SwitchRow("As a grid", $asGrid)
+                    .accessibilityIdentifier("board.grid")
+
+                // A SCROLLER OF THE PLATFORM'S OWN beside the hand: the cards
+                // closed, any of them brought back by a press.
+                ScrollView {
+                    HStack {
+                        ForEach(closed, id: \.name) { card in
+                            // The button leaves with its card: it waits for nothing.
+                            Button(card.name) { bringBackSaying(card) }
+                                .accessibilityIdentifier("board.closed.\(card.name)")
+                        }
+                    }
+                    .spacing(8)
+                }
+                .orientations(.horizontal)
+                .height(44)
+                .accessibilityIdentifier("board.closed")
+
+                // Where a throw or the hand settles: the card the turn is bound for.
+                Text("In front · \(front?.name ?? "none")")
+                    .accessibilityIdentifier("board.front")
+                    .textAlignment(horizontal: .center)
+
+                Text(said)
+                    .accessibilityIdentifier("board.said")
+                    .textAlignment(horizontal: .center)
             }
-            .orientations(.horizontal)
-            .height(44)
-            .accessibilityIdentifier("board.closed")
-
-            // Where a throw or the hand settles: the card the turn is bound for.
-            Text("In front · \(front?.name ?? "none")")
-                .accessibilityIdentifier("board.front")
-                .textAlignment(horizontal: .center)
-
-            Text(said)
-                .accessibilityIdentifier("board.said")
-                .textAlignment(horizontal: .center)
+            .spacing(12)
+            .gridRow(2)
         }
-        .spacing(12)
+        .rows(.automatic, .fill, .automatic)
+        .rowSpacing(12)
         // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
         .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $turn)
     }
@@ -167,7 +173,6 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         // The cards reaching new places - a move, a card closed or come back,
         // the grid - travel on a spring of their own.
         .layoutBodies(.onChange(response: .milliseconds(360), damping: 0.8))
-        .height(300)
         .accessibilityIdentifier("board.deck")
     }
 
@@ -184,11 +189,10 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         @State private var size = 1.0
 
         var body: some View {
-            VStack {
+            Grid {
                 Rectangle()
                     .fill(card.color)
                     .cornerRadius(16)
-                    .height(200)
                     // THE CARD'S TRANSITION ID: the detail and its card are drawn as one.
                     .transitionID(card.name)
                     // Slow enough to see the way.
@@ -203,8 +207,10 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                     .alignment(horizontal: .center)
                     .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
                     .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
+                    .gridRow(1)
             }
-            .spacing(10)
+            .rows(.fill, .automatic)
+            .rowSpacing(10)
             // THE DETAIL AS THE HAND DRAWS IT: gone back, it goes on from
             // there into its card at the speed it had.
             .translationY($down)

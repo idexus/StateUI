@@ -58,7 +58,7 @@ private struct LongList: ExampleContent {
             // Built again only for the selection and the row opened: scrolling
             // builds rows, never the page.
             DebugInfoLabel()
-                .gridRow(2)
+                .gridRow(3)
 
             Text((selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
                 + (openedRowID.map { " Row \($0) opened." } ?? ""))
@@ -66,7 +66,7 @@ private struct LongList: ExampleContent {
                 .textColor(Palette.accent)
                 .gridRow(2)
         }
-        .rows(.automatic, .fill, .automatic)
+        .rows(.automatic, .fill, .automatic, .automatic)
         .rowSpacing(10)
     }
     // listing: end

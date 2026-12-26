@@ -148,6 +148,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 }
                 .spacing(6)
             }
+            .wraps(true)
             .spacing(32)
             .alignment(horizontal: .center)
         }

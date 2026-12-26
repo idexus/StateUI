@@ -27,7 +27,7 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
                 Rectangle()
                     .fill(Palette.accent)
                     .cornerRadius(12)
-                    .width(100)
+                    .width(90)
                     .height(80)
                     .alignment(horizontal: .start)
                     // WHAT SHOWS THE STATE: the panel stands where the value is.
@@ -36,12 +36,12 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
                     // less past an end; let go, it is thrown on to the place nearest where the throw would end.
                     .interaction(
                         .value($offset, gesture: .translation(.horizontal))
-                            .range(0...240)
-                            .snaps([120])
+                            .range(0...180)
+                            .snaps([90])
                             .release(.projected(.spring())))
                     .accessibilityIdentifier("panel")
             }
-            .width(340)
+            .width(270)
             .height(80)
             .alignment(horizontal: .center)
 
@@ -49,9 +49,9 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
                 // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
                 Button("Start") { offset = 0 }
 
-                Button("Middle") { offset = 120 }
+                Button("Middle") { offset = 90 }
 
-                Button("End") { offset = 240 }
+                Button("End") { offset = 180 }
             }
             .spacing(8)
             .alignment(horizontal: .center)
@@ -65,7 +65,7 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Drag the panel: it rests at the start, the middle or the end, and a quick drag throws it on. The "
             + "buttons send it by writing the same state - catch it on its way. `.interaction(.value($offset, "
-            + "gesture: .translation(.horizontal)).range(0...240).snaps([120]))` gives the state to "
+            + "gesture: .translation(.horizontal)).range(0...180).snaps([90]))` gives the state to "
             + "the hand; no handler runs and no view is built.")
             .font(.size(12))
             .textColor(Palette.subtle)
