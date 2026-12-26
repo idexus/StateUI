@@ -155,7 +155,7 @@ says of the bar at its foot, its groups as far apart
 groups are fitted, whose room the fitting judges - and where
 nothing is said bare on a desktop, in
 the Web's own look for a bar's buttons (plain: no fill at rest, one under the
-pointer), and on their glass on a touch screen, as the host tells the two
+pointer and behind a setting that is on), and on their glass on a touch screen, as the host tells the two
 apart for `formFactor` (`WebFootBarTests`, `WebTouchFootBarTests`); its leading
 groups at its start and the rest at its end, as many as fit by the window
 bar's rule (`BarFit`), the rest behind a More at its end. It stands as wide as

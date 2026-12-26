@@ -22,7 +22,7 @@ public enum BarItemLook: Int32, Sendable, CaseIterable {
     /// Each item on a round glass of its own, a group of them sharing one.
     case glass = 1
 
-    /// No background at rest, one under the pointer.
+    /// No background at rest, one under the pointer and behind a setting that is on.
     case plain = 2
 
     /// A flat rounded rectangle behind each item, a group of them sharing one.
