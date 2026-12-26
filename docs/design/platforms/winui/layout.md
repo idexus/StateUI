@@ -95,6 +95,17 @@ one line would break onto two inside the layout's measure and stand on one
 inside its parent's: their size would change with every pass, and WinUI ends
 the process over a layout that never settles (`AG_E_LAYOUT_CYCLE`).
 
+## A place XAML rounds
+
+XAML arranges an element in whole pixels: a stack given a column of 347.5 points
+is arranged 348 wide at 100 %. The stack's children were measured in its own
+measure at 347.5; placed for 348 they would be measured again inside the
+arrangement, which marks the layout for another pass, whose measure is at 347.5
+once more. A text box holding words never settles so, and the window draws
+nothing from there on. A layout another layout of StateUI's places therefore
+arranges its children in the place it was given, where XAML's size is that place
+rounded (`WinUILayoutView.roomGiven`).
+
 ## A layout that does not settle
 
 WinUI measures and arranges until a pass changes nothing, and gives up after

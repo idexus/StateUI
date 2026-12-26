@@ -252,8 +252,17 @@ class WinUILayoutView: WinUIView {
         defer { WinUIView.arranging -= 1 }
         boxView?.layout(Rect(x: 0, y: 0, width: width, height: height))
         writeCut(width: width, height: height)
-        let room = arrangementRoom ?? Size(width: width, height: height)
+        let room = arrangementRoom ?? roomGiven(width: width, height: height)
         arrange(in: Rect(x: 0, y: 0, width: room.width, height: room.height))
+    }
+
+    /// The room the layout has at the size XAML arranges it in: the place its own layout gave it, where that is what XAML
+    /// rounded to whole pixels - its children are measured there, and at another width would be measured again.
+    /// Design: docs/design/platforms/winui/layout.md#a-place-xaml-rounds
+    private func roomGiven(width: Double, height: Double) -> Size {
+        guard placingLayout != nil, let placed, abs(placed.width - width) <= 1, abs(placed.height - height) <= 1
+        else { return Size(width: width, height: height) }
+        return Size(width: placed.width, height: placed.height)
     }
 
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will

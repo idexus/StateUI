@@ -1556,6 +1556,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   opened again; and one that always folds stands open while it holds words, which its magnifier hid.
 - **A long text of many colors opens in half the time on Android:** neighbors of one size, font or color share its mark instead of
   carrying one each.
+- **A word typed into a `TextEditor` no longer freezes a window on Windows.** In a stack holding a share of a grid the editor was measured
+  anew at every pass, and XAML drew nothing from there on, at every second width of the window.
 - **A window closed on an iPhone is followed by a new one.** `window.close()` left the screen black, and no link brought anything back.
 - **`device.honors` answers for a control the application registers itself,** a map on Android, Windows, GNOME or the Web: it said no.
 - **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page

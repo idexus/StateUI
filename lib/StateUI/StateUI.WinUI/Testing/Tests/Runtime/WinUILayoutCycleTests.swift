@@ -54,4 +54,41 @@ final class WinUILayoutCycleTests: XCTestCase {
             XCTAssertEqual(host.views(WinUITextView.self).first?.text, "Settled", "the application goes on")
         }
     }
+
+    /// Words come to an editor in a room of no whole pixels - a share of two or three columns, in the grid itself or in
+    /// a stack in it - settle: XAML rounds the stack's place, and the editor keeps the width it was measured at.
+    func testAnEditorInARoomOfNoWholePixelsSettlesAsWordsCome() throws {
+        for (columns, grows, stacked) in [(2, true, true), (2, false, true), (3, true, true), (3, false, false), (2, true, false)] {
+            for width in [755.0, 756, 757] {
+                try onUIThread {
+                    let words = State(wrappedValue: "")
+                    let host = WinUIRuntime.running(room: Size(width: width, height: 440)) {
+                        Grid {
+                            if stacked {
+                                VStack { Self.editor(words.projectedValue, grows: grows) }
+                            } else {
+                                Self.editor(words.projectedValue, grows: grows)
+                            }
+                        }
+                        .columns(columns == 2 ? [.fill, .fill] : [.fill, .fill, .fill])
+                    }
+                    let place = "\(width) wide, \(columns) columns, \(grows ? "growing" : "stated"), \(stacked ? "in a stack" : "bare")"
+                    XCTAssertEqual(host.layOut(), 0, "empty: \(place)")
+
+                    let editor = try XCTUnwrap(host.views(WinUITextEditorView.self).first)
+                    editor.type("Words")
+                    for _ in 0..<3 {
+                        host.step()
+                        XCTAssertEqual(host.layOut(), 0, "XAML gave up on the pass: \(place)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// An editor growing with its words, or of a stated height.
+    @ViewBuilder @MainActor
+    private static func editor(_ words: Binding<String>, grows: Bool) -> some View {
+        if grows { TextEditor(words).growsWithText(true) } else { TextEditor(words).height(90) }
+    }
 }
