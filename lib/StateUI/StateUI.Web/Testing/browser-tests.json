@@ -45,6 +45,7 @@
     "WebEditMenuTests",
     "WebTestWindowTests",
     "WebLongPressMenuTests",
+    "WebPressedAgainTests",
     "WebWordsOnTheWayTests",
     "WebChosenPlaceTests",
     "WebScreenReaderTests",

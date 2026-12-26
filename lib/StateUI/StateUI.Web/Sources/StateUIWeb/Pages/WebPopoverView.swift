@@ -42,7 +42,10 @@ final class WebPopoverView: WebLayoutView {
     /// Design: docs/design/platforms/web/pages.md#a-popover
     func show(_ item: ElementID?, by anchor: WebDOMView) {
         guard !isBeingDismissed(item) else { return }
+        // Its own button, pressed while it stood open, asks for it again: the press closed it, and that is told anew.
+        let pressedAgain = !wanted && self.item == item && WebRelay.pressClosed(node)
         (wanted, self.item) = (true, item)
+        if pressedAgain { return WebRelay.tellClosed(node) }
         if !standing {
             WebRelay.insert(node, into: WebRelay.body, at: 0)
             standing = true

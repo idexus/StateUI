@@ -488,6 +488,17 @@ enum WebRelay {
         stateui_web_is_closed_popover(element) != 0
     }
 
+    /// Whether the press under way took down the popover `element`, or the one standing by it.
+    /// Design: docs/design/platforms/web/pages.md#pressed-again
+    static func pressClosed(_ element: Int32) -> Bool {
+        stateui_web_press_closed(element) != 0
+    }
+
+    /// Has the page tell once more, a task later, that the popover `element` closed.
+    static func tellClosed(_ element: Int32) {
+        stateui_web_tell_closed(element)
+    }
+
     /// Whether the style sheet stands `element` over its siblings, out of its parent's flow.
     static func standsOver(_ element: Int32) -> Bool {
         stateui_web_stands_over(element) != 0

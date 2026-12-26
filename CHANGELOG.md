@@ -1574,6 +1574,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **Return on the Web presses the button holding the focus,** not the page's main action. An open menu keeps Return from
   submitting a field behind it, Escape closes the front popover before a field behind it discards an edit, and a question
   keeps its own keys.
+- **A menu's or a popover's own button closes it on the Web,** pressed while it stands open, as on every platform. A
+  menu's opened another in every browser, and a popover's opened it again under a finger in Safari.
 - **A menu or a popover opened in a sheet takes the user's click on the Web,** and the sheet's sidebar button works. Escape
   closes a context menu there without closing the sheet, a menu opened in a popover leaves the popover open, and a popover on a
   view in a closed one, on a covered page or in another tab waits for it, where it opened over the page shown. One open as its page

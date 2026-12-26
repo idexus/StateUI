@@ -388,6 +388,20 @@ state is false by then, and the popover's own button, writing true, would open
 it again. The layout's grid is written on the element itself, so its look hides
 it while it is closed with `display: none !important`.
 
+## Pressed again
+
+A popover's own button, pressed while the popover stands, closes it, and so does
+a menu's - as on every platform. The browser's light dismissal has taken it down
+by the time the click comes, and the click asks for it anew: a menu's button
+opens another menu, and a popover's writes true onto a state the page has
+already heard false for - Safari tells the closing before the click a finger
+makes, a browser under a mouse after it. So the relay keeps, from the press
+going down till its click has done all it does, the popovers and menus that
+stood open beside it, each with the element it stands by: what such a press took
+down does not show again for it (`WebRelay.pressClosed`). A popover asked for so
+tells its state false again; one of another item is another popover, and shows.
+A submenu stays as the user presses the item it stands beside.
+
 ## Menus
 
 A menu is the host layer's walk of its entries (`MenuEntry`) as a popover over
