@@ -1963,6 +1963,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   A control - a button, a field, a toggle, a slider, a progress bar - or a spinner left out was met all the same,
   the browser meeting what takes focus or says a state whatever its role; it is now hidden whole. A list left out
   was met again once its entries changed; it now stays out.
+- **On a Mac, a page with a long text opens at once.** A `Text` of many lines - a listing, a log - was measured in time that
+  grew with the square of its lines: eight hundred of them held the window for seconds.
 - **On a Mac, a question asked while another stands shows after it.** It was lost as the first was answered, and no
   question or file dialog showed again while the application ran.
 - **On a Mac, a sheet closed beneath another leaves the one above.** The sheet above went too, and the window stopped
@@ -1970,7 +1972,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **In a browser, a link opens the window that was closed.** An application that closed its window left an empty page that
   followed no link until it was loaded again.
 - **A switch's long words stand on more lines.** On an iPhone, an iPad and a Mac words wider than their room ended in an
-  ellipsis; a Mac's check box cut them the same way.
+  ellipsis; a check box on a Mac and on GNOME cut them the same way.
 - **On Android, a picker as wide as its words shows them whole.** Beside a spacer its closed field cut the last letters.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a

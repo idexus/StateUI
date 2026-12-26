@@ -138,6 +138,67 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual([cell.padding.left, cell.padding.right], [2, 16], "a button's start at the right")
     }
 
+    /// The words `text` of `size` points in every color of a listing, a run a word, as tall a line as `line` says.
+    private func colored(_ text: String, size: CGFloat, line: CGFloat = 0) -> NSAttributedString {
+        let made = NSMutableAttributedString()
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = line
+        for (place, word) in text.split(separator: " ", omittingEmptySubsequences: false).enumerated() {
+            made.append(NSAttributedString(string: (place == 0 ? "" : " ") + word, attributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: place % 2 == 0 ? .regular : .bold),
+                .foregroundColor: [NSColor.red, .blue, .labelColor][place % 3], .paragraphStyle: paragraph,
+            ]))
+        }
+        return made
+    }
+
+    private func label(_ text: NSAttributedString, breaking: LineBreak = .wordWrap) -> AppKitTextView {
+        let view = AppKitTextView()
+        view.apply(
+            attributedText: text, padding: NSEdgeInsets(), horizontalAlignment: .left, verticalAlignment: .start,
+            breaking: breaking, maximumNumberOfLines: 0)
+        return view
+    }
+
+    /// A TEXT OF SEVERAL PARAGRAPHS MEASURES AS ITS CELL SAYS THE WHOLE, whatever its fonts, its lines' height, its room
+    /// and how it breaks - though it is measured a paragraph at a time.
+    func testParagraphsMeasureAsTheCellSaysTheWhole() throws {
+        let texts = [
+            "One\nTwo\nThree", "One\n\nThree\n", "\nOne", "Zażółć 👨‍👩‍👧 漢字\r\nsecond",
+            "A longer line of words that wraps in the room it is given\nand one more of it, long as well\n\nEnd",
+        ]
+        var off: [String] = []
+        for text in texts {
+            for (size, line) in [(CGFloat(11), CGFloat(0)), (13, 0), (15, 28), (22, 0)] {
+                for breaking in [LineBreak.wordWrap, .characterWrap, .noWrap, .tailTruncation, .headTruncation, .middleTruncation] {
+                    let view = label(colored(text, size: size, line: line), breaking: breaking)
+                    let field = try XCTUnwrap(view.subviews.first as? NSTextField)
+                    for width in [nil, 150, 400] as [CGFloat?] {
+                        let whole = try XCTUnwrap(field.cell).cellSize(forBounds: NSRect(
+                            x: 0, y: 0, width: width ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+                        let measured = view.fittingContentSize(width: width)
+                        let expected = NSSize(width: min(ceil(whole.width), width ?? .infinity), height: ceil(whole.height))
+                        if abs(measured.width - expected.width) > 1 || abs(measured.height - expected.height) > 0.5 {
+                            off.append("\(text.prefix(8).debugDescription) \(size) \(breaking) in \(width ?? 0): \(measured) not \(expected)")
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(off, [])
+    }
+
+    /// A LISTING OF EIGHT HUNDRED LINES IS MEASURED WELL UNDER A SECOND - some thirty milliseconds, where the cell asked for
+    /// the whole takes five seconds and more: it lays out what is left of the text again for every line of it.
+    func testALongTextIsMeasuredAtOnce() {
+        let text = colored((0..<800).map { "let value\($0) = one and two and three" }.joined(separator: "\n"), size: 11)
+        let view = label(text)
+        let began = DispatchTime.now().uptimeNanoseconds
+        XCTAssertGreaterThan(view.fittingContentSize(width: 700).height, 8_000)
+        let took = Double(DispatchTime.now().uptimeNanoseconds - began) / 1e6
+        XCTAssertLessThan(took, 1_000, "the page showing it stands still meanwhile")
+    }
+
     /// A long text a scroller shows part of draws strip by strip from one layout of its words: uncovering more of
     /// it lays nothing out again, where a label of its own lays the whole text out for every strip.
     @MainActor

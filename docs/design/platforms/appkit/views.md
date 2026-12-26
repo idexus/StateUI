@@ -284,6 +284,11 @@ strip shows; its lines stand where the cell's do, 2 points in from each
 side. A truncated label draws as its cell does, and so does one held to some
 lines, its last line ending with an ellipsis (`truncatesLastVisibleLine`).
 
+Such a text is measured a paragraph at a time (`AppKitTextView.wordsSize`): asked
+for the whole, the cell lays out all that is left of it again for every line, so
+eight hundred lines took seconds and the page showing them stood still. The
+paragraphs' heights add up to the whole's, to the point.
+
 ## A view under a transform
 
 AppKit measures what of a view is visible - its `visibleRect`, which bounds
