@@ -1984,6 +1984,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   wore a page button's raised ground and outline.
 - **A browser's bar at a page's foot keeps its actions in reach.** Words longer than its room pushed its actions and
   its More past the window's edge; the bar stands as wide as its room, and the words end short in an ellipsis.
+- **A press let go beside a bar's button is over in a browser.** The button kept its pressed look until it was pressed
+  again, and its `.onReleased` was never heard.
 - **Words on a bar read as words.** A `Text` of runs, or one whose words come from a state after it is shown, is met
   by VoiceOver on UIKit with its whole words, where it was left out; a bar's words with a picture on AppKit show it as
   a glyph, no element of its own to assistive technology, where they drew it at its own size; words Android moves
