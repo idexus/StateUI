@@ -1260,7 +1260,7 @@ final class WebLookTests: XCTestCase {
 
     /// A grouped button lights under a pointer that hovers, whatever the bar's look: its group's ground at rest, its
     /// own light over it - as a button standing alone lights.
-    func testAGroupedButtonLightsUnderThePointerInEveryStyle() throws {
+    func testAGroupedButtonLightsUnderThePointerInEveryLook() throws {
         let itemLook = State(wrappedValue: BarItemLook.glass)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

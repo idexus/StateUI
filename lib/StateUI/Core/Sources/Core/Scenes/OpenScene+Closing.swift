@@ -73,8 +73,9 @@ extension OpenScene {
     }
 
     /// Asks the visible pages of window `key`, each one's answers one after another as written:
-    /// false at the first that refuses or never answers - its handler threw, its run was superseded - and where a page's
-    /// answers came or went as one was given. A window that went meanwhile is asked no more.
+    /// false at the first that refuses or never answers - its handler threw, its run was superseded - and where some of a
+    /// page's answers came or went as one was given. A page whose answers all went with the one that agreed is asked no
+    /// more, nor is a window that went meanwhile.
     private func ask(_ asked: [EventHandlers], toClose key: String) async -> Bool {
         defer { closeQuestions[key] = nil }
 
