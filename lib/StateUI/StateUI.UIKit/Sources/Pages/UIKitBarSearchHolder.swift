@@ -23,7 +23,20 @@ final class UIKitBarSearchHolder: UIView {
     /// holds where it is as the items beside it come and go, and the keyboard with it. Its element keeps the item, which
     /// keeps this.
     /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
-    weak var item: UIBarButtonItem?
+    weak var item: UIBarButtonItem? {
+        didSet { dressItem() }
+    }
+
+    /// Whether its toolbar's items stand on no ground of the system's: its magnifier is one of them.
+    var standsPlain = false {
+        didSet { if standsPlain != oldValue { dressItem() } }
+    }
+
+    /// Stands its magnifier on the ground the buttons beside it stand on; a field draws its own.
+    private func dressItem() {
+        let hides = standsPlain || standing != .folded
+        if item?.hidesSharedBackground != hides { item?.hidesSharedBackground = hides }
+    }
 
     /// Whether it always stands as its magnifier until it is opened.
     var collapses = false {
@@ -130,6 +143,7 @@ final class UIKitBarSearchHolder: UIView {
             isEdited: !letsKeyboardGo && bar.searchTextField.isEditing, collapses: collapses)
         bar.isHidden = standing == .folded
         button.isHidden = standing != .folded
+        if standing != before { dressItem() }
         if intrinsicContentSize != bounds.size { invalidateIntrinsicContentSize() }
         if (standing == .opened) != (before == .opened) { onOpened?() }
     }

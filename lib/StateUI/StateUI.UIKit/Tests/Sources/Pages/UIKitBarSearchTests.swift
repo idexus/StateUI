@@ -29,6 +29,37 @@ final class UIKitBarSearchTests: XCTestCase {
         }
     }
 
+    /// A search folded to its magnifier stands on the ground its toolbar's look gives the buttons beside it, each look in turn.
+    func testTheFoldedSearchWearsItsInlineBarsLook() throws {
+        let query = self.query
+        let look = State(wrappedValue: BarItemLook.glass)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Clear") {}
+                    SearchField(query.projectedValue)
+                        .collapses(.always).id("search")
+                }
+                .barItemLook(look.projectedValue)
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+
+        host.settle { self.search(in: host)?.holder?.standing == .folded }
+        let holder = try XCTUnwrap(search(in: host)?.holder)
+        let item = try XCTUnwrap(holder.item)
+        XCTAssertEqual(holder.standing, .folded)
+        XCTAssertFalse(item.hidesSharedBackground)
+
+        for next in [BarItemLook.plain, .glass, .plain] {
+            look.wrappedValue = next
+            host.settle { item.hidesSharedBackground == (next == .plain) }
+            XCTAssertEqual(item.hidesSharedBackground, next == .plain,
+                           "the folded search on \(next)")
+        }
+    }
+
     private func search(in host: UIKitRuntime) -> UIKitBarSearchView? {
         (host.runtime.tree.root?.first(id: .named("search"))?.native as? UIKitElement)?.view as? UIKitBarSearchView
     }

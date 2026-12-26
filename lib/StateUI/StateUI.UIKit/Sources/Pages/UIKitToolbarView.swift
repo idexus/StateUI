@@ -65,8 +65,12 @@ final class UIKitToolbarView: UIToolbar {
     @discardableResult
     private func styled(_ items: [UIBarButtonItem]) -> [UIBarButtonItem] {
         let plain = itemLook == .plain
-        for item in items where item.customView == nil && item.hidesSharedBackground != plain {
-            item.hidesSharedBackground = plain
+        for item in items {
+            if let search = item.customView as? UIKitBarSearchHolder {
+                search.standsPlain = plain
+            } else if item.customView == nil, item.hidesSharedBackground != plain {
+                item.hidesSharedBackground = plain
+            }
         }
         return items
     }
