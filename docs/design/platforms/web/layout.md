@@ -127,6 +127,17 @@ own rule shows it, a running ring, would paint through an inherited
 the keyboard's focus and of the accessibility tree; a view the application
 hides still goes by `hidden`, taking no room.
 
+## A view's own size
+
+A view's own size is read off the page (`read_fitting`): laid out for the read
+alone with its content's width and height, within the bounds offered, its own
+style standing again after. Its height is said by name, `max-content`: left to
+the browser, a view in a layout's cell is stretched to the cell. A view at a
+place of its own - an inset, a card of a layout's - is read with no height and no
+lower edge said instead, which is its content's height too: Safari takes a height
+said by name there for the whole height of what holds it, and a foot measured so
+covered the page above it.
+
 ## A layout measured by its program
 
 A layout its program sizes stands in a size-contained box, its size written on
