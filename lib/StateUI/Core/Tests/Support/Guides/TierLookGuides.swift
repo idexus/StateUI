@@ -300,7 +300,7 @@ extension ControlDictionary {
         (IconPlacementElementContract.self, #"""
             ## Where the picture stands
 
-            A button's, a toggle's and a link's [Label](../Label.md) says on which side of the words its picture is, how far
+            The [Label](../Label.md) of a button, a toggle, a link or a menu in content says on which side of the words its picture is, how far
             from them and how large. A style, [installed](../../interface/styles-and-drawing.md#style-sheets) once, says it for
             all of them:
 
@@ -341,7 +341,7 @@ extension ControlDictionary {
             is before the words. `.iconSize(18)` puts the picture in a square of 18 points. Say it for a row of tools: unsaid,
             each platform sizes the picture by itself.
 
-            A menu and a bar place the picture their own way, whatever is said here.
+            A menu's entry and a bar's item place the picture their own way, whatever is said here.
 
             ## Where platforms differ
 

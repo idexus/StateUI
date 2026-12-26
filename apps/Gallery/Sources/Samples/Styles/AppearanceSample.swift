@@ -98,6 +98,11 @@ struct AppearanceSample: SampleContent, ExampleContent {
                     .accessibilityIdentifier("appearance.footItemLook")
                     .accessibilityLabel("Items at the foot")
             }
+            Text("Room between the groups at the foot")
+            Slider(appearance.$footGroupSpacing)
+                .minimum(0).maximum(40)
+                .accessibilityIdentifier("appearance.footGroupSpacing")
+                .accessibilityLabel("Room between the groups at the foot")
             // The application's own style for them: one for every group and
             // every button on a bar, its states included (AppStyles.bars).
             Toggle("In the gallery's own style", isOn: appearance.$barsInOwnStyle).kind(.switch)

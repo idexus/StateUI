@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Collects the entries of a menu written as consecutive statements: a
-/// `Button`, the menu's command, a `Toggle`, a setting's entry, a `Menu`
-/// opening one level down and a `Separator`, the line between them.
+/// `Button` or a `Link`, the menu's command, a `Toggle` or a `Picker`, a
+/// choice, a `Text` heading a section, a `Menu` opening one level down and a
+/// `Separator`, the line between them.
 ///
 ///     Menu("View") {
 ///         Button("Zoom in") { zoom(+1) }

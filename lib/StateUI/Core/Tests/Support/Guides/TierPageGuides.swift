@@ -97,7 +97,7 @@ extension ControlDictionary {
             | --- | --- | --- |
             | `.barBackground` | a color, a gradient, a blur or glass | the platform's own material |
             | `.barForegroundColor` | the title, the way back and the actions | the platform's color; on a dark ground of yours, light |
-            | `.barItemLook` | `.plain`, `.rounded` or `.glass`, of all its items at once: buttons, toggles, menus, a search field | the platform's look; `.plain` on the Web |
+            | `.barItemLook` | `.plain`, `.rounded` or `.glass`, of all its items at once: buttons, toggles, menus, a search field | the platform's look. On the Web `.plain`, but on a touch screen glass at a page's foot and in a `Toolbar` |
             | `.barGroupSpacing` | the room between groups of items | the platform's |
 
             Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next

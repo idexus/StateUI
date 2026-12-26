@@ -1184,6 +1184,11 @@ enum Listings {
                         .accessibilityIdentifier("appearance.footItemLook")
                         .accessibilityLabel("Items at the foot")
                 }
+                Text("Room between the groups at the foot")
+                Slider(appearance.$footGroupSpacing)
+                    .minimum(0).maximum(40)
+                    .accessibilityIdentifier("appearance.footGroupSpacing")
+                    .accessibilityLabel("Room between the groups at the foot")
                 // The application's own style for them: one for every group and
                 // every button on a bar, its states included (AppStyles.bars).
                 Toggle("In the gallery's own style", isOn: appearance.$barsInOwnStyle).kind(.switch)
@@ -5951,6 +5956,9 @@ enum Listings {
             @State var footHasItsOwnLook = false
             @State var footItemLook = BarItemLook.rounded
 
+            /// The room between the groups on the bar at a page's foot.
+            @State var footGroupSpacing = 8.0
+
             /// Whether the bars' items stand in the gallery's own style, where the
             /// host draws them itself (`AppStyles.sheet(barsInOwnStyle:)`).
             @State var barsInOwnStyle = false
@@ -9990,6 +9998,10 @@ enum Listings {
         """#,
         "MainPage.look": #"""
         // Sources/Gallery/MainPage.swift
+        .barItemLook(appearance.barItemLook)
+        .barItemLook(appearance.footHasItsOwnLook ? appearance.footItemLook : appearance.barItemLook, at: .bottom)
+        .barGroupSpacing(appearance.$footGroupSpacing, at: .bottom)
+
         /// What a surface of the gallery is made of, a material for each theme as
         /// its looks say - the platform's own in a theme whose look leaves it.
         private func surface(_ part: KeyPath<ThemeLook, SurfaceLook>, _ painted: GallerySurface) -> Material {

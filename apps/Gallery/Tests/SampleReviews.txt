@@ -9,7 +9,7 @@ AnimatedPropertySample.swift 02262384321247ff
 AnimationSample.swift 0377101594bc9752
 AppSwitcherSample.swift de6224d64f0004ef
 AppThemeSample.swift a3127198d3d72264
-AppearanceSample.swift b456bfdc948edead
+AppearanceSample.swift 55c557aa4c489cf2
 ApplicationSessionSample.swift abd2f3639b0b4a88
 BarSearchSample.swift 3eda7b135f7392f5
 BatterySample.swift 817b8b9499ded9f9
@@ -80,7 +80,7 @@ LifecycleSample.swift 9a34ecd86f9bb518
 LifetimeSample.swift 6d8540a7bcca209e
 LightTableSample.swift 86b926bfb77d1d70
 LinkSample.swift a5d2442bc042ad64
-LinksSample.swift c2ff639bb3667c1f
+LinksSample.swift d7d527ac16b91441
 LivingLayoutSample.swift 5240087b48f57794
 LoadingItemsSample.swift b735637be76bd019
 LocalDateTimeSample.swift 35e43673586278f0
@@ -91,12 +91,12 @@ MainQueueSample.swift 0f67d3d302cc68a6
 MapSample.swift eae680c7c797ccb6
 MaterialsSample.swift 2aec8df4a5b50075
 MenuBarSample.swift 8b21e1af176fca68
-ModalSample.swift c24696bced1061e9
+ModalSample.swift 89457364ef01b653
 MomentPickersSample.swift e922694eb02e9b1d
 MotionLawSample.swift 9e3636d858b586d5
 MovingEditorSample.swift 5a342cff8d738d70
-MultiWindowSample.swift 98b08b40decbe473
-NavigationSample.swift 185c1b722aa0e684
+MultiWindowSample.swift 8fea6073f7858ec2
+NavigationSample.swift 8885b093713b220a
 NextFieldSample.swift e81342fc982329ec
 OnChangedSample.swift 6b50ccf769a2ba63
 OutlineSample.swift 7dc05c5a74304f70
@@ -133,7 +133,7 @@ ShapesSample.swift b0fb9c214eeb86cb
 ShareSample.swift dffac75bab7d27e5
 SheetsSample.swift 3f0d4f44ac183d3f
 ShortcutSample.swift 25850af4bc3a7e21
-SidebarViewSample.swift 3f7f5d01b3bbf3bd
+SidebarViewSample.swift 4cf711a7a041ebdb
 SizingSample.swift a3e08c6932cdc100
 SliderSample.swift 7e9d6b9dec8aaa01
 SpinnerSample.swift fb31e1c012d342d7
@@ -146,7 +146,7 @@ StepperSample.swift e3dfd4cdd0783ce0
 StyleSample.swift bde4354a5d1f980e
 SurfaceSample.swift 88796592135da653
 SwipeSample.swift 960e3a75ac68ba10
-TabsSample.swift 1410491daced1f4b
+TabsSample.swift 7cc2552ea4578171
 TapSample.swift e866e8baecf6915e
 TaskSleepSample.swift 9e7570eaa25a5e45
 TextEditorSample.swift 6203367e3e8dc91c
@@ -167,10 +167,10 @@ TwoFingersSample.swift dda2d86effe743ac
 TwoLayersSample.swift f3e2f0d202c868ad
 UserLocaleSample.swift 532bd0032680ed9f
 WebViewSample.swift e804162eabaf22f0
-WindowBarSample.swift 11d8788a861ea6a6
-WindowClosingSample.swift 821bb828d1b8a992
+WindowBarSample.swift b74a1bf579e858e0
+WindowClosingSample.swift 0aabe14585ea5c30
 WindowEditorsSample.swift 856435e199ee17c9
-WindowOverlaySample.swift 9fee9fe0ca98e442
+WindowOverlaySample.swift 090972a1d1681adc
 WindowPhaseSample.swift b36eb51d20d25965
-WindowSample.swift a0fc0e463e3d543e
+WindowSample.swift ee3cd25ff2b58848
 ZStackSample.swift e47f7a47007967d7

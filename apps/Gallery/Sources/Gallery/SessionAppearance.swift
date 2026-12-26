@@ -297,6 +297,9 @@ final class SessionAppearance {
     @State var footHasItsOwnLook = false
     @State var footItemLook = BarItemLook.rounded
 
+    /// The room between the groups on the bar at a page's foot.
+    @State var footGroupSpacing = 8.0
+
     /// Whether the bars' items stand in the gallery's own style, where the
     /// host draws them itself (`AppStyles.sheet(barsInOwnStyle:)`).
     @State var barsInOwnStyle = false

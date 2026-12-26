@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Words and their picture: what a row holds, a section, a status, and what a button, a toggle, a link and a picker's value
-/// show.
+/// Words and their picture: what a row holds, a section, a status, and what a button, a toggle, a link, a menu and a
+/// picker's value show.
 ///
 ///     Label("Home", icon: .home)
 ///     Label(item.title, icon: item.icon)

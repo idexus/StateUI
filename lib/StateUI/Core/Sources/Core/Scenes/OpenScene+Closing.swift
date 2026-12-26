@@ -100,7 +100,8 @@ extension OpenScene {
         return true
     }
 
-    /// What is asked whether window `key` may close: its pages' and arrangements' handlers, the outermost first.
+    /// What is asked whether window `key` may close: the handlers of its visible pages, then those of the arrangements
+    /// around them, the innermost first; a host starts with the sheet on top.
     private func asked(in key: String) -> [EventHandlers] {
         Renderer.shared.closeAsked(scene: self.key, window: key)
     }

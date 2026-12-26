@@ -35,8 +35,8 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
 
     /// A menu captioned `text`, holding whatever the closure lists.
     ///
-    /// What goes inside is a `Button`, a `Toggle` or a `MenuToggle`, a `Menu`
-    /// or a `Separator`, with an `if` or an array of them among them.
+    /// Its entries are a `Button`, a `Link`, a `Toggle`, a `Picker`, a `Text` heading a section, another `Menu` and a
+    /// `Separator`, with an `if` or an array of them among them.
     ///
     /// - Parameter text: the caption - "File", "Edit", "View" on the bar, or the
     ///   row that opens it inside another menu.
@@ -50,9 +50,9 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
         node = Self.opening(Button(text), items)
     }
 
-    /// A menu saying what `label` does, holding whatever the closure before it lists: its words, their picture and where it
-    /// stands - on the button opening it in content and on a bar, and beside a submenu's words where the platform's menus show
-    /// one. A menu on the menu bar shows its words alone, the picture left out, said.
+    /// A menu saying what `label` does, holding whatever the closure before it lists. In content the button opening it takes
+    /// the label's words and picture, its size, side and room; a bar's item and a submenu's entry place the picture their
+    /// own way, where they show one. A menu on the menu bar shows its words alone, the picture left out, said.
     ///
     ///     Menu {
     ///         Button("Rename") { rename() }

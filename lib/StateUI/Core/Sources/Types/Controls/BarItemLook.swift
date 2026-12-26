@@ -15,7 +15,8 @@
 ///     .showsSidebar($showsMenu)
 ///     .barItemLook(.rounded)
 public enum BarItemLook: Int32, Sendable, CaseIterable {
-    /// The platform's own: on the Web, `.plain`.
+    /// The platform's own. On the Web the bar at the top is plain; the one at a page's foot, and a toolbar in content, plain
+    /// on a desktop and on glass on a touch screen.
     case automatic = 0
 
     /// Each item on a round glass of its own, a group of them sharing one.
