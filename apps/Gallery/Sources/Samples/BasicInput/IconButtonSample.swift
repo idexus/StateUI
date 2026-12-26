@@ -56,7 +56,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
                 .width(64)
                 .height(64)
                 .padding(12)
-                .background(Palette.accent)
+                .background(Palette.accentWash)
                 .shape(.roundedRectangle(32))
             }
             .spacing(12)
@@ -72,7 +72,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
             Button {
                 taps += 1
             } label: {
-                Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap)
+                Label("Media", icon: .play).iconSize(34).iconSide(side).iconSpacing(gap)
             }
             .shape(.capsule)
             .shows($shown)

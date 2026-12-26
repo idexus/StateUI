@@ -27,10 +27,13 @@ struct ControlContentSample: SampleContent, ExampleContent {
             } content: {
                 HStack {
                     VStack {
+                        // The views are the application's own, and so are their colors on the button's.
                         Text("My account")
+                            .textColor(Palette.onAccent)
                         Text("Manage your profile")
                             .font(.size(12))
-                            .textColor(Palette.subtle)
+                            .textColor(Palette.onAccent)
+                            .opacity(0.75)
                     }
                     .spacing(2)
 
@@ -38,6 +41,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
 
                     // A part's look while the button holding it is pressed: no content is made again.
                     Image(.forward)
+                        .tint(Palette.onAccent)
                         .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
                 }
                 .spacing(12)
@@ -57,7 +61,9 @@ struct ControlContentSample: SampleContent, ExampleContent {
             Button($sorting, action: sortNext) {
                 HStack {
                     Image(.menu)
+                        .tint(Palette.onAccent)
                     Text($sorting)
+                        .textColor(Palette.onAccent)
                     Spacer()
                 }
                 .spacing(12)

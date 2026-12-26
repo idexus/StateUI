@@ -31,7 +31,7 @@ ConcurrentAnimationSample.swift 0c00200304b5bd75
 ConcurrentStateSample.swift 506d7dbba3ee3ac3
 ConnectivitySample.swift 9d42cc1b555611b7
 ContextMenuSample.swift a2406d4e7c44fdab
-ControlContentSample.swift d0d8a1ba86635697
+ControlContentSample.swift dc035775300061b8
 ControlLabelSample.swift c629c81c3d60bf42
 ControlSample.swift 681de7c74502ce9a
 ControlStateSample.swift b50695dd351b22a1
@@ -59,7 +59,7 @@ HandMovesStateSample.swift b9dc6b7fb5b82ac1
 HandOnViewSample.swift b318f9469283d986
 HomeScreenSample.swift e22cff32e1f2e533
 HostTimeSample.swift b65655017b33902f
-IconButtonSample.swift e20a2f52723a6f15
+IconButtonSample.swift 457bbdc91cee40ad
 IconSample.swift 5334cb6132557d83
 IdentitySample.swift 208f5bc5083fd8ce
 ImageSample.swift 7d963236b80f02d3
