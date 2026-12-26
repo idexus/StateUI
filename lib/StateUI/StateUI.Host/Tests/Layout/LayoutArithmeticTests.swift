@@ -309,6 +309,56 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertEqual(stacked.map { $0?.y }, [0, 20], "a column reads it as the near edge")
     }
 
+    /// A row as wide as it measured stands on the one line it was measured on, its width come back in a phone's whole
+    /// pixels, three or two and a half a point, or in a toolkit's 32-bit numbers; a column as tall as it measured, in
+    /// one column.
+    func testAStackGivenTheLengthItMeasuredKeepsItsOneLine() {
+        var broken: [String] = []
+        let widths = stride(from: 150.0, to: 420, by: 7).flatMap { one in stride(from: 100.0, to: 330, by: 11).map { (one, $0) } }
+        for density in [3.0, 2.5] {
+            for (first, second) in widths {
+                for axis in [Orientation.horizontal, .vertical] {
+                    let across = axis == .horizontal
+                    let items = [first / density, second / density].map {
+                        across ? Child(width: $0, height: 20) : Child(width: 20, height: $0)
+                    }
+                    let own = StackArithmetic.size(
+                        of: items, orientation: axis, spacing: 12, lines: .wrapped(), padding: Insets(4), width: nil)
+                    let length = across ? own.width : own.height
+                    for given in [(length * density).rounded() / density, Double(Float(length))] {
+                        let places = StackArithmetic.places(
+                            of: items, orientation: axis, spacing: 12, lines: .wrapped(), padding: Insets(4),
+                            in: Rect(x: 0, y: 0, width: across ? given : 28, height: across ? 28 : given),
+                            direction: .leftToRight)
+                        if places.contains(where: { (across ? $0?.y : $0?.x) != 4 }) {
+                            broken.append("\(axis) \(first)+\(second) at \(density): \(length) in \(given)")
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(broken.count, 0, "broken in its own room, first \(broken.first ?? "")")
+    }
+
+    /// Words in a row as wide as it measured stay on their one line: the width come back a last digit short takes
+    /// none of theirs.
+    func testWordsInARowOfItsOwnWidthKeepTheirLine() {
+        for (one, other) in [(150.0, 100.0), (157, 122), (171, 111)] {
+            let words = [one / 3, other / 3].map { width in
+                var child = Child(width: width, height: 20)
+                (child.wraps, child.values.words) = (true, .bare)
+                return child
+            }
+            let own = StackArithmetic.size(
+                of: words, orientation: .horizontal, spacing: 12, padding: Insets(0), width: nil)
+            for given in [(own.width * 3).rounded() / 3, own.width.nextDown, Double(Float(own.width))] {
+                XCTAssertEqual(
+                    StackArithmetic.size(of: words, orientation: .horizontal, spacing: 12, padding: Insets(0), width: given)
+                        .height, 20, "\(own.width) in \(given)")
+            }
+        }
+    }
+
     /// A row that wraps goes on onto a further line where its room ends: each line as many children as it takes at
     /// their natural widths, at least one, the lines the row's line spacing apart, each as tall as its children; right
     /// to left, each line fills from the right, and a growing child takes what its own line leaves.

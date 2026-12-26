@@ -265,7 +265,7 @@
         let needed = shown.reduce(margins) { $0 + (widths[$1] ?? 0) } + spacing * Double(max(shown.count - 1, 0))
         let words = shown.filter { items[$0].values.yieldsInARow }
         let wordsWidth = words.reduce(0.0) { $0 + (widths[$1] ?? 0) }
-        guard needed > room, wordsWidth > 0 else { return (widths, false) }
+        guard GeometryArithmetic.exceeds(needed, room), wordsWidth > 0 else { return (widths, false) }
 
         let left = max(0, room - (needed - wordsWidth))
         var yielded = widths
@@ -287,7 +287,7 @@
             let values = item.values
             let natural = values.askedLength(along: .horizontal) ?? values.boundedWidth(item.size(offered: nil).width)
             let width = values.margin.start + natural + values.margin.end
-            if !line.isEmpty, taken + spacing + width > room {
+            if !line.isEmpty, GeometryArithmetic.exceeds(taken + spacing + width, room) {
                 lines.append(line)
                 (line, taken) = ([], 0)
             }

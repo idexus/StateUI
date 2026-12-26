@@ -213,6 +213,17 @@ it. Zero is a valid override. The Web hands
 the row to the browser's flexbox, which breaks its lines the same way
 ([web layout](../platforms/web/layout.md#a-row-that-wraps)).
 
+## A stack in its own room
+
+A stack no parent stretches is given the length it measured, and hears it back
+through a toolkit: in a phone's whole pixels over its density, or in 32-bit
+numbers. The sum of its children's lengths and that length differ in their last
+digit - at three pixels a point for one row in five - so a stack takes its room
+for full only past a thousandth of a point (`GeometryArithmetic.exceeds`), for a
+line that breaks, a column that ends and a row whose words yield alike. Compared
+exactly, a row breaks onto a second line its parent kept no room for, and stands
+over what comes under it.
+
 ## A column that wraps
 
 A vertical stack with wrapping enabled packs its children into columns when

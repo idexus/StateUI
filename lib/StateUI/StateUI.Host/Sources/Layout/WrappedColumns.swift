@@ -32,7 +32,7 @@ struct WrappedColumns {
             let size = item.size(offered: width.map { max(0, $0 - margin.start - margin.end) })
             let asked = values.askedLength(along: .vertical)
             let needed = margin.top + (asked ?? size.height) + margin.bottom
-            if !column.cells.isEmpty, column.height + spacing + needed > height {
+            if !column.cells.isEmpty, GeometryArithmetic.exceeds(column.height + spacing + needed, height) {
                 columns.append(column)
                 column = Column()
             }

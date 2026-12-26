@@ -1550,6 +1550,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
   tabs away whole. Android's Back does so from a page hiding its bar in a sheet, too, instead of closing the sheet.
 - **Android's Back stays on a page with no way back.** On a pushed page saying `.showsBackButton(false)` it closed the application.
+- **A row that wraps keeps its line in its own room.** On a phone one row in five - a date beside its time, two buttons - broke
+  onto a second line its page kept no room for, over what stands under it.
 - **`device.honors` answers for a control the application registers itself,** a map on Android, Windows, GNOME or the Web: it said no.
 - **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page
   has a Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On

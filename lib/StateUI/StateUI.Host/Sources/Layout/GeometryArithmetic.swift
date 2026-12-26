@@ -11,6 +11,13 @@
         value.isFinite ? value : 0
     }
 
+    /// Whether `length` needs more than `room`: a stack's own length comes back from a toolkit's whole pixels or 32-bit
+    /// numbers a last digit short, and its content fits it.
+    /// Design: docs/design/host/layout.md#a-stack-in-its-own-room
+    static func exceeds(_ length: Double, _ room: Double) -> Bool {
+        length - room > 0.001
+    }
+
     /// `points` at `density`, rounded as `rounding` says, as a toolkit's 32-bit pixels; nil where the result is no
     /// finite whole number `Int32` holds, or the density no finite positive number.
     public static func pixels(
