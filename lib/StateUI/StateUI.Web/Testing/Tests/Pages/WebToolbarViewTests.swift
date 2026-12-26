@@ -757,4 +757,66 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertEqual(ground(), "rgb(0, 128, 0)",
                        "the mouse was let go away from the setting")
     }
+
+    /// An action standing in one group with long words keeps its own words whole: the words beside it shorten alone.
+    func testAnActionGroupedWithLongWordsKeepsItsOwnWhole() throws {
+        let status = String(repeating: "Synchronizing documents ", count: 8)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    ToolbarGroup {
+                        Text(status)
+                        Button("Synchronize now") {}
+                    }
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let whole = """
+            (() => {
+              const button = e.querySelector('button[aria-label="Synchronize now"]');
+              const label = e.querySelector('.stateui-bar-label > span');
+              if (!button || !label || button.closest('[hidden]')) return 'behind More';
+              const b = button.getBoundingClientRect();
+              const w = [...button.querySelectorAll('span')].pop().getBoundingClientRect();
+              return [w.left >= b.left - 0.5 && w.right <= b.right + 0.5,
+                      label.scrollWidth > label.clientWidth].join();
+            })()
+            """
+        host.settle { (try? WebBrowser.evaluate(whole, on: bar.node)) == "true,true" }
+        XCTAssertEqual(try WebBrowser.evaluate(whole, on: bar.node), "true,true")
+        XCTAssertFalse(bar.more.isShown)
+    }
+
+    /// A search stands down to its least width before it folds to its magnifier, wherever it is written among the actions.
+    func testASearchStandsDownToItsLeastWidth() throws {
+        for leads in [true, false] {
+            let (query, width) = (State(wrappedValue: ""), State(wrappedValue: 400.0))
+            let host = WebRuntime.running(reducesMotion: true) {
+                VStack {
+                    Toolbar {
+                        if !leads { Button("Clear") {}.placement(at: .start) }
+                        SearchField(query.projectedValue)
+                        if leads { Button("Clear") {} }
+                    }
+                    .width(width.wrappedValue)
+                }
+            }
+            defer { host.finish() }
+            let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+            host.settle { bar.search.standing == .field }
+            var least = Double.infinity
+            while width.wrappedValue > 180 {
+                width.wrappedValue -= 4
+                host.settle { WebRelay.size(of: bar.node).width == width.wrappedValue }
+                guard bar.search.standing == .field, let field = bar.search.field else { break }
+                least = min(least, WebRelay.size(of: field.node).width)
+            }
+            XCTAssertLessThan(least, 166, "the field folded while it was wider than it may be, leading: \(leads)")
+            XCTAssertGreaterThan(least, 155, "leading: \(leads)")
+        }
+    }
+
 }

@@ -190,7 +190,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 .stateui-bottom-toolbar { min-width: 0; }
 .stateui-bottom-toolbar > .stateui-bar-actions:not(:has(.stateui-bar-label)),
 .stateui-bottom-toolbar .stateui-bar-group:not(:has(.stateui-bar-label)),
-.stateui-bottom-toolbar .stateui-bar-actions > button { flex-shrink: 0; }
+.stateui-bottom-toolbar button { flex-shrink: 0; }
 .stateui-bottom-toolbar .stateui-bar-label { min-width: 0; }
 .stateui-bottom-toolbar .stateui-bar-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .stateui-bottom-toolbar .stateui-bar-label > :not(span) { flex: none; }
