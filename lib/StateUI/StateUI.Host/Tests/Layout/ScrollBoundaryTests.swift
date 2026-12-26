@@ -72,23 +72,23 @@ final class ScrollBoundaryTests: XCTestCase {
     /// THE NEAREST VIEW NAMING AN EDGE SAYS HOW IT SHOWS, THE LAST IT WROTE: one further out is not heard, nor one
     /// naming other edges; a word of `.automatic` stops the ones further out; with no word at all, `.automatic`.
     func testTheNearestViewNamingAnEdgeSaysHowItShows() {
-        let word = { (edges: SafeAreaEdges, treatment: ScrollEdgeTreatment) in
-            ScrollEdgeDeclaration(edges: edges, treatment: treatment, direction: .leftToRight)
+        let word = { (edges: SafeAreaEdges, look: ScrollEdgeLook) in
+            ScrollEdgeDeclaration(edges: edges, look: look, direction: .leftToRight)
         }
         let panel = [word(.vertical, .hard), word(.bottom, .none)]
         let page = [word(.all, .none)]
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .top, owners: [panel, page]), .hard)
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .bottom, owners: [panel, page]), .none, "the last it wrote")
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .left, owners: [panel, page]), .none, "the page's")
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .top, owners: [[word(.top, .automatic)], page]), .automatic,
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .top, owners: [panel, page]), .hard)
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .bottom, owners: [panel, page]), .none, "the last it wrote")
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .left, owners: [panel, page]), .none, "the page's")
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .top, owners: [[word(.top, .automatic)], page]), .automatic,
                        "its own `.automatic` heard over the page's")
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .top, owners: [[], []]), .automatic, "no word")
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .top, owners: [[], []]), .automatic, "no word")
     }
 
     /// A WORD'S START AND END ARE ITS OWN VIEW'S: right to left, its start is the right edge.
     func testAWordsStartAndEndAreItsOwnViews() {
-        let rail = ScrollEdgeDeclaration(edges: .start, treatment: .hard, direction: .rightToLeft)
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .right, owners: [[rail]]), .hard)
-        XCTAssertEqual(ScrollEdgeDeclaration.treatment(at: .left, owners: [[rail]]), .automatic)
+        let rail = ScrollEdgeDeclaration(edges: .start, look: .hard, direction: .rightToLeft)
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .right, owners: [[rail]]), .hard)
+        XCTAssertEqual(ScrollEdgeDeclaration.look(at: .left, owners: [[rail]]), .automatic)
     }
 }

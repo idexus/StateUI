@@ -36,6 +36,6 @@ extension HostRecord {
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     public static func scrollEdge(missing: String? = nil) -> [HostRecord] {
         [.complete(ScrollEdgeContract.edges),
-         missing.map { .partial(ScrollEdgeContract.treatment, missing: $0) } ?? .complete(ScrollEdgeContract.treatment)]
+         missing.map { .partial(ScrollEdgeContract.look, missing: $0) } ?? .complete(ScrollEdgeContract.look)]
     }
 }

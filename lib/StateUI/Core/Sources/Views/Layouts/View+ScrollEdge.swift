@@ -7,20 +7,20 @@ extension View {
     /// blur that shows only while something passes under - `.hard`, the rows cut off on every platform, or `.none`.
     ///
     ///     ScrollView { rows }.scrollEdge(.hard, at: .top)
-    public func scrollEdge(_ treatment: ScrollEdgeTreatment, at edges: SafeAreaEdges = .vertical) -> Modified {
-        declaringScrollEdge(at: edges) { $0.setValue(ScrollEdgeContract.treatment, treatment) }
+    public func scrollEdge(_ look: ScrollEdgeLook, at edges: SafeAreaEdges = .vertical) -> Modified {
+        declaringScrollEdge(at: edges) { $0.setValue(ScrollEdgeContract.look, look) }
     }
 
-    /// The same, its treatment from a state, `$x`: the host shows each new one as it stands, and no view is rebuilt.
+    /// The same, its look from a state, `$x`: the host shows each new one as it stands, and no view is rebuilt.
     ///
     ///     .scrollEdge($edge)
-    public func scrollEdge(_ state: Binding<ScrollEdgeTreatment>, at edges: SafeAreaEdges = .vertical) -> Modified {
-        declaringScrollEdge(at: edges) { $0.twin(ScrollEdgeContract.treatment, by: state) }
+    public func scrollEdge(_ state: Binding<ScrollEdgeLook>, at edges: SafeAreaEdges = .vertical) -> Modified {
+        declaringScrollEdge(at: edges) { $0.twin(ScrollEdgeContract.look, by: state) }
     }
 
-    /// The view with a word on `edges`, its treatment as `treatment` writes it, held after its children.
-    private func declaringScrollEdge(at edges: SafeAreaEdges, _ treatment: (AnyView) -> AnyView) -> Modified {
-        let word = treatment(AnyView(node: Node(contract: ScrollEdgeContract.self))
+    /// The view with a word on `edges`, its look as `look` writes it, held after its children.
+    private func declaringScrollEdge(at edges: SafeAreaEdges, _ look: (AnyView) -> AnyView) -> Modified {
+        let word = look(AnyView(node: Node(contract: ScrollEdgeContract.self))
             .setValue(ScrollEdgeContract.edges, edges)).node
         return modified { $0.appendDeclared(word) }
     }

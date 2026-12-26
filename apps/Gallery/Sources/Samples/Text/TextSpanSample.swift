@@ -126,9 +126,8 @@ struct TextSpanSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The type is `TextSpan`, not `Span`: Swift's own standard library has "
-                + "a `Span` in scope in every file, and it wins - `Span(\"…\")` does not "
-                + "compile.")
+            Text("The type is `TextSpan`, not `Span`: Swift's own standard library has a `Span<Element>`, "
+                + "and one of StateUI's would stand in its way in every file importing it.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }

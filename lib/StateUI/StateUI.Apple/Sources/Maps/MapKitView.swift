@@ -88,7 +88,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         for child in children {
             if let pin = pins[child] {
                 pin.take()
-                if let marker = view(for: pin) as? MKMarkerAnnotationView { dress(marker, as: pin.meaning) }
+                if let marker = view(for: pin) as? MKMarkerAnnotationView { dress(marker, as: pin.role) }
             } else {
                 let pin = MapKitMarker(child)
                 pin.take()
@@ -141,7 +141,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         onLocationClicked?(MapLocation(latitude: place.latitude, longitude: place.longitude))
     }
 
-    /// The view MapKit shows for a marker: its callout, dressed as its meaning says.
+    /// The view MapKit shows for a marker: its callout, dressed as its role says.
     public func mapView(_ map: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
         guard let pin = annotation as? MapKitMarker,
               let marker = map.dequeueReusableAnnotationView(withIdentifier: Self.marker, for: pin)
@@ -149,7 +149,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         else { return nil }
         marker.canShowCallout = true
         dressCallout(marker, of: pin)
-        dress(marker, as: pin.meaning)
+        dress(marker, as: pin.role)
         return marker
     }
 
@@ -158,8 +158,8 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         (view.annotation as? MapKitMarker)?.child.reports.raise(MapMarkerContract.selected)
     }
 
-    /// Gives `marker` the color and symbol of a marker's meaning (`MapMarkerLook`), as the platform draws them.
-    open func dress(_ marker: MKMarkerAnnotationView, as meaning: MapMarkerMeaning) {}
+    /// Gives `marker` the color and symbol of a marker's role (`MapMarkerLook`), as the platform draws them.
+    open func dress(_ marker: MKMarkerAnnotationView, as role: MapMarkerRole) {}
 
     /// Gives `marker`'s callout the details button the platform shows, whose click is heard on `pin`.
     open func dressCallout(_ marker: MKMarkerAnnotationView, of pin: MapKitMarker) {}

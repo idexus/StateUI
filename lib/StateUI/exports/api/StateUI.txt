@@ -59,10 +59,6 @@ swift.conformance AccessibilitySettings: Swift.Sendable
 swift.conformance ActionElementContract: StateUI.Tier
 swift.conformance ActionElementContract: StateUI.WornContract
 swift.conformance ActionElementContract: Swift.Sendable
-swift.conformance ActionRole: Swift.Equatable
-swift.conformance ActionRole: Swift.Hashable
-swift.conformance ActionRole: Swift.RawRepresentable
-swift.conformance ActionRole: Swift.Sendable
 swift.conformance AnchorContract: StateUI.WornContract
 swift.conformance AnchorContract: Swift.Sendable
 swift.conformance AnyStyle: Swift.Sendable
@@ -551,10 +547,10 @@ swift.conformance MapLocation: Swift.Sendable
 swift.conformance MapMarker: Swift.Sendable
 swift.conformance MapMarkerContract: StateUI.WornContract
 swift.conformance MapMarkerContract: Swift.Sendable
-swift.conformance MapMarkerMeaning: Swift.Equatable
-swift.conformance MapMarkerMeaning: Swift.Hashable
-swift.conformance MapMarkerMeaning: Swift.RawRepresentable
-swift.conformance MapMarkerMeaning: Swift.Sendable
+swift.conformance MapMarkerRole: Swift.Equatable
+swift.conformance MapMarkerRole: Swift.Hashable
+swift.conformance MapMarkerRole: Swift.RawRepresentable
+swift.conformance MapMarkerRole: Swift.Sendable
 swift.conformance MapRegion: Swift.Equatable
 swift.conformance MapRegion: Swift.Sendable
 swift.conformance Material: Swift.Equatable
@@ -797,10 +793,10 @@ swift.conformance ScrollAlignment: Swift.RawRepresentable
 swift.conformance ScrollAlignment: Swift.Sendable
 swift.conformance ScrollEdgeContract: StateUI.WornContract
 swift.conformance ScrollEdgeContract: Swift.Sendable
-swift.conformance ScrollEdgeTreatment: Swift.Equatable
-swift.conformance ScrollEdgeTreatment: Swift.Hashable
-swift.conformance ScrollEdgeTreatment: Swift.RawRepresentable
-swift.conformance ScrollEdgeTreatment: Swift.Sendable
+swift.conformance ScrollEdgeLook: Swift.Equatable
+swift.conformance ScrollEdgeLook: Swift.Hashable
+swift.conformance ScrollEdgeLook: Swift.RawRepresentable
+swift.conformance ScrollEdgeLook: Swift.Sendable
 swift.conformance ScrollIndicatorVisibility: Swift.Equatable
 swift.conformance ScrollIndicatorVisibility: Swift.Hashable
 swift.conformance ScrollIndicatorVisibility: Swift.RawRepresentable
@@ -1175,7 +1171,6 @@ swift.enum AccessibilityHeadingLevel: enum AccessibilityHeadingLevel
 swift.enum AccessibilityPresence: enum AccessibilityPresence
 swift.enum AccessibilityRole: enum AccessibilityRole
 swift.enum ActionElementContract: enum ActionElementContract
-swift.enum ActionRole: enum ActionRole
 swift.enum AnchorContract: enum AnchorContract
 swift.enum ApplicationBuilder: @MainActor @resultBuilder enum ApplicationBuilder
 swift.enum ApplicationContract: enum ApplicationContract
@@ -1265,7 +1260,7 @@ swift.enum MapContract: enum MapContract
 swift.enum MapImagery: enum MapImagery
 swift.enum MapMarkerBuilder: @resultBuilder enum MapMarkerBuilder
 swift.enum MapMarkerContract: enum MapMarkerContract
-swift.enum MapMarkerMeaning: enum MapMarkerMeaning
+swift.enum MapMarkerRole: enum MapMarkerRole
 swift.enum MenuBarBuilder: @resultBuilder enum MenuBarBuilder
 swift.enum MenuBarContract: enum MenuBarContract
 swift.enum MenuBuilder: @MainActor @resultBuilder enum MenuBuilder
@@ -1310,7 +1305,7 @@ swift.enum SceneContract: enum SceneContract
 swift.enum ScreenDirection: enum ScreenDirection
 swift.enum ScrollAlignment: enum ScrollAlignment
 swift.enum ScrollEdgeContract: enum ScrollEdgeContract
-swift.enum ScrollEdgeTreatment: enum ScrollEdgeTreatment
+swift.enum ScrollEdgeLook: enum ScrollEdgeLook
 swift.enum ScrollIndicatorVisibility: enum ScrollIndicatorVisibility
 swift.enum ScrollViewContract: enum ScrollViewContract
 swift.enum SearchCollapse: enum SearchCollapse
@@ -1416,8 +1411,6 @@ swift.enum.case AccessibilityRole.image: case image
 swift.enum.case AccessibilityRole.link: case link
 swift.enum.case AccessibilityRole.text: case text
 swift.enum.case AccessibilityRole.toggle: case toggle
-swift.enum.case ActionRole.destructive: case destructive
-swift.enum.case ActionRole.normal: case normal
 swift.enum.case Area.absolute(_:): case absolute(Rect)
 swift.enum.case Area.proportional(_:): case proportional(Rect)
 swift.enum.case BarItemLook.automatic: case automatic
@@ -1576,10 +1569,10 @@ swift.enum.case LineJoin.round: case round
 swift.enum.case MapImagery.hybrid: case hybrid
 swift.enum.case MapImagery.satellite: case satellite
 swift.enum.case MapImagery.standard: case standard
-swift.enum.case MapMarkerMeaning.generic: case generic
-swift.enum.case MapMarkerMeaning.place: case place
-swift.enum.case MapMarkerMeaning.saved: case saved
-swift.enum.case MapMarkerMeaning.searchResult: case searchResult
+swift.enum.case MapMarkerRole.generic: case generic
+swift.enum.case MapMarkerRole.place: case place
+swift.enum.case MapMarkerRole.saved: case saved
+swift.enum.case MapMarkerRole.searchResult: case searchResult
 swift.enum.case MotionRefusal.conflictingDeclarations: case conflictingDeclarations
 swift.enum.case MotionRefusal.incompatibleAnimator: case incompatibleAnimator
 swift.enum.case MotionRefusal.invalidDestination: case invalidDestination
@@ -1621,9 +1614,9 @@ swift.enum.case ScrollAlignment.center: case center
 swift.enum.case ScrollAlignment.end: case end
 swift.enum.case ScrollAlignment.nearest: case nearest
 swift.enum.case ScrollAlignment.start: case start
-swift.enum.case ScrollEdgeTreatment.automatic: case automatic
-swift.enum.case ScrollEdgeTreatment.hard: case hard
-swift.enum.case ScrollEdgeTreatment.none: case none
+swift.enum.case ScrollEdgeLook.automatic: case automatic
+swift.enum.case ScrollEdgeLook.hard: case hard
+swift.enum.case ScrollEdgeLook.none: case none
 swift.enum.case ScrollIndicatorVisibility.automatic: case automatic
 swift.enum.case ScrollIndicatorVisibility.never: case never
 swift.enum.case ScrollIndicatorVisibility.visible: case visible
@@ -1952,7 +1945,7 @@ swift.init WindowKind.init(_:): init(_ name: String)
 swift.init WindowSession.init(): @MainActor convenience init()
 swift.init ZStack.init(): @MainActor init()
 swift.init ZStack.init(content:): @MainActor init<Content>(@ViewBuilder content: @escaping () -> Content) where Content : Views
-swift.method ActionElement.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
+swift.method ActionElement.role(_:): @MainActor func role(_ role: ButtonRole) -> Self.Modified
 swift.method ApplicationSession.announce(_:): @MainActor func announce(_ text: String) async throws
 swift.method ApplicationSession.closeWindow(_:): @MainActor func closeWindow(_ kind: WindowKind<Void>) async throws
 swift.method ApplicationSession.closeWindow(_:value:): @MainActor func closeWindow<Value>(_ kind: WindowKind<Value>, value: Value) async throws where Value : Decodable, Value : Encodable, Value : Hashable
@@ -2196,11 +2189,11 @@ swift.method Map.onLocationClicked(policy:_:): @MainActor func onLocationClicked
 swift.method Map.showsTraffic(_:): @MainActor func showsTraffic(_ state: Binding<Bool>) -> Map.Modified
 swift.method Map.showsUserLocation(_:): @MainActor func showsUserLocation(_ state: Binding<Bool>) -> Map.Modified
 swift.method MapMarker.id(_:): @MainActor func id(_ value: some Hashable) -> MapMarker
-swift.method MapMarker.meaning(_:): @MainActor func meaning(_ value: MapMarkerMeaning) -> MapMarker
 swift.method MapMarker.onDetailsClicked(_:): @MainActor func onDetailsClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> MapMarker
 swift.method MapMarker.onDetailsClicked(policy:_:): @MainActor func onDetailsClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> MapMarker
 swift.method MapMarker.onSelected(_:): @MainActor func onSelected(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> MapMarker
 swift.method MapMarker.onSelected(policy:_:): @MainActor func onSelected(policy: GatePolicy, _ handler: @escaping EventHandler) -> MapMarker
+swift.method MapMarker.role(_:): @MainActor func role(_ value: MapMarkerRole) -> MapMarker
 swift.method MapMarker.subtitle(_:): @MainActor func subtitle(_ value: String) -> MapMarker
 swift.method MapProperties.imagery(_:): @MainActor func imagery(_ value: MapImagery) -> Self.Modified
 swift.method MapProperties.isScrollEnabled(_:): @MainActor func isScrollEnabled(_ value: Bool) -> Self.Modified
@@ -2539,8 +2532,8 @@ swift.method View.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ val
 swift.method View.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method View.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method View.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double = 0, @ViewBuilder _ content: () -> Content) -> some View where Content : View
-swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ state: Binding<ScrollEdgeTreatment>, at edges: SafeAreaEdges = .vertical) -> Self.Modified
-swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ treatment: ScrollEdgeTreatment, at edges: SafeAreaEdges = .vertical) -> Self.Modified
+swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ look: ScrollEdgeLook, at edges: SafeAreaEdges = .vertical) -> Self.Modified
+swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ state: Binding<ScrollEdgeLook>, at edges: SafeAreaEdges = .vertical) -> Self.Modified
 swift.method View.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method View.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method View.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -3377,7 +3370,6 @@ swift.type.method ViewTransform.translate(_:_:): static func translate(_ x: Doub
 swift.type.method ViewTransform.turn(_:): static func turn(_ degrees: Double) -> ViewTransform
 swift.type.property @SwiftDouble.axes: static var axes: [WritableKeyPath<Double, Double>] { get }
 swift.type.property ActionElementContract.name: static let name: String
-swift.type.property ActionElementContract.role: static let role: ElementProperty<ActionElementContract, ActionRole>
 swift.type.property AutomationElementContract.accessibilityIdentifier: static let accessibilityIdentifier: ElementProperty<AutomationElementContract, String>
 swift.type.property AutomationElementContract.name: static let name: String
 swift.type.property AxisValues.endpoints: static var endpoints: AxisValues { get }
@@ -3666,7 +3658,7 @@ swift.type.property MapContract.showsTraffic: static let showsTraffic: ElementPr
 swift.type.property MapContract.showsUserLocation: static let showsUserLocation: ElementProperty<MapContract, Bool>
 swift.type.property MapMarkerContract.detailsClicked: static let detailsClicked: ElementEvent<MapMarkerContract, Void>
 swift.type.property MapMarkerContract.location: static let location: ElementProperty<MapMarkerContract, MapLocation>
-swift.type.property MapMarkerContract.meaning: static let meaning: ElementProperty<MapMarkerContract, MapMarkerMeaning>
+swift.type.property MapMarkerContract.role: static let role: ElementProperty<MapMarkerContract, MapMarkerRole>
 swift.type.property MapMarkerContract.selected: static let selected: ElementEvent<MapMarkerContract, Void>
 swift.type.property MapMarkerContract.subtitle: static let subtitle: ElementProperty<MapMarkerContract, String>
 swift.type.property MenuBarContract.order: static let order: ElementProperty<MenuBarContract, Int>
@@ -3764,7 +3756,7 @@ swift.type.property ScreenDirections.left: static let left: ScreenDirections
 swift.type.property ScreenDirections.right: static let right: ScreenDirections
 swift.type.property ScreenDirections.up: static let up: ScreenDirections
 swift.type.property ScrollEdgeContract.edges: static let edges: ElementProperty<ScrollEdgeContract, SafeAreaEdges>
-swift.type.property ScrollEdgeContract.treatment: static let treatment: ElementProperty<ScrollEdgeContract, ScrollEdgeTreatment>
+swift.type.property ScrollEdgeContract.look: static let look: ElementProperty<ScrollEdgeContract, ScrollEdgeLook>
 swift.type.property ScrollViewContract.horizontalScrollIndicator: static let horizontalScrollIndicator: ElementProperty<ScrollViewContract, ScrollIndicatorVisibility>
 swift.type.property ScrollViewContract.orientations: static let orientations: ElementProperty<ScrollViewContract, Orientations>
 swift.type.property ScrollViewContract.scrollOffset: static let scrollOffset: ElementProperty<ScrollViewContract, Point>

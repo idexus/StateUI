@@ -8,7 +8,7 @@ extension MountedElement {
     /// nearest view naming that side - from the scroller up through its page and the arrangement showing it, to the
     /// window, a sheet or a popover, each of which begins anew - else `.automatic`.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
-    public func scrollEdgeTreatment(at side: RoomSide) -> ScrollEdgeTreatment {
+    public func scrollEdgeLook(at side: RoomSide) -> ScrollEdgeLook {
         ScrollEdgeDeclaration.said(at: side, owners: scrollEdgeOwners) ?? .automatic
     }
 
@@ -56,7 +56,7 @@ extension MountedElement {
                 scrolled: standing.map { ScrollBoundary.scrolled(at: side, offset: $0.offset, reach: $0.reach) },
                 runsUnder: surfaces.contains { $0.reach.inner > ScrollBoundary.touching })
             edges[side] = ScrollEdge(
-                treatment: scrollEdgeTreatment(at: side), boundary: boundary, layers: surfaces.compactMap(\.owner))
+                look: scrollEdgeLook(at: side), boundary: boundary, layers: surfaces.compactMap(\.owner))
         }
     }
 
@@ -159,9 +159,9 @@ extension MountedElement {
                 .compactMap { word -> ScrollEdgeDeclaration? in
                     guard let edges = word.value(ScrollEdgeContract.edges.token).flatMap(SafeAreaEdges.init(memberValue:))
                     else { return nil }
-                    let treatment = word.value(ScrollEdgeContract.treatment.token)
-                        .flatMap(ScrollEdgeTreatment.init(memberValue:)) ?? .automatic
-                    return ScrollEdgeDeclaration(edges: edges, treatment: treatment, direction: element.layoutDirection)
+                    let look = word.value(ScrollEdgeContract.look.token)
+                        .flatMap(ScrollEdgeLook.init(memberValue:)) ?? .automatic
+                    return ScrollEdgeDeclaration(edges: edges, look: look, direction: element.layoutDirection)
                 }
             if !words.isEmpty { owners.append(words) }
             if Self.beginsScrollEdgesAnew.contains(element.type) { break }

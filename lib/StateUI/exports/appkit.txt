@@ -101,7 +101,7 @@ Map
   locationClicked()
 MapMarker
   location
-  meaning
+  role
   subtitle
   text
   detailsClicked()

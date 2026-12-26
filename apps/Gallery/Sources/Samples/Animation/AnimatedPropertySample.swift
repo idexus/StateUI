@@ -6,7 +6,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
     // listing: AnimatedPropertySample
     /// How the panel and its caption look: five values a button may move,
     /// each on its own.
-    struct Look {
+    struct Panel {
         var background = AppColors.lineDark
         var height = 90.0
         var padding = Insets(16)
@@ -14,7 +14,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
         var fontSize = 17.0
     }
 
-    @State private var look = Look()   // handed on field by field: no reader
+    @State private var panel = Panel()   // handed on field by field: no reader
     // listing: end
 
     static let id = "animatedProperty"
@@ -24,7 +24,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
     // listing: AnimatedPropertySample
     var body: some View {
         VStack {
-            // Each view is handed a FIELD of the state, `$look.height`, and a
+            // Each view is handed a FIELD of the state, `$panel.height`, and a
             // binding makes no reader: this stands at one build while five
             // of them travel. A button moves a field through its channel.
             DebugInfoLabel()
@@ -32,37 +32,37 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
             ZStack {
                 Grid {
                     Text("A property, carried")
-                        .font(size: $look.fontSize)
-                        .textColor($look.textColor)
+                        .font(size: $panel.fontSize)
+                        .textColor($panel.textColor)
                         .alignment(horizontal: .center, vertical: .center)
                 }
                 .background(AppColors.violetLight)
             }
             .style(.card)
-            .background($look.background)
-            .padding($look.padding)
-            .height($look.height)
+            .background($panel.background)
+            .padding($panel.padding)
+            .height($panel.height)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))
 
             HStack {
                 button("Color") {
-                    guard let background = $look.background.motionChannel else { return }
+                    guard let background = $panel.background.motionChannel else { return }
                     let color = try background.move(to: AppColors.swiftOrangeDeep, .eased(.milliseconds(500)))
                     guard case .reached = try await color.result() else { return }
 
                     // The caption sits on the violet field inside the panel
                     // rather than on the panel itself, so what it goes to is
                     // white, the color that reads on that field.
-                    try $look.textColor.motionChannel?.move(to: AppColors.white, .eased(.milliseconds(500)))
+                    try $panel.textColor.motionChannel?.move(to: AppColors.white, .eased(.milliseconds(500)))
                 }
 
                 button("Size") {
-                    try $look.height.motionChannel?.move(to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
+                    try $panel.height.motionChannel?.move(to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
                 }
 
                 button("Padding") {
-                    guard let padding = $look.padding.motionChannel else { return }
+                    guard let padding = $panel.padding.motionChannel else { return }
                     let out = try padding.move(to: Insets(48), .eased(.milliseconds(400)))
                     guard case .reached = try await out.result() else { return }
 
@@ -75,7 +75,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
 
             HStack {
                 button("Text size") {
-                    guard let size = $look.fontSize.motionChannel else { return }
+                    guard let size = $panel.fontSize.motionChannel else { return }
                     let grown = try size.move(to: 28, .eased(.milliseconds(400)))
                     guard case .reached = try await grown.result() else { return }
 
@@ -84,15 +84,15 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
 
                 // Where the panel stands as this is pressed is where it
                 // stays, and the height the state holds from then on.
-                Button("Stop") { try $look.height.motionChannel?.stop() }
+                Button("Stop") { try $panel.height.motionChannel?.stop() }
 
                 button("Back") {
                     // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
                     // and the two colors. The padding and the text size send
                     // themselves back, so there is nothing here for them.
-                    try $look.height.motionChannel?.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
-                    try $look.background.motionChannel?.move(to: AppColors.lineDark, .eased(.milliseconds(400)))
-                    try $look.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
+                    try $panel.height.motionChannel?.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
+                    try $panel.background.motionChannel?.move(to: AppColors.lineDark, .eased(.milliseconds(400)))
+                    try $panel.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
                 }
             }
             .spacing(8)

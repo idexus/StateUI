@@ -10,13 +10,13 @@ struct PanelHeaderSample: SampleContent, ExampleContent {
 
     // listing: PanelHeaderSample
     @State private var under = true
-    @State private var edge = ScrollEdgeTreatment.automatic
+    @State private var edgeLook = ScrollEdgeLook.automatic
 
     var body: some View {
         Grid {
             HStack {
                 Toggle("Under the headers", isOn: $under).kind(.switch)
-                Picker([.automatic, .hard, .none], selection: $edge) { "\($0)".titled }
+                Picker([.automatic, .hard, .none], selection: $edgeLook) { "\($0)".titled }
                     .accessibilityLabel("Edge")
                     .kind(.segmented)
             }
@@ -37,7 +37,7 @@ struct PanelHeaderSample: SampleContent, ExampleContent {
                 .safeAreaInset(edge: .top) { heading("Note") }
                 .id("note")
             }
-            .scrollEdge($edge, at: .top)
+            .scrollEdge($edgeLook, at: .top)
             .gridRow(1)
         }
         .rows(.automatic, .fill)

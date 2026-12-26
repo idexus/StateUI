@@ -257,7 +257,7 @@ extension SafeAreaInsetFamily {
                 VerdictSubject(FocusElementContract.focus, on: "TextField"),
                 VerdictSubject(FocusElementContract.isFocusedChanged, on: "TextField"),
             ]) { s in
-                let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
+                let edge = State(wrappedValue: ScrollEdgeLook.hard)
                 let typed = State(wrappedValue: "")
                 let handle = FocusHandle()
                 let heard = Received<Bool>()

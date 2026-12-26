@@ -2,7 +2,7 @@ import StateUI
 
 // listing: LocalizationSample
 /// A base typeface: its size and its line height. The user's text size still scales it.
-struct TextStyleSpec {
+struct TextMetrics {
     let size: Double
     let lineHeight: Double
 }
@@ -16,7 +16,7 @@ struct ReportResources: LocalizedResources {
     let fileCount: Message<Int>
     let recent: String
     let footer: String
-    let headingStyle: TextStyleSpec
+    let headingMetrics: TextMetrics
 
     static func resources(for language: ReportLanguage) -> ReportResources {
         switch language {

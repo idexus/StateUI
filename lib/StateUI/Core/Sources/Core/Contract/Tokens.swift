@@ -124,7 +124,7 @@ extension NodeType {
     static let growsWithText = TextEditorContract.growsWithText.token
     static let edge = SafeAreaInsetContract.edge.token
     static let edges = ScrollEdgeContract.edges.token
-    static let treatment = ScrollEdgeContract.treatment.token
+    static let look = ScrollEdgeContract.look.token
     static let background = BackgroundElementContract.background.token
     static let barBackground = BarElementContract.barBackground.token
     static let barItemLook = BarElementContract.barItemLook.token
@@ -222,7 +222,6 @@ extension NodeType {
     static let showsContent = ControlContentElementContract.showsContent.token
     static let lineHeight = LineHeightElementContract.lineHeight.token
     static let location = MapMarkerContract.location.token
-    static let meaning = MapMarkerContract.meaning.token
     static let subtitle = MapMarkerContract.subtitle.token
     static let margin = ViewContract.margin.token
     static let maximumLength = TextInputContract.maximumLength.token

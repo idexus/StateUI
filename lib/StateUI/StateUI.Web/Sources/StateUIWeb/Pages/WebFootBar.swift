@@ -65,5 +65,5 @@ final class WebFootBar {
 
 extension BarEdge {
     /// Whether the page's stylesheet draws a line along the bar: the hard edge's, the bar holding it.
-    var linedHard: Bool { treatment == .hard && holdsLine }
+    var linedHard: Bool { look == .hard && holdsLine }
 }

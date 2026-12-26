@@ -4,7 +4,7 @@ import StateUI
 /// The galleries - a SCENE: as many gallery windows as the user opens, and
 /// the windows they open beside them, all sharing what the scene holds.
 ///
-/// What the scene holds is the gallery's LOOK (`SessionStyle` - the font and
+/// What the scene holds is the gallery's LOOK (`SessionAppearance` - the font and
 /// the accent its Fonts and Colors windows choose), handed to the gallery
 /// windows and to the Fonts and Colors windows: nothing is passed between the
 /// Colors window and the bars it paints.
@@ -12,8 +12,8 @@ import StateUI
 /// catalog - is that window's own: see Gallery/GalleryWindow.swift.
 struct GalleryScene: Scene {
     /// What every gallery window looks like - kept with the scene. See
-    /// SessionStyle.swift.
-    @State private var style = SessionStyle()
+    /// SessionAppearance.swift.
+    @State private var appearance = SessionAppearance()
 
     /// The handle of each gallery window's editor, kept by its window. See
     /// WindowEditors.swift.
@@ -24,20 +24,20 @@ struct GalleryScene: Scene {
     /// look and may step aside while another scene is in front or float above
     /// the application's other windows; its inspector; and a swatch per number.
     var body: some Scene {
-        let style = self.style
+        let appearance = self.appearance
         let editors = self.editors
 
-        WindowGroup { GalleryWindow(style: style, editors: editors) }
+        WindowGroup { GalleryWindow(appearance: appearance, editors: editors) }
 
         Window(.fonts) { FontsPage() }
-            .hidesWhenInactive(style.hidesTools)
-            .floatsOnTop(style.floatsTools)
-            .environment(style)
+            .hidesWhenInactive(appearance.hidesTools)
+            .floatsOnTop(appearance.floatsTools)
+            .environment(appearance)
 
         Window(.colors) { ColorsPage() }
-            .hidesWhenInactive(style.hidesTools)
-            .floatsOnTop(style.floatsTools)
-            .environment(style)
+            .hidesWhenInactive(appearance.hidesTools)
+            .floatsOnTop(appearance.floatsTools)
+            .environment(appearance)
 
         Window(.debugInspector) { DebugInspector() }
 

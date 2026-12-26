@@ -76,11 +76,11 @@ enum AppStyles {
     /// Built once, as the application is made, and never sent: the differ
     /// merges each style into the controls it applies to, so what crosses is a
     /// control with its values already on it.
-    static var sheet: StyleSheet { sheet(barsInOwnLook: false) }
+    static var sheet: StyleSheet { sheet(barsInOwnStyle: false) }
 
-    /// The sheet, the bars' buttons in the gallery's own look where
-    /// `barsInOwnLook` (Appearance ▸ The bars' buttons).
-    static func sheet(barsInOwnLook: Bool) -> StyleSheet {
+    /// The sheet, the bars' items in the gallery's own style where
+    /// `barsInOwnStyle` (Appearance ▸ The bars' items).
+    static func sheet(barsInOwnStyle: Bool) -> StyleSheet {
         StyleSheet {
             // MARK: Text
 
@@ -305,17 +305,17 @@ enum AppStyles {
 
             // MARK: The bars
 
-            if barsInOwnLook {
+            if barsInOwnStyle {
                 barStyles
             }
         }
     }
 
-    /// The bars' buttons in the gallery's own look.
+    /// The bars' items in the gallery's own style.
     @StyleBuilder
     private static var barStyles: [AnyStyle] {
         // listing: AppStyles.bars
-        // Where the host draws the bars' buttons itself - the Web - each
+        // Where the host draws the bars' items itself - the Web - each
         // group stands in a light rounded box in a fine outline, its buttons
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and

@@ -53,7 +53,7 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertFalse(top.boundary.covered, "the rows at rest, clear of both")
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
         XCTAssertTrue(try XCTUnwrap(scroller.scrollEdges[.top]).boundary.covered, "10 under")
-        XCTAssertEqual(scroller.scrollEdges[.top]?.treatment, .automatic)
+        XCTAssertEqual(scroller.scrollEdges[.top]?.look, .automatic)
     }
 
     /// A GAP IS NO GROUND: a heading 30 and, 16 below it, a heading 20, the rows let under both, stand two grounds - the
@@ -74,7 +74,7 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(try groups().map(\.covered), [false, true], "under the inner one")
         recording.standing = (Point(x: 0, y: 50), Point(x: 0, y: 400))
         XCTAssertEqual(try groups().map(\.covered), [true, true], "under both")
-        XCTAssertEqual(scroller.scrollEdges[.top]?.treatment, .hard, "the page's word")
+        XCTAssertEqual(scroller.scrollEdges[.top]?.look, .hard, "the page's word")
     }
 
     /// A PLAIN PAGE'S BAR STANDS BESIDE ITS ROWS: rows standing clear below bars 60 deep show the bars' edge once they
@@ -116,21 +116,21 @@ final class ScrollEdgesTests: XCTestCase {
     /// A WORD TURNED SHOWS ONLY THE EDGE: a page's word on its top turned from `.automatic` to `.hard` shows the edge
     /// hard, its chain laid out no more for it.
     func testAWordTurnedShowsOnlyTheEdge() throws {
-        let treatment = State(wrappedValue: ScrollEdgeTreatment.automatic)
+        let look = State(wrappedValue: ScrollEdgeLook.automatic)
         let recording = EdgeScroller()
         let scroller = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top) { Text("Thirty") }
-                .scrollEdge(treatment.wrappedValue, at: .top)
+                .scrollEdge(look.wrappedValue, at: .top)
                 .node
         }, recording: recording)
         let native = try XCTUnwrap(scroller.native as? NoView)
         let head = try XCTUnwrap(benches.last?.element(.page)?.roomChainHead)
         let laid = (head.native as? NoView)?.laidOutAgain
-        XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, .automatic)
-        treatment.wrappedValue = .hard
+        XCTAssertEqual(native.shownEdges.last?[.top]?.look, .automatic)
+        look.wrappedValue = .hard
         try XCTUnwrap(benches.last).render()
-        XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, .hard, "shown hard")
+        XCTAssertEqual(native.shownEdges.last?[.top]?.look, .hard, "shown hard")
         XCTAssertEqual((head.native as? NoView)?.laidOutAgain, laid, "the chain laid out no more")
     }
 
@@ -155,7 +155,7 @@ final class ScrollEdgesTests: XCTestCase {
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
         XCTAssertEqual(heading.shownGrounds, [], "at rest, the layer as written")
         for (stands, ground) in [
-            (10.0, InsetGround(side: .top, frame: Rect(x: 0, y: 0, width: 300, height: 30), treatment: .automatic, holdsLine: true, hue: nil)),
+            (10.0, InsetGround(side: .top, frame: Rect(x: 0, y: 0, width: 300, height: 30), look: .automatic, holdsLine: true, hue: nil)),
             (0, nil),
         ] {
             recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
@@ -199,7 +199,7 @@ final class ScrollEdgesTests: XCTestCase {
             (RoomSide.top, Rect(x: 0, y: 19, width: 300, height: 1)), (.bottom, Rect(x: 0, y: -30, width: 300, height: 1)),
             (.left, Rect(x: 299, y: -30, width: 1, height: 50)), (.right, Rect(x: 0, y: -30, width: 1, height: 50)),
         ] {
-            let ground = { InsetGround(side: side, frame: frame, treatment: .hard, holdsLine: $0, hue: nil) }
+            let ground = { InsetGround(side: side, frame: frame, look: .hard, holdsLine: $0, hue: nil) }
             XCTAssertEqual(ground(true).lineFrame, line, "\(side)")
             XCTAssertNil(ground(false).lineFrame, "\(side)")
         }
@@ -305,19 +305,19 @@ final class ScrollEdgesTests: XCTestCase {
     /// A WORD OF NO EDGE TAKES THE GROUND AWAY: a heading rows pass under draws its ground hard as the page says so,
     /// and none as it says `.none`, with no scroll between.
     func testAWordOfNoEdgeTakesTheGroundAway() throws {
-        let treatment = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let look = State(wrappedValue: ScrollEdgeLook.hard)
         let recording = EdgeScroller()
         _ = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top) { Text("Thirty") }
-                .scrollEdge(treatment.wrappedValue, at: .top)
+                .scrollEdge(look.wrappedValue, at: .top)
                 .node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
         recording.scrollEdgesChanged()
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
-        XCTAssertEqual(heading.shownGrounds.last??.treatment, .hard)
-        treatment.wrappedValue = .none
+        XCTAssertEqual(heading.shownGrounds.last??.look, .hard)
+        look.wrappedValue = .none
         try XCTUnwrap(benches.last).render()
         XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the layer as written")
     }
@@ -440,11 +440,11 @@ final class ScrollEdgesTests: XCTestCase {
             return says.wrappedValue ? rows.scrollEdge(.hard, at: .top).node : rows.node
         }, recording: recording)
         let native = try XCTUnwrap(scroller.native as? NoView)
-        for (word, shown) in [(true, ScrollEdgeTreatment.hard), (false, .automatic)] {
+        for (word, shown) in [(true, ScrollEdgeLook.hard), (false, .automatic)] {
             says.wrappedValue = word
             try XCTUnwrap(benches.last).render()
             XCTAssertTrue(benches.last?.element(.scrollView) === scroller, "the same scroller")
-            XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, shown, "said: \(word)")
+            XCTAssertEqual(native.shownEdges.last?[.top]?.look, shown, "said: \(word)")
         }
     }
 
@@ -464,7 +464,7 @@ final class ScrollEdgesTests: XCTestCase {
             recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
             recording.scrollEdgesChanged()
             recording.scrollEdgesChanged()
-            XCTAssertEqual(room.barEdges[.top], BarEdge(treatment: .automatic, holdsLine: line), "an inset: \(inset)")
+            XCTAssertEqual(room.barEdges[.top], BarEdge(look: .automatic, holdsLine: line), "an inset: \(inset)")
             XCTAssertEqual(native.shownBarEdges.count, told + 1, "told once")
         }
     }
@@ -524,13 +524,13 @@ final class ScrollEdgesTests: XCTestCase {
     /// A WORD ON AN ARRANGEMENT IS HEARD BY ITS PAGES' SCROLLERS, and one on a page's content before it: a stack keeps
     /// what is declared on it apart from its pages.
     func testAWordOnAnArrangementIsHeardByItsPagesScrollers() throws {
-        func word(_ treatment: ScrollEdgeTreatment, _ id: String) -> HostPatch {
+        func word(_ look: ScrollEdgeLook, _ id: String) -> HostPatch {
             var word = HostPatch(id: .named(id), type: .scrollEdge)
             word.properties = [ScrollEdgeContract.edges.token: SafeAreaEdges.top.memberValue,
-                               ScrollEdgeContract.treatment.token: treatment.memberValue]
+                               ScrollEdgeContract.look.token: look.memberValue]
             return word
         }
-        func stack(_ said: ScrollEdgeTreatment?, inside: ScrollEdgeTreatment? = nil) -> HostPatch {
+        func stack(_ said: ScrollEdgeLook?, inside: ScrollEdgeLook? = nil) -> HostPatch {
             var rows = HostPatch(id: .named("rows"), type: .grid)
             rows.children = .arranged([HostPatch(id: .named("scroller"), type: .scrollView)]
                 + (inside.map { [word($0, "inner")] } ?? []))
@@ -542,30 +542,30 @@ final class ScrollEdgesTests: XCTestCase {
         }
         let runtime = HostRuntime.still()
         for (said, inside, heard) in [(nil, nil, .automatic), (.hard, nil, .hard),
-                                      (.hard, ScrollEdgeTreatment.none, ScrollEdgeTreatment.none)]
-            as [(ScrollEdgeTreatment?, ScrollEdgeTreatment?, ScrollEdgeTreatment)] {
+                                      (.hard, ScrollEdgeLook.none, ScrollEdgeLook.none)]
+            as [(ScrollEdgeLook?, ScrollEdgeLook?, ScrollEdgeLook)] {
             runtime.tree.apply(stack(said, inside: inside), complete: true)
             let scroller = try XCTUnwrap(runtime.tree.root?.first(type: .scrollView))
-            XCTAssertEqual(scroller.scrollEdgeTreatment(at: .top), heard, "said \(String(describing: said))")
+            XCTAssertEqual(scroller.scrollEdgeLook(at: .top), heard, "said \(String(describing: said))")
         }
     }
 
     /// A WORD SAYS THE BARS' EDGES TOO, with no scroll between: hard, none, and the platform's own again.
     func testAWordSaysTheBarsEdgesToo() throws {
-        let treatment = State<ScrollEdgeTreatment?>(wrappedValue: nil)
+        let look = State<ScrollEdgeLook?>(wrappedValue: nil)
         let recording = EdgeScroller()
         _ = try page({
             let rows = Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows")
-            return treatment.wrappedValue.map { rows.scrollEdge($0, at: .top).node } ?? rows.node
+            return look.wrappedValue.map { rows.scrollEdge($0, at: .top).node } ?? rows.node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
         recording.scrollEdgesChanged()
         let room = try XCTUnwrap(benches.last?.element(.page))
-        for (word, shown) in [(ScrollEdgeTreatment.hard, ScrollEdgeTreatment.hard), (ScrollEdgeTreatment.none, nil), (nil, .automatic)]
-            as [(ScrollEdgeTreatment?, ScrollEdgeTreatment?)] {
-            treatment.wrappedValue = word
+        for (word, shown) in [(ScrollEdgeLook.hard, ScrollEdgeLook.hard), (ScrollEdgeLook.none, nil), (nil, .automatic)]
+            as [(ScrollEdgeLook?, ScrollEdgeLook?)] {
+            look.wrappedValue = word
             try XCTUnwrap(benches.last).render()
-            XCTAssertEqual(room.barEdges[.top]?.treatment, shown, "said \(String(describing: word))")
+            XCTAssertEqual(room.barEdges[.top]?.look, shown, "said \(String(describing: word))")
         }
     }
 
@@ -656,7 +656,7 @@ final class ScrollEdgesTests: XCTestCase {
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
         recording.scrollEdgesChanged()
         XCTAssertEqual(scroller.scrollEdges[.top]?.boundary.covered, true, "the page's bar")
-        XCTAssertEqual(room.barEdges[.top]?.treatment, .automatic, "the bar over the panel")
+        XCTAssertEqual(room.barEdges[.top]?.look, .automatic, "the bar over the panel")
         XCTAssertNotNil(scroller.scrollEdges[.bottom], "the panel's own inset")
     }
 
@@ -680,8 +680,8 @@ final class ScrollEdgesTests: XCTestCase {
     /// STILL CONTENT'S WORD IS ITS BAR'S AND ITS INSET'S ALIKE: a picture let under both, saying how its top shows inside the
     /// chain, has the bar and the heading touching it show that.
     func testStillContentsWordIsItsBarsAndItsInsetsAlike() throws {
-        for (word, shown) in [(ScrollEdgeTreatment.hard, ScrollEdgeTreatment.hard), (.none, nil), (.automatic, .automatic)]
-            as [(ScrollEdgeTreatment, ScrollEdgeTreatment?)] {
+        for (word, shown) in [(ScrollEdgeLook.hard, ScrollEdgeLook.hard), (.none, nil), (.automatic, .automatic)]
+            as [(ScrollEdgeLook, ScrollEdgeLook?)] {
             let bench = LayoutBench()
             benches.append(bench)
             bench.mounted {
@@ -694,8 +694,8 @@ final class ScrollEdgesTests: XCTestCase {
             let head = try XCTUnwrap(room.roomChainHead)
             head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, measure: measure)))
             let ground = try XCTUnwrap(layer(saying: "Thirty", under: room)).shownGrounds.last ?? nil
-            XCTAssertEqual(ground?.treatment, shown, "the heading, said \(word)")
-            XCTAssertEqual(room.barEdges[.top]?.treatment, shown, "the bar, said \(word)")
+            XCTAssertEqual(ground?.look, shown, "the heading, said \(word)")
+            XCTAssertEqual(room.barEdges[.top]?.look, shown, "the bar, said \(word)")
         }
     }
 
@@ -783,7 +783,7 @@ final class ScrollEdgesTests: XCTestCase {
 
     /// A WORD THAT CHANGES ON STILL CONTENT REACHES THE INSET OVER IT, as it reaches the bar.
     func testStillContentsBoundWordTurnsTheInsetAlreadyOverIt() throws {
-        let word = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let word = State(wrappedValue: ScrollEdgeLook.hard)
         let bench = LayoutBench()
         bench.mounted {
             ZStack { Text("Picture") }
@@ -800,8 +800,8 @@ final class ScrollEdgesTests: XCTestCase {
             head.insetChainToPlaceChildren(in: whole, measure: measure)))
         let heading = try XCTUnwrap(head.insetLayer)
 
-        XCTAssertEqual(heading.shownGround?.treatment, .hard)
-        XCTAssertEqual(room.barEdges[.top]?.treatment, .hard)
+        XCTAssertEqual(heading.shownGround?.look, .hard)
+        XCTAssertEqual(room.barEdges[.top]?.look, .hard)
 
         word.wrappedValue = .none
         bench.frames(2)

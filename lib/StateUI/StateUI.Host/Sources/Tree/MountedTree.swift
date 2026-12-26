@@ -73,7 +73,7 @@
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func layOutAgain()
 
-    /// Shows how each edge of this scroller's room stands now - its treatment, its grounds covered or bare and its one
+    /// Shows how each edge of this scroller's room stands now - its look, its grounds covered or bare and its one
     /// line - on each side something stands over; a side left out stands bare.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func showScrollEdges(_ edges: [RoomSide: ScrollEdge])

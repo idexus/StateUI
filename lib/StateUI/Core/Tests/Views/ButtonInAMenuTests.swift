@@ -76,6 +76,14 @@ final class ButtonInAMenuTests: XCTestCase {
         XCTAssertEqual(made(Button("OK").role(.primary)).leftOut, ["role"], "a window's role left out, the command kept")
         XCTAssertEqual(made(Button("Cancel").role(.cancel)).leftOut, ["role"])
         XCTAssertFalse(made(Button("Cancel").role(.cancel)).refused)
+
+        // An extension's own command takes the same role, and a window's leaves the one it had.
+        XCTAssertEqual(MenuItem("Delete").role(.destructive).node.properties[ActionElementContract.role.token],
+                       ActionRole.destructive.memberValue)
+        XCTAssertFalse(hasComplained(ActionElementContract.aWindowsRole))
+        XCTAssertEqual(MenuItem("OK").role(.destructive).role(.primary).node.properties[ActionElementContract.role.token],
+                       ActionRole.destructive.memberValue)
+        XCTAssertTrue(hasComplained(ActionElementContract.aWindowsRole))
     }
 
     func testACommandWithBothMenusKeepsAllThreeActionsInTheirSemanticOrder() throws {

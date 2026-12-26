@@ -164,37 +164,37 @@ handed to its own modifier:
 
 ```swift
 struct PanelExample: View {
-    struct Look {
+    struct Panel {
         var width = 120.0
         var background = Color.cornflowerBlue
         var fontSize = 17.0
     }
 
-    @State private var look = Look()
+    @State private var panel = Panel()
 
     var body: some View {
         VStack {
             VStack {
                 Text("A property, carried")
-                    .font(size: $look.fontSize)
+                    .font(size: $panel.fontSize)
             }
-            .width($look.width)
-            .background($look.background)
+            .width($panel.width)
+            .background($panel.background)
 
             Button("Expand", policy: .cancelPrevious) {
-                guard let width = $look.width.motionChannel, let color = $look.background.motionChannel else { return }
+                guard let width = $panel.width.motionChannel, let color = $panel.background.motionChannel else { return }
                 let wider = try width.move(to: 200, .eased(.milliseconds(260), curve: .backOut))
                 let warmer = try color.move(to: .orange, .eased(.milliseconds(500)))
 
                 guard case .reached = try await wider.result() else { return }
                 guard case .reached = try await warmer.result() else { return }
-                try $look.fontSize.motionChannel?.move(to: 28, .eased(.milliseconds(400)))
+                try $panel.fontSize.motionChannel?.move(to: 28, .eased(.milliseconds(400)))
             }
 
             Button("Restore") {
-                try $look.width.motionChannel?.move(to: 120, .none)
-                try $look.background.motionChannel?.move(to: .cornflowerBlue)
-                try $look.fontSize.motionChannel?.move(to: 17, .none)
+                try $panel.width.motionChannel?.move(to: 120, .none)
+                try $panel.background.motionChannel?.move(to: .cornflowerBlue)
+                try $panel.fontSize.motionChannel?.move(to: 17, .none)
             }
         }
     }

@@ -5,7 +5,7 @@ import StateUI
 /// and the windows of every gallery window. See `MultiWindowSample`.
 struct ColorsPage: View {
     /// The gallery's look - the one its scene offers every window of it.
-    @Environment private var style: SessionStyle
+    @Environment private var appearance: SessionAppearance
 
     /// The window this is the page of - what it is called, and how big.
     @Environment(\.window) private var window
@@ -41,9 +41,9 @@ struct ColorsPage: View {
     /// The button choosing `accent` for the bars, the window and the sidebar
     /// in both themes, drawn in it - marked where the theme in force wears it.
     private func choice(_ accent: AccentChoice) -> Button {
-        let style = self.style
-        let worn = style.look(dark: application.info.theme == .dark).bars.color
-        return Button(worn == accent ? "✓  \(accent.name)" : accent.name) { style.wearColor(accent) }
+        let appearance = self.appearance
+        let worn = appearance.look(dark: application.info.theme == .dark).bars.color
+        return Button(worn == accent ? "✓  \(accent.name)" : accent.name) { appearance.wearColor(accent) }
             .textColor(accent.carriesThemesWords ? Palette.text : .white)
             .background(accent.color(system: application.info.accentColor, for: .bar))
             .shape(.roundedRectangle(8))

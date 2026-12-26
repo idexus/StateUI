@@ -21,7 +21,7 @@ final class UIKitInsetGround {
 
     /// Stands as `ground` says; hidden for none.
     func show(_ ground: InsetGround?) {
-        let line = ground.flatMap { $0.treatment == .hard ? $0.lineFrame : nil }
+        let line = ground.flatMap { $0.look == .hard ? $0.lineFrame : nil }
         blur.isHidden = ground == nil
         self.line.isHidden = line == nil
         if let ground { blur.frame = Self.rect(ground.frame) }

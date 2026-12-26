@@ -71,12 +71,12 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
     /// and a line over it along its hard edge once rows are scrolled 10 under, no line for the automatic edge, and
     /// nothing for no edge or for rows back at rest.
     func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
-        let (offset, treatment) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeTreatment.hard))
+        let (offset, look) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeLook.hard))
         let host = AppKitRuntime.running(reducesMotion: true) {
             Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                 .ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
-                .scrollEdge(treatment.wrappedValue, at: .top)
+                .scrollEdge(look.wrappedValue, at: .top)
                 .width(240).height(160).id("panel")
         }
         defer { host.finish() }
@@ -99,9 +99,9 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(ground.line.frame, NSRect(x: 0, y: 34, width: 240, height: 1))
         XCTAssertEqual([ground.blur.isHidden, ground.line.isHidden], [false, false], "a hard edge")
         for (word, stands, hidden) in [
-            (ScrollEdgeTreatment.automatic, 10.0, [false, true]), (.none, 10, [true, true]), (.hard, 0, [true, true]),
+            (ScrollEdgeLook.automatic, 10.0, [false, true]), (.none, 10, [true, true]), (.hard, 0, [true, true]),
         ] {
-            treatment.wrappedValue = word
+            look.wrappedValue = word
             offset.wrappedValue = Point(x: 0, y: stands)
             settle()
             XCTAssertEqual([ground.blur.isHidden, ground.line.isHidden], hidden, "\(word), \(stands) on")

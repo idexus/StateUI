@@ -228,7 +228,7 @@ extension ControlDictionary {
             }
             ```
 
-            The role is a look and asks nothing: the question is yours, as above. A role that names the window's main button,
+            The role marks the command and asks nothing: the question is yours, as above. A role that names the window's main button,
             `.primary` or `.cancel`, belongs to a button on a page ([its role](../../interface/keyboard.md#a-buttons-role)).
 
             ## Where platforms differ

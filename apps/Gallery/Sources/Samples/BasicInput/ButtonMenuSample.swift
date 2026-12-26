@@ -5,7 +5,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
     // listing: ButtonMenuSample
     @State private var last = "nothing yet"
     @State private var showsArrow = true
-    @State private var platformLook = false
+    @State private var platformStyle = false
     @State private var snap = false
     @State private var exports = true
     // listing: end
@@ -22,7 +22,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
 
     var body: some View {
         // The platform's own buttons, or the gallery's every button wears.
-        let look: StyleKey<Button>? = platformLook ? .platform : nil
+        let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
         return VStack {
             Text("Open Share, then choose Send to see its additional actions.")
@@ -45,17 +45,17 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                         }
                     Button("Copy link") { last = "Link copied" }
                 }
-                .style(look)
+                .style(style)
 
                 Button("Save") { last = "Saved" }
-                    .style(look)
+                    .style(style)
                     .menu {
                         Button("Save as…") { last = "Saved as" }
                         Button("Save a copy") { last = "Saved a copy" }
                     }
 
                 Button("Open") { last = "Opened" }
-                    .style(look)
+                    .style(style)
                     .contextMenu {
                         Button("Report.txt") { last = "Opened Report.txt" }
                         Button("Notes.txt") { last = "Opened Notes.txt" }
@@ -66,7 +66,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             HStack {
                 // A split beside its own context menu, enabled as the switch says.
                 Button("Export") { last = "Exported" }
-                    .style(look)
+                    .style(style)
                     .menu { Button("As PDF") { last = "Exported as PDF" } }
                     .contextMenu { Button("Copy") { last = "Copied" } }
                     .isEnabled($exports)
@@ -84,7 +84,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     Separator()
                     fileCommands()
                 }
-                .style(look)
+                .style(style)
 
                 Menu {
                     fileCommands()
@@ -92,7 +92,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     Label("More", icon: .more)
                 }
                 .shows(.iconOnly)
-                .style(look)
+                .style(style)
                 .showsMenuArrow(showsArrow)
                 .alignment(vertical: .center)
 
@@ -105,7 +105,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             }
             .spacing(12)
 
-            Toggle("Platform look", isOn: $platformLook).kind(.switch)
+            Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
             Text("Last: \(last)")
                 .font(.size(14))

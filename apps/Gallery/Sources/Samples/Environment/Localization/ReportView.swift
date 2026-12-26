@@ -18,8 +18,8 @@ struct ReportView: View {
     var body: some View {
         VStack {
             Text(res.heading)
-                .font(.size(res.headingStyle.size))
-                .lineHeight(res.headingStyle.lineHeight)
+                .font(.size(res.headingMetrics.size))
+                .lineHeight(res.headingMetrics.lineHeight)
                 .font(.weight(.bold))
             Text(localization.text(res.prepared, prepared))
             Text(localization.text(res.fileCount, fileCount))

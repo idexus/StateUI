@@ -468,14 +468,14 @@ extension ControlDictionary {
                 .markers {
                     MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                         .subtitle("Plac Zamkowy 4")
-                        .meaning(.place)
+                        .role(.place)
                         .onSelected { opened = "castle" }
                         .onDetailsClicked { opened = "castle's details" }
                 }
                 .height(240)
             ```
 
-            `.onSelected` hears a tap on the marker, `.onDetailsClicked` one on the callout it opens. `.meaning(_:)` says what it
+            `.onSelected` hears a tap on the marker, `.onDetailsClicked` one on the callout it opens. `.role(_:)` says what it
             marks - `.place`, `.saved`, `.searchResult` or `.generic` - and the platform draws it so.
 
             Markers made from data each take an `.id`: without one a marker is known by its place in the list, and one put before

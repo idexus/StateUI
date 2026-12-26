@@ -389,7 +389,7 @@ StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports
     map.children(
         MapMarkerContract.self,
         properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
-        MapMarkerContract.meaning,
+        MapMarkerContract.role,
         events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
     ) { control, markers in
         control.show(markers)

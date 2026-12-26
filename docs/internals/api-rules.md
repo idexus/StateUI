@@ -436,10 +436,19 @@ reads as a statement (`isOn`, `showsBackButton`); an event is `on` followed by
 what happened (`onClicked`, `onItemActivated`); words are whole (`minimum`,
 not `min`). One concept has one word across the whole library.
 
-One of a few ready looks is a *look* (`.barItemLook(.plain)`, a `BarItemLook`), one of
-a control's native forms its *kind* (`.kind(.button)`, a `ToggleKind`). *Style* is
-`Style<T>` alone, what a style sheet says of every control of a type
-(`StyleWordTests`).
+Four words say what a thing is, and each says one of them:
+
+| Word | It answers | Written |
+| --- | --- | --- |
+| *role* | what it is for | `.role(.destructive)`, `.font(.title)`, a map marker's `.role(.saved)` |
+| *kind* | which of its forms it is | `.kind(.segmented)`, `.kind(.button)`; a `WindowKind` |
+| *look* | which of a few ready looks it wears | `.barItemLook(.plain)`, `.dividerLook(.dots)`, `.scrollEdge(.hard)` |
+| *style* | what the application says of every control of a type | `Style<Button>()` |
+
+A kind and a look are told apart by the user's hand: a control of another kind is
+another native control, made anew, worked and spoken in its own way; another look
+leaves the same control and draws it otherwise. No name but a style's ends in
+"Style" (`StyleWordTests`).
 
 **Deliberately rejected:** a verb or a value as a modifier (`.center()`),
 abbreviations, and names that say what something resembles rather than what it

@@ -14,8 +14,8 @@ public enum ScrollEdgeContract: ElementContract {
     public static let edges = ElementProperty<Self, SafeAreaEdges>("edges", layer: .stateUI, travels: false)
 
     /// How rows passing them show.
-    public static let treatment = ElementProperty<Self, ScrollEdgeTreatment>("treatment", layer: .adaptive)
+    public static let look = ElementProperty<Self, ScrollEdgeLook>("look", layer: .adaptive)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [edges, treatment]
+    public static let members: [any ContractMember] = [edges, look]
 }

@@ -4,7 +4,7 @@ import StateUI
 struct StyleSample: SampleContent, ExampleContent {
     // listing: StyleSample
     @State private var enabled = true
-    @State private var platformLook = false
+    @State private var platformStyle = false
     @State private var span = "Week"
     // listing: end
 
@@ -16,8 +16,8 @@ struct StyleSample: SampleContent, ExampleContent {
 
     // listing: StyleSample
     var body: some View {
-        // The gallery's styles, or the platform's own look.
-        let look: StyleKey<Button>? = platformLook ? .platform : nil
+        // The gallery's styles, or the platform's own.
+        let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
         return VStack {
             DebugInfoLabel()
@@ -26,8 +26,8 @@ struct StyleSample: SampleContent, ExampleContent {
             // corners and the padding come from Style<Button> in AppStyles.swift,
             // which every button wears.
             HStack {
-                Button("Save") {}.style(look)
-                Button("Cancel") {}.style(look)
+                Button("Save") {}.style(style)
+                Button("Cancel") {}.style(style)
             }
             .spacing(12)
             .alignment(horizontal: .center)
@@ -36,7 +36,7 @@ struct StyleSample: SampleContent, ExampleContent {
             // the control enter one is what .onControlStateChanged is for, next
             // door in the Control states sample.
             Button(enabled ? "Enabled" : "Disabled") {}
-                .style(look)
+                .style(style)
                 .isEnabled(enabled)
                 .alignment(horizontal: .center)
 
@@ -44,7 +44,7 @@ struct StyleSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("styles.enabled")
                 .alignment(horizontal: .center)
 
-            Toggle("Platform look", isOn: $platformLook).kind(.switch)
+            Toggle("Platform style", isOn: $platformStyle).kind(.switch)
                 .alignment(horizontal: .center)
 
             SectionTitle("A style for a role")
@@ -52,8 +52,8 @@ struct StyleSample: SampleContent, ExampleContent {
             // Each wears the style its role chooses, over the one every button
             // wears: the role's style says only what the role changes.
             HStack {
-                Button("Keep") {}.style(look).role(.cancel)
-                Button("Delete") {}.style(look).role(.destructive)
+                Button("Keep") {}.style(style).role(.cancel)
+                Button("Delete") {}.style(style).role(.destructive)
             }
             .spacing(12)
             .alignment(horizontal: .center)
@@ -79,7 +79,7 @@ struct StyleSample: SampleContent, ExampleContent {
             // every picker wears.
             Picker(["Day", "Week", "Month"], selection: $span) { $0 }
                 .kind(.segmented)
-                .style(platformLook ? .platform : nil)
+                .style(platformStyle ? .platform : nil)
                 .alignment(horizontal: .center)
 
             SectionTitle("A style asked for by name")
@@ -108,7 +108,7 @@ struct StyleSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("\"Save\" and \"Cancel\" say nothing of their look: both wear the gallery's "
-                + "`Style<Button>()`, which every button wears. Platform look shows them in the platform's own.")
+                + "`Style<Button>()`, which every button wears. Platform style shows them in the platform's own.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

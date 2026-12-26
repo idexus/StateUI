@@ -46,7 +46,6 @@ swift.conformance ActionElement: StateUI.AutomationElement
 swift.conformance ActionElement: StateUI.ClickElement
 swift.conformance ActionElement: StateUI.PropertyContainer
 swift.conformance ActionElementContract: StateUI.Contract
-swift.conformance ActionRole: StateUI.HostRepresentable
 swift.conformance AnchorContract: StateUI.Contract
 swift.conformance AnchorContract: StateUI.ElementContract
 swift.conformance AnyView: StateUI.AutomationElement
@@ -586,7 +585,7 @@ swift.conformance MapLocation: StateUI.HostRepresentable
 swift.conformance MapMarker: StateUI.Element
 swift.conformance MapMarkerContract: StateUI.Contract
 swift.conformance MapMarkerContract: StateUI.ElementContract
-swift.conformance MapMarkerMeaning: StateUI.HostRepresentable
+swift.conformance MapMarkerRole: StateUI.HostRepresentable
 swift.conformance MapProperties: StateUI.PropertyContainer
 swift.conformance MapRegion: StateUI.HostRepresentable
 swift.conformance Material: StateUI.CarriedValue
@@ -916,10 +915,10 @@ swift.conformance ScreenDirections: StateUI.HostRepresentable
 swift.conformance ScrollAlignment: StateUI.HostRepresentable
 swift.conformance ScrollEdgeContract: StateUI.Contract
 swift.conformance ScrollEdgeContract: StateUI.ElementContract
-swift.conformance ScrollEdgeTreatment: StateUI.CarriedValue
-swift.conformance ScrollEdgeTreatment: StateUI.HostRepresentable
-swift.conformance ScrollEdgeTreatment: StateUI.LaneValue
-swift.conformance ScrollEdgeTreatment: StateUI.StateChoice
+swift.conformance ScrollEdgeLook: StateUI.CarriedValue
+swift.conformance ScrollEdgeLook: StateUI.HostRepresentable
+swift.conformance ScrollEdgeLook: StateUI.LaneValue
+swift.conformance ScrollEdgeLook: StateUI.StateChoice
 swift.conformance ScrollIndicatorVisibility: StateUI.CarriedValue
 swift.conformance ScrollIndicatorVisibility: StateUI.HostRepresentable
 swift.conformance ScrollIndicatorVisibility: StateUI.LaneValue
@@ -1648,7 +1647,6 @@ swift.init AccessibilityAdjustment.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityHeadingLevel.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityPresence.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityRole.init(rawValue:): init?(rawValue: Int32)
-swift.init ActionRole.init(rawValue:): init?(rawValue: Int32)
 swift.init Area.init(memberValue:): init?(memberValue: MemberValue)
 swift.init BarItemLook.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryPowerSource.init(rawValue:): init?(rawValue: Int32)
@@ -1709,7 +1707,7 @@ swift.init LineCap.init(rawValue:): init?(rawValue: Int32)
 swift.init LineJoin.init(rawValue:): init?(rawValue: Int32)
 swift.init MapImagery.init(rawValue:): init?(rawValue: Int32)
 swift.init MapLocation.init(memberValue:): init?(memberValue: MemberValue)
-swift.init MapMarkerMeaning.init(rawValue:): init?(rawValue: Int32)
+swift.init MapMarkerRole.init(rawValue:): init?(rawValue: Int32)
 swift.init MapRegion.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Material.init(carried:): init?(carried: CarriedForm)
 swift.init Material.init(memberValue:): init?(memberValue: MemberValue)
@@ -1740,7 +1738,7 @@ swift.init SafeAreaEdges.init(rawValue:): init(rawValue: Int32)
 swift.init ScreenDirection.init(rawValue:): init?(rawValue: Int32)
 swift.init ScreenDirections.init(rawValue:): init(rawValue: Int32)
 swift.init ScrollAlignment.init(rawValue:): init?(rawValue: Int32)
-swift.init ScrollEdgeTreatment.init(rawValue:): init?(rawValue: Int32)
+swift.init ScrollEdgeLook.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
 swift.init SearchCollapse.init(rawValue:): init?(rawValue: Int32)
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)

@@ -17,6 +17,6 @@ extension ReportResources {
         },
         recent: "Ostatnio zmienione",
         footer: "Wygenerowano w aplikacji Pliki",
-        headingStyle: TextStyleSpec(size: 20, lineHeight: 1.15))
+        headingMetrics: TextMetrics(size: 20, lineHeight: 1.15))
 }
 // listing: end

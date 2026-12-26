@@ -23,7 +23,7 @@ final class WebInsetGround {
         // The page's own hue; the window's where the page says none (`--stateui-page`).
         blur.style("--stateui-page", WebCSS.color(ground?.hue))
         stand(blur, at: ground?.frame)
-        stand(line, at: ground.flatMap { $0.treatment == .hard ? $0.lineFrame : nil })
+        stand(line, at: ground.flatMap { $0.look == .hard ? $0.lineFrame : nil })
     }
 
     private func stand(_ box: WebDOMView, at frame: Rect?) {

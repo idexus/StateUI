@@ -12,13 +12,13 @@ import UIKit
 @MainActor
 final class UIKitScrollEdges {
     /// One edge as UIKit shows it: its side, how rows passing it show, and the insets' views over it.
-    typealias Edge = (side: RoomSide, treatment: ScrollEdgeTreatment, layers: [UIView])
+    typealias Edge = (side: RoomSide, look: ScrollEdgeLook, layers: [UIView])
 
     private var hung: [UIScrollEdgeElementContainerInteraction] = []
 
     /// Has `scroller` show `edges`, taking what it hung off a view that stands over none of them any more.
     func show(_ edges: [Edge], on scroller: UIScrollView) {
-        for edge in edges { Self.effect(of: scroller, at: edge.side).show(edge.treatment) }
+        for edge in edges { Self.effect(of: scroller, at: edge.side).show(edge.look) }
         let wanted = edges.flatMap { edge in edge.layers.map { (view: $0, edge: Self.edge(edge.side)) } }
         hung.removeAll { each in
             guard !wanted.contains(where: { $0.view === each.view && $0.edge == each.edge }) else { return false }
@@ -38,7 +38,7 @@ final class UIKitScrollEdges {
     }
 
     /// The edge UIKit draws under `view`, a scroller passing under it; nil where none does.
-    static func shown(under view: UIView) -> ScrollEdgeTreatment? {
+    static func shown(under view: UIView) -> ScrollEdgeLook? {
         for case let named as UIScrollEdgeElementContainerInteraction in view.interactions {
             guard let scroller = named.scrollView,
                   let side = RoomSide.allCases.first(where: { edge($0) == named.edge }) else { continue }

@@ -53,7 +53,7 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertTrue(stack.children.last?.type == SafeAreaInsetContract.nodeType, "after the root page")
     }
 
-    /// A WORD ON SCROLL EDGES IS HELD AFTER THE VIEW'S CHILDREN, with no view: its edges, its treatment said or lent
+    /// A WORD ON SCROLL EDGES IS HELD AFTER THE VIEW'S CHILDREN, with no view: its edges, its look said or lent
     /// by a state, which drives it rather than describing it.
     func testAWordOnScrollEdgesIsHeldAfterTheViewsChildren() throws {
         let node = VStack { Text("Row") }.scrollEdge(.hard, at: .top).node
@@ -61,12 +61,12 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(word.type, ScrollEdgeContract.nodeType)
         XCTAssertTrue(word.children.isEmpty)
         XCTAssertEqual(word.properties[ScrollEdgeContract.edges.token], SafeAreaEdges.top.memberValue)
-        XCTAssertEqual(word.properties[ScrollEdgeContract.treatment.token], ScrollEdgeTreatment.hard.memberValue)
+        XCTAssertEqual(word.properties[ScrollEdgeContract.look.token], ScrollEdgeLook.hard.memberValue)
 
-        let edge = State(wrappedValue: ScrollEdgeTreatment.none)
+        let edge = State(wrappedValue: ScrollEdgeLook.none)
         let lent = try XCTUnwrap(VStack { Text("Row") }.scrollEdge(edge.projectedValue).node.children.last)
-        XCTAssertNotNil(lent.driven[ScrollEdgeContract.treatment.token], "driven by the state")
-        XCTAssertNil(lent.properties[ScrollEdgeContract.treatment.token], "carried, not described")
+        XCTAssertNotNil(lent.driven[ScrollEdgeContract.look.token], "driven by the state")
+        XCTAssertNil(lent.properties[ScrollEdgeContract.look.token], "carried, not described")
         XCTAssertEqual(lent.properties[ScrollEdgeContract.edges.token], SafeAreaEdges.vertical.memberValue,
                        "the top and the bottom unless said")
     }
@@ -254,7 +254,7 @@ final class SafeAreaInsetTests: XCTestCase {
     /// WORDS ON SCROLL EDGES STAND APART, each the element it is, in the order written - two on one view, one
     /// lent by a state among them.
     func testWordsOnScrollEdgesStandApart() {
-        let edge = State(wrappedValue: ScrollEdgeTreatment.none)
+        let edge = State(wrappedValue: ScrollEdgeLook.none)
         let node = VStack { Text("Row") }
             .scrollEdge(.hard, at: .top)
             .scrollEdge(edge.projectedValue, at: .bottom)
@@ -267,7 +267,7 @@ final class SafeAreaInsetTests: XCTestCase {
                        "each on a path of its own on its owner")
         XCTAssertEqual(words.map { $0.properties[ScrollEdgeContract.edges.token] },
                        [SafeAreaEdges.top.memberValue, SafeAreaEdges.bottom.memberValue, SafeAreaEdges.top.memberValue])
-        XCTAssertNotNil(words[1].driven[ScrollEdgeContract.treatment.token], "the second lent by a state")
+        XCTAssertNotNil(words[1].driven[ScrollEdgeContract.look.token], "the second lent by a state")
     }
 
     /// DECLARATIONS WRITTEN BY A VIEW'S BODY AND BY ITS CALLER STAY APART ON THE ONE OWNER THEY LAND ON: an inset

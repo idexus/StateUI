@@ -101,11 +101,11 @@
             written.flatMap { Value(memberValue: $0.value) }
         }
         switch element {
-        case "MapMarker" where member == nil || member == MapMarkerContract.meaning.name:
+        case "MapMarker" where member == nil || member == MapMarkerContract.role.name:
             let marker = MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02))
             let map = Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                 radiusMeters: 5_000))
-                .markers { says(MapMarkerMeaning.self).map { marker.meaning($0) } ?? marker }.height(300)
+                .markers { says(MapMarkerRole.self).map { marker.role($0) } ?? marker }.height(300)
             return AnyView(VStack { Beside([map] + after) })
         case "Page" where member == nil || member == IconElementContract.icon.name:
             let titled = words.pageTitle("Page")
@@ -113,8 +113,8 @@
             return AnyView(TabView([0]) { _ in icon.map { AnyView(titled.pageIcon($0)) } ?? AnyView(titled) })
         case "SafeAreaInset" where member == nil || member == SafeAreaInsetContract.edge.name:
             return AnyView(words.safeAreaInset(edge: says(SafeAreaEdge.self) ?? .bottom, spacing: 0) { Text("Bar") })
-        case "ScrollEdge" where member == nil || member == ScrollEdgeContract.treatment.name:
-            return AnyView(words.scrollEdge(says(ScrollEdgeTreatment.self) ?? .automatic))
+        case "ScrollEdge" where member == nil || member == ScrollEdgeContract.look.name:
+            return AnyView(words.scrollEdge(says(ScrollEdgeLook.self) ?? .automatic))
         case "ScrollEdge" where member == ScrollEdgeContract.edges.name:
             return AnyView(words.scrollEdge(.automatic, at: says(SafeAreaEdges.self) ?? .vertical))
         case "ToolbarSearchField" where member == nil || member == ToolbarSearchFieldContract.collapses.name:

@@ -55,12 +55,12 @@ final class WebInsetChainTests: XCTestCase {
     /// and a line over it along its hard edge once rows are scrolled 10 under, no line for the automatic edge, and
     /// nothing for no edge or for rows back at rest.
     func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
-        let treatment = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let look = State(wrappedValue: ScrollEdgeLook.hard)
         let host = WebRuntime.running {
             Grid { ScrollView { Rectangle().fill(.red).height(900) }.id("scroller") }
                 .ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
-                .scrollEdge(treatment.wrappedValue, at: .top)
+                .scrollEdge(look.wrappedValue, at: .top)
                 .width(240).height(160).id("panel")
         }
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
@@ -76,9 +76,9 @@ final class WebInsetChainTests: XCTestCase {
         }
         XCTAssertEqual(try shown(), [0, 0], "bare at rest")
         for (word, stands, drawn) in [
-            (ScrollEdgeTreatment.hard, 10.0, [35.0, 1]), (.automatic, 10, [35, 0]), (.none, 10, [0, 0]), (.hard, 0, [0, 0]),
+            (ScrollEdgeLook.hard, 10.0, [35.0, 1]), (.automatic, 10, [35, 0]), (.none, 10, [0, 0]), (.hard, 0, [0, 0]),
         ] {
-            treatment.wrappedValue = word
+            look.wrappedValue = word
             try WebBrowser.run("e.scrollTop = \(Int(stands))", on: try XCTUnwrap(node("scroller")))
             host.settle { (try? shown()) == drawn }
             XCTAssertEqual(try shown(), drawn, "\(word), \(stands) on")

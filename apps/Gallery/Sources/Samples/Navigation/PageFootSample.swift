@@ -12,8 +12,8 @@ struct PageFootSample: SampleContent, ExampleContent {
     @State private var list = Control<ItemsView<Int>>()
     /// How tall the field stands at one line: the least it has stood at.
     @State private var oneLine = 0.0
-    @State private var edge = ScrollEdgeTreatment.automatic
-    static let edges: [ScrollEdgeTreatment] = [.automatic, .hard, .none]
+    @State private var edgeLook = ScrollEdgeLook.automatic
+    static let edgeLooks: [ScrollEdgeLook] = [.automatic, .hard, .none]
 
     /// One message: what it says, and whether it is ours.
     struct Message: Hashable {
@@ -45,7 +45,7 @@ struct PageFootSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             // How the rows show at the edges of the bar and the field as they pass under them.
-            Picker(Self.edges, selection: $edge) { "\($0)".titled }
+            Picker(Self.edgeLooks, selection: $edgeLook) { "\($0)".titled }
                 .accessibilityLabel("Edge")
                 .kind(.segmented)
 
@@ -104,7 +104,7 @@ struct PageFootSample: SampleContent, ExampleContent {
         // The bar at the top and the field show the same edge, which comes
         // from the picker's state as it is written: nothing is built again,
         // and a field being typed into keeps the keyboard.
-        .scrollEdge($edge)
+        .scrollEdge($edgeLook)
     }
 
     private func send() {

@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 ScrollEdge: ✓ read the edge under an inset: the ground the host's layer draws: GTK's snapshot holds none of it
 ScrollEdge.edges: ✓ read the edge under an inset: the ground the host's layer draws: GTK's snapshot holds none of it
-ScrollEdge.treatment: ☑️ No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.
+ScrollEdge.look: ☑️ No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.

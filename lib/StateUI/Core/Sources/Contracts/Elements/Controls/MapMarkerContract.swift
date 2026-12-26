@@ -26,10 +26,10 @@ public enum MapMarkerContract: ElementContract {
 
     /// What the marker stands for, which decides the icon the platform draws for
     /// it.
-    public static let meaning = ElementProperty<Self, MapMarkerMeaning>("meaning", layer: .provider)
+    public static let role = ElementProperty<Self, MapMarkerRole>("role", layer: .provider)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [
-        detailsClicked, location, meaning, selected, subtitle,
+        detailsClicked, location, role, selected, subtitle,
     ]
 }

@@ -571,7 +571,7 @@ final class DrivenPatchTests: XCTestCase {
         let color = State(wrappedValue: Color.red)
         let day = State(wrappedValue: LocalDate(year: 2026, month: 1, day: 1))
         let look = State(wrappedValue: BarItemLook.plain)
-        let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let edge = State(wrappedValue: ScrollEdgeLook.hard)
         let split = SidebarView { Text("x") } detail: { Text("y") }
         let driven: [(Node, PropertyKey, String)] = [
             (Map().imagery(State(wrappedValue: MapImagery.satellite).projectedValue).node, MapContract.imagery.token, "imagery"),
@@ -596,7 +596,7 @@ final class DrivenPatchTests: XCTestCase {
              "the foot's barGroupSpacing"),
             (Text("Page").scrollEdge(edge.projectedValue).node.children
                 .first { $0.type == ScrollEdgeContract.nodeType } ?? Node(contract: ScrollEdgeContract.self),
-             ScrollEdgeContract.treatment.token, "scrollEdge"),
+             ScrollEdgeContract.look.token, "scrollEdge"),
         ]
 
         for (node, property, what) in driven {

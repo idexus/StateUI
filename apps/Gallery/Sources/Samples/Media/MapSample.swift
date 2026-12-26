@@ -13,8 +13,8 @@ struct MapSample: SampleContent, ExampleContent {
 
     /// The places the map marks.
     private static let places = [
-        Place(name: "Wawel Castle", address: "Wawel 5", meaning: .place, latitude: 50.0540, longitude: 19.9354),
-        Place(name: "Main Market Square", address: "Main Market Square 1/3", meaning: .searchResult,
+        Place(name: "Wawel Castle", address: "Wawel 5", role: .place, latitude: 50.0540, longitude: 19.9354),
+        Place(name: "Main Market Square", address: "Main Market Square 1/3", role: .searchResult,
               latitude: 50.0617, longitude: 19.9373),
     ]
 
@@ -22,7 +22,7 @@ struct MapSample: SampleContent, ExampleContent {
     private struct Place {
         let name: String
         let address: String
-        let meaning: MapMarkerMeaning
+        let role: MapMarkerRole
         let latitude: Double
         let longitude: Double
     }
@@ -70,7 +70,7 @@ struct MapSample: SampleContent, ExampleContent {
                         .subtitle(place.address)
                         // What the marker stands for, which is what decides
                         // the icon the platform draws for it.
-                        .meaning(place.meaning)
+                        .role(place.role)
                         .onSelected { said = "marker: \(place.name)" }
                         .onDetailsClicked { said = "details: \(place.name)" }
                 }

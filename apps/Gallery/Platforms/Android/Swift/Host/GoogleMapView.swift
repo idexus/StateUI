@@ -82,7 +82,7 @@ final class GoogleMapView: AndroidControl {
         Java.call(view.reference, Self.allowing, .bool(self.zooms), .bool(self.scrolls))
     }
 
-    /// Shows `children` as the map's markers, a line each - its number, where it stands, its meaning, its words and
+    /// Shows `children` as the map's markers, a line each - its number, where it stands, its role, its words and
     /// what is under them - so the view keeps a marker the same for as long as its child lives.
     func show(_ children: [ControlChild<MapMarkerContract>]) {
         var kept: [ControlChild<MapMarkerContract>: Int64] = [:]
@@ -93,13 +93,13 @@ final class GoogleMapView: AndroidControl {
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let meaning = switch child.value(MapMarkerContract.meaning) ?? .generic {
+            let role = switch child.value(MapMarkerContract.role) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
-            return [String(number), String(location.latitude), String(location.longitude), meaning,
+            return [String(number), String(location.latitude), String(location.longitude), role,
                     Self.line(child.value(TextElementContract.text)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
@@ -145,7 +145,7 @@ extension GoogleMapView {
             map.children(
                 MapMarkerContract.self,
                 properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.meaning,
+                MapMarkerContract.role,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)

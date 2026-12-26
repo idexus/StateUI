@@ -45,8 +45,8 @@ final class UIKitMapView: MapKitView {
         (view.annotation as? MapKitMarker)?.child.reports.raise(MapMarkerContract.detailsClicked)
     }
 
-    override func dress(_ marker: MKMarkerAnnotationView, as meaning: MapMarkerMeaning) {
-        let look = MapMarkerLook(meaning)
+    override func dress(_ marker: MKMarkerAnnotationView, as role: MapMarkerRole) {
+        let look = MapMarkerLook(role)
         marker.markerTintColor = Self.tint(look.hue)
         marker.glyphImage = look.symbol.flatMap { UIImage(systemName: $0.sfSymbol) }
     }

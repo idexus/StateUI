@@ -7,7 +7,7 @@ import XCTest
 
 /// What each edge of a scroller's room shows, as the views from it up to its room say it: the nearest naming a side.
 @MainActor
-final class ScrollEdgeTreatmentTests: XCTestCase {
+final class ScrollEdgeLookTests: XCTestCase {
     /// The scroller of the views `tree` describes, mounted as a window's page.
     private func scroller(_ tree: @escaping () -> Node) throws -> MountedElement {
         let bench = LayoutBench()
@@ -24,10 +24,10 @@ final class ScrollEdgeTreatmentTests: XCTestCase {
         let said = try scroller {
             VStack { ScrollView { Text("Rows") }.scrollEdge(.hard, at: .top) }.scrollEdge(.none).node
         }
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .top), .hard, "the scroller's own")
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .bottom), .none, "the stack's")
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .left), .automatic, "nobody's")
-        XCTAssertEqual(try scroller { ScrollView { Text("Rows") }.node }.scrollEdgeTreatment(at: .top), .automatic)
+        XCTAssertEqual(said.scrollEdgeLook(at: .top), .hard, "the scroller's own")
+        XCTAssertEqual(said.scrollEdgeLook(at: .bottom), .none, "the stack's")
+        XCTAssertEqual(said.scrollEdgeLook(at: .left), .automatic, "nobody's")
+        XCTAssertEqual(try scroller { ScrollView { Text("Rows") }.node }.scrollEdgeLook(at: .top), .automatic)
     }
 
     /// AN AUTOMATIC WORD STOPS THE WAY UP: a scroller saying `.automatic` at its foot under a stack saying `.none`
@@ -36,8 +36,8 @@ final class ScrollEdgeTreatmentTests: XCTestCase {
         let said = try scroller {
             VStack { ScrollView { Text("Rows") }.scrollEdge(.automatic, at: .bottom) }.scrollEdge(.none).node
         }
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .bottom), .automatic)
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .top), .none)
+        XCTAssertEqual(said.scrollEdgeLook(at: .bottom), .automatic)
+        XCTAssertEqual(said.scrollEdgeLook(at: .top), .none)
     }
 
     /// THE LAST WORD OF ONE VIEW WINS: a view saying `.none` and then `.hard` at its top shows a hard top.
@@ -45,7 +45,7 @@ final class ScrollEdgeTreatmentTests: XCTestCase {
         let said = try scroller {
             ScrollView { Text("Rows") }.scrollEdge(.none, at: .top).scrollEdge(.hard, at: .top).node
         }
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .top), .hard)
+        XCTAssertEqual(said.scrollEdgeLook(at: .top), .hard)
     }
 
     /// A START IS THE SIDE ITS VIEW STARTS AT: a stack laid out right to left saying `.hard` at its start shows a hard
@@ -55,7 +55,7 @@ final class ScrollEdgeTreatmentTests: XCTestCase {
             VStack { ScrollView { Text("Rows") }.layoutDirection(.leftToRight) }
                 .scrollEdge(.hard, at: .start).layoutDirection(.rightToLeft).node
         }
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .right), .hard)
-        XCTAssertEqual(said.scrollEdgeTreatment(at: .left), .automatic)
+        XCTAssertEqual(said.scrollEdgeLook(at: .right), .hard)
+        XCTAssertEqual(said.scrollEdgeLook(at: .left), .automatic)
     }
 }

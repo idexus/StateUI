@@ -493,7 +493,7 @@ and the log says so.
 | Protocol | What it gives an item |
 | --- | --- |
 | `ItemElement` | `.icon`, `.isEnabled`, `.keyboardShortcut` |
-| `ActionElement` | `.onClicked` and `.role` |
+| `ActionElement` | `.onClicked`, and a button's `.role(.destructive)` |
 | `BarItemElement` | `.background` and a look for `.hovered`, on a bar the host draws itself |
 | `BarButtonElement` | the same, and a look for `.pressed` |
 

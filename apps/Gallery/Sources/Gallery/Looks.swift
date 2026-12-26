@@ -115,7 +115,7 @@ struct SurfaceLook: Equatable {
 
 /// The look the gallery wears in one theme: its bars, and what its window, its
 /// sidebar and its sidebar sliding over the page are made of. A scene keeps
-/// each of its fields under a key of its own (SessionStyle).
+/// each of its fields under a key of its own (SessionAppearance).
 struct ThemeLook: Equatable {
     var bars: SurfaceLook
     var window: SurfaceLook

@@ -6,23 +6,23 @@ import XCTest
 final class ComposedLookTests: XCTestCase {
     /// Each theme wears the gallery's own look until the user composes one.
     func testEachThemeWearsItsOwnLookAtFirst() {
-        let style = SessionStyle()
+        let appearance = SessionAppearance()
 
-        XCTAssertEqual(style.lightLook, .light)
-        XCTAssertEqual(style.darkLook, .dark)
+        XCTAssertEqual(appearance.lightLook, .light)
+        XCTAssertEqual(appearance.darkLook, .dark)
     }
 
     /// A field composed is worn by its theme alone; back to its own look, the theme's fields start from it again.
     func testAComposedFieldIsWornByItsThemeAlone() {
-        let style = SessionStyle()
+        let appearance = SessionAppearance()
 
-        style.darkBarsMaterial = .color
-        style.darkComposed = true
-        XCTAssertEqual(style.darkLook.bars.material, .color)
-        XCTAssertEqual(style.lightLook, .light, "the other theme untouched")
+        appearance.darkBarsMaterial = .color
+        appearance.darkComposed = true
+        XCTAssertEqual(appearance.darkLook.bars.material, .color)
+        XCTAssertEqual(appearance.lightLook, .light, "the other theme untouched")
 
-        style.wearOwnLook(dark: true)
-        XCTAssertEqual(style.darkLook, .dark)
-        XCTAssertEqual(style.darkBarsMaterial, ThemeLook.dark.bars.material)
+        appearance.wearOwnLook(dark: true)
+        XCTAssertEqual(appearance.darkLook, .dark)
+        XCTAssertEqual(appearance.darkBarsMaterial, ThemeLook.dark.bars.material)
     }
 }

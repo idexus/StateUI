@@ -10,13 +10,13 @@
     /// The edges it names.
     public var edges: SafeAreaEdges
     /// How rows passing them show.
-    public var treatment: ScrollEdgeTreatment
+    public var look: ScrollEdgeLook
     /// The direction its view lays out in, which says where its start and end stand.
     public var direction: LayoutDirection
 
-    /// A declaration of `treatment` at `edges`, laid out in `direction`.
-    public init(edges: SafeAreaEdges, treatment: ScrollEdgeTreatment, direction: LayoutDirection) {
-        (self.edges, self.treatment, self.direction) = (edges, treatment, direction)
+    /// A declaration of `look` at `edges`, laid out in `direction`.
+    public init(edges: SafeAreaEdges, look: ScrollEdgeLook, direction: LayoutDirection) {
+        (self.edges, self.look, self.direction) = (edges, look, direction)
     }
 
     /// Whether it names the edge on `side`.
@@ -27,13 +27,13 @@
     /// What the edge on `side` shows: the nearest owner's word naming it - the last one it wrote naming it - else
     /// `.automatic`. `owners` stand nearest first, each one's declarations in the order written; an owner saying
     /// `.automatic` says it, so nothing further out counts.
-    public static func treatment(at side: RoomSide, owners: [[ScrollEdgeDeclaration]]) -> ScrollEdgeTreatment {
+    public static func look(at side: RoomSide, owners: [[ScrollEdgeDeclaration]]) -> ScrollEdgeLook {
         said(at: side, owners: owners) ?? .automatic
     }
 
-    /// What `owners` say of the edge on `side`, as `treatment(at:owners:)` finds it; nil where none names it.
-    static func said(at side: RoomSide, owners: [[ScrollEdgeDeclaration]]) -> ScrollEdgeTreatment? {
-        owners.lazy.compactMap { owner in owner.last { $0.names(side) }?.treatment }.first
+    /// What `owners` say of the edge on `side`, as `look(at:owners:)` finds it; nil where none names it.
+    static func said(at side: RoomSide, owners: [[ScrollEdgeDeclaration]]) -> ScrollEdgeLook? {
+        owners.lazy.compactMap { owner in owner.last { $0.names(side) }?.look }.first
     }
 
     /// Each edge alone.

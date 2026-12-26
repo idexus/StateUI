@@ -211,8 +211,8 @@ enum PatchDump {
             return spelled(member, as: IconSide.self)
         case MapContract.imagery.token.name:
             return spelled(member, as: MapImagery.self)
-        case MapMarkerContract.meaning.token.name:
-            return spelled(member, as: MapMarkerMeaning.self)
+        case MapMarkerContract.role.token.name:
+            return spelled(member, as: MapMarkerRole.self)
         case PropertyKey.layoutDirection.name:
             return spelled(member, as: LayoutDirection.self)
         case PropertyKey.accessibilityHeading.name:
@@ -232,8 +232,8 @@ enum PatchDump {
             ])
         case PropertyKey.horizontalScrollIndicator.name, PropertyKey.verticalScrollIndicator.name:
             return spelled(member, as: ScrollIndicatorVisibility.self)
-        case ScrollEdgeContract.treatment.token.name:
-            return spelled(member, as: ScrollEdgeTreatment.self)
+        case ScrollEdgeContract.look.token.name:
+            return spelled(member, as: ScrollEdgeLook.self)
         case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
         case ToolbarSearchFieldContract.collapses.token.name:

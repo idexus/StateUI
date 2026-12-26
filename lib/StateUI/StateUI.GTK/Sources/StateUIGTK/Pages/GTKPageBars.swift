@@ -247,7 +247,7 @@ final class GTKPageBars: SearchHolding {
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func show(_ edges: [RoomSide: BarEdge]) {
         let style = { (side: RoomSide) in
-            edges[side].map { $0.treatment == .hard && $0.holdsLine } == true ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT
+            edges[side].map { $0.look == .hard && $0.holdsLine } == true ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT
         }
         adw_toolbar_view_set_bottom_bar_style(widget.opaque, style(.bottom))
         adw_toolbar_view_set_top_bar_style(widget.opaque, style(.top))

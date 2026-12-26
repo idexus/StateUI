@@ -16,12 +16,12 @@ final class GTKInsetChainTests: XCTestCase {
     /// its foot.
     func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
         try onUIThread {
-            let (offset, treatment) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeTreatment.hard))
+            let (offset, look) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeLook.hard))
             let host = GTKRuntime.running(reducesMotion: true) {
                 Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                     .ignoresSafeArea(.top)
                     .safeAreaInset(edge: .top) { Text("").height(35).id("heading") }
-                    .scrollEdge(treatment.wrappedValue, at: .top)
+                    .scrollEdge(look.wrappedValue, at: .top)
                     .width(240).height(160).id("panel")
             }
             let panel = try XCTUnwrap(host.view(id: .named("panel")))
@@ -29,8 +29,8 @@ final class GTKInsetChainTests: XCTestCase {
             let red: UInt32 = 0xFFFF_0000
             XCTAssertEqual(panel.pixels(at: [(120, 17), (120, 35.5)]), [0, red], "the rows clear of it at rest")
             var past: [UInt32] = []
-            for (word, stands) in [(ScrollEdgeTreatment.hard, 40.0), (.automatic, 40), (.none, 40), (.hard, 0)] {
-                treatment.wrappedValue = word
+            for (word, stands) in [(ScrollEdgeLook.hard, 40.0), (.automatic, 40), (.none, 40), (.hard, 0)] {
+                look.wrappedValue = word
                 offset.wrappedValue = Point(x: 0, y: stands)
                 host.settle { scroll.scroller.standing.offset.y == stands }
                 host.frame()

@@ -161,9 +161,9 @@ public struct MapMarker: Element {
 
     /// What the marker stands for, which is what decides the icon the platform
     /// draws for it.
-    public func meaning(_ value: MapMarkerMeaning) -> Self {
+    public func role(_ value: MapMarkerRole) -> Self {
         var copy = self
-        copy.node.write(MapMarkerContract.meaning, value)
+        copy.node.write(MapMarkerContract.role, value)
         return copy
     }
 

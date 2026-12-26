@@ -510,7 +510,7 @@ enum Listings {
         // Sources/Samples/Animation/AnimatedPropertySample.swift
         /// How the panel and its caption look: five values a button may move,
         /// each on its own.
-        struct Look {
+        struct Panel {
             var background = AppColors.lineDark
             var height = 90.0
             var padding = Insets(16)
@@ -518,11 +518,11 @@ enum Listings {
             var fontSize = 17.0
         }
 
-        @State private var look = Look()   // handed on field by field: no reader
+        @State private var panel = Panel()   // handed on field by field: no reader
 
         var body: some View {
             VStack {
-                // Each view is handed a FIELD of the state, `$look.height`, and a
+                // Each view is handed a FIELD of the state, `$panel.height`, and a
                 // binding makes no reader: this stands at one build while five
                 // of them travel. A button moves a field through its channel.
                 DebugInfoLabel()
@@ -530,37 +530,37 @@ enum Listings {
                 ZStack {
                     Grid {
                         Text("A property, carried")
-                            .font(size: $look.fontSize)
-                            .textColor($look.textColor)
+                            .font(size: $panel.fontSize)
+                            .textColor($panel.textColor)
                             .alignment(horizontal: .center, vertical: .center)
                     }
                     .background(AppColors.violetLight)
                 }
                 .style(.card)
-                .background($look.background)
-                .padding($look.padding)
-                .height($look.height)
+                .background($panel.background)
+                .padding($panel.padding)
+                .height($panel.height)
                 .stroke(.transparent)
                 .shape(.roundedRectangle(12))
 
                 HStack {
                     button("Color") {
-                        guard let background = $look.background.motionChannel else { return }
+                        guard let background = $panel.background.motionChannel else { return }
                         let color = try background.move(to: AppColors.swiftOrangeDeep, .eased(.milliseconds(500)))
                         guard case .reached = try await color.result() else { return }
 
                         // The caption sits on the violet field inside the panel
                         // rather than on the panel itself, so what it goes to is
                         // white, the color that reads on that field.
-                        try $look.textColor.motionChannel?.move(to: AppColors.white, .eased(.milliseconds(500)))
+                        try $panel.textColor.motionChannel?.move(to: AppColors.white, .eased(.milliseconds(500)))
                     }
 
                     button("Size") {
-                        try $look.height.motionChannel?.move(to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
+                        try $panel.height.motionChannel?.move(to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
                     }
 
                     button("Padding") {
-                        guard let padding = $look.padding.motionChannel else { return }
+                        guard let padding = $panel.padding.motionChannel else { return }
                         let out = try padding.move(to: Insets(48), .eased(.milliseconds(400)))
                         guard case .reached = try await out.result() else { return }
 
@@ -573,7 +573,7 @@ enum Listings {
 
                 HStack {
                     button("Text size") {
-                        guard let size = $look.fontSize.motionChannel else { return }
+                        guard let size = $panel.fontSize.motionChannel else { return }
                         let grown = try size.move(to: 28, .eased(.milliseconds(400)))
                         guard case .reached = try await grown.result() else { return }
 
@@ -582,15 +582,15 @@ enum Listings {
 
                     // Where the panel stands as this is pressed is where it
                     // stays, and the height the state holds from then on.
-                    Button("Stop") { try $look.height.motionChannel?.stop() }
+                    Button("Stop") { try $panel.height.motionChannel?.stop() }
 
                     button("Back") {
                         // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
                         // and the two colors. The padding and the text size send
                         // themselves back, so there is nothing here for them.
-                        try $look.height.motionChannel?.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
-                        try $look.background.motionChannel?.move(to: AppColors.lineDark, .eased(.milliseconds(400)))
-                        try $look.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
+                        try $panel.height.motionChannel?.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
+                        try $panel.background.motionChannel?.move(to: AppColors.lineDark, .eased(.milliseconds(400)))
+                        try $panel.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
                     }
                 }
                 .spacing(8)
@@ -728,7 +728,7 @@ enum Listings {
         """#,
         "AppStyles.bars": #"""
         // Sources/Styles/AppStyles.swift
-        // Where the host draws the bars' buttons itself - the Web - each
+        // Where the host draws the bars' items itself - the Web - each
         // group stands in a light rounded box in a fine outline, its buttons
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
@@ -1101,7 +1101,7 @@ enum Listings {
         "AppearanceSample": #"""
         // Sources/Samples/Styles/AppearanceSample.swift
         /// The gallery's look, which every gallery window wears.
-        let style: SessionStyle
+        let appearance: SessionAppearance
 
         /// The application, whose theme is held here.
         @Environment(\.application) private var application
@@ -1170,38 +1170,38 @@ enum Listings {
                 // The bars' items, which the Web draws itself: one look for both
                 // bars, and one for the bar at a page's foot in its place.
                 SectionTitle("The bars' items")
-                Picker(Self.barItemLooks.map(\.look), selection: style.$barItemLook) { option in
+                Picker(Self.barItemLooks.map(\.look), selection: appearance.$barItemLook) { option in
                     Self.barItemLooks.first { $0.look == option }?.name ?? ""
                 }
                     .accessibilityIdentifier("appearance.barItemLook")
                     .accessibilityLabel("Items on both bars")
-                Toggle("Another look at the foot", isOn: style.$footHasItsOwnLook).kind(.switch)
+                Toggle("Another look at the foot", isOn: appearance.$footHasItsOwnLook).kind(.switch)
                     .accessibilityIdentifier("appearance.footHasItsOwnLook")
-                if style.footHasItsOwnLook {
-                    Picker(Self.barItemLooks.map(\.look), selection: style.$footItemLook) { option in
+                if appearance.footHasItsOwnLook {
+                    Picker(Self.barItemLooks.map(\.look), selection: appearance.$footItemLook) { option in
                         Self.barItemLooks.first { $0.look == option }?.name ?? ""
                     }
                         .accessibilityIdentifier("appearance.footItemLook")
                         .accessibilityLabel("Items at the foot")
                 }
-                // The application's own look for them: a style for every group and
+                // The application's own style for them: one for every group and
                 // every button on a bar, its states included (AppStyles.bars).
-                Toggle("In the gallery's own look", isOn: style.$barsInOwnLook).kind(.switch)
-                    .accessibilityIdentifier("appearance.barsInOwnLook")
-                    .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnLook: owns) }
+                Toggle("In the gallery's own style", isOn: appearance.$barsInOwnStyle).kind(.switch)
+                    .accessibilityIdentifier("appearance.barsInOwnStyle")
+                    .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnStyle: owns) }
                 #endif
 
                 // A look for each theme: the gallery wears the one of the theme in
                 // force, and changes with it. Side by side where there is room,
                 // one under the other on a phone.
                 if device.info.formFactor == .phone {
-                    LookColumn(title: "Light", dark: false, style: style)
-                    LookColumn(title: "Dark", dark: true, style: style)
+                    LookColumn(title: "Light", dark: false, appearance: appearance)
+                    LookColumn(title: "Dark", dark: true, appearance: appearance)
                 } else {
                     Grid {
-                        LookColumn(title: "Light", dark: false, style: style)
+                        LookColumn(title: "Light", dark: false, appearance: appearance)
                             .gridColumn(0)
-                        LookColumn(title: "Dark", dark: true, style: style)
+                        LookColumn(title: "Dark", dark: true, appearance: appearance)
                             .gridColumn(1)
                     }
                     .columns(.fill, .fill)
@@ -1224,43 +1224,43 @@ enum Listings {
         private struct LookColumn: View {
             let title: String
             let dark: Bool
-            let style: SessionStyle
+            let appearance: SessionAppearance
 
             var body: some View {
-                let (style, dark) = (self.style, self.dark)
+                let (appearance, dark) = (self.appearance, self.dark)
                 let name = title.lowercased()
-                let composed = dark ? style.$darkComposed : style.$lightComposed
+                let composed = dark ? appearance.$darkComposed : appearance.$lightComposed
 
                 return VStack {
                     SectionTitle(title)
 
                     // Back to the look this gallery draws on this platform, whatever
                     // it was when the user composed another.
-                    Button("The gallery's own") { style.wearOwnLook(dark: dark) }
+                    Button("The gallery's own") { appearance.wearOwnLook(dark: dark) }
                         .accessibilityIdentifier("appearance.\(name).own")
                         .isEnabled(composed.wrappedValue)
 
                     SurfacePickers(
                         title: "The bars", label: "Bars", theme: name, part: .bar, composed: composed,
-                        material: dark ? style.$darkBarsMaterial : style.$lightBarsMaterial,
-                        color: dark ? style.$darkBarsColor : style.$lightBarsColor,
-                        blur: dark ? style.$darkBarsBlur : style.$lightBarsBlur)
+                        material: dark ? appearance.$darkBarsMaterial : appearance.$lightBarsMaterial,
+                        color: dark ? appearance.$darkBarsColor : appearance.$lightBarsColor,
+                        blur: dark ? appearance.$darkBarsBlur : appearance.$lightBarsBlur)
                     SurfacePickers(
                         title: "The window", label: "Window", theme: name, part: .window, composed: composed,
-                        material: dark ? style.$darkWindowMaterial : style.$lightWindowMaterial,
-                        color: dark ? style.$darkWindowColor : style.$lightWindowColor,
-                        blur: dark ? style.$darkWindowBlur : style.$lightWindowBlur)
+                        material: dark ? appearance.$darkWindowMaterial : appearance.$lightWindowMaterial,
+                        color: dark ? appearance.$darkWindowColor : appearance.$lightWindowColor,
+                        blur: dark ? appearance.$darkWindowBlur : appearance.$lightWindowBlur)
                     SurfacePickers(
                         title: "The sidebar", label: "Sidebar", theme: name, part: .sidebar, composed: composed,
-                        material: dark ? style.$darkSidebarMaterial : style.$lightSidebarMaterial,
-                        color: dark ? style.$darkSidebarColor : style.$lightSidebarColor,
-                        blur: dark ? style.$darkSidebarBlur : style.$lightSidebarBlur)
+                        material: dark ? appearance.$darkSidebarMaterial : appearance.$lightSidebarMaterial,
+                        color: dark ? appearance.$darkSidebarColor : appearance.$lightSidebarColor,
+                        blur: dark ? appearance.$darkSidebarBlur : appearance.$lightSidebarBlur)
                     SurfacePickers(
                         title: "The sidebar over the page", label: "Overlay", theme: name, part: .sidebarOverlay,
                         composed: composed,
-                        material: dark ? style.$darkSidebarOverlayMaterial : style.$lightSidebarOverlayMaterial,
-                        color: dark ? style.$darkSidebarOverlayColor : style.$lightSidebarOverlayColor,
-                        blur: dark ? style.$darkSidebarOverlayBlur : style.$lightSidebarOverlayBlur)
+                        material: dark ? appearance.$darkSidebarOverlayMaterial : appearance.$lightSidebarOverlayMaterial,
+                        color: dark ? appearance.$darkSidebarOverlayColor : appearance.$lightSidebarOverlayColor,
+                        blur: dark ? appearance.$darkSidebarOverlayBlur : appearance.$lightSidebarOverlayBlur)
                 }
                 .spacing(10)
             }
@@ -1890,7 +1890,7 @@ enum Listings {
         // Sources/Samples/BasicInput/ButtonMenuSample.swift
         @State private var last = "nothing yet"
         @State private var showsArrow = true
-        @State private var platformLook = false
+        @State private var platformStyle = false
         @State private var snap = false
         @State private var exports = true
 
@@ -1901,7 +1901,7 @@ enum Listings {
 
         var body: some View {
             // The platform's own buttons, or the gallery's every button wears.
-            let look: StyleKey<Button>? = platformLook ? .platform : nil
+            let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
             return VStack {
                 Text("Open Share, then choose Send to see its additional actions.")
@@ -1924,17 +1924,17 @@ enum Listings {
                             }
                         Button("Copy link") { last = "Link copied" }
                     }
-                    .style(look)
+                    .style(style)
 
                     Button("Save") { last = "Saved" }
-                        .style(look)
+                        .style(style)
                         .menu {
                             Button("Save as…") { last = "Saved as" }
                             Button("Save a copy") { last = "Saved a copy" }
                         }
 
                     Button("Open") { last = "Opened" }
-                        .style(look)
+                        .style(style)
                         .contextMenu {
                             Button("Report.txt") { last = "Opened Report.txt" }
                             Button("Notes.txt") { last = "Opened Notes.txt" }
@@ -1945,7 +1945,7 @@ enum Listings {
                 HStack {
                     // A split beside its own context menu, enabled as the switch says.
                     Button("Export") { last = "Exported" }
-                        .style(look)
+                        .style(style)
                         .menu { Button("As PDF") { last = "Exported as PDF" } }
                         .contextMenu { Button("Copy") { last = "Copied" } }
                         .isEnabled($exports)
@@ -1963,7 +1963,7 @@ enum Listings {
                         Separator()
                         fileCommands()
                     }
-                    .style(look)
+                    .style(style)
 
                     Menu {
                         fileCommands()
@@ -1971,7 +1971,7 @@ enum Listings {
                         Label("More", icon: .more)
                     }
                     .shows(.iconOnly)
-                    .style(look)
+                    .style(style)
                     .showsMenuArrow(showsArrow)
                     .alignment(vertical: .center)
 
@@ -1984,7 +1984,7 @@ enum Listings {
                 }
                 .spacing(12)
 
-                Toggle("Platform look", isOn: $platformLook).kind(.switch)
+                Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
                 Text("Last: \(last)")
                     .font(.size(14))
@@ -1996,12 +1996,12 @@ enum Listings {
         // Sources/Samples/BasicInput/ButtonRoleSample.swift
         @State private var name = ""
         @State private var last = "nothing yet"
-        @State private var platformLook = false
+        @State private var platformStyle = false
         @State private var saveIsMain = true
 
         var body: some View {
-            // The gallery's style for each role, or the platform's own look.
-            let look: StyleKey<Button>? = platformLook ? .platform : nil
+            // The gallery's style for each role, or the platform's own.
+            let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
             return VStack {
                 Text("Press Return or Escape; in the field, Return ends the name instead.")
@@ -2014,17 +2014,17 @@ enum Listings {
                 HStack {
                     // Marked as an action that destroys something.
                     Button("Delete") { last = "Delete" }
-                        .style(look)
+                        .style(style)
                         .role(.destructive)
 
                     // Escape presses the way out.
                     Button("Cancel") { last = "Cancel" }
-                        .style(look)
+                        .style(style)
                         .role(.cancel)
 
                     // Return presses the main action; an ordinary button has no key.
                     Button("Save") { last = "Save" }
-                        .style(look)
+                        .style(style)
                         .role(saveIsMain ? .primary : .normal)
                 }
                 .spacing(12)
@@ -2032,7 +2032,7 @@ enum Listings {
 
                 Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
-                Toggle("Platform look", isOn: $platformLook).kind(.switch)
+                Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
                 Text("Last: \(last)")
                     .font(.size(13))
@@ -5586,7 +5586,7 @@ enum Listings {
 
         /// The look the gallery wears in one theme: its bars, and what its window, its
         /// sidebar and its sidebar sliding over the page are made of. A scene keeps
-        /// each of its fields under a key of its own (SessionStyle).
+        /// each of its fields under a key of its own (SessionAppearance).
         struct ThemeLook: Equatable {
             var bars: SurfaceLook
             var window: SurfaceLook
@@ -5659,8 +5659,8 @@ enum Listings {
             }
         }
         """#,
-        "Gallery.SessionStyle": #"""
-        // Sources/Gallery/SessionStyle.swift
+        "Gallery.SessionAppearance": #"""
+        // Sources/Gallery/SessionAppearance.swift
         /// The kinds of window the galleries' scene opens beside its gallery windows -
         /// each a window of that scene. See `GalleryScene`.
         extension WindowKind where Value == Void {
@@ -5794,7 +5794,7 @@ enum Listings {
         /// Fonts and Colors windows, so the Fonts and Colors windows change every
         /// gallery window at once, with nothing passed between them.
         @MainActor
-        final class SessionStyle {
+        final class SessionAppearance {
             /// The font the preview is set in - empty for the platform's own.
             @State(sceneKey: .font) var font = ""
 
@@ -5944,16 +5944,16 @@ enum Listings {
 
             /// How the bars' items stand where the host draws them itself: on glass
             /// on the Web, the gallery's own look for them.
-            @State var barItemLook = SessionStyle.ownBarItemLook
+            @State var barItemLook = SessionAppearance.ownBarItemLook
 
             /// Whether the items on the bar at a page's foot stand in a look of their
             /// own, and which.
             @State var footHasItsOwnLook = false
             @State var footItemLook = BarItemLook.rounded
 
-            /// Whether the bars' buttons stand in the gallery's own look, where the
-            /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
-            @State var barsInOwnLook = false
+            /// Whether the bars' items stand in the gallery's own style, where the
+            /// host draws them itself (`AppStyles.sheet(barsInOwnStyle:)`).
+            @State var barsInOwnStyle = false
 
             /// The gallery's own look for the bars' items: glass on the Web, the
             /// platform's own elsewhere.
@@ -6073,7 +6073,7 @@ enum Listings {
         /// The galleries - a SCENE: as many gallery windows as the user opens, and
         /// the windows they open beside them, all sharing what the scene holds.
         ///
-        /// What the scene holds is the gallery's LOOK (`SessionStyle` - the font and
+        /// What the scene holds is the gallery's LOOK (`SessionAppearance` - the font and
         /// the accent its Fonts and Colors windows choose), handed to the gallery
         /// windows and to the Fonts and Colors windows: nothing is passed between the
         /// Colors window and the bars it paints.
@@ -6081,8 +6081,8 @@ enum Listings {
         /// catalog - is that window's own: see Gallery/GalleryWindow.swift.
         struct GalleryScene: Scene {
             /// What every gallery window looks like - kept with the scene. See
-            /// SessionStyle.swift.
-            @State private var style = SessionStyle()
+            /// SessionAppearance.swift.
+            @State private var appearance = SessionAppearance()
 
             /// The handle of each gallery window's editor, kept by its window. See
             /// WindowEditors.swift.
@@ -6093,20 +6093,20 @@ enum Listings {
             /// look and may step aside while another scene is in front or float above
             /// the application's other windows; its inspector; and a swatch per number.
             var body: some Scene {
-                let style = self.style
+                let appearance = self.appearance
                 let editors = self.editors
 
-                WindowGroup { GalleryWindow(style: style, editors: editors) }
+                WindowGroup { GalleryWindow(appearance: appearance, editors: editors) }
 
                 Window(.fonts) { FontsPage() }
-                    .hidesWhenInactive(style.hidesTools)
-                    .floatsOnTop(style.floatsTools)
-                    .environment(style)
+                    .hidesWhenInactive(appearance.hidesTools)
+                    .floatsOnTop(appearance.floatsTools)
+                    .environment(appearance)
 
                 Window(.colors) { ColorsPage() }
-                    .hidesWhenInactive(style.hidesTools)
-                    .floatsOnTop(style.floatsTools)
-                    .environment(style)
+                    .hidesWhenInactive(appearance.hidesTools)
+                    .floatsOnTop(appearance.floatsTools)
+                    .environment(appearance)
 
                 Window(.debugInspector) { DebugInspector() }
 
@@ -6131,8 +6131,8 @@ enum Listings {
         /// window keeps a catalog of its own.
         struct GalleryWindow: View {
             /// What every gallery window looks like - its scene's. See
-            /// SessionStyle.swift.
-            let style: SessionStyle
+            /// SessionAppearance.swift.
+            let appearance: SessionAppearance
 
             /// The editors of every gallery window - its scene's. See
             /// WindowEditors.swift.
@@ -6156,17 +6156,17 @@ enum Listings {
 
             var body: some View {
                 let nav = self.nav
-                let style = self.style
+                let appearance = self.appearance
                 let bar = self.bar
                 let log = self.log
                 let editors = self.editors
 
                 return MainPage(
                     catalog: kept.catalog {
-                        Catalog(nav: nav, style: style, bar: bar, log: log, editors: editors)
+                        Catalog(nav: nav, appearance: appearance, bar: bar, log: log, editors: editors)
                     },
                     nav: nav,
-                    style: style,
+                    appearance: appearance,
                     log: log,
                     bar: bar)
             }
@@ -9623,7 +9623,7 @@ enum Listings {
                 },
                 recent: "Recently changed",
                 footer: "Generated by Files",
-                headingStyle: TextStyleSpec(size: 20, lineHeight: 1.15))
+                headingMetrics: TextMetrics(size: 20, lineHeight: 1.15))
         }
 
         // Sources/Samples/Environment/Localization/ReportPolish.swift
@@ -9643,12 +9643,12 @@ enum Listings {
                 },
                 recent: "Ostatnio zmienione",
                 footer: "Wygenerowano w aplikacji Pliki",
-                headingStyle: TextStyleSpec(size: 20, lineHeight: 1.15))
+                headingMetrics: TextMetrics(size: 20, lineHeight: 1.15))
         }
 
         // Sources/Samples/Environment/Localization/ReportResources.swift
         /// A base typeface: its size and its line height. The user's text size still scales it.
-        struct TextStyleSpec {
+        struct TextMetrics {
             let size: Double
             let lineHeight: Double
         }
@@ -9662,7 +9662,7 @@ enum Listings {
             let fileCount: Message<Int>
             let recent: String
             let footer: String
-            let headingStyle: TextStyleSpec
+            let headingMetrics: TextMetrics
 
             static func resources(for language: ReportLanguage) -> ReportResources {
                 switch language {
@@ -9690,8 +9690,8 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text(res.heading)
-                        .font(.size(res.headingStyle.size))
-                        .lineHeight(res.headingStyle.lineHeight)
+                        .font(.size(res.headingMetrics.size))
+                        .lineHeight(res.headingMetrics.lineHeight)
                         .font(.weight(.bold))
                     Text(localization.text(res.prepared, prepared))
                     Text(localization.text(res.fileCount, fileCount))
@@ -9952,8 +9952,8 @@ enum Listings {
             log.note("created")
         }
         // The Appearance sample changes the look while the window stands.
-        .onChanged(style.look(dark: false)) { dress(window) }
-        .onChanged(style.look(dark: true)) { dress(window) }
+        .onChanged(appearance.look(dark: false)) { dress(window) }
+        .onChanged(appearance.look(dark: true)) { dress(window) }
         .onChanged(application.info.accentColor) { dress(window) }
         """#,
         "MainPage.detail": #"""
@@ -9995,15 +9995,15 @@ enum Listings {
         private func surface(_ part: KeyPath<ThemeLook, SurfaceLook>, _ painted: GallerySurface) -> Material {
             let system = application.info.accentColor
             return Material(
-                light: style.look(dark: false)[keyPath: part].material(system: system, for: painted),
-                dark: style.look(dark: true)[keyPath: part].material(system: system, for: painted))
+                light: appearance.look(dark: false)[keyPath: part].material(system: system, for: painted),
+                dark: appearance.look(dark: true)[keyPath: part].material(system: system, for: painted))
         }
 
         /// Dresses `window` as the gallery's looks say, one for each theme: what it
         /// is made of behind its pages - the platform's own where both leave it.
         private func dress(_ window: WindowSession) {
-            let unsaid = style.look(dark: false).window.material == .platform
-                && style.look(dark: true).window.material == .platform
+            let unsaid = appearance.look(dark: false).window.material == .platform
+                && appearance.look(dark: true).window.material == .platform
             window.background = unsaid ? nil : surface(\.window, .window)
         }
         """#,
@@ -10089,8 +10089,8 @@ enum Listings {
 
         /// The places the map marks.
         private static let places = [
-            Place(name: "Wawel Castle", address: "Wawel 5", meaning: .place, latitude: 50.0540, longitude: 19.9354),
-            Place(name: "Main Market Square", address: "Main Market Square 1/3", meaning: .searchResult,
+            Place(name: "Wawel Castle", address: "Wawel 5", role: .place, latitude: 50.0540, longitude: 19.9354),
+            Place(name: "Main Market Square", address: "Main Market Square 1/3", role: .searchResult,
                   latitude: 50.0617, longitude: 19.9373),
         ]
 
@@ -10098,7 +10098,7 @@ enum Listings {
         private struct Place {
             let name: String
             let address: String
-            let meaning: MapMarkerMeaning
+            let role: MapMarkerRole
             let latitude: Double
             let longitude: Double
         }
@@ -10135,7 +10135,7 @@ enum Listings {
                             .subtitle(place.address)
                             // What the marker stands for, which is what decides
                             // the icon the platform draws for it.
-                            .meaning(place.meaning)
+                            .role(place.role)
                             .onSelected { said = "marker: \(place.name)" }
                             .onDetailsClicked { said = "details: \(place.name)" }
                     }
@@ -10902,7 +10902,7 @@ enum Listings {
         // Sources/Samples/Windows/MultiWindowSample.swift
         /// The look every gallery window wears, which the Fonts and Colors
         /// windows change.
-        let style: SessionStyle
+        let appearance: SessionAppearance
 
         /// The galleries' scene as it runs: its windows, and closing it whole.
         @Environment(\.scene) private var scene
@@ -10954,8 +10954,8 @@ enum Listings {
                 }
                 .spacing(4)
 
-                SwitchRow("Hide them behind another scene", style.$hidesTools)
-                SwitchRow("Keep them on top", style.$floatsTools)
+                SwitchRow("Hide them behind another scene", appearance.$hidesTools)
+                SwitchRow("Keep them on top", appearance.$floatsTools)
 
                 SectionTitle("A window per value")
 
@@ -10986,8 +10986,8 @@ enum Listings {
         /// A line in the scene's font and accent - what its two windows change.
         private var preview: some View {
             Text("The quick brown fox jumps over the lazy dog.")
-                .font(.family(style.font.isEmpty ? .system : "\(style.font)").size(20))
-                .textColor(style.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
+                .font(.family(appearance.font.isEmpty ? .system : "\(appearance.font)").size(20))
+                .textColor(appearance.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
                 .textAlignment(horizontal: .center)
         }
 
@@ -11833,8 +11833,8 @@ enum Listings {
         @State private var list = Control<ItemsView<Int>>()
         /// How tall the field stands at one line: the least it has stood at.
         @State private var oneLine = 0.0
-        @State private var edge = ScrollEdgeTreatment.automatic
-        static let edges: [ScrollEdgeTreatment] = [.automatic, .hard, .none]
+        @State private var edgeLook = ScrollEdgeLook.automatic
+        static let edgeLooks: [ScrollEdgeLook] = [.automatic, .hard, .none]
 
         /// One message: what it says, and whether it is ours.
         struct Message: Hashable {
@@ -11860,7 +11860,7 @@ enum Listings {
         var body: some View {
             VStack {
                 // How the rows show at the edges of the bar and the field as they pass under them.
-                Picker(Self.edges, selection: $edge) { "\($0)".titled }
+                Picker(Self.edgeLooks, selection: $edgeLook) { "\($0)".titled }
                     .accessibilityLabel("Edge")
                     .kind(.segmented)
 
@@ -11919,7 +11919,7 @@ enum Listings {
             // The bar at the top and the field show the same edge, which comes
             // from the picker's state as it is written: nothing is built again,
             // and a field being typed into keeps the keyboard.
-            .scrollEdge($edge)
+            .scrollEdge($edgeLook)
         }
 
         private func send() {
@@ -12148,13 +12148,13 @@ enum Listings {
         "PanelHeaderSample": #"""
         // Sources/Samples/Layout/PanelHeaderSample.swift
         @State private var under = true
-        @State private var edge = ScrollEdgeTreatment.automatic
+        @State private var edgeLook = ScrollEdgeLook.automatic
 
         var body: some View {
             Grid {
                 HStack {
                     Toggle("Under the headers", isOn: $under).kind(.switch)
-                    Picker([.automatic, .hard, .none], selection: $edge) { "\($0)".titled }
+                    Picker([.automatic, .hard, .none], selection: $edgeLook) { "\($0)".titled }
                         .accessibilityLabel("Edge")
                         .kind(.segmented)
                 }
@@ -12175,7 +12175,7 @@ enum Listings {
                     .safeAreaInset(edge: .top) { heading("Note") }
                     .id("note")
                 }
-                .scrollEdge($edge, at: .top)
+                .scrollEdge($edgeLook, at: .top)
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
@@ -15876,12 +15876,12 @@ enum Listings {
         "StyleSample": #"""
         // Sources/Samples/Styles/StyleSample.swift
         @State private var enabled = true
-        @State private var platformLook = false
+        @State private var platformStyle = false
         @State private var span = "Week"
 
         var body: some View {
-            // The gallery's styles, or the platform's own look.
-            let look: StyleKey<Button>? = platformLook ? .platform : nil
+            // The gallery's styles, or the platform's own.
+            let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
             return VStack {
                 DebugInfoLabel()
@@ -15890,8 +15890,8 @@ enum Listings {
                 // corners and the padding come from Style<Button> in AppStyles.swift,
                 // which every button wears.
                 HStack {
-                    Button("Save") {}.style(look)
-                    Button("Cancel") {}.style(look)
+                    Button("Save") {}.style(style)
+                    Button("Cancel") {}.style(style)
                 }
                 .spacing(12)
                 .alignment(horizontal: .center)
@@ -15900,7 +15900,7 @@ enum Listings {
                 // the control enter one is what .onControlStateChanged is for, next
                 // door in the Control states sample.
                 Button(enabled ? "Enabled" : "Disabled") {}
-                    .style(look)
+                    .style(style)
                     .isEnabled(enabled)
                     .alignment(horizontal: .center)
 
@@ -15908,7 +15908,7 @@ enum Listings {
                     .accessibilityIdentifier("styles.enabled")
                     .alignment(horizontal: .center)
 
-                Toggle("Platform look", isOn: $platformLook).kind(.switch)
+                Toggle("Platform style", isOn: $platformStyle).kind(.switch)
                     .alignment(horizontal: .center)
 
                 SectionTitle("A style for a role")
@@ -15916,8 +15916,8 @@ enum Listings {
                 // Each wears the style its role chooses, over the one every button
                 // wears: the role's style says only what the role changes.
                 HStack {
-                    Button("Keep") {}.style(look).role(.cancel)
-                    Button("Delete") {}.style(look).role(.destructive)
+                    Button("Keep") {}.style(style).role(.cancel)
+                    Button("Delete") {}.style(style).role(.destructive)
                 }
                 .spacing(12)
                 .alignment(horizontal: .center)
@@ -15943,7 +15943,7 @@ enum Listings {
                 // every picker wears.
                 Picker(["Day", "Week", "Month"], selection: $span) { $0 }
                     .kind(.segmented)
-                    .style(platformLook ? .platform : nil)
+                    .style(platformStyle ? .platform : nil)
                     .alignment(horizontal: .center)
 
                 SectionTitle("A style asked for by name")
@@ -16909,7 +16909,7 @@ enum Listings {
         @State private var soundOn = true
         @State private var showsWords = true
         @State private var boldWords = false
-        @State private var form = ToggleKind.automatic
+        @State private var kind = ToggleKind.automatic
         @State private var alignment = HorizontalAlignment.fill
         @State private var said = "not flipped yet"
         @State private var extras = [false, false, false]
@@ -16919,7 +16919,7 @@ enum Listings {
         @State private var pinned = false
         @State private var fillsWhileOn = false
 
-        static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
+        static let kinds: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
         static let alignments: [HorizontalAlignment] = [.fill, .start, .center, .end]
 
         var body: some View {
@@ -16928,16 +16928,16 @@ enum Listings {
                 DebugInfoLabel()
 
                 Toggle("Sound", isOn: $soundOn)
-                    // Another form is another control, made anew on the same
+                    // Another kind is another control, made anew on the same
                     // state and words.
-                    .kind(form)
+                    .kind(kind)
                     .accessibilityIdentifier("toggle.sound")
                     .tint(Palette.accent)
                     // The keys turn it as a click does, whatever turned it last.
                     .keyboardShortcut("l", modifiers: [.primary, .shift])
                     // Its control alone, its words out of sight still naming it.
                     .shows(showsWords ? .automatic : .iconOnly)
-                    // Its words take a text's look in every form.
+                    // Its words take a text's look in every kind.
                     .font(.weight(boldWords ? .semibold : .regular))
                     // Runs after the binding's write-back, carrying what the
                     // toggle NOW is.
@@ -16952,9 +16952,9 @@ enum Listings {
                 Toggle("Bold words", isOn: $boldWords)
                     .accessibilityIdentifier("toggle.bold")
 
-                Picker(Self.forms, selection: $form) { "\($0)".titled }
-                    .accessibilityIdentifier("toggle.form")
-                    .accessibilityLabel("Form")
+                Picker(Self.kinds, selection: $kind) { "\($0)".titled }
+                    .accessibilityIdentifier("toggle.kind")
+                    .accessibilityLabel("Kind")
                     .kind(.segmented)
 
                 Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
@@ -21508,7 +21508,7 @@ extension Listings {
             map.children(
                 MapMarkerContract.self,
                 properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.meaning,
+                MapMarkerContract.role,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
@@ -21968,7 +21968,7 @@ extension Listings {
             map.children(
                 MapMarkerContract.self,
                 properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.meaning,
+                MapMarkerContract.role,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)

@@ -12,7 +12,7 @@ public enum ActionElementContract: Tier {
 
     /// What choosing the item does beyond its words: an ordinary action, or one that destroys something, which the
     /// platform marks.
-    public static let role = ElementProperty<Self, ActionRole>("role", layer: .adaptive)
+    @_spi(Host) public static let role = ElementProperty<Self, ActionRole>("role", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [role]

@@ -24,12 +24,12 @@ final class WinUIInsetChainTests: XCTestCase {
     /// rest.
     func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
         try onUIThread {
-            let (offset, treatment) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeTreatment.hard))
+            let (offset, look) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeLook.hard))
             let host = WinUIRuntime.running(reducesMotion: true) {
                 Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                     .ignoresSafeArea(.top)
                     .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
-                    .scrollEdge(treatment.wrappedValue, at: .top)
+                    .scrollEdge(look.wrappedValue, at: .top)
                     .width(240).height(160).id("panel")
             }
             let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("heading")))
@@ -37,9 +37,9 @@ final class WinUIInsetChainTests: XCTestCase {
             let scroll = try XCTUnwrap(host.views(WinUIScrollView.self).first)
             XCTAssertNil(layer.insetGround, "bare at rest")
             for (word, stands, shown) in [
-                (ScrollEdgeTreatment.hard, 10.0, true), (.automatic, 10, true), (.none, 10, false), (.hard, 0, false),
+                (ScrollEdgeLook.hard, 10.0, true), (.automatic, 10, true), (.none, 10, false), (.hard, 0, false),
             ] {
-                treatment.wrappedValue = word
+                look.wrappedValue = word
                 offset.wrappedValue = Point(x: 0, y: stands)
                 host.settle { scroll.scroller.standing.offset.y == stands && layer.insetGround?.acrylic.isShown == shown }
                 let ground = try XCTUnwrap(layer.insetGround)

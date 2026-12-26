@@ -39,7 +39,7 @@ struct Attachment: View {
 }
 ```
 
-The role is a look and asks nothing: the question is yours, as above. A role that names the window's main button,
+The role marks the command and asks nothing: the question is yours, as above. A role that names the window's main button,
 `.primary` or `.cancel`, belongs to a button on a page ([its role](../../interface/keyboard.md#a-buttons-role)).
 
 ## Where platforms differ
@@ -58,6 +58,6 @@ How each of them realizes these members is on its own page.
 
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `role` | `.role(_:)` | `ActionRole`: `.destructive`, `.normal` | What choosing the item does beyond its words: an ordinary action, or one that destroys something, which the platform marks. |
+| `role` | `.role(_:)` | `ActionRole` | What choosing the item does beyond its words: an ordinary action, or one that destroys something, which the platform marks. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

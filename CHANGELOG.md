@@ -282,11 +282,13 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A split's sizes are given by name.** `SplitView(.horizontal, layout: $split) { … }` replaces
   `SplitView(.horizontal, $split) { … }`: the state of a `SplitViewLayout` the split shows and writes is its
   `layout:`.
-- **A map's imagery and a marker's meaning are named by what they are.** `Map(…).imagery(.satellite)` with a
-  `MapImagery` replaces `.kind(_:)` and `MapKind`, and `MapMarker(…).meaning(.place)` with a `MapMarkerMeaning`
+- **A map's imagery and a marker's role are named by what they are.** `Map(…).imagery(.satellite)` with a
+  `MapImagery` replaces `.kind(_:)` and `MapKind`, and `MapMarker(…).role(.place)` with a `MapMarkerRole`
   replaces `.kind(_:)` and `MarkerKind`: a kind names a control's form, and neither is one. A marker's words are
   `TextElementContract.text`, as every element's words are, where they were `MapMarkerContract.title` - a host's or a
-  head's map reads `child.value(TextElementContract.text)`, `MapContract.imagery` and `MapMarkerContract.meaning`.
+  head's map reads `child.value(TextElementContract.text)`, `MapContract.imagery` and `MapMarkerContract.role`.
+- **A command's role is a button's.** `.role(.destructive)` in a menu and on a bar is a `ButtonRole`, as it is on a page, on
+  a `Button` and on an extension's own `ActionElement`, where it was an `ActionRole`; that one is a host's alone.
 - **A setting in a menu and on a bar is a `Toggle`.** `Toggle("Ruler", isOn: $ruler)` written in a menu is its
   checked entry and written on a bar its two-state item - its picture, keys and look carried there - where it was
   `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and
@@ -695,7 +697,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A test's act says what it is.** What a test does to a view is a `UserAction`, where it was a `UserAct`. The name
   alone changes.
 - **Public types say what they are.** `Icon` is `PlatformIcon`, `Section` (an ItemsView's) `ItemsSection`, `Location`
-  `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeTreatment`, `GalleryArrangement` `CarouselLayout`,
+  `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeLook`, `GalleryArrangement` `CarouselLayout`,
   `ContainerShape` `BoxShape`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile` `NetworkTransport`,
   `EnergySaverStatus` `EnergySaver` and `WebNavigated` `WebNavigationEnd`; a host reads how a button's menu opens as
   `MenuOpening`, where it was `ButtonMenuOpening`.
@@ -834,7 +836,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   are `PickerOptions` - its `options`, written by `write(_:selectedIndex:selectedIndexChanged:)` - where they were
   `PickerChoices`, `choices` and `chosen:`. The names alone change.
 - **For a host: one rule says it once.** Which edges a page's bars show is told to its native element,
-  `showBarEdges(_:)` handing a `BarEdge` for each side - its treatment, whether it holds the line - where a host asked
+  `showBarEdges(_:)` handing a `BarEdge` for each side - its look, whether it holds the line - where a host asked
   `TopBarEdge` and `BottomBarPlace` as the page scrolled. A stack runs along an `Orientation`, the
   library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
   bar's items wear is `HostRecord.barItemStyling` and `HostRecord.barItemStyling(notPlanned:)`, where `BarItemLook` held
@@ -1856,7 +1858,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   the toggle that closes it over the drawer, on the drawer's ground, as a sidebar beside its page does; the drawer
   covered the bar's toggle and showed no name.
 - **On the Web a search field on the bar stands as the bar's buttons.** Among a page's actions or in its title's
-  place it is a capsule of the bar's buttons' style and height with its magnifier; it stood as a bare field.
+  place it is a capsule of the bar's items' look and height with its magnifier; it stood as a bare field.
 - **On the Web an editor stands within its panel.** An editor in a split's panel shrinks with the panel, as on every
   platform, rather than standing past the split at its own least height, and it has no handle of its own to resize
   it: its size is its layout's, and a size the tree does not know went at the next placing.

@@ -16,7 +16,7 @@
             ConformanceCase("aWordTurnsTheEdgesItNamesAlone", proves: [
                 VerdictSubject(ScrollEdgeContract.self), VerdictSubject(ScrollEdgeContract.edges),
             ]) { s in
-                let named = State(wrappedValue: ScrollEdgeTreatment.none)
+                let named = State(wrappedValue: ScrollEdgeLook.none)
                 s.start {
                     ScrollView { Rectangle().fill(.red).height(2000) }.id("scroller")
                         .ignoresSafeArea(.vertical)
@@ -29,7 +29,7 @@
                 let (heading, footing) = (try s.element("heading"), try s.element("footing"))
                 try s.settle { try abs(s.place(of: footing).height - 40) < 1 }
                 try s.perform(.scroll(to: Point(x: 0, y: 60)), on: s.element("scroller"))
-                for (word, drawn) in [(ScrollEdgeTreatment.none, false), (.hard, true)] {
+                for (word, drawn) in [(ScrollEdgeLook.none, false), (.hard, true)] {
                     named.wrappedValue = word
                     try s.settle { try s.showsEdge(under: heading) == drawn && s.showsEdge(under: footing) }
                     s.expect(try s.showsEdge(under: heading), drawn, "the edge the last word names, the word \(word)")
@@ -45,8 +45,8 @@
     /// showing an edge while the word asks for one: hard, the platform's own, none between them.
     @MainActor
     private static func shows(_ name: String, scrolls: Bool) -> ConformanceCase {
-        ConformanceCase(name, proves: [VerdictSubject(ScrollEdgeContract.treatment)]) { s in
-            let treatment = State(wrappedValue: ScrollEdgeTreatment.hard)
+        ConformanceCase(name, proves: [VerdictSubject(ScrollEdgeContract.look)]) { s in
+            let look = State(wrappedValue: ScrollEdgeLook.hard)
             s.start {
                 Grid {
                     if scrolls {
@@ -57,7 +57,7 @@
                 }
                 .ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(40).id("heading") }
-                .scrollEdge(treatment.projectedValue, at: .top)
+                .scrollEdge(look.projectedValue, at: .top)
                 .width(300).height(180)
             }
             let heading = try s.element("heading")
@@ -67,8 +67,8 @@
                 s.expect(try s.showsEdge(under: heading), false, "nothing drawn while nothing passes under")
                 try s.perform(.scroll(to: Point(x: 0, y: 60)), on: s.element("scroller"))
             }
-            for (word, drawn) in [(ScrollEdgeTreatment.hard, true), (.none, false), (.automatic, true)] {
-                treatment.wrappedValue = word
+            for (word, drawn) in [(ScrollEdgeLook.hard, true), (.none, false), (.automatic, true)] {
+                look.wrappedValue = word
                 try s.settle { try s.showsEdge(under: heading) == drawn }
                 s.expect(try s.showsEdge(under: heading), drawn, "an edge, the word \(word)")
             }
@@ -86,7 +86,7 @@ extension ScrollEdgeFamily {
     @MainActor
     private static func turnsWithItsRows(list: Bool) -> ConformanceCase {
         ConformanceCase(list ? "anInsetsEdgeTurnsAsItemsComeWithNoScroll" : "anInsetsEdgeTurnsAsRowsComeWithNoScroll", proves: [
-            VerdictSubject(ScrollEdgeContract.treatment),
+            VerdictSubject(ScrollEdgeContract.look),
         ]) { s in
             let rows = State(wrappedValue: 1)
             s.start(reducesMotion: true) {

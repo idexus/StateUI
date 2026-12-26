@@ -7,7 +7,7 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var soundOn = true
     @State private var showsWords = true
     @State private var boldWords = false
-    @State private var form = ToggleKind.automatic
+    @State private var kind = ToggleKind.automatic
     @State private var alignment = HorizontalAlignment.fill
     @State private var said = "not flipped yet"
     @State private var extras = [false, false, false]
@@ -17,7 +17,7 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var pinned = false
     @State private var fillsWhileOn = false
 
-    static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
+    static let kinds: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
     static let alignments: [HorizontalAlignment] = [.fill, .start, .center, .end]
     // listing: end
 
@@ -33,16 +33,16 @@ struct ToggleSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Toggle("Sound", isOn: $soundOn)
-                // Another form is another control, made anew on the same
+                // Another kind is another control, made anew on the same
                 // state and words.
-                .kind(form)
+                .kind(kind)
                 .accessibilityIdentifier("toggle.sound")
                 .tint(Palette.accent)
                 // The keys turn it as a click does, whatever turned it last.
                 .keyboardShortcut("l", modifiers: [.primary, .shift])
                 // Its control alone, its words out of sight still naming it.
                 .shows(showsWords ? .automatic : .iconOnly)
-                // Its words take a text's look in every form.
+                // Its words take a text's look in every kind.
                 .font(.weight(boldWords ? .semibold : .regular))
                 // Runs after the binding's write-back, carrying what the
                 // toggle NOW is.
@@ -57,9 +57,9 @@ struct ToggleSample: SampleContent, ExampleContent {
             Toggle("Bold words", isOn: $boldWords)
                 .accessibilityIdentifier("toggle.bold")
 
-            Picker(Self.forms, selection: $form) { "\($0)".titled }
-                .accessibilityIdentifier("toggle.form")
-                .accessibilityLabel("Form")
+            Picker(Self.kinds, selection: $kind) { "\($0)".titled }
+                .accessibilityIdentifier("toggle.kind")
+                .accessibilityLabel("Kind")
                 .kind(.segmented)
 
             Picker(Self.alignments, selection: $alignment) { "\($0)".titled }

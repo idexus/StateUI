@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// `MapMarkerContract` on a host: a marker stands on its map where the tree puts it, with its words, address and
-/// meaning, and a click on it, or on its details, is heard.
+/// role, and a click on it, or on its details, is heard.
 @_spi(Host) public enum MapMarkerFamily: ConformanceFamily {
     public static let name = "MapMarker"
 
@@ -17,14 +17,14 @@
             ConformanceCase("aMapMarkerStandsOnItsMapAsTheTreeSays", proves: [
                 VerdictSubject(MapMarkerContract.self), VerdictSubject(TextElementContract.text, on: MapMarkerContract.self),
                 VerdictSubject(MapMarkerContract.subtitle),
-                VerdictSubject(MapMarkerContract.meaning), VerdictSubject(MapMarkerContract.location),
+                VerdictSubject(MapMarkerContract.role), VerdictSubject(MapMarkerContract.location),
             ]) { s in
                 s.start {
                     VStack {
                         Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                             radiusMeters: 5_000)).markers {
                             MapMarker("Home", at: MapLocation(latitude: 52.23,
-                                longitude: 21.02)).subtitle("Nowy Świat 1").meaning(.place)
+                                longitude: 21.02)).subtitle("Nowy Świat 1").role(.place)
                         }.height(300)
                     }
                 }
@@ -32,7 +32,7 @@
 
                 s.expect(try s.held(TextElementContract.text, on: marker), "Home")
                 s.expect(try s.held(MapMarkerContract.subtitle, on: marker), "Nowy Świat 1")
-                s.expect(try s.held(MapMarkerContract.meaning, on: marker), .place)
+                s.expect(try s.held(MapMarkerContract.role, on: marker), .place)
                 s.expect(try s.held(MapMarkerContract.location, on: marker),
                     MapLocation(latitude: 52.23, longitude: 21.02))
             },

@@ -8,7 +8,7 @@
 /// Design: docs/design/host/layout.md#a-scrolling-boundary
 @_spi(Host) public struct BarEdge: Equatable, Sendable {
     /// How it shows; never `.none`, which leaves the bar standing on its page.
-    public let treatment: ScrollEdgeTreatment
+    public let look: ScrollEdgeLook
     /// Whether the edge's one line stands along the bar: no inset further in holds it.
     public let holdsLine: Bool
     /// The color its blur takes its hue from: what its page stands on (`pageHue`); nil for the platform's own.
@@ -17,7 +17,7 @@
     /// The ground a bar standing over `band` at `side` draws: what a host that draws its bars' edges itself draws as an
     /// inset's.
     public func ground(over band: Rect, at side: RoomSide) -> InsetGround {
-        InsetGround(side: side, frame: band, treatment: treatment, holdsLine: holdsLine, hue: hue)
+        InsetGround(side: side, frame: band, look: look, holdsLine: holdsLine, hue: hue)
     }
 }
 
@@ -54,11 +54,11 @@ extension MountedElement {
         let hue = type == .page ? pageHue : nil
         let edges = resolved.reduce(into: [RoomSide: BarEdge]()) { bars, each in
             let (side, edge) = each
-            guard edge.treatment != .none, let bar = surfaces[side]?.first(where: { $0.owner == nil })?.reach,
+            guard edge.look != .none, let bar = surfaces[side]?.first(where: { $0.owner == nil })?.reach,
                   let group = edge.boundary.groups.first(where: { $0.outer <= bar.outer && bar.inner <= $0.inner }),
                   group.covered else { return }
             bars[side] = BarEdge(
-                treatment: edge.treatment, holdsLine: group.inner == bar.inner && group.inner == edge.boundary.line,
+                look: edge.look, holdsLine: group.inner == bar.inner && group.inner == edge.boundary.line,
                 hue: hue)
         }
         guard edges != shownBarEdges else { return }

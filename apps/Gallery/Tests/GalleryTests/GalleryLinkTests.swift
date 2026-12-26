@@ -15,7 +15,7 @@ final class GalleryLinkTests: XCTestCase {
     @MainActor
     func testEverySamplesLinkNamesIt() {
         let catalog = Catalog(
-            nav: Navigation(), style: SessionStyle(), bar: WindowBarState(), log: WindowLog(),
+            nav: Navigation(), appearance: SessionAppearance(), bar: WindowBarState(), log: WindowLog(),
             editors: WindowEditors())
         let ids = catalog.groups.flatMap { $0.samples.map(\.id) }
         XCTAssertTrue(ids.contains("driven-reading"))
@@ -36,7 +36,7 @@ final class GalleryLinkTests: XCTestCase {
     func testAWindowFollowsALinkToItsSample() {
         let nav = Navigation()
         let catalog = Catalog(
-            nav: nav, style: SessionStyle(), bar: WindowBarState(), log: WindowLog(), editors: WindowEditors())
+            nav: nav, appearance: SessionAppearance(), bar: WindowBarState(), log: WindowLog(), editors: WindowEditors())
 
         nav.follow(link: "stateui-gallery://sample/tap", in: catalog)
         XCTAssertEqual(nav.path, [.group("gestures"), .sample("tap")])

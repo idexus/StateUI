@@ -13,7 +13,7 @@
     /// the bar outside them.
     public let frame: Rect
     /// How the content passing under it shows; never `.none`, which draws no ground.
-    public let treatment: ScrollEdgeTreatment
+    public let look: ScrollEdgeLook
     /// Whether the edge's one line stands along its inner side: the innermost ground's alone.
     public let holdsLine: Bool
     /// The color the ground takes its hue from: what the page it stands on stands on (`pageHue`), as the page's

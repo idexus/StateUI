@@ -6,7 +6,7 @@ struct MultiWindowSample: SampleContent, ExampleContent {
     // listing: MultiWindowSample
     /// The look every gallery window wears, which the Fonts and Colors
     /// windows change.
-    let style: SessionStyle
+    let appearance: SessionAppearance
 
     /// The galleries' scene as it runs: its windows, and closing it whole.
     @Environment(\.scene) private var scene
@@ -24,7 +24,7 @@ struct MultiWindowSample: SampleContent, ExampleContent {
     static let title = "More than one window"
     static let summary = "Tools, a window per value, and more gallery windows sharing one scene."
 
-    static var code: String { Listings.joined("Gallery.SessionStyle", "GalleryScene", "GalleryWindow", "MultiWindowSample") }
+    static var code: String { Listings.joined("Gallery.SessionAppearance", "GalleryScene", "GalleryWindow", "MultiWindowSample") }
 
     /// Devices whose host can present independent windows.
     static let formFactors: Set<FormFactor> = [.tablet, .desktop]
@@ -69,8 +69,8 @@ struct MultiWindowSample: SampleContent, ExampleContent {
             }
             .spacing(4)
 
-            SwitchRow("Hide them behind another scene", style.$hidesTools)
-            SwitchRow("Keep them on top", style.$floatsTools)
+            SwitchRow("Hide them behind another scene", appearance.$hidesTools)
+            SwitchRow("Keep them on top", appearance.$floatsTools)
 
             SectionTitle("A window per value")
 
@@ -114,8 +114,8 @@ struct MultiWindowSample: SampleContent, ExampleContent {
     /// A line in the scene's font and accent - what its two windows change.
     private var preview: some View {
         Text("The quick brown fox jumps over the lazy dog.")
-            .font(.family(style.font.isEmpty ? .system : "\(style.font)").size(20))
-            .textColor(style.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
+            .font(.family(appearance.font.isEmpty ? .system : "\(appearance.font)").size(20))
+            .textColor(appearance.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
             .textAlignment(horizontal: .center)
     }
 

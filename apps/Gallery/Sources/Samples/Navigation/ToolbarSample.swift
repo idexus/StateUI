@@ -405,7 +405,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("On the Web, turn on In the gallery's own look in Appearance. "
+            Text("On the Web, turn on In the gallery's own style in Appearance. "
                 + "Toggle the status icon here to compare the semibold label and the regular text. "
                 + "A native bar may use its own font.")
                 .font(.size(12))

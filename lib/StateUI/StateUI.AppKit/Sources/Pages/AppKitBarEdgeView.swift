@@ -40,7 +40,7 @@ final class AppKitBarEdgeView: NSView {
     /// stands between the window's toolbar and the page.
     func showEdge(of page: MountedElement?) {
         let shown = side == .top ? page?.windowBarEdge(at: .top) : page?.barEdges[side]
-        let edge = shown.flatMap { macOSDrawsItsEdge && $0.treatment == .automatic ? nil : $0 }
+        let edge = shown.flatMap { macOSDrawsItsEdge && $0.look == .automatic ? nil : $0 }
         isHidden = edge == nil
         ground.show(edge?.ground(over: bounds.placed, at: side), in: window)
     }

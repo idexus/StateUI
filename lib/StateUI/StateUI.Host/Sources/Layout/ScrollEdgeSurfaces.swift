@@ -8,7 +8,7 @@
 /// Design: docs/design/host/layout.md#a-scrolling-boundary
 @_spi(Host) public struct ScrollEdge: Equatable, Sendable {
     /// How rows passing the edge show.
-    public let treatment: ScrollEdgeTreatment
+    public let look: ScrollEdgeLook
     /// The surfaces over the edge, as the rows stand against them now.
     public let boundary: ScrollBoundary
     /// The inset layers standing over the edge, the outermost first, by their mounts.
@@ -57,7 +57,7 @@ enum ScrollEdgeSurfaces {
     static func grounds(
         of surfaces: [EdgeSurface], at side: RoomSide, under edge: ScrollEdge, hue: MemberValue?
     ) -> [UInt64: InsetGround] {
-        guard edge.treatment != .none else { return [:] }
+        guard edge.look != .none else { return [:] }
         return edge.boundary.groups.reduce(into: [:]) { grounds, group in
             let run = surfaces.filter { $0.reach.outer >= group.outer && $0.reach.inner <= group.inner }
             guard group.covered, let innermost = run.last(where: { $0.reach.inner == group.inner }),
@@ -73,7 +73,7 @@ enum ScrollEdgeSurfaces {
             case .right: Rect(x: 0, y: down, width: depth, height: ground.height)
             }
             grounds[owner] = InsetGround(
-                side: side, frame: frame, treatment: edge.treatment, holdsLine: group.inner == edge.boundary.line,
+                side: side, frame: frame, look: edge.look, holdsLine: group.inner == edge.boundary.line,
                 hue: hue)
         }
     }

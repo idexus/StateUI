@@ -1322,7 +1322,7 @@ stand on what is under them while nothing of the page is, and show the edge
 its rows make as they pass under ([a scrolling
 boundary](#a-scrolling-boundary)). The host layer tells the page's native half
 (`NativeElement.showBarEdges`, `MountedElement.barEdges`): for each side its
-bars' edge shows at, the treatment and whether the bar holds the edge's line -
+bars' edge shows at, the look and whether the bar holds the edge's line -
 an inset touching it, further in, holds it otherwise. A host decides nothing
 of it and follows no scroller for it. Beside a sidebar each part of the bar
 shows its own page's.
@@ -1610,10 +1610,10 @@ view saying `.automatic` says it, and nothing further out is heard. With no
 word, `.automatic`. The views heard stand from the scroller up through its
 page and the arrangement showing it, to the window, a sheet or a popover,
 each of which begins anew: a page in a sheet hears nothing of the page under
-it (`MountedElement.scrollEdgeTreatment(at:)`). An arrangement keeps what is
+it (`MountedElement.scrollEdgeLook(at:)`). An arrangement keeps what is
 declared on it apart from its pages, so the words are read from all it holds.
 The word says a page's bars too, so a bar and the inset touching it show one
-treatment. A word turned, come or gone is
+look. A word turned, come or gone is
 heard at once - the scrollers under its view show their edges again, and the
 bars with them.
 
@@ -1660,7 +1660,7 @@ Each host draws the ground as its toolkit stands a bar over content:
 - UIKit draws a scroller's edge itself, by the scroller's own edge effect
   under every view an interaction names as standing over it: the scroller
   names the layers over each of its edges (`UIKitScrollEdges`,
-  `MountedElement.insetLayers(over:)`) and shows the treatment, and the layers
+  `MountedElement.insetLayers(over:)`) and shows the look, and the layers
   draw nothing. Only over content that does not scroll does a layer draw a
   blur of its own (`UIKitInsetGround`), told again as a scroller comes to
   pass under it or goes.
@@ -1670,7 +1670,7 @@ Each host draws the ground as its toolkit stands a bar over content:
   hue its ground takes, as an inset's ground does (`BarEdge.hue`), so both
   turn with the page's background, told again with no scroll; a popover's say
   none and stand on the platform's own surface.
-- Android and WinUI, whose bars show a divider for either treatment, stand
+- Android and WinUI, whose bars show a divider for either look, stand
   the theme's divider along the edge; the ground is the page's color on
   Android, which blurs nothing behind a view (`AndroidInsetGround`), and the
   theme's in-app acrylic on Windows (`WinUIInsetGround`).

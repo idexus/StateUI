@@ -34,7 +34,7 @@ struct MainPage: View {
 
     /// What the gallery looks like - its bars are the platform's own, or
     /// painted in the accent the Colors window chooses.
-    let style: SessionStyle
+    let appearance: SessionAppearance
 
     /// The log of this window's lifecycle - kept by `GalleryWindow`.
     let log: WindowLog
@@ -117,10 +117,10 @@ struct MainPage: View {
         // listing: end
         // The bars of both panes, as the gallery's looks say in each theme.
         .barLook(
-            light: style.look(dark: false).bars, dark: style.look(dark: true).bars,
+            light: appearance.look(dark: false).bars, dark: appearance.look(dark: true).bars,
             system: application.info.accentColor)
-        .barItemLook(style.barItemLook)
-        .barItemLook(style.footHasItsOwnLook ? style.footItemLook : style.barItemLook, at: .bottom)
+        .barItemLook(appearance.barItemLook)
+        .barItemLook(appearance.footHasItsOwnLook ? appearance.footItemLook : appearance.barItemLook, at: .bottom)
         // listing: MainPage.links
         // A link the application is asked to open, given to this window: the
         // window shows the sample it names - its own navigation, as every
@@ -167,8 +167,8 @@ struct MainPage: View {
             log.note("created")
         }
         // The Appearance sample changes the look while the window stands.
-        .onChanged(style.look(dark: false)) { dress(window) }
-        .onChanged(style.look(dark: true)) { dress(window) }
+        .onChanged(appearance.look(dark: false)) { dress(window) }
+        .onChanged(appearance.look(dark: true)) { dress(window) }
         .onChanged(application.info.accentColor) { dress(window) }
         // listing: end
         // listing: MainPage.modal
@@ -298,15 +298,15 @@ struct MainPage: View {
     private func surface(_ part: KeyPath<ThemeLook, SurfaceLook>, _ painted: GallerySurface) -> Material {
         let system = application.info.accentColor
         return Material(
-            light: style.look(dark: false)[keyPath: part].material(system: system, for: painted),
-            dark: style.look(dark: true)[keyPath: part].material(system: system, for: painted))
+            light: appearance.look(dark: false)[keyPath: part].material(system: system, for: painted),
+            dark: appearance.look(dark: true)[keyPath: part].material(system: system, for: painted))
     }
 
     /// Dresses `window` as the gallery's looks say, one for each theme: what it
     /// is made of behind its pages - the platform's own where both leave it.
     private func dress(_ window: WindowSession) {
-        let unsaid = style.look(dark: false).window.material == .platform
-            && style.look(dark: true).window.material == .platform
+        let unsaid = appearance.look(dark: false).window.material == .platform
+            && appearance.look(dark: true).window.material == .platform
         window.background = unsaid ? nil : surface(\.window, .window)
     }
     // listing: end

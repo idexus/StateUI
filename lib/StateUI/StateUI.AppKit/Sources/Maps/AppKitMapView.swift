@@ -51,8 +51,8 @@ final class AppKitMapView: MapKitView, AppKitHidingContents {
         button.pin?.child.reports.raise(MapMarkerContract.detailsClicked)
     }
 
-    override func dress(_ marker: MKMarkerAnnotationView, as meaning: MapMarkerMeaning) {
-        let look = MapMarkerLook(meaning)
+    override func dress(_ marker: MKMarkerAnnotationView, as role: MapMarkerRole) {
+        let look = MapMarkerLook(role)
         marker.markerTintColor = Self.tint(look.hue)
         marker.glyphImage = look.symbol.flatMap {
             NSImage(systemSymbolName: $0.sfSymbol, accessibilityDescription: nil)

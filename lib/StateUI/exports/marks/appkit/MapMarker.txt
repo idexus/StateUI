@@ -1,7 +1,7 @@
-# revision 5.1
+# revision 6.1
 MapMarker: ✅
 MapMarker.detailsClicked: ✅
 MapMarker.location: ✅
-MapMarker.meaning: ✅
+MapMarker.role: ✅
 MapMarker.selected: ✅
 MapMarker.subtitle: ✅

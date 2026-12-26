@@ -20,7 +20,7 @@ final class AppKitInsetGround {
 
     /// Stands as `ground` says in `window`; hidden for none.
     func show(_ ground: InsetGround?, in window: NSWindow?) {
-        let line = ground.flatMap { $0.treatment == .hard ? $0.lineFrame : nil }
+        let line = ground.flatMap { $0.look == .hard ? $0.lineFrame : nil }
         blur.isHidden = ground == nil
         self.line.isHidden = line == nil
         if let ground { blur.frame = NSRect(placed: ground.frame) }

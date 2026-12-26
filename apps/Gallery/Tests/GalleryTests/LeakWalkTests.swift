@@ -26,7 +26,7 @@ final class LeakWalkTests: XCTestCase {
         var complained: [String] = []
 
         for group in Catalog(
-            nav: Navigation(), style: SessionStyle(), bar: WindowBarState(), log: WindowLog(),
+            nav: Navigation(), appearance: SessionAppearance(), bar: WindowBarState(), log: WindowLog(),
             editors: WindowEditors()).groups {
             try walk.tap(handle("menu", group.title))
             // The group's page at rest: what launched the gallery moves for longer than a second.

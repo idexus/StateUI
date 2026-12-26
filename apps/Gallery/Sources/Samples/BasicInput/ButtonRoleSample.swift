@@ -5,7 +5,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
     // listing: ButtonRoleSample
     @State private var name = ""
     @State private var last = "nothing yet"
-    @State private var platformLook = false
+    @State private var platformStyle = false
     @State private var saveIsMain = true
     // listing: end
 
@@ -15,8 +15,8 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
     // listing: ButtonRoleSample
     var body: some View {
-        // The gallery's style for each role, or the platform's own look.
-        let look: StyleKey<Button>? = platformLook ? .platform : nil
+        // The gallery's style for each role, or the platform's own.
+        let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
         return VStack {
             Text("Press Return or Escape; in the field, Return ends the name instead.")
@@ -29,17 +29,17 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
             HStack {
                 // Marked as an action that destroys something.
                 Button("Delete") { last = "Delete" }
-                    .style(look)
+                    .style(style)
                     .role(.destructive)
 
                 // Escape presses the way out.
                 Button("Cancel") { last = "Cancel" }
-                    .style(look)
+                    .style(style)
                     .role(.cancel)
 
                 // Return presses the main action; an ordinary button has no key.
                 Button("Save") { last = "Save" }
-                    .style(look)
+                    .style(style)
                     .role(saveIsMain ? .primary : .normal)
             }
             .spacing(12)
@@ -47,7 +47,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
             Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
-            Toggle("Platform look", isOn: $platformLook).kind(.switch)
+            Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
             Text("Last: \(last)")
                 .font(.size(13))
@@ -59,7 +59,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("A shortcut the button states takes the place of its role's key. The gallery styles each role over "
-            + "its every button's style; Platform look shows the platform's own, and where it has no look for a "
+            + "its every button's style; Platform style shows the platform's own, and where it has none for a "
             + "role, the button keeps its plain one.")
             .font(.size(12))
             .textColor(Palette.subtle)

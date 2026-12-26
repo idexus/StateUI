@@ -1,6 +1,6 @@
 import StateUI
 
-// listing: Gallery.SessionStyle
+// listing: Gallery.SessionAppearance
 /// The kinds of window the galleries' scene opens beside its gallery windows -
 /// each a window of that scene. See `GalleryScene`.
 extension WindowKind where Value == Void {
@@ -17,7 +17,7 @@ extension WindowKind where Value == Int {
 }
 // listing: end
 
-// listing: Gallery.SessionStyle
+// listing: Gallery.SessionAppearance
 /// What the galleries' scene KEEPS with itself - handed back with it when the
 /// system restores the application's windows, so the galleries come back in the
 /// font and the color they were left in.
@@ -69,7 +69,7 @@ extension SceneKey where Value == Int {
 }
 // listing: end
 
-// listing: Gallery.SessionStyle
+// listing: Gallery.SessionAppearance
 /// A color a gallery wears - on its bars, or behind its pages, where its look
 /// asks for one.
 enum AccentChoice: String, CaseIterable, Codable {
@@ -132,7 +132,7 @@ enum AccentChoice: String, CaseIterable, Codable {
 }
 // listing: end
 
-// listing: Gallery.SessionStyle
+// listing: Gallery.SessionAppearance
 /// What the galleries look like, and how their tool windows stand - stepping
 /// aside for another scene, floating on top.
 ///
@@ -140,7 +140,7 @@ enum AccentChoice: String, CaseIterable, Codable {
 /// Fonts and Colors windows, so the Fonts and Colors windows change every
 /// gallery window at once, with nothing passed between them.
 @MainActor
-final class SessionStyle {
+final class SessionAppearance {
     /// The font the preview is set in - empty for the platform's own.
     @State(sceneKey: .font) var font = ""
 
@@ -290,16 +290,16 @@ final class SessionStyle {
 
     /// How the bars' items stand where the host draws them itself: on glass
     /// on the Web, the gallery's own look for them.
-    @State var barItemLook = SessionStyle.ownBarItemLook
+    @State var barItemLook = SessionAppearance.ownBarItemLook
 
     /// Whether the items on the bar at a page's foot stand in a look of their
     /// own, and which.
     @State var footHasItsOwnLook = false
     @State var footItemLook = BarItemLook.rounded
 
-    /// Whether the bars' buttons stand in the gallery's own look, where the
-    /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
-    @State var barsInOwnLook = false
+    /// Whether the bars' items stand in the gallery's own style, where the
+    /// host draws them itself (`AppStyles.sheet(barsInOwnStyle:)`).
+    @State var barsInOwnStyle = false
 
     /// The gallery's own look for the bars' items: glass on the Web, the
     /// platform's own elsewhere.

@@ -13,7 +13,7 @@
 # change alone does. A change that proves nothing new raises nothing.
 SafeAreaInset 9
 SafeAreaElement 2
-ScrollEdge 4
+ScrollEdge 5
 TextEditor 4
 SidebarView 10
 android TextAlignmentElement 2
@@ -128,7 +128,7 @@ TextAndIconElement 12
 appkit Layout 3
 gtk Layout 2
 web Layout 3
-MapMarker 5
+MapMarker 6
 MenuToggle 5
 Sheet 4
 ActionElement 2

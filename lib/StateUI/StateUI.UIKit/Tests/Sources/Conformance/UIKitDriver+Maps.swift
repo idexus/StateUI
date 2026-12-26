@@ -26,7 +26,7 @@ extension UIKitDriver {
         }
     }
 
-    /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the meaning its marker shows.
+    /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the role its marker shows.
     func markerHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let (map, pin) = try mapPin(element)
         switch property {
@@ -34,10 +34,10 @@ extension UIKitDriver {
         case MapMarkerContract.subtitle.token: return pin.subtitle?.memberValue
         case .location: return MapLocation(latitude: pin.coordinate.latitude,
             longitude: pin.coordinate.longitude).memberValue
-        case MapMarkerContract.meaning.token:
+        case MapMarkerContract.role.token:
             let tint = try marker(of: pin, on: map).markerTintColor
-            let meanings: [MapMarkerMeaning] = [.generic, .place, .saved, .searchResult]
-            return meanings.first { UIKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
+            let roles: [MapMarkerRole] = [.generic, .place, .saved, .searchResult]
+            return roles.first { UIKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
         default: throw DriverCannot("read \(property.memberName) of a MapMarker")
         }
     }

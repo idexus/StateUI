@@ -111,7 +111,7 @@ final class UIKitInsetChainTests: XCTestCase {
     /// the heading named as standing over it, and the heading draws none of its own; content that scrolls not at all
     /// under it has the heading draw a blur under itself and a line over it, the scroller's name gone with it.
     func testUIKitDrawsTheEdgeUnderAnInset() throws {
-        let (scrolls, treatment) = (State(wrappedValue: true), State(wrappedValue: ScrollEdgeTreatment.hard))
+        let (scrolls, look) = (State(wrappedValue: true), State(wrappedValue: ScrollEdgeLook.hard))
         let host = UIKitRuntime.running(reducesMotion: true) {
             Grid {
                 if scrolls.wrappedValue {
@@ -122,7 +122,7 @@ final class UIKitInsetChainTests: XCTestCase {
             }
             .ignoresSafeArea(.top)
             .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
-            .scrollEdge(treatment.wrappedValue, at: .top)
+            .scrollEdge(look.wrappedValue, at: .top)
             .width(240).height(160).id("panel")
         }
         defer { host.finish() }
@@ -136,13 +136,13 @@ final class UIKitInsetChainTests: XCTestCase {
         XCTAssertEqual(named().map(\.edge), [.top])
         XCTAssertTrue(named().first?.scrollView === scroller, "the scroller passing under it")
         XCTAssertEqual(scroller.topEdgeEffect.shown, .hard)
-        treatment.wrappedValue = .none
+        look.wrappedValue = .none
         host.settle { host.frame(); return scroller.topEdgeEffect.shown == .none }
-        XCTAssertEqual(scroller.topEdgeEffect.shown, ScrollEdgeTreatment.none)
+        XCTAssertEqual(scroller.topEdgeEffect.shown, ScrollEdgeLook.none)
         scroller.contentOffset.y = 100
         XCTAssertNil(layer.insetGround, "none of its own")
 
-        treatment.wrappedValue = .hard
+        look.wrappedValue = .hard
         scrolls.wrappedValue = false
         host.settle { host.frame(); return layer.insetGround?.blur.isHidden == false }
         XCTAssertEqual(named().count, 0, "no scroller under it")

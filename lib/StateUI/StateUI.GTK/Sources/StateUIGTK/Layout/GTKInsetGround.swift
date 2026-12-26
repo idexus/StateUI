@@ -27,12 +27,12 @@ struct GTKInsetGround {
     /// Draws it in a panel's `snapshot`, whose children stand over it.
     func draw(_ snapshot: OpaquePointer) {
         let frame = Self.graphene(ground.frame)
-        if ground.holdsLine, ground.treatment != .hard { drawShadow(snapshot) }
+        if ground.holdsLine, ground.look != .hard { drawShadow(snapshot) }
         for color in [GTKStyleSheet.color(themed: "headerbar_bg_color"), ground.hue.flatMap(GTKBrush.rgba)].compactMap({ $0 }) {
             GTKBrush.solid(color).paint(snapshot, frame)
         }
         guard let line = ground.lineFrame else { return }
-        let name = ground.treatment == .hard ? "headerbar_darker_shade_color" : "headerbar_shade_color"
+        let name = ground.look == .hard ? "headerbar_darker_shade_color" : "headerbar_shade_color"
         GTKBrush.solid(GTKStyleSheet.color(themed: name)).paint(snapshot, Self.graphene(Self.past(line, ground.side, by: 1)))
     }
 

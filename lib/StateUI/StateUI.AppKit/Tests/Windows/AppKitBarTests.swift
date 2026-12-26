@@ -203,7 +203,7 @@ final class AppKitBarTests: XCTestCase {
     @MainActor
     func testTheToolbarShowsItsEdgeWhileRowsPassUnderIt() throws {
         let (offset, edge) = (State(wrappedValue: Point(x: 0, y: 0)),
-            State(wrappedValue: ScrollEdgeTreatment.automatic))
+            State(wrappedValue: ScrollEdgeLook.automatic))
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue).id("scroll") }

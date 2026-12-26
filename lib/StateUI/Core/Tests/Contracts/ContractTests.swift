@@ -220,7 +220,7 @@ final class ContractTests: XCTestCase {
             Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)), ScreenDirections.all,
             HorizontalAlignment(rawValue: 1)!, VerticalAlignment.bottom, TextAlignment.center, VerticalTextAlignment.bottom, LineBreak(rawValue: 1)!, TextCase.uppercase,
             InputPurpose(rawValue: 1)!, SubmitLabel(rawValue: 1)!, Orientations.horizontal,
-            MapMarkerMeaning(rawValue: 1)!, ContentMode(rawValue: 1)!, LayoutDirection(rawValue: 1)!,
+            MapMarkerRole(rawValue: 1)!, ContentMode(rawValue: 1)!, LayoutDirection(rawValue: 1)!,
             AccessibilityHeadingLevel(rawValue: 1)!, AccessibilityRole.adjustable, AccessibilityPresence.hiddenWithContents,
             ScrollIndicatorVisibility(rawValue: 1)!,
             LineCap(rawValue: 1)!, LineJoin(rawValue: 1)!,
@@ -232,7 +232,7 @@ final class ContractTests: XCTestCase {
             WebNavigationKind(rawValue: 1)!, WebNavigationResult(rawValue: 1)!, GesturePhase.changed,
             Orientation.vertical,
             ItemsLayout.list(), ItemsLayout.row(spacing: 8), ItemsLayout.grid(minimumItemWidth: 120, spacing: 4),
-            SelectionMode.multiple, ScrollAlignment.center, ScrollEdgeTreatment.hard, ToolbarEdge.bottom,
+            SelectionMode.multiple, ScrollAlignment.center, ScrollEdgeLook.hard, ToolbarEdge.bottom,
             LayoutBody.followsLayout(response: .milliseconds(420), damping: 0.6),
             Transition(enter: .opacity.combined(with: .translation(y: 12)), exit: .scale(0.8)).initialAppearance(true),
             PresentationSample(

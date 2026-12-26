@@ -78,7 +78,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Slots/ScrollEdgeContrac
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `edges` | `.scrollEdge(_:at:)` | `SafeAreaEdges` | The edges it names, the start and the end as its view lays out. |
-| `treatment` | `.scrollEdge(_:at:)` | `ScrollEdgeTreatment`: `.automatic`, `.hard`, `.none` | How rows passing them show. |
+| `look` | `.scrollEdge(_:at:)` | `ScrollEdgeLook`: `.automatic`, `.hard`, `.none` | How rows passing them show. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
@@ -88,6 +88,6 @@ How far each platform takes them:
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>edges</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
 <tr><td colspan="9">GTK 4: only through the host's own: read the edge under an inset: the ground the host's layer draws: GTK's snapshot holds none of it</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>treatment</code></td><td>property</td><td><code>ScrollEdgeTreatment</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>look</code></td><td>property</td><td><code>ScrollEdgeLook</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: No edge under a sidebar's bar: macOS keeps its own over what scrolls under it.<br>GTK 4: No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.</td></tr></tbody>
 </table>

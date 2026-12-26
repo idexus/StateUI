@@ -14,7 +14,7 @@ language of a part is a file of its own:
 Files/
   FilesApp.swift
   AppLanguage.swift         the languages, and the catalog
-  TextStyleSpec.swift
+  TextMetrics.swift
   FileItem.swift
   Files/
     FilesResources.swift    the part, and its switch over the languages
@@ -67,10 +67,10 @@ enum AppCatalog: LanguageCatalog {
     static let defaultLanguage = AppLanguage.english
 }
 
-// TextStyleSpec.swift
+// TextMetrics.swift
 
 /// A base typeface; the user's text size still scales it.
-struct TextStyleSpec {
+struct TextMetrics {
     let size: Double
     let lineHeight: Double
 }
@@ -94,7 +94,7 @@ struct FilesResources: LocalizedResources {
     let fileCount: Message<Int>
     let showReport: String
     let reportLanguage: String
-    let heading: TextStyleSpec
+    let heading: TextMetrics
     let emptyState: ImageSource
 
     static func resources(for language: AppLanguage) -> FilesResources {
@@ -117,7 +117,7 @@ extension FilesResources {
         },
         showReport: "Folder report",
         reportLanguage: "Report language",
-        heading: TextStyleSpec(size: 24, lineHeight: 1.15),
+        heading: TextMetrics(size: 24, lineHeight: 1.15),
         emptyState: "files_empty.png")
 }
 
@@ -138,7 +138,7 @@ extension FilesResources {
         },
         showReport: "Raport folderu",
         reportLanguage: "Język raportu",
-        heading: TextStyleSpec(size: 24, lineHeight: 1.15),
+        heading: TextMetrics(size: 24, lineHeight: 1.15),
         emptyState: "files_empty.png")
 }
 

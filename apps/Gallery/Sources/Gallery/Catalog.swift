@@ -30,29 +30,29 @@ final class Catalog {
 
     init(
         nav: Navigation,
-        style: SessionStyle,
+        appearance: SessionAppearance,
         bar: WindowBarState,
         log: WindowLog,
         editors: WindowEditors
     ) {
         var groups: [SampleGroup] = [
-            Self.fundamentalsGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.drivenGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.stateGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.animationGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.basicInputGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.textGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.layoutGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.customLayoutGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.stylesGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.shapesGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.collectionsGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.gesturesGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.mediaGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.navigationGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.sceneGroup(nav: nav, style: style, bar: bar, log: log, editors: editors),
-            Self.environmentGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.dateTimeGroup(nav: nav, style: style, bar: bar, log: log),
+            Self.fundamentalsGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.drivenGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.stateGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.animationGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.basicInputGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.textGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.layoutGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.customLayoutGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.stylesGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.shapesGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.collectionsGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.gesturesGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.mediaGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.navigationGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.sceneGroup(nav: nav, appearance: appearance, bar: bar, log: log, editors: editors),
+            Self.environmentGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.dateTimeGroup(nav: nav, appearance: appearance, bar: bar, log: log),
         ]
 
         #if APPKIT || UIKIT || ANDROID || WINUI || GTK || WEB
@@ -77,7 +77,7 @@ final class Catalog {
 
     /// The group at `fundamentals`.
     private static func fundamentalsGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "fundamentals",
@@ -102,7 +102,7 @@ final class Catalog {
 
     /// The group at `driven`.
     private static func drivenGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "driven",
@@ -123,7 +123,7 @@ final class Catalog {
 
     /// The group at `state`.
     private static func stateGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "state",
@@ -151,7 +151,7 @@ final class Catalog {
 
     /// The group at `animation`.
     private static func animationGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "animation",
@@ -173,7 +173,7 @@ final class Catalog {
 
     /// The group at `basicInput`.
     private static func basicInputGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "basicInput",
@@ -217,7 +217,7 @@ final class Catalog {
 
     /// The group at `text`.
     private static func textGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "text",
@@ -243,7 +243,7 @@ final class Catalog {
 
     /// The group at `layout`.
     private static func layoutGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "layout",
@@ -273,7 +273,7 @@ final class Catalog {
 
     /// The group at `customLayout`.
     private static func customLayoutGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "customLayout",
@@ -299,7 +299,7 @@ final class Catalog {
 
     /// The group at `styles`.
     private static func stylesGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "styles",
@@ -315,13 +315,13 @@ final class Catalog {
                 Sample(ControlStateSample()),
                 Sample(AppThemeSample()),
                 Sample(MaterialsSample()),
-                Sample(AppearanceSample(style: style)),
+                Sample(AppearanceSample(appearance: appearance)),
             ])
     }
 
     /// The group at `shapes`.
     private static func shapesGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "shapes",
@@ -339,7 +339,7 @@ final class Catalog {
 
     /// The group at `collections`.
     private static func collectionsGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "collections",
@@ -361,7 +361,7 @@ final class Catalog {
 
     /// The group at `gestures`.
     private static func gesturesGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "gestures",
@@ -388,7 +388,7 @@ final class Catalog {
 
     /// The group at `media`.
     private static func mediaGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "media",
@@ -407,7 +407,7 @@ final class Catalog {
 
     /// The group at `navigation`.
     private static func navigationGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "navigation",
@@ -441,7 +441,7 @@ final class Catalog {
 
     /// The group at `scene`.
     private static func sceneGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog, editors: WindowEditors
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog, editors: WindowEditors
     ) -> SampleGroup {
         SampleGroup(
             route: "scene",
@@ -453,7 +453,7 @@ final class Catalog {
             samples: Self.openingWindows([Sample(WindowSample())]) + [
                 Sample(WindowBarSample(bar: bar)),
             ] + Self.openingWindows([
-                Sample(MultiWindowSample(style: style)), Sample(WindowEditorsSample(editors: editors)),
+                Sample(MultiWindowSample(appearance: appearance)), Sample(WindowEditorsSample(editors: editors)),
                 Sample(ScenesSample()),
             ]) + [
                 Sample(WindowOverlaySample(nav: nav)),
@@ -466,7 +466,7 @@ final class Catalog {
 
     /// The group at `environment`.
     private static func environmentGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "environment",
@@ -495,7 +495,7 @@ final class Catalog {
 
     /// The group at `dateTime`.
     private static func dateTimeGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "dateTime",

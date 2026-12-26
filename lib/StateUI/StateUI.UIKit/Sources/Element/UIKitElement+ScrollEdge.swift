@@ -14,7 +14,7 @@ extension UIKitElement {
         let shown = scrollEdges ?? UIKitScrollEdges()
         scrollEdges = shown
         shown.show(RoomSide.allCases.compactMap { side in
-            edges[side].map { (side, $0.treatment, element.insetLayers(over: $0).compactMap(\.uiKit.view)) }
+            edges[side].map { (side, $0.look, element.insetLayers(over: $0).compactMap(\.uiKit.view)) }
         }, on: scroller)
     }
 

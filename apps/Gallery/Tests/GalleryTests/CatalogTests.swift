@@ -511,7 +511,7 @@ final class CatalogTests: XCTestCase {
         _ nav: Navigation = Place().nav,
         bar: WindowBarState = WindowBarState()
     ) -> Catalog {
-        Catalog(nav: nav, style: SessionStyle(), bar: bar, log: WindowLog(), editors: WindowEditors())
+        Catalog(nav: nav, appearance: SessionAppearance(), bar: bar, log: WindowLog(), editors: WindowEditors())
     }
 
     /// The gallery's main page over a given place - where the arrangement is
@@ -522,7 +522,7 @@ final class CatalogTests: XCTestCase {
     ) -> MainPage {
         MainPage(catalog: catalog(nav, bar: bar),
                    nav: nav,
-                   style: SessionStyle(),
+                   appearance: SessionAppearance(),
                    log: WindowLog(),
                    bar: bar)
     }

@@ -5,7 +5,7 @@
 /// platform marks its own way - a menu's entry, a bar's item.
 ///
 ///     Button("Delete") { delete() }.role(.destructive)
-public enum ActionRole: Int32, Sendable, HostRepresentable {
+@_spi(Host) public enum ActionRole: Int32, Sendable, HostRepresentable {
     /// An ordinary action.
     case normal = 0
 

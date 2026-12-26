@@ -248,12 +248,12 @@ final class AndroidInsetChainTests: XCTestCase {
     /// theme's divider over it once rows are scrolled 10 under, and nothing for no edge or for rows back at rest.
     func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
         try onMainActor {
-            let (offset, treatment) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeTreatment.hard))
+            let (offset, look) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeLook.hard))
             let host = AndroidRuntime.running(reducesMotion: true) {
                 Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                     .ignoresSafeArea(.top)
                     .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
-                    .scrollEdge(treatment.wrappedValue, at: .top)
+                    .scrollEdge(look.wrappedValue, at: .top)
                     .width(240).height(160).id("panel")
             }
             host.layOut()
@@ -262,9 +262,9 @@ final class AndroidInsetChainTests: XCTestCase {
             let resting = try XCTUnwrap(layer.insetGround, "held before any shows, so showing one asks for no layout")
             XCTAssertEqual([resting.surface.isShown, resting.line.isShown], [false, false], "bare at rest")
             for (word, stands, shown) in [
-                (ScrollEdgeTreatment.hard, 10.0, true), (.automatic, 10, true), (.none, 10, false), (.hard, 0, false),
+                (ScrollEdgeLook.hard, 10.0, true), (.automatic, 10, true), (.none, 10, false), (.hard, 0, false),
             ] {
-                treatment.wrappedValue = word
+                look.wrappedValue = word
                 offset.wrappedValue = Point(x: 0, y: stands)
                 host.runtime.pump.turn()
                 host.layOut()

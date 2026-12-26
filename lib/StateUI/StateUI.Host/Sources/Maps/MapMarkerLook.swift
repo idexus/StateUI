@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-/// How a map's marker of a meaning is drawn, the same on every host drawing one: its hue and the symbol it wears.
+/// How a map's marker of a role is drawn, the same on every host drawing one: its hue and the symbol it wears.
 /// Design: docs/design/host/maps.md#a-markers-look
 @_spi(Host) public struct MapMarkerLook: Equatable, Sendable {
     /// A marker's hue, drawn as the platform's own color of that name.
@@ -40,9 +40,9 @@
         self.symbol = symbol
     }
 
-    /// The look of a marker meaning `meaning`.
-    public init(_ meaning: MapMarkerMeaning) {
-        switch meaning {
+    /// The look of a marker standing for `role`.
+    public init(_ role: MapMarkerRole) {
+        switch role {
         case .generic: self.init(hue: .red, symbol: nil)
         case .place: self.init(hue: .blue, symbol: .building)
         case .saved: self.init(hue: .yellow, symbol: .star)

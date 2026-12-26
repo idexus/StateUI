@@ -262,11 +262,11 @@ numbers, is rejected whole.
 
 A `TextSpan` is one run of text inside a Text, with its own color, size and
 weight; text in two colors is two runs. It is named `TextSpan` rather than
-`Span` because the standard library's `Span<Element>` is in scope in every file
-without an import: an application writing `Span("…")` would get "no exact
-matches in call to initializer", and a plain `[Span]` "reference to generic
-type 'Span' requires arguments". The node in the patch is `TextSpan` all the same,
-the vocabulary's name for a run.
+`Span` because Swift's standard library has a `Span<Element>`, in scope in every
+file without an import, and a type of an imported module stands over it: in a file
+importing StateUI an application's `Span<UInt8>` would be "cannot specialize
+non-generic type 'Span'". The builder and the node in the patch say `TextSpan`
+too.
 
 A run is a type of its own rather than a `Text` because it is no view: it has
 no line, no place, no id and nothing assistive technology meets, so the

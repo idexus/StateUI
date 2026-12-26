@@ -10,15 +10,15 @@ import UIKit
 /// Design: docs/design/host/layout.md#a-bar-at-the-top
 extension UIScrollEdgeEffect {
     /// Draws `edge`, writing only what changes.
-    func show(_ edge: ScrollEdgeTreatment) {
+    func show(_ edge: ScrollEdgeLook) {
         let style: UIScrollEdgeEffect.Style = edge == .hard ? .hard : .automatic
         if self.style != style { self.style = style }
         if isHidden != (edge == .none) { isHidden = edge == .none }
     }
 
     /// The edge it draws.
-    var shown: ScrollEdgeTreatment {
-        isHidden ? ScrollEdgeTreatment.none : style == .hard ? .hard : .automatic
+    var shown: ScrollEdgeLook {
+        isHidden ? ScrollEdgeLook.none : style == .hard ? .hard : .automatic
     }
 }
 #endif

@@ -26,14 +26,14 @@ Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155)
     .markers {
         MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
             .subtitle("Plac Zamkowy 4")
-            .meaning(.place)
+            .role(.place)
             .onSelected { opened = "castle" }
             .onDetailsClicked { opened = "castle's details" }
     }
     .height(240)
 ```
 
-`.onSelected` hears a tap on the marker, `.onDetailsClicked` one on the callout it opens. `.meaning(_:)` says what it
+`.onSelected` hears a tap on the marker, `.onDetailsClicked` one on the callout it opens. `.role(_:)` says what it
 marks - `.place`, `.saved`, `.searchResult` or `.generic` - and the platform draws it so.
 
 Markers made from data each take an `.id`: without one a marker is known by its place in the list, and one put before
@@ -83,7 +83,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/MapMarkerContr
 | --- | --- | --- | --- |
 | `detailsClicked` | `.onDetailsClicked` |  | The callout above the marker - its details - was tapped. |
 | `location` | in the initializer | `MapLocation` | Where it stands. |
-| `meaning` | `.meaning(_:)` | `MapMarkerMeaning`: `.generic`, `.place`, `.saved`, `.searchResult` | What the marker stands for, which decides the icon the platform draws for it. |
+| `role` | `.role(_:)` | `MapMarkerRole`: `.generic`, `.place`, `.saved`, `.searchResult` | What the marker stands for, which decides the icon the platform draws for it. |
 | `selected` | `.onSelected` |  | The marker was tapped. |
 | `subtitle` | `.subtitle(_:)` | `String` | The line under the title in the callout. |
 
@@ -97,7 +97,7 @@ How far each platform takes them:
 <tr><td colspan="9">UIKit: only through the host's own: open on MapMarker: the map's delegate told of the callout's button, no touch<br>Android Views, WinUI 3, GTK 4, Web: the application registers its own control</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>location</code></td><td>property</td><td><code>MapLocation</code></td><td>provider</td><td align="center">✅</td><td align="center">✅</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td></tr>
 <tr><td colspan="9">Android Views, WinUI 3, GTK 4, Web: the application registers its own control</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>meaning</code></td><td>property</td><td><code>MapMarkerMeaning</code></td><td>provider</td><td align="center">✅</td><td align="center">✅</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>role</code></td><td>property</td><td><code>MapMarkerRole</code></td><td>provider</td><td align="center">✅</td><td align="center">✅</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td></tr>
 <tr><td colspan="9">Android Views, WinUI 3, GTK 4, Web: the application registers its own control</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onSelected</code> (<code>selected</code>)</td><td>event</td><td></td><td>provider</td><td align="center">✅</td><td align="center">✓</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td><td align="center">🧩</td></tr>
 <tr><td colspan="9">UIKit: only through the host's own: open on MapMarker: the map's delegate told of the callout's button, no touch<br>Android Views, WinUI 3, GTK 4, Web: the application registers its own control</td></tr></tbody>

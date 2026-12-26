@@ -5,7 +5,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 /// A marker's words are its face: written where it is made, they are the callout's first line the host is handed, and
-/// a marker made without them is a pin with no words. What it stands for is its meaning; how a map draws the world,
+/// a marker made without them is a pin with no words. What it stands for is its role; how a map draws the world,
 /// its imagery.
 @MainActor
 final class MapMarkerTests: XCTestCase {
@@ -30,9 +30,9 @@ final class MapMarkerTests: XCTestCase {
     /// What a marker stands for and how the map draws the world are each one member, by the word that says it.
     func testAMarkersMeaningAndAMapsImageryAreWrittenByTheirWords() {
         let place = MapLocation(latitude: 52.2479, longitude: 21.0155)
-        let marker = MapMarker("Royal Castle", at: place).meaning(.place).node
-        XCTAssertEqual(marker.properties[MapMarkerContract.meaning.token], MapMarkerMeaning.place.memberValue)
-        XCTAssertEqual(MapMarkerContract.meaning.name, "meaning")
+        let marker = MapMarker("Royal Castle", at: place).role(.place).node
+        XCTAssertEqual(marker.properties[MapMarkerContract.role.token], MapMarkerRole.place.memberValue)
+        XCTAssertEqual(MapMarkerContract.role.name, "role")
 
         let map = Map().imagery(.satellite).node
         XCTAssertEqual(map.properties[MapContract.imagery.token], MapImagery.satellite.memberValue)

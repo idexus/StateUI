@@ -30,7 +30,7 @@ extension MapKitView {
             map.declares(MapContract.locationClicked)
             map.children(
                 MapMarkerContract.self,
-                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.meaning,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.role,
                 MapMarkerContract.location,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { view, pins in

@@ -5,7 +5,7 @@
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
 /// How what scrolls under a bar or an inset shows at its edge - what `.scrollEdge(_:at:)` takes.
-public enum ScrollEdgeTreatment: Int32, Sendable {
+public enum ScrollEdgeLook: Int32, Sendable {
     /// As the platform draws it.
     case automatic = 0
 
@@ -16,6 +16,6 @@ public enum ScrollEdgeTreatment: Int32, Sendable {
     case none = 2
 }
 
-extension ScrollEdgeTreatment: HostRepresentable {}
+extension ScrollEdgeLook: HostRepresentable {}
 
-extension ScrollEdgeTreatment: StateChoice {}
+extension ScrollEdgeLook: StateChoice {}
