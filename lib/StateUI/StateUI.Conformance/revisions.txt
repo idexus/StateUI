@@ -104,7 +104,7 @@ ScrollView 11
 Slider 5
 Spinner 3
 Capsule 2
-Toggle 2
+Toggle 3
 ToggleElement 10
 TextElement 10
 web TextElement 2

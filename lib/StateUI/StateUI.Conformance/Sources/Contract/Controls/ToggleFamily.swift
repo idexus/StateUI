@@ -58,7 +58,30 @@
                 s.settle { !on.wrappedValue }
                 s.expect(heard.values, [true, false], "each flip heard once, the new control's too")
             },
-        ] + ToggleForm.allCases.map(isMade(as:))
+        ] + ToggleForm.allCases.map(isMade(as:)) + [ToggleForm.switch, .checkbox].map(showsLongWords(as:))
+    }
+
+    /// A toggle of `form` with less room than its words take in one line stands them on more, none of them cut away.
+    @MainActor static func showsLongWords(as form: ToggleForm) -> ConformanceCase {
+        ConformanceCase("\(form)StandsLongWordsOnMoreLines", proves: [
+            VerdictSubject(ToggleContract.self),
+        ], needs: [
+            VerdictSubject(ViewContract.layoutFrame, on: ToggleContract.self),
+        ]) { s in
+            let (short, long) = (Received<[Double]>(), Received<[Double]>())
+            s.start(reducesMotion: true) {
+                VStack {
+                    Toggle("Wi-Fi", isOn: true).kind(form.kind).width(200)
+                        .hearsLayoutFrame { short.values.append($0) }.id("short")
+                    Toggle("Read the rectangle the page measured into the second state too", isOn: true).kind(form.kind)
+                        .width(200).hearsLayoutFrame { long.values.append($0) }.id("long")
+                }
+            }
+            let height = { (frames: Received<[Double]>) in frames.values.last?[3] ?? 0 }
+            s.settle { height(short) > 0 && height(long) > height(short) }
+            s.expect(height(short) > 0, true, "a short one stands")
+            s.expect(height(long) > height(short), true, "\(height(long)) for the long words, \(height(short)) for one line")
+        }
     }
 
     /// A toggle of `form` is made as that control, on with its words; a press turns it off once, its words kept.

@@ -1967,6 +1967,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   question or file dialog showed again while the application ran.
 - **On a Mac, a sheet closed beneath another leaves the one above.** The sheet above went too, and the window stopped
   following its states.
+- **A switch's long words stand on more lines.** On an iPhone, an iPad and a Mac words wider than their room ended in an
+  ellipsis; a Mac's check box cut them the same way.
+- **On Android, a picker as wide as its words shows them whole.** Beside a spacer its closed field cut the last letters.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
   picture hidden from the screen reader was still read, and one given words was read twice. The view around it is

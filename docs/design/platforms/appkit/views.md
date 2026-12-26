@@ -462,7 +462,8 @@ words from its start and the switch at its end, mirrored right to left, the
 way System Settings sets a switch in a row. The words belong to the switch: a
 click on them turns it, and assistive technology meets the switch alone,
 named by the element's label or else by its words, the label beside it left
-out (`AppKitAccessibilityPresenting`).
+out (`AppKitAccessibilityPresenting`). Words wider than their room stand on more
+lines, beside a switch and beside a box alike, measured at the width offered.
 
 ## A field's placeholder
 

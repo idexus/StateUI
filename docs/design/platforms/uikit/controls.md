@@ -31,7 +31,8 @@ from its start and the switch at its end, mirrored right to left, the way
 Settings sets a switch in a row. The switch is measured at its own size, the
 words take the rest. The words belong to the switch: a tap on them turns it,
 and VoiceOver meets the switch alone, named by the element's label or else by
-its words, the label beside it left out (`UIKitAccessibilityPresenting`).
+its words, the label beside it left out (`UIKitAccessibilityPresenting`). Words
+wider than their room stand on more lines.
 
 ## Pickers
 

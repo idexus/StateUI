@@ -90,4 +90,24 @@ final class AppKitToggleWordsTests: XCTestCase {
         layOut()
         XCTAssertGreaterThan(slider.frame.width, slider.control.intrinsicContentSize.width + 50, "its words back beside it")
     }
+
+    /// A SWITCH'S WORDS AND A CHECK BOX'S STAND ON MORE LINES, as wide as they are offered and as tall as those take.
+    func testLongWordsStandOnMoreLines() {
+        let long = "Read the rectangle the page measured into the second state too"
+        let toggle = AppKitSwitchView()
+        toggle.apply(toggled: true, enabled: true, text: long, textColor: nil)
+        let box = AppKitCheckBoxView()
+        box.apply(checked: true, enabled: true, tint: nil, text: long, textColor: nil)
+        let line = NSFont.systemFont(ofSize: NSFont.systemFontSize).boundingRectForFont.height
+        for view in [toggle, box] as [NSView & AppKitWidthConstrainedMeasuring] {
+            let natural = view.fittingContentSize(width: nil)
+            XCTAssertGreaterThan(natural.width, 300, "\(type(of: view))")
+            let narrow = view.fittingContentSize(width: 200)
+            XCTAssertEqual(narrow.width, 200, "\(type(of: view))")
+            XCTAssertGreaterThan(narrow.height, line * 2, "\(type(of: view)): \(narrow), natural \(natural)")
+        }
+        toggle.frame = NSRect(origin: .zero, size: toggle.fittingContentSize(width: 200))
+        toggle.layoutSubtreeIfNeeded()
+        XCTAssertGreaterThan(toggle.caption.frame.height, line * 2, "its words have the room of their lines")
+    }
 }

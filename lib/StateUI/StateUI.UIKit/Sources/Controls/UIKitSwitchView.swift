@@ -47,6 +47,7 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
             onToggled?(control.isOn)
         }, for: .valueChanged)
         caption.isHidden = true
+        caption.numberOfLines = 0
         caption.isAccessibilityElement = false
         caption.font = .preferredFont(forTextStyle: .body)
         caption.adjustsFontForContentSizeCategory = true

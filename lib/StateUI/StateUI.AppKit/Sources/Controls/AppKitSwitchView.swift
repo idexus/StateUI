@@ -46,7 +46,8 @@ final class AppKitSwitchView: NSView, AppKitHidingContents, AppKitAccessibilityP
         control.target = self
         control.action = #selector(changed(_:))
         caption.isHidden = true
-        caption.lineBreakMode = .byTruncatingTail
+        caption.lineBreakMode = .byWordWrapping
+        caption.maximumNumberOfLines = 0
         caption.setAccessibilityElement(false)
         caption.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(captionClicked)))
         addSubview(caption)
@@ -90,8 +91,12 @@ final class AppKitSwitchView: NSView, AppKitHidingContents, AppKitAccessibilityP
 
     /// The room the words draw in whole: their cell's own size - a label's intrinsic width leaves out the cell's
     /// insets, and words given only that much end cut short.
-    private var wordsSize: NSSize {
-        let size = caption.cell?.cellSize ?? caption.intrinsicContentSize
+    private var wordsSize: NSSize { wordsSize(width: .greatestFiniteMagnitude) }
+
+    /// The same, on as many lines as they take in `width`.
+    private func wordsSize(width: CGFloat) -> NSSize {
+        let room = NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)
+        let size = caption.cell?.cellSize(forBounds: room) ?? caption.intrinsicContentSize
         return NSSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
     }
 
@@ -104,8 +109,8 @@ final class AppKitSwitchView: NSView, AppKitHidingContents, AppKitAccessibilityP
             control.frame = content.place(in: bounds, mark: toggle, rightToLeft: rightToLeft)
             return
         }
-        let words = wordsSize
         let room = max(0, bounds.width - toggle.width - Self.gap)
+        let words = wordsSize(width: room)
         control.frame = NSRect(
             x: rightToLeft ? 0 : bounds.width - toggle.width, y: (bounds.height - toggle.height) / 2,
             width: toggle.width, height: toggle.height)
@@ -152,6 +157,21 @@ final class AppKitSwitchView: NSView, AppKitHidingContents, AppKitAccessibilityP
     }
 }
 
+extension AppKitSwitchView: AppKitWidthConstrainedMeasuring {
+    /// The switch and its words `width` wide: words wider than their room stand on more lines.
+    /// Design: docs/design/platforms/appkit/views.md#a-switchs-words
+    func fittingContentSize(width: CGFloat?) -> NSSize {
+        // The size stated in the tree stands in `fittingSize`; the words' one line in `intrinsicContentSize` alone.
+        let natural = fittingSize
+        guard let width, width.isFinite, width < intrinsicContentSize.width else { return natural }
+        let toggle = control.intrinsicContentSize
+        if let content { return content.size(mark: toggle, width: width) }
+        guard !caption.isHidden else { return natural }
+        let words = wordsSize(width: max(0, width - toggle.width - Self.gap))
+        return NSSize(width: width, height: max(words.height, toggle.height))
+    }
+}
+
 /// A native checkbox and the words it says beside its box, with the same one-report boundary as the switch.
 @MainActor
 final class AppKitCheckBoxView: NSButton {
@@ -166,6 +186,8 @@ final class AppKitCheckBoxView: NSButton {
         super.init(frame: .zero)
         setButtonType(.switch)
         title = ""
+        cell?.wraps = true
+        cell?.lineBreakMode = .byWordWrapping
         target = self
         action = #selector(changed(_:))
         if let content { addSubview(content.layout) }
@@ -247,4 +269,14 @@ final class AppKitCheckBoxView: NSButton {
     }
 }
 
+extension AppKitCheckBoxView: AppKitWidthConstrainedMeasuring {
+    /// The box and its words `width` wide: words wider than their room stand on more lines.
+    func fittingContentSize(width: CGFloat?) -> NSSize {
+        let natural = fittingSize
+        guard let width, width.isFinite, width < intrinsicContentSize.width else { return natural }
+        if let content { return content.size(mark: box, width: width) }
+        let lines = cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)) ?? natural
+        return NSSize(width: width, height: max(natural.height, lines.height.rounded(.up)))
+    }
+}
 #endif
