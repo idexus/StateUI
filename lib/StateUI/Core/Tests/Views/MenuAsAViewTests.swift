@@ -72,6 +72,40 @@ final class MenuAsAViewTests: XCTestCase {
         }
     }
 
+    /// The states a menu's label says cross as states, words, side and square alike, and `icon: nil` keeps out the picture a
+    /// style would give.
+    func testAMenuCarriesItsLabelsStatesAndSaysNoPictureOverAStyle() throws {
+        let words = State(wrappedValue: "More")
+        let side = State(wrappedValue: IconSide.top)
+        let size = State(wrappedValue: 20.0)
+        let menu = Menu {
+            Button("Mail") {}
+        } label: {
+            Label(words.projectedValue, icon: .more)
+                .iconSide(side.projectedValue)
+                .iconSize(size.projectedValue)
+        }
+        let patch = Renders().render(VStack { menu }.node)
+        let button = try XCTUnwrap(patch.subtree.first { $0.type == .button })
+        let carried = button.driven?.attachments ?? [:]
+        for key in [TextElementContract.text.token,
+                    IconPlacementElementContract.iconSide.token,
+                    IconPlacementElementContract.iconSize.token] {
+            XCTAssertNotNil(carried[key], "the menu lost \(key.name)")
+        }
+
+        let sheet = StyleSheet { Style<Button>().icon(.star) }
+        let plain = Menu {
+            Button("Mail") {}
+        } label: {
+            Label("More", icon: nil)
+        }
+        let styled = Renders().settled(VStack { plain }.node, styles: sheet)
+        let opening = try XCTUnwrap(styled.subtree.first { $0.type == .button })
+        XCTAssertNil(opening.properties[.icon],
+                     "the style supplied a picture the label excluded")
+    }
+
     /// Every way content reaches a view gives the button: a list, a choice, an erased view, a view's body.
     func testEveryWayIntoContentGivesTheButton() {
         let button = content(Self.opening(Button("Sort")) { Button("By name") })
