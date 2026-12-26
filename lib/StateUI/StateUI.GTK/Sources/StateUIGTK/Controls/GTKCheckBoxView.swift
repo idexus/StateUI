@@ -50,6 +50,8 @@ final class GTKCheckBoxView: GTKToggleView {
             child = gtk_widget_get_next_sibling(each)
         }
         guard let label = child else { return }
+        // Words wider than their room stand on more lines, as beside a switch.
+        gtk_label_set_wrap(label.opaque, 1)
         let list = pango_attr_list_new()!
         look.insert(into: list)
         gtk_label_set_attributes(label.opaque, list)
