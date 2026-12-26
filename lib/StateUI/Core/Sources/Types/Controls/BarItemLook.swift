@@ -4,8 +4,8 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// The appearance of a bar’s buttons. Web bars offer every style. An inline UIKit toolbar
-/// offers plain buttons and native shared glass.
+/// How the items of a bar stand - its buttons, toggles and menus, and its search field. The Web's bars take every look; a
+/// `Toolbar` among views on an iPhone and an iPad takes plain items and the system's shared glass.
 ///
 ///     SidebarView {
 ///         MenuPage()
@@ -13,22 +13,21 @@
 ///         DetailPage()
 ///     }
 ///     .showsSidebar($showsMenu)
-///     .barButtonStyle(.rounded)
-public enum BarButtonStyle: Int32, Sendable, CaseIterable {
+///     .barItemLook(.rounded)
+public enum BarItemLook: Int32, Sendable, CaseIterable {
     /// The platform's own: on the Web, `.plain`.
     case automatic = 0
 
-    /// Each button on a round glass of its own, a group of them sharing one.
+    /// Each item on a round glass of its own, a group of them sharing one.
     case glass = 1
 
     /// No background at rest, one under the pointer.
     case plain = 2
 
-    /// A flat rounded rectangle behind each button, a group of them sharing
-    /// one.
+    /// A flat rounded rectangle behind each item, a group of them sharing one.
     case rounded = 3
 }
 
-extension BarButtonStyle: HostRepresentable {}
+extension BarItemLook: HostRepresentable {}
 
-extension BarButtonStyle: StateChoice {}
+extension BarItemLook: StateChoice {}

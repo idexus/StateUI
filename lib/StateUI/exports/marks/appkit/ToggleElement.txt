@@ -1,11 +1,7 @@
-# revision 9.2
-MenuToggle.icon: ✅
+# revision 10.2
 MenuToggle.isOn: ✅
-MenuToggle.text: ✅
 MenuToggle.toggled: ✅
-Toggle.icon: ☑️ A Mac's switch and check box in a view show their words alone: a toggle's picture stands on its button, in a menu and on a bar.
 Toggle.isOn: ✅
 Toggle.toggled: ✅
-ToolbarToggle.icon: ✅
 ToolbarToggle.isOn: ✅
 ToolbarToggle.toggled: ✅

@@ -1,17 +1,17 @@
-# revision 20.1
+# revision 21.1
 NavigationStack.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
-NavigationStack.barButtonStyle: – The toolbar's items keep the Mac's own look.
 NavigationStack.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
 NavigationStack.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+NavigationStack.barItemLook: – The toolbar's items keep the Mac's own look.
 SidebarView.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
-SidebarView.barButtonStyle: – The toolbar's items keep the Mac's own look.
 SidebarView.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
 SidebarView.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+SidebarView.barItemLook: – The toolbar's items keep the Mac's own look.
 TabView.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
-TabView.barButtonStyle: – The toolbar's items keep the Mac's own look.
 TabView.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
 TabView.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+TabView.barItemLook: – The toolbar's items keep the Mac's own look.
 Toolbar.barBackground: ☑️ Its strip's ground is painted: a blur or glass shows its color.
-Toolbar.barButtonStyle: – The toolbar's items keep the Mac's own look.
 Toolbar.barForegroundColor: – A toolbar holds no title, and its strip's controls keep the system's color.
 Toolbar.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+Toolbar.barItemLook: – The toolbar's items keep the Mac's own look.

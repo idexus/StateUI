@@ -654,15 +654,15 @@ final class UIKitDriver: HostDriver {
             let carrier = Self.valueCarrier(in: element).flatMap { ($0.native as? UIKitElement)?.view }
             return (surface.localDropTarget.operation(carrying: carrier) == .forbidden).memberValue
         }
-        if element.type == .toolbar, property == BarElementContract.barButtonStyle.token {
-            if element.value(property).flatMap(BarButtonStyle.init(memberValue:)) == .rounded {
+        if element.type == .toolbar, property == BarElementContract.barItemLook.token {
+            if element.value(property).flatMap(BarItemLook.init(memberValue:)) == .rounded {
                 throw DriverCannot("draw a flat rounded toolbar button", because: "UIKit offers shared glass or a plain item.")
             }
             guard let bar = (element.native as? UIKitElement)?.view as? UIKitToolbarView,
                   let item = bar.items?.first(where: { $0.primaryAction != nil }) else {
                 throw DriverCannot(reading: property, of: element)
             }
-            return (item.hidesSharedBackground ? BarButtonStyle.plain : .glass).memberValue
+            return (item.hidesSharedBackground ? BarItemLook.plain : .glass).memberValue
         }
         if property == .language, let view = (element.native as? UIKitElement)?.view {
             // The language VoiceOver speaks the view's words in.

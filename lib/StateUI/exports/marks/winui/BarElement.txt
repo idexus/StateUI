@@ -1,17 +1,17 @@
-# revision 20.1
+# revision 21.1
 NavigationStack.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
-NavigationStack.barButtonStyle: – The bar's buttons keep WinUI's own look.
 NavigationStack.barForegroundColor: ✅
 NavigationStack.barGroupSpacing: – A bar's commands stand in WinUI's own look.
+NavigationStack.barItemLook: – The bar's buttons keep WinUI's own look.
 SidebarView.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
-SidebarView.barButtonStyle: – The bar's buttons keep WinUI's own look.
 SidebarView.barForegroundColor: ✅
 SidebarView.barGroupSpacing: – A bar's commands stand in WinUI's own look.
+SidebarView.barItemLook: – The bar's buttons keep WinUI's own look.
 TabView.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
-TabView.barButtonStyle: – The bar's buttons keep WinUI's own look.
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: – A bar's commands stand in WinUI's own look.
+TabView.barItemLook: – The bar's buttons keep WinUI's own look.
 Toolbar.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
-Toolbar.barButtonStyle: – The bar's buttons keep WinUI's own look.
 Toolbar.barForegroundColor: ✅
 Toolbar.barGroupSpacing: – A bar's commands stand in WinUI's own look.
+Toolbar.barItemLook: – The bar's buttons keep WinUI's own look.

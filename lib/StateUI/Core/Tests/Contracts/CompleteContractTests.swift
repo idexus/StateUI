@@ -231,6 +231,9 @@ final class CompleteContractTests: XCTestCase {
         "ItemElement.swift": ["MenuItem", "MenuToggle", "ToolbarButton", "ToolbarToggle"],
         "ToggleElement.swift": ["Toggle", "MenuToggle", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
+        // A page's two bars: a word with no edge is written for both, one with an edge for that one.
+        "BarElement.swift": ["BottomBarElement"],
+        "BottomBarElement.swift": ["BarElement"],
         // A view's words, carried onto what a menu or a bar makes of it.
         "Projection.swift": ["TextElement"],
         // What a label says, written on the control taking it.

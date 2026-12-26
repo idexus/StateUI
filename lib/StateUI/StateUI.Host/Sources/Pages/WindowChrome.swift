@@ -48,8 +48,8 @@
     /// The color of what stands on the bars: the nearest declared on the visible page's path.
     public var foreground: MemberValue?
 
-    /// How the bars' buttons stand: the nearest declared on the visible page's path, `.automatic` where none is.
-    public var barButtonStyle = BarButtonStyle.automatic
+    /// How the bars' items stand: the nearest declared on the visible page's path, `.automatic` where none is.
+    public var barItemLook = BarItemLook.automatic
 
     /// The room between the bars' groups: the nearest declared on the visible page's path; nil for the host's own.
     public var barGroupSpacing: Double?
@@ -79,7 +79,7 @@
         titleArea = area?.isEmpty == false ? area : nil
         (background, foreground) = page?.barColors ?? (nil, nil)
         material = page?.barMaterial ?? HostMaterial(nil)
-        barButtonStyle = page?.barButtonStyle ?? .automatic
+        barItemLook = page?.barItemLook ?? .automatic
         barGroupSpacing = page?.barGroupSpacing
         if let page { menus = page.chromeMenus }
         sidebarView = arrangement?.type == .sidebarView ? arrangement : nil

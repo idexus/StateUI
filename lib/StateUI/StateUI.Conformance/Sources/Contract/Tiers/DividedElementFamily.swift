@@ -40,13 +40,13 @@ extension DividedElementFamily {
     @MainActor
     static func drawsItsLook(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).eachDividerHoldsItsStandardLook", proves: [
-            VerdictSubject(DividedElementContract.dividerStyle, on: element),
+            VerdictSubject(DividedElementContract.dividerLook, on: element),
         ]) { s in
-            let style = State(wrappedValue: SplitDividerStyle.dots)
+            let look = State(wrappedValue: SplitDividerLook.dots)
             let thickness = State(wrappedValue: 8.0)
             s.start {
                 VStack {
-                    Divided.layout(thickness: thickness.projectedValue, reporting: Received(), style: style.wrappedValue)
+                    Divided.layout(thickness: thickness.projectedValue, reporting: Received(), look: look.wrappedValue)
                         .width(200).height(160)
                 }
             }
@@ -59,7 +59,7 @@ extension DividedElementFamily {
             }
             s.settle { held()?.dots == 3 }
             s.expect(held()?.dots, 3, "three dots")
-            style.wrappedValue = .line
+            look.wrappedValue = .line
             s.settle { held()?.drawings == 0 }
             s.expect(held()?.drawings, 0, "nothing of its own: the platform's line")
         }
@@ -71,9 +71,9 @@ extension DividedElementFamily {
 enum Divided {
     /// Two split panels, `thickness` between them, the second sending its frames to `frames`.
     static func layout(thickness: Binding<Double>, reporting frames: Received<[Double]>,
-                       style: SplitDividerStyle? = nil) -> AnyView {
+                       look: SplitDividerLook? = nil) -> AnyView {
         let reporter = { Rectangle().hearsPresentationFrame { frames.values.append($0) } }
         let split = SplitView(.horizontal) { Rectangle(); reporter() }.dividerThickness(thickness)
-        return AnyView(style.map { split.dividerStyle($0) } ?? split)
+        return AnyView(look.map { split.dividerLook($0) } ?? split)
     }
 }

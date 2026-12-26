@@ -213,7 +213,7 @@ final class ContractTests: XCTestCase {
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio, [ImageSource?.some(.home)], ToggleKind.checkbox,
             FontFamily.system, FontFamily.monospaced, "Inter" as FontFamily, ButtonKind.link,
-            MenuOpening.click, BarButtonStyle.rounded, SplitDividerStyle.dots,
+            MenuOpening.click, BarItemLook.rounded, SplitDividerLook.dots,
             TextDecorations(rawValue: 1),
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),
             Area.absolute(Rect(x: 0, y: 0, width: 120, height: 40)),

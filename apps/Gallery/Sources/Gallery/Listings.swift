@@ -1114,8 +1114,8 @@ enum Listings {
             ("The system's", nil), ("Light", .light), ("Dark", .dark),
         ]
 
-        /// How the bars' buttons may stand, in the order they are offered.
-        private static let barButtonStyles: [(name: String, style: BarButtonStyle)] = [
+        /// How the bars' items may stand, in the order they are offered.
+        private static let barItemLooks: [(name: String, look: BarItemLook)] = [
             ("The Web's own", .automatic), ("Glass", .glass), ("Plain", .plain), ("Rounded", .rounded),
         ]
 
@@ -1167,13 +1167,23 @@ enum Listings {
                 .wraps(true)
 
                 #if WEB
-                // The bars' buttons, which the Web draws itself.
-                SectionTitle("The bars' buttons")
-                Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { option in
-                    Self.barButtonStyles.first { $0.style == option }?.name ?? ""
+                // The bars' items, which the Web draws itself: one look for both
+                // bars, and one for the bar at a page's foot in its place.
+                SectionTitle("The bars' items")
+                Picker(Self.barItemLooks.map(\.look), selection: style.$barItemLook) { option in
+                    Self.barItemLooks.first { $0.look == option }?.name ?? ""
                 }
-                    .accessibilityIdentifier("appearance.barButtonStyle")
-                    .accessibilityLabel("Buttons")
+                    .accessibilityIdentifier("appearance.barItemLook")
+                    .accessibilityLabel("Items on both bars")
+                Toggle("Another look at the foot", isOn: style.$footHasItsOwnLook).kind(.switch)
+                    .accessibilityIdentifier("appearance.footHasItsOwnLook")
+                if style.footHasItsOwnLook {
+                    Picker(Self.barItemLooks.map(\.look), selection: style.$footItemLook) { option in
+                        Self.barItemLooks.first { $0.look == option }?.name ?? ""
+                    }
+                        .accessibilityIdentifier("appearance.footItemLook")
+                        .accessibilityLabel("Items at the foot")
+                }
                 // The application's own look for them: a style for every group and
                 // every button on a bar, its states included (AppStyles.bars).
                 Toggle("In the gallery's own look", isOn: style.$barsInOwnLook).kind(.switch)
@@ -1199,6 +1209,13 @@ enum Listings {
                 }
             }
             .spacing(10)
+            #if WEB
+            .toolbar(.bottom) {
+                Text("The bar at the foot")
+                Button("Light") { application.theme = .light }
+                Button("Dark") { application.theme = .dark }
+            }
+            #endif
         }
 
         /// One theme's look: its bars, and what its window, its sidebar and its
@@ -3426,13 +3443,13 @@ enum Listings {
         // Sources/Samples/Navigation/BarSearchSample.swift
         @Environment(\.device) private var device
         @State private var query = ""
-        @State private var look = BarButtonStyle.automatic
+        @State private var look = BarItemLook.automatic
         @State private var collapses = false
 
         /// The looks this platform gives a toolbar's items, its own first.
-        private var looks: [BarButtonStyle] {
+        private var looks: [BarItemLook] {
             [.automatic, .plain, .glass, .rounded].filter {
-                $0 == .automatic || device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: $0)
+                $0 == .automatic || device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: $0)
             }
         }
 
@@ -3449,7 +3466,7 @@ enum Listings {
                         .collapses(collapses ? .always : .automatic)
                         .accessibilityIdentifier("bar-search.inline")
                 }
-                .barButtonStyle(look)
+                .barItemLook(look)
 
                 Picker(looks, selection: $look) { ".\($0)" }
                     .accessibilityLabel("Look")
@@ -5925,17 +5942,22 @@ enum Listings {
                 dark ? darkLook : lightLook
             }
 
-            /// How the bars' buttons stand where the host draws them itself: on glass
+            /// How the bars' items stand where the host draws them itself: on glass
             /// on the Web, the gallery's own look for them.
-            @State var barButtonStyle = SessionStyle.ownBarButtonStyle
+            @State var barItemLook = SessionStyle.ownBarItemLook
+
+            /// Whether the items on the bar at a page's foot stand in a look of their
+            /// own, and which.
+            @State var footHasItsOwnLook = false
+            @State var footItemLook = BarItemLook.rounded
 
             /// Whether the bars' buttons stand in the gallery's own look, where the
             /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
             @State var barsInOwnLook = false
 
-            /// The gallery's own look for the bars' buttons: glass on the Web, the
+            /// The gallery's own look for the bars' items: glass on the Web, the
             /// platform's own elsewhere.
-            static var ownBarButtonStyle: BarButtonStyle {
+            static var ownBarItemLook: BarItemLook {
                 #if WEB
                 .glass
                 #else
@@ -15314,9 +15336,9 @@ enum Listings {
                 Surface(.orange).minimumWidth(32)
             }
             switch look {
-            case .line: return panels.dividerStyle(.line)
-            case .capsule: return panels.dividerStyle(.capsule)
-            case .dots: return panels.dividerStyle(.dots)
+            case .line: return panels.dividerLook(.line)
+            case .capsule: return panels.dividerLook(.capsule)
+            case .dots: return panels.dividerLook(.dots)
             case .own:
                 // A divider wide enough for the capsule, so it stands between the panels and on neither.
                 return panels.dividerThickness(10).divider { divider in
@@ -17433,12 +17455,12 @@ enum Listings {
         @State private var list = "Milk, eggs"
         @State private var locked = false
         @State private var tools = true
-        @State private var look = BarButtonStyle.automatic
+        @State private var look = BarItemLook.automatic
 
-        // The looks this platform gives a bar's buttons: the platform's own first.
-        private var looks: [BarButtonStyle] {
+        // The looks this platform gives a bar's items: the platform's own first.
+        private var looks: [BarItemLook] {
             [.automatic, .plain, .glass, .rounded].filter {
-                $0 == .automatic || device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: $0)
+                $0 == .automatic || device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: $0)
             }
         }
 
@@ -17447,7 +17469,7 @@ enum Listings {
                 Text("Add bread, lock the list, clear it from More, turn the tools off.")
                     .font(.size(14))
 
-                // The buttons' look, where the platform gives a bar more than its own.
+                // The items' look, where the platform gives a bar more than its own.
                 if looks.count > 1 {
                     Picker(looks, selection: $look) { Self.name(of: $0) }
                         .kind(.segmented)
@@ -17472,7 +17494,7 @@ enum Listings {
                     }
                 }
                 .accessibilityIdentifier("toolbarView.bar")
-                .barButtonStyle(look)
+                .barItemLook(look)
 
                 Text(list.isEmpty ? "Nothing to buy" : list)
                     .accessibilityIdentifier("toolbarView.list")
@@ -17485,7 +17507,7 @@ enum Listings {
             .spacing(16)
         }
 
-        private static func name(of look: BarButtonStyle) -> String {
+        private static func name(of look: BarItemLook) -> String {
             switch look {
             case .automatic: "Automatic"
             case .plain: "Plain"

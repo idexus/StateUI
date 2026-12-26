@@ -71,7 +71,8 @@ enum GTKRealization {
                 + "or out from a point keeps the header bar's proportions as it was painted, not as the window resizes."),
         .partial(BarElementContract.barBackground, on: ToolbarContract.self,
             missing: "GNOME blurs nothing inside a window: a blur or glass shows its color."),
-        .notPlanned(BarElementContract.barButtonStyle, reason: "A bar's buttons keep libadwaita's own look."),
+        .notPlanned(BarElementContract.barItemLook, reason: "A bar's buttons keep libadwaita's own look."),
+        .notPlanned(BottomBarElementContract.bottomBarItemLook, reason: "A bar's buttons keep libadwaita's own look."),
         .complete(BarElementContract.barForegroundColor),
         .complete(MenuBarContract.order),
         .complete(EnabledElementContract.isEnabled, on: MenuContract.self),
@@ -294,7 +295,7 @@ enum GTKRealization {
         .notPlanned(WindowContract.y, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
     ] + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge(missing: "No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.")
-        + HostRecord.barItemLook(notPlanned: "A bar's buttons stand in libadwaita's own look.")
+        + HostRecord.barItemStyling(notPlanned: "A bar's buttons stand in libadwaita's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "GTK's switch and check button draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

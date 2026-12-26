@@ -94,7 +94,7 @@ take it away, write an `if` around it.
 
 ## The divider
 
-`.dividerStyle(.line)`, `.capsule` or `.dots` chooses a look, `.dividerThickness(8)` its room, and `.divider { … }` draws
+`.dividerLook(.line)`, `.capsule` or `.dots` chooses a look, `.dividerThickness(8)` its room, and `.divider { … }` draws
 your own ([SplitDivider](SplitDivider.md)). A divider takes 6 units unless you say; dots take 4, and 6 on a phone or a tablet.
 
 A list of places beside a page, sliding over it on a phone, is a [SidebarView](SidebarView.md).
@@ -395,7 +395,7 @@ What divides its room into panels the user resizes: the room each divider takes 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>dividerThickness</code></td><td>property</td><td><code>Double</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>dividerStyle</code></td><td>property</td><td><code>SplitDividerStyle</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>dividerLook</code></td><td>property</td><td><code>SplitDividerLook</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

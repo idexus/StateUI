@@ -59,7 +59,7 @@ final class ToolbarViewTests: XCTestCase {
             Style<Toolbar>().barBackground(.color(.navy)).barGroupSpacing(12)
         }
         let shown = Renders().settled(VStack {
-            Toolbar { Button("Bold") {} }.barButtonStyle(.plain)
+            Toolbar { Button("Bold") {} }.barItemLook(.plain)
         }.node, styles: sheet)
         let made = try XCTUnwrap(shown.subtree.first { $0.type == ToolbarContract.nodeType })
         let item = try XCTUnwrap(made.subtree.first { $0.type == ToolbarButtonContract.nodeType })
@@ -67,7 +67,7 @@ final class ToolbarViewTests: XCTestCase {
         XCTAssertEqual(item.properties["textColor"], Color.red.memberValue, "the foot's look")
         XCTAssertEqual(made.properties[BarElementContract.barBackground.token], Material.color(.navy).memberValue, "its style's")
         XCTAssertEqual(made.properties[BarElementContract.barGroupSpacing.token], MemberValue.number(12))
-        XCTAssertEqual(made.properties[BarElementContract.barButtonStyle.token], BarButtonStyle.plain.memberValue, "written on it")
+        XCTAssertEqual(made.properties[BarElementContract.barItemLook.token], BarItemLook.plain.memberValue, "written on it")
     }
 
     /// A SEARCH WRITTEN IN A TOOLBAR IS ITS OWN, a bar's search standing among its items.

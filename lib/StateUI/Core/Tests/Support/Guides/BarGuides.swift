@@ -83,14 +83,14 @@ extension ControlDictionary {
 
             ## The look
 
-            `.barBackground`, `.barForegroundColor`, `.barButtonStyle` and `.barGroupSpacing` on a `Toolbar`, or in a
+            `.barBackground`, `.barForegroundColor`, `.barItemLook` and `.barGroupSpacing` on a `Toolbar`, or in a
             `Style<Toolbar>`, dress the bar in content. A page's bar takes the same words from the stack or the tabs around it.
 
             ## Where platforms differ
 
-            - A page's bar is the platform's own and keeps its buttons' look. The Web, where StateUI draws the bar, takes styles for
+            - A page's bar is the platform's own and keeps its items' look. The Web, where StateUI draws the bar, takes styles for
               every item: `Style<Button>(.toolbarButton)`.
-            - On an iPhone and an iPad a `Toolbar` takes `.barButtonStyle(.plain)` or `.glass`.
+            - On an iPhone and an iPad a `Toolbar` takes `.barItemLook(.plain)` or `.glass`.
             - A sheet has a bar at its top only with a `NavigationStack` in it.
             """#),
 

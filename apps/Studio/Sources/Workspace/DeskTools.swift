@@ -24,7 +24,7 @@ struct DeskTools: View {
             }
             if panel.selected != nil { maximize(byKey: true) }
         }
-        .barButtonStyle(.plain)
+        .barItemLook(.plain)
         .barBackground(.transparent)
     }
 

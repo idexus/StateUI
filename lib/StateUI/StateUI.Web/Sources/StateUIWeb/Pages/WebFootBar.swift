@@ -32,10 +32,10 @@ final class WebFootBar {
         toolbar.followSize { [weak self] in self?.measure() }
     }
 
-    /// Shows `actions`, their buttons standing as `buttons` says and their groups `groupSpacing` apart.
-    func show(_ actions: ChromeActions, buttons: BarButtonStyle, groupSpacing: Double?) {
+    /// Shows `actions`, their items standing as `look` says and their groups `groupSpacing` apart.
+    func show(_ actions: ChromeActions, look: BarItemLook, groupSpacing: Double?) {
         toolbar.show(actions)
-        toolbar.wear(buttons, groupSpacing: groupSpacing)
+        toolbar.wear(look, groupSpacing: groupSpacing)
         foot.attribute("hidden", toolbar.holdsItems ? nil : "")
         measure()
     }

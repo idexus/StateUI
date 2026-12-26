@@ -271,10 +271,12 @@ enum BarStyles {
 
 A page's own `Style<Button>()` never reaches a bar. An item asking for a style by
 its key wears that one, and what is written on the item is over both.
-`.barButtonStyle` - `.glass`, `.plain` or `.rounded`; `.plain` on the Web unless
-said - gives all the buttons a look at once, and `.barGroupSpacing` the room
-between groups. A [`Toolbar`](../controls/Toolbar.md) on an iPhone or an iPad
-takes a button style too.
+`.barItemLook` - `.glass`, `.plain` or `.rounded`; `.plain` on the Web unless
+said - gives all the items a look at once, and `.barGroupSpacing` the room
+between groups. Both are said of a page's two bars, and
+[`at: .top` or `at: .bottom`](../controls/tiers/BottomBarElement.md) of one. A
+[`Toolbar`](../controls/Toolbar.md) on an iPhone or an iPad takes
+`.barItemLook` too.
 
 ## A search on a bar
 

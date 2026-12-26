@@ -381,12 +381,19 @@ extension WebDriver {
     private func openMenu(by click: () throws -> Void) throws -> [String] {
         let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
         try WebBrowser.run("\(menus).forEach((m) => m.hidePopover())", on: 0)
-        try click()
-        defer { press("Escape") }
-        for _ in 0..<150 {
-            guard try WebBrowser.evaluate("\(menus).length ? 'open' : ''", on: 0) != "open" else { break }
-            WebBrowser.pause()
+        let wait = { (open: Bool) in
+            for _ in 0..<150 {
+                guard (try? WebBrowser.truth("\(menus).length > 0", on: 0)) != open else { break }
+                WebBrowser.pause()
+            }
         }
+        try click()
+        // Closed before this answers: an Escape still on its way would close the menu the next reading opens.
+        defer {
+            press("Escape")
+            wait(false)
+        }
+        wait(true)
         let open = "\(menus)[0]"
         let script = "((m) => { const out = []; for (const c of m ? m.children : []) {"
             + " if (c.getAttribute('role') === 'separator' || c.classList.contains('stateui-menu')) continue;"

@@ -16,7 +16,7 @@
 ///
 /// A page says its own actions with `.toolbar { }`, which its platform composes into the page's bar with the
 /// arrangements' around it; a `Toolbar` is a view, laid out where it stands, as wide as its room. Its look is a
-/// bar's - `.barBackground`, `.barForegroundColor`, `.barButtonStyle`, `.barGroupSpacing` - on it or in a
+/// bar's - `.barBackground`, `.barForegroundColor`, `.barItemLook`, `.barGroupSpacing` - on it or in a
 /// `Style<Toolbar>`; its items wear the styles of a bar at a page's foot. Holding nothing, it takes no room;
 /// with a `SearchField` in it, it searches what its application says.
 public struct Toolbar: ElementView, BarElement {

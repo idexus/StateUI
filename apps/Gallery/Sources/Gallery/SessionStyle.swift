@@ -288,17 +288,22 @@ final class SessionStyle {
         dark ? darkLook : lightLook
     }
 
-    /// How the bars' buttons stand where the host draws them itself: on glass
+    /// How the bars' items stand where the host draws them itself: on glass
     /// on the Web, the gallery's own look for them.
-    @State var barButtonStyle = SessionStyle.ownBarButtonStyle
+    @State var barItemLook = SessionStyle.ownBarItemLook
+
+    /// Whether the items on the bar at a page's foot stand in a look of their
+    /// own, and which.
+    @State var footHasItsOwnLook = false
+    @State var footItemLook = BarItemLook.rounded
 
     /// Whether the bars' buttons stand in the gallery's own look, where the
     /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
     @State var barsInOwnLook = false
 
-    /// The gallery's own look for the bars' buttons: glass on the Web, the
+    /// The gallery's own look for the bars' items: glass on the Web, the
     /// platform's own elsewhere.
-    static var ownBarButtonStyle: BarButtonStyle {
+    static var ownBarItemLook: BarItemLook {
         #if WEB
         .glass
         #else

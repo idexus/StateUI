@@ -22,8 +22,8 @@ extension DividedElement {
 extension DividedElement {
     /// The standard look drawn inside each divider: the platform's line, a capsule or three dots, each in the accent
     /// under the pointer and while dragged. A drawing given by `divider` stands over it; the platform's line unless set.
-    public func dividerStyle(_ value: SplitDividerStyle) -> Modified {
-        setValue(DividedElementContract.dividerStyle, value)
+    public func dividerLook(_ value: SplitDividerLook) -> Modified {
+        setValue(DividedElementContract.dividerLook, value)
     }
 }
 

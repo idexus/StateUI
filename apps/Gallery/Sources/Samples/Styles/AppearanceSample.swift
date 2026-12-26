@@ -28,8 +28,8 @@ struct AppearanceSample: SampleContent, ExampleContent {
         ("The system's", nil), ("Light", .light), ("Dark", .dark),
     ]
 
-    /// How the bars' buttons may stand, in the order they are offered.
-    private static let barButtonStyles: [(name: String, style: BarButtonStyle)] = [
+    /// How the bars' items may stand, in the order they are offered.
+    private static let barItemLooks: [(name: String, look: BarItemLook)] = [
         ("The Web's own", .automatic), ("Glass", .glass), ("Plain", .plain), ("Rounded", .rounded),
     ]
 
@@ -81,13 +81,23 @@ struct AppearanceSample: SampleContent, ExampleContent {
             .wraps(true)
 
             #if WEB
-            // The bars' buttons, which the Web draws itself.
-            SectionTitle("The bars' buttons")
-            Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { option in
-                Self.barButtonStyles.first { $0.style == option }?.name ?? ""
+            // The bars' items, which the Web draws itself: one look for both
+            // bars, and one for the bar at a page's foot in its place.
+            SectionTitle("The bars' items")
+            Picker(Self.barItemLooks.map(\.look), selection: style.$barItemLook) { option in
+                Self.barItemLooks.first { $0.look == option }?.name ?? ""
             }
-                .accessibilityIdentifier("appearance.barButtonStyle")
-                .accessibilityLabel("Buttons")
+                .accessibilityIdentifier("appearance.barItemLook")
+                .accessibilityLabel("Items on both bars")
+            Toggle("Another look at the foot", isOn: style.$footHasItsOwnLook).kind(.switch)
+                .accessibilityIdentifier("appearance.footHasItsOwnLook")
+            if style.footHasItsOwnLook {
+                Picker(Self.barItemLooks.map(\.look), selection: style.$footItemLook) { option in
+                    Self.barItemLooks.first { $0.look == option }?.name ?? ""
+                }
+                    .accessibilityIdentifier("appearance.footItemLook")
+                    .accessibilityLabel("Items at the foot")
+            }
             // The application's own look for them: a style for every group and
             // every button on a bar, its states included (AppStyles.bars).
             Toggle("In the gallery's own look", isOn: style.$barsInOwnLook).kind(.switch)
@@ -113,6 +123,13 @@ struct AppearanceSample: SampleContent, ExampleContent {
             }
         }
         .spacing(10)
+        #if WEB
+        .toolbar(.bottom) {
+            Text("The bar at the foot")
+            Button("Light") { application.theme = .light }
+            Button("Dark") { application.theme = .dark }
+        }
+        #endif
     }
     // listing: end
 

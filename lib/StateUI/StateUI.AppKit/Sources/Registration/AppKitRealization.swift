@@ -50,7 +50,8 @@ enum AppKitRealization {
             reason: "The user's accent stands on the Mac: StateUI does not override it with the application's."),
         .partial(BarElementContract.barBackground,
             missing: "The bars' band is painted under the toolbar's own material: a blur or glass shows its color."),
-        .notPlanned(BarElementContract.barButtonStyle, reason: "The toolbar's items keep the Mac's own look."),
+        .notPlanned(BarElementContract.barItemLook, reason: "The toolbar's items keep the Mac's own look."),
+        .notPlanned(BottomBarElementContract.bottomBarItemLook, reason: "The toolbar's items keep the Mac's own look."),
         .partial(BarElementContract.barForegroundColor,
             missing: "Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color."),
         .partial(BarElementContract.barBackground, on: ToolbarContract.self,
@@ -353,7 +354,7 @@ enum AppKitRealization {
         + HostRecord.toggleButtonsOwn(notPlanned: "A Mac's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
             .filter { $0.member != IconPlacementElementContract.iconSpacing.name }
-        + HostRecord.barItemLook(notPlanned: "The Mac's toolbar draws its items in the Mac's own look.")
+        + HostRecord.barItemStyling(notPlanned: "The Mac's toolbar draws its items in the Mac's own look.")
 
     /// Why a spinner and a progress bar take no color of their own.
     private static let accentColored = "AppKit draws it in the accent color the user chooses: it takes none of its own."

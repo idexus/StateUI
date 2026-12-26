@@ -14,7 +14,7 @@ final class UIKitToolbarView: UIToolbar {
     /// What its items last said: they are made again only where they say something else.
     private var said: [[UIKitToolbarAction.Said]]?
     private var measuringItems: [UIBarButtonItem] = []
-    private var buttonStyle = BarButtonStyle.automatic
+    private var itemLook = BarItemLook.automatic
     private var naturalWidth: CGFloat?
     private var measuredTraits: UITraitCollection?
 
@@ -52,9 +52,9 @@ final class UIKitToolbarView: UIToolbar {
         for item in items ?? [] where item.customView != nil { item.customView = nil }
     }
 
-    func wear(buttonStyle: BarButtonStyle) {
-        guard buttonStyle != self.buttonStyle else { return }
-        self.buttonStyle = buttonStyle
+    func wear(itemLook: BarItemLook) {
+        guard itemLook != self.itemLook else { return }
+        self.itemLook = itemLook
         styled(items ?? [])
         styled(measuringItems)
         naturalWidth = nil
@@ -64,7 +64,7 @@ final class UIKitToolbarView: UIToolbar {
 
     @discardableResult
     private func styled(_ items: [UIBarButtonItem]) -> [UIBarButtonItem] {
-        let plain = buttonStyle == .plain
+        let plain = itemLook == .plain
         for item in items where item.customView == nil && item.hidesSharedBackground != plain {
             item.hidesSharedBackground = plain
         }

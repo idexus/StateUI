@@ -139,9 +139,9 @@ final class WebWindowBar: WebDOMView {
         side.followSize { [weak self] in self?.fit() }
     }
 
-    /// The look of the bar's buttons `style` asks for, as the bar's `data-bar-button-style` says it; nil for glass.
-    static func look(of style: BarButtonStyle) -> String? {
-        switch style {
+    /// `look` as a bar's `data-bar-item-look` says it; nil for glass.
+    static func word(for look: BarItemLook) -> String? {
+        switch look {
         case .glass: nil
         case .automatic, .plain: "plain"
         case .rounded: "rounded"
@@ -192,7 +192,7 @@ final class WebWindowBar: WebDOMView {
         style("--stateui-bar-foreground",
             WebCSS.color(BandTextColor.color(on: chrome.background, written: chrome.foreground)))
         // The buttons on glass unless said otherwise: the Web's own look for them, `.automatic`, is plain.
-        attribute("data-bar-button-style", Self.look(of: chrome.barButtonStyle))
+        attribute("data-bar-item-look", Self.word(for: chrome.barItemLook))
         style("--stateui-bar-spacing", WebCSS.pixels(chrome.barGroupSpacing))
         for button in [toggle, back, closer, more, sideMore, search.button] { own.show(button) }
 

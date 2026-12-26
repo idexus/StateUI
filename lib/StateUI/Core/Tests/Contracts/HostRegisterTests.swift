@@ -13,14 +13,14 @@ import Darwin
 final class HostRegisterTests: XCTestCase {
     func testPartialSupportIsSpecificToOneWearerAndValue() {
         let register = HostRegister(records: [
-            .notPlanned(BarElementContract.barButtonStyle, reason: "Platform appearance"),
-            .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self,
+            .notPlanned(BarElementContract.barItemLook, reason: "Platform appearance"),
+            .partial(BarElementContract.barItemLook, on: ToolbarContract.self,
                      supporting: [.plain, .glass], missing: "No rounded appearance")
         ])
-        for style in [BarButtonStyle.plain, .glass, .rounded] {
-            XCTAssertEqual(register.honors(style.rawValue, of: "barButtonStyle", on: "Toolbar", from: "BarElement"),
-                           style != .rounded)
-            XCTAssertFalse(register.honors(style.rawValue, of: "barButtonStyle", on: "NavigationStack", from: "BarElement"))
+        for look in [BarItemLook.plain, .glass, .rounded] {
+            XCTAssertEqual(register.honors(look.rawValue, of: "barItemLook", on: "Toolbar", from: "BarElement"),
+                           look != .rounded)
+            XCTAssertFalse(register.honors(look.rawValue, of: "barItemLook", on: "NavigationStack", from: "BarElement"))
         }
     }
 

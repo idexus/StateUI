@@ -1,0 +1,7 @@
+# revision 2.1
+NavigationStack.bottomBarGroupSpacing: – A bar's buttons stand in libadwaita's own look.
+NavigationStack.bottomBarItemLook: – A bar's buttons keep libadwaita's own look.
+SidebarView.bottomBarGroupSpacing: – A bar's buttons stand in libadwaita's own look.
+SidebarView.bottomBarItemLook: – A bar's buttons keep libadwaita's own look.
+TabView.bottomBarGroupSpacing: – A bar's buttons stand in libadwaita's own look.
+TabView.bottomBarItemLook: – A bar's buttons keep libadwaita's own look.

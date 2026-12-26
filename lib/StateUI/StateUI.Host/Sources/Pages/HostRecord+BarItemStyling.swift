@@ -10,18 +10,18 @@ extension HostRecord {
     /// room between the bar's groups and inside a group; words on a bar wear the same but the pointer and the press. Each is judged on the items alone, never on a view wearing
     /// the same tier. A host judges them all alike.
     /// Design: docs/design/host/pages.md#a-bars-items-in-the-applications-look
-    public static var barItemLook: [HostRecord] {
-        barItemLook(tier: { .complete($0) }, item: { .complete($0, on: $1) })
+    public static var barItemStyling: [HostRecord] {
+        barItemStyling(tier: { .complete($0) }, item: { .complete($0, on: $1) })
     }
 
     /// The members of the look a bar's items wear, each on every item wearing it, not planned on a host whose bar
     /// is the platform's own: `reason` says why.
-    public static func barItemLook(notPlanned reason: String) -> [HostRecord] {
-        barItemLook(tier: { .notPlanned($0, reason: reason) }, item: { .notPlanned($0, on: $1, reason: reason) })
+    public static func barItemStyling(notPlanned reason: String) -> [HostRecord] {
+        barItemStyling(tier: { .notPlanned($0, reason: reason) }, item: { .notPlanned($0, on: $1, reason: reason) })
     }
 
     /// The records `tier` and `item` make of each member.
-    private static func barItemLook(
+    private static func barItemStyling(
         tier: (any ContractMember) -> HostRecord, item: (any ContractMember, any Contract.Type) -> HostRecord
     ) -> [HostRecord] {
         let own: [any ContractMember] = StyledElementContract.members + BackgroundElementContract.members
@@ -33,7 +33,7 @@ extension HostRecord {
         let pressed = PressElementContract.members.flatMap { member in buttons.map { item(member, $0) } }
         // Words nobody chooses take the look without the pointer's states.
         let label = StyledElementContract.members + BackgroundElementContract.members + box + words
-        return [tier(BarElementContract.barGroupSpacing)] + pressed
+        return [tier(BarElementContract.barGroupSpacing), tier(BottomBarElementContract.bottomBarGroupSpacing)] + pressed
             + [item(ToolbarGroupContract.spacing, ToolbarGroupContract.self)]
             + items.flatMap { element in (own + box).map { item($0, element) } }
             + buttons.flatMap { element in words.map { item($0, element) } }

@@ -97,12 +97,15 @@ extension ControlDictionary {
             | --- | --- | --- |
             | `.barBackground` | a color, a gradient, a blur or glass | the platform's own material |
             | `.barForegroundColor` | the title, the way back and the actions | the platform's color; on a dark ground of yours, light |
-            | `.barButtonStyle` | `.plain`, `.rounded` or `.glass`, of all its buttons at once | the platform's look; `.plain` on the Web |
-            | `.barGroupSpacing` | the room between groups of buttons | the platform's |
+            | `.barItemLook` | `.plain`, `.rounded` or `.glass`, of all its items at once: buttons, toggles, menus, a search field | the platform's look; `.plain` on the Web |
+            | `.barGroupSpacing` | the room between groups of items | the platform's |
 
             Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next
             look. A color of yours stays the same in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
             give both a dark half.
+
+            A page has a bar at its foot too, `.toolbar(.bottom)`. `.barItemLook` and `.barGroupSpacing` are said of both, and
+            `at:` says one ([BottomBarElement](BottomBarElement.md)); the background and the color are the top bar's.
 
             Written on a page's content it does not compile: a page has no bar's look of its own. The nearest arrangement around
             the page that says a value gives it ([the bar's look](../../interface/toolbars-and-menus.md#the-bars-look)). A
@@ -114,8 +117,50 @@ extension ControlDictionary {
             | --- | --- |
             | `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
             | `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
-            | `.barButtonStyle` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
+            | `.barItemLook` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
             | `.barGroupSpacing` | on the Web |
+            """#),
+
+        (BottomBarElementContract.self, #"""
+            ## One bar of the two
+
+            A page has a bar at its top and, with `.toolbar(.bottom)`, one at its foot. A [bar's look](BarElement.md) is said of
+            both, and `at:` says it of one:
+
+            ```swift
+            struct Files: View {
+                @State private var path: [Int] = []
+
+                var body: some View {
+                    NavigationStack($path) {
+                        Button("Open file 1") { path.append(1) }
+                            .pageTitle("Files")
+                            .toolbar { Button("Share") {} }
+                            .toolbar(.bottom) { Button("Print") {} }
+                    } destination: { file in
+                        Text("File \(file)").pageTitle("File \(file)")
+                    }
+                    .barItemLook(.plain)
+                    .barItemLook(.glass, at: .bottom)
+                }
+            }
+            ```
+
+            | You want | Write |
+            | --- | --- |
+            | both bars alike | `.barItemLook(.plain)` |
+            | the foot apart | `.barItemLook(.glass, at: .bottom)` after it |
+            | the top alone | `.barItemLook(.glass, at: .top)` |
+            | the groups at the foot further apart | `.barGroupSpacing(16, at: .bottom)` |
+
+            Of two words said of one bar the later stands, so write the one with no edge first: after it, it is both bars' again.
+            Another arrangement inside this one says each bar's anew, and a bar it says nothing of keeps this one's.
+
+            A `Toolbar` among views is one bar: `at:` does not compile there.
+
+            ## Where platforms differ
+
+            The Web follows it. The other platforms' bars keep their own look and room, at the top and at the foot.
             """#),
 
         (OpenedLinkElementContract.self, #"""

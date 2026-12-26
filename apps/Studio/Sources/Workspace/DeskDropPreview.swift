@@ -32,7 +32,7 @@ struct DeskDropPreview: View {
                 ForEach(parts, id: \.self) { part in
                     DeskPaneSizing.child(preview(part), node: tree.nodes[part]!, axis: axis)
                 }
-            }.dividerStyle(.dots).dividerThickness(6))
+            }.dividerLook(.dots).dividerThickness(6))
         }
     }
 

@@ -119,7 +119,8 @@ struct MainPage: View {
         .barLook(
             light: style.look(dark: false).bars, dark: style.look(dark: true).bars,
             system: application.info.accentColor)
-        .barButtonStyle(style.barButtonStyle)
+        .barItemLook(style.barItemLook)
+        .barItemLook(style.footHasItsOwnLook ? style.footItemLook : style.barItemLook, at: .bottom)
         // listing: MainPage.links
         // A link the application is asked to open, given to this window: the
         // window shows the sample it names - its own navigation, as every

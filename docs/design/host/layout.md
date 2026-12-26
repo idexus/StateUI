@@ -383,7 +383,7 @@ the panels.
 
 What draws inside a split view's dividers is chosen once, as
 the differ lays them: the element's own drawing (`divider { }`), else its
-standard look (`DividedElementContract.dividerStyle`), else nothing - and a
+standard look (`DividedElementContract.dividerLook`), else nothing - and a
 divider with nothing drawn keeps the platform's own rule, on every host. A
 look is StateUI composition over the same context a custom drawing reads, so
 no host knows the looks:

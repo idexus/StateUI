@@ -232,7 +232,7 @@ SplitDivider
   contextChanged()
 SplitView
   adjustments
-  dividerStyle
+  dividerLook
   dividerThickness
   orientation
   padding

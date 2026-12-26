@@ -436,6 +436,11 @@ reads as a statement (`isOn`, `showsBackButton`); an event is `on` followed by
 what happened (`onClicked`, `onItemActivated`); words are whole (`minimum`,
 not `min`). One concept has one word across the whole library.
 
+One of a few ready looks is a *look* (`.barItemLook(.plain)`, a `BarItemLook`), one of
+a control's native forms its *kind* (`.kind(.button)`, a `ToggleKind`). *Style* is
+`Style<T>` alone, what a style sheet says of every control of a type
+(`StyleWordTests`).
+
 **Deliberately rejected:** a verb or a value as a modifier (`.center()`),
 abbreviations, and names that say what something resembles rather than what it
 is.

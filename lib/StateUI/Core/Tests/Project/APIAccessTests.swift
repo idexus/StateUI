@@ -66,6 +66,24 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
+    /// One bar of a page's two is said by its edge on what arranges pages; a `Toolbar` among views is one
+    /// bar, and a word of it with an edge does not compile.
+    func testABarsEdgeIsSaidWherePagesAreArranged() throws {
+        try clients { check in
+            let head = "let look = State(wrappedValue: BarItemLook.glass)\n"
+                + "let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text(\"a\") } destination: { _ in Text(\"b\") }\n"
+                + "let bar = Toolbar { Button(\"Bold\") {} }\n_ = (look, stack, bar)\n"
+            for taken in ["stack.barItemLook(.glass, at: .bottom)", "stack.barItemLook(look.projectedValue, at: .bottom)",
+                          "stack.barGroupSpacing(12, at: .top)", "bar.barItemLook(.glass)", "Style<Toolbar>().barGroupSpacing(12)"] {
+                XCTAssertNil(try check(Self.onActor(head + "_ = \(taken)")), "\(taken) does not compile")
+            }
+            for refused in ["bar.barItemLook(.glass, at: .bottom)", "Style<Toolbar>().barGroupSpacing(12, at: .bottom)",
+                            "Text(\"a\").barItemLook(.glass, at: .bottom)"] {
+                XCTAssertNotNil(try check(Self.onActor(head + "_ = \(refused)")), "\(refused) compiles")
+            }
+        }
+    }
+
     /// A control reports its change as an event of a contract it can wear: an application tier's event, which no
     /// element wears, does not compile there - where it did, every call was refused at run time.
     func testAControlReportsOnlyAnEventOfAContractItCanWear() throws {

@@ -51,7 +51,8 @@ enum WebRealization {
             reason: "A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own."),
         .partial(BarElementContract.barBackground,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
-        .complete(BarElementContract.barButtonStyle),
+        .complete(BarElementContract.barItemLook),
+        .complete(BottomBarElementContract.bottomBarItemLook),
         .complete(BarElementContract.barForegroundColor),
         .complete(MenuBarContract.order),
         .complete(EnabledElementContract.isEnabled, on: MenuContract.self),
@@ -234,7 +235,7 @@ enum WebRealization {
         .notPlanned(ColorPickerContract.choosesOpacity,
             reason: "The browser's color input chooses no opacity: every color it gives is opaque."),
     ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
-        + HostRecord.scrollEdge() + HostRecord.barItemLook
+        + HostRecord.scrollEdge() + HostRecord.barItemStyling
         + HostRecord.toggleButtonsOwn(notPlanned: "The page's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

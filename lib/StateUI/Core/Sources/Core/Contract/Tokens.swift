@@ -96,7 +96,7 @@ extension NodeType {
     static let adjustments = SplitViewContract.adjustments.token
     static let after = SplitDividerContract.after.token
     static let dividerThickness = DividedElementContract.dividerThickness.token
-    static let dividerStyle = DividedElementContract.dividerStyle.token
+    static let dividerLook = DividedElementContract.dividerLook.token
     static let splitLength = ViewContract.splitLength.token
     static let accessibilityActions = VisualElementContract.accessibilityActions.token
     static let accessibilityHeading = VisualElementContract.accessibilityHeading.token
@@ -127,7 +127,9 @@ extension NodeType {
     static let treatment = ScrollEdgeContract.treatment.token
     static let background = BackgroundElementContract.background.token
     static let barBackground = BarElementContract.barBackground.token
-    static let barButtonStyle = BarElementContract.barButtonStyle.token
+    static let barItemLook = BarElementContract.barItemLook.token
+    static let bottomBarItemLook = BottomBarElementContract.bottomBarItemLook.token
+    static let bottomBarGroupSpacing = BottomBarElementContract.bottomBarGroupSpacing.token
     static let barGroupSpacing = BarElementContract.barGroupSpacing.token
     static let isDraggable = ViewContract.isDraggable.token
     static let letterSpacing = LetterSpacingElementContract.letterSpacing.token

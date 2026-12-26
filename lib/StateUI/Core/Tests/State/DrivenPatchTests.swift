@@ -570,7 +570,7 @@ final class DrivenPatchTests: XCTestCase {
         let number = State(wrappedValue: 8.0)
         let color = State(wrappedValue: Color.red)
         let day = State(wrappedValue: LocalDate(year: 2026, month: 1, day: 1))
-        let look = State(wrappedValue: BarButtonStyle.plain)
+        let look = State(wrappedValue: BarItemLook.plain)
         let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
         let split = SidebarView { Text("x") } detail: { Text("y") }
         let driven: [(Node, PropertyKey, String)] = [
@@ -590,7 +590,10 @@ final class DrivenPatchTests: XCTestCase {
              "barForegroundColor"),
             (split.barGroupSpacing(number.projectedValue).node, BarElementContract.barGroupSpacing.token,
              "barGroupSpacing"),
-            (split.barButtonStyle(look.projectedValue).node, BarElementContract.barButtonStyle.token, "barButtonStyle"),
+            (split.barItemLook(look.projectedValue).node, BarElementContract.barItemLook.token, "barItemLook"),
+            (split.barItemLook(look.projectedValue).node, BottomBarElementContract.bottomBarItemLook.token, "the foot's barItemLook"),
+            (split.barGroupSpacing(number.projectedValue, at: .bottom).node, BottomBarElementContract.bottomBarGroupSpacing.token,
+             "the foot's barGroupSpacing"),
             (Text("Page").scrollEdge(edge.projectedValue).node.children
                 .first { $0.type == ScrollEdgeContract.nodeType } ?? Node(contract: ScrollEdgeContract.self),
              ScrollEdgeContract.treatment.token, "scrollEdge"),

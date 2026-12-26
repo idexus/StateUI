@@ -24,7 +24,7 @@ struct DeskBranch: View {
                     let view = DeskBranch(session: session, id: part, carry: carry, geometry: geometry)
                     return DeskPaneSizing.child(AnyView(view), node: graph.nodes[part]!, axis: axis)
                 }
-            }.dividerStyle(.dots).dividerThickness(6))
+            }.dividerLook(.dots).dividerThickness(6))
         }
     }
 }

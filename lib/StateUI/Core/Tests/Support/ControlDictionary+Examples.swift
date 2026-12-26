@@ -1117,6 +1117,23 @@ extension ControlDictionary {
             }
             """#),
 
+        (BottomBarElementContract.self, #"""
+            struct Files: View {
+                @State private var path: [Int] = []
+
+                var body: some View {
+                    NavigationStack($path) {
+                        Text("Files")
+                            .toolbar(.bottom) { Button("Print") {} }
+                    } destination: { file in
+                        Text("File \(file)")
+                    }
+                    .barItemLook(.plain)
+                    .barItemLook(.glass, at: .bottom)
+                }
+            }
+            """#),
+
         (StyledElementContract.self, #"""
             @State var saved = false
 

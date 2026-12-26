@@ -69,7 +69,7 @@
     /// The room each divider takes: the owner's own, else the default of its kind and look.
     var thickness: Double {
         DividedElementContract.thickness(written: owner?.number(DividedElementContract.dividerThickness.token),
-                                         style: owner?.value(DividedElementContract.dividerStyle.token))
+                                         look: owner?.value(DividedElementContract.dividerLook.token))
     }
     private var padding: Insets { owner?.insets(.padding) ?? Insets(0) }
 

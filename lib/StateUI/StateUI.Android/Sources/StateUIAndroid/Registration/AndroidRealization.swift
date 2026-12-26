@@ -45,7 +45,8 @@ enum AndroidRealization {
         .partial(BackgroundElementContract.background, on: VisualElementContract.self,
             missing: "Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it."),
         .partial(BarElementContract.barBackground, missing: Self.blursNothing),
-        .notPlanned(BarElementContract.barButtonStyle, reason: "The toolbar's actions keep Android's own look."),
+        .notPlanned(BarElementContract.barItemLook, reason: "The toolbar's actions keep Android's own look."),
+        .notPlanned(BottomBarElementContract.bottomBarItemLook, reason: "The toolbar's actions keep Android's own look."),
         .notPlanned(ZStackContract.localDropRefused,
             reason: "A drag on Android shows its shadow alone: the platform marks no drop as refused."),
         .partial(BarElementContract.barForegroundColor,
@@ -260,7 +261,7 @@ enum AndroidRealization {
         .complete(LayoutContract.settled),
     ] + windowRoom + wordsInTheirLanguage + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge()
-        + HostRecord.barItemLook(notPlanned: "A toolbar's actions stand in Android's own look.")
+        + HostRecord.barItemStyling(notPlanned: "A toolbar's actions stand in Android's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "Android's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

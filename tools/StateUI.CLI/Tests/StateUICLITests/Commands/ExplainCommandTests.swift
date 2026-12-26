@@ -167,12 +167,12 @@ final class ExplainCommandTests: XCTestCase {
 
     func testTheSelectedHostHasItsOwnVerdict() async throws {
         let (result, lines, errors) = try await Stateui.run(
-            "explain", "Toolbar.barButtonStyle", "--checkout", Self.repository.path, "--host", "uikit", "--full")
+            "explain", "Toolbar.barItemLook", "--checkout", Self.repository.path, "--host", "uikit", "--full")
         XCTAssertTrue(result.succeeded, errors.joined())
         let page = lines.joined(separator: "\n")
         XCTAssertTrue(page.contains("uikit  ☑️"))
         XCTAssertTrue(page.contains("BarElement"))
-        XCTAssertTrue(page.contains(".barButtonStyle(.plain)"))
+        XCTAssertTrue(page.contains(".barItemLook(.plain)"))
         XCTAssertFalse(page.contains("android  "))
     }
 

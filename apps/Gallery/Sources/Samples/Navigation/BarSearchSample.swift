@@ -93,13 +93,13 @@ struct ContentBarSearch: ExampleContent {
     // listing: ContentBarSearch
     @Environment(\.device) private var device
     @State private var query = ""
-    @State private var look = BarButtonStyle.automatic
+    @State private var look = BarItemLook.automatic
     @State private var collapses = false
 
     /// The looks this platform gives a toolbar's items, its own first.
-    private var looks: [BarButtonStyle] {
+    private var looks: [BarItemLook] {
         [.automatic, .plain, .glass, .rounded].filter {
-            $0 == .automatic || device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: $0)
+            $0 == .automatic || device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: $0)
         }
     }
 
@@ -116,7 +116,7 @@ struct ContentBarSearch: ExampleContent {
                     .collapses(collapses ? .always : .automatic)
                     .accessibilityIdentifier("bar-search.inline")
             }
-            .barButtonStyle(look)
+            .barItemLook(look)
 
             Picker(looks, selection: $look) { ".\($0)" }
                 .accessibilityLabel("Look")

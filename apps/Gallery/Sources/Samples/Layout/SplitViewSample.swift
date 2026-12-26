@@ -72,9 +72,9 @@ struct SplitViewSample: SampleContent, ExampleContent {
             Surface(.orange).minimumWidth(32)
         }
         switch look {
-        case .line: return panels.dividerStyle(.line)
-        case .capsule: return panels.dividerStyle(.capsule)
-        case .dots: return panels.dividerStyle(.dots)
+        case .line: return panels.dividerLook(.line)
+        case .capsule: return panels.dividerLook(.capsule)
+        case .dots: return panels.dividerLook(.dots)
         case .own:
             // A divider wide enough for the capsule, so it stands between the panels and on neither.
             return panels.dividerThickness(10).divider { divider in

@@ -42,7 +42,7 @@
         ] + Specimens.forms[ToggleContract.name, default: []].map {
             MemberCases.holds(IconElementContract.icon, on: $0, "test_dot.png", then: "test_wide.png",
                               with: [Write(TextElementContract.text, "Ruler")])
-        } + labels + (ButtonFamily.written + ItemElementCases.written + MenuFamily.written + PageElementFamily.written)
+        } + labels + (ToggleLabelCases.written + ButtonFamily.written + ItemElementCases.written + MenuFamily.written + PageElementFamily.written)
             .proving(IconElementContract.self)
     }
 }

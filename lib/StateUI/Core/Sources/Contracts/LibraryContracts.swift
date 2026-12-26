@@ -56,6 +56,7 @@
         FocusElementContract.self,
         RefreshElementContract.self,
         BarElementContract.self,
+        BottomBarElementContract.self,
         ActionElementContract.self,
         ButtonMenuElementContract.self,
         TextAndIconElementContract.self,

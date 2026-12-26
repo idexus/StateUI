@@ -11,8 +11,8 @@
 ///         Text("Source")
 ///         Text("Preview")
 ///     }
-///     .dividerStyle(.dots)
-public enum SplitDividerStyle: Int32, Sendable, CaseIterable {
+///     .dividerLook(.dots)
+public enum SplitDividerLook: Int32, Sendable, CaseIterable {
     /// The platform's own line, always shown, drawn in the accent while lit.
     case line = 0
 
@@ -23,6 +23,6 @@ public enum SplitDividerStyle: Int32, Sendable, CaseIterable {
     case dots = 2
 }
 
-extension SplitDividerStyle: HostRepresentable {}
+extension SplitDividerLook: HostRepresentable {}
 
-extension SplitDividerStyle: StateChoice {}
+extension SplitDividerLook: StateChoice {}

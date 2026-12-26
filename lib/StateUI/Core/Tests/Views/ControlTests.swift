@@ -283,7 +283,7 @@ final class ControlTests: XCTestCase {
                 }
                 .barBackground(.color(.navy))
                 .barForegroundColor(.white)
-                .barButtonStyle(.plain)
+                .barItemLook(.plain)
                 .barGroupSpacing(12)),
             ControlCase("SplitView", source: "SplitView.swift",
                 SplitView(.horizontal) { Text("One").splitLength(.automatic); Text("Two") }
@@ -973,7 +973,7 @@ final class ControlTests: XCTestCase {
             "Views/Collections/CarouselView.swift|layoutBodies:LayoutBody",
             "Views/Collections/CarouselView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|layout:ItemsLayout",
             "Views/Layouts/Layout.swift|mirrorsRightToLeft:Bool",
-            "Views/Mixins/DividedElement.swift|dividerStyle:SplitDividerStyle",
+            "Views/Mixins/DividedElement.swift|dividerLook:SplitDividerLook",
         ]
         // A bundle of members is handed whole only as a value, and a member of it follows a state by its label:
         // its twins are the labeled forms beside it, one for each member a state drives (bindings.md, binding twins).

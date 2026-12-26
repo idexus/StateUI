@@ -9,7 +9,7 @@
     /// What changes a split's allocation or its committed user adjustments, and the look its dividers' drawings - laid
     /// as children - follow.
     public static let splitMembers = PropertyList(SplitViewContract.orientation, DividedElementContract.dividerThickness,
-        DividedElementContract.dividerStyle, SplitViewContract.adjustments, PaddingElementContract.padding)
+        DividedElementContract.dividerLook, SplitViewContract.adjustments, PaddingElementContract.padding)
     /// What a spacer or a surface takes of its box: what it is made of, its outline and its shape - it holds nothing to
     /// cut.
     public static let regionMembers = PropertyList(

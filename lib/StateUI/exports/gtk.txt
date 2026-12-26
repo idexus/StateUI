@@ -234,7 +234,7 @@ SplitDivider
 SplitView
   adjustments
   clipsContent
-  dividerStyle
+  dividerLook
   dividerThickness
   letsInputThrough
   lineWidth

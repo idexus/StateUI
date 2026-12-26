@@ -40,8 +40,9 @@ enum UIKitRealization {
     static let records: [HostRecord] = [
         // MARK: Tiers - a member every wearer realizes alike
         .complete(BarElementContract.barBackground),
-        .notPlanned(BarElementContract.barButtonStyle, reason: "The bar's buttons keep iOS's own look."),
-        .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self, supporting: [.automatic, .plain, .glass],
+        .notPlanned(BarElementContract.barItemLook, reason: "The bar's buttons keep iOS's own look."),
+        .notPlanned(BottomBarElementContract.bottomBarItemLook, reason: "The bar's buttons keep iOS's own look."),
+        .partial(BarElementContract.barItemLook, on: ToolbarContract.self, supporting: [.automatic, .plain, .glass],
             missing: "Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance."),
         .complete(BarElementContract.barForegroundColor),
         .unrealized(PopupElementContract.isOpen, on: DatePickerContract.self, why: opensByItself),
@@ -263,7 +264,7 @@ enum UIKitRealization {
         .notPlanned(WindowContract.y, reason: Self.placedBySystem),
     ] + pickerWords + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge()
-        + HostRecord.barItemLook(notPlanned: "A bar's items stand in the system's own look.")
+        + HostRecord.barItemStyling(notPlanned: "A bar's items stand in the system's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "UIKit's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

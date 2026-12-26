@@ -187,11 +187,12 @@ extension WebDriver {
             return .some(try WebBrowser.number(
                 "parseFloat(getComputedStyle(e.querySelector('.stateui-bar-actions')).columnGap)",
                 on: standingBar(over: element).node)?.memberValue)
-        case (_, .barButtonStyle):
-            // The bar's buttons on glass where it says no look of its own.
-            let look = try WebBrowser.evaluate("e.dataset.barButtonStyle ?? ''", on: standingBar(over: element).node) ?? ""
-            let style: BarButtonStyle = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass
-            return .some(style.memberValue)
+        case (_, .barItemLook): return .some(try itemLook(of: standingBar(over: element)))
+        case (_, .bottomBarItemLook): return .some(try itemLook(of: footBar(under: element)))
+        case (_, .bottomBarGroupSpacing):
+            return .some(try WebBrowser.number(
+                "parseFloat(getComputedStyle(e.querySelector('.stateui-bar-actions')).columnGap)",
+                on: footBar(under: element).node)?.memberValue)
         case (_, .barForegroundColor): return .some(try barColor("--stateui-bar-foreground", over: element))
         case (.page, .showsNavigationBar):
             guard let bar = try? bar(over: element) else { return nil }
@@ -248,6 +249,20 @@ extension WebDriver {
             return each != nil
         }
         return sheet?.sheet.bar ?? controller.window.bar
+    }
+
+    /// The bar at the foot of the page `element` shows.
+    private func footBar(under element: MountedElement) throws -> WebDOMView {
+        guard let page = element.visiblePage, let foot = (page.native as? WebElement)?.footBar
+        else { throw DriverCannot("find the bar at the page's foot") }
+        return foot.toolbar
+    }
+
+    /// How the items of `bar` stand: on glass where it says no look of its own.
+    private func itemLook(of bar: WebDOMView) throws -> MemberValue {
+        let look = try WebBrowser.evaluate("e.dataset.barItemLook ?? ''", on: bar.node) ?? ""
+        let standing: BarItemLook = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass
+        return standing.memberValue
     }
 
     /// The color the bar `element` stands under is painted with by its variable `variable`; nil for the page's own.

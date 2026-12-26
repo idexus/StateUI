@@ -460,7 +460,7 @@ extension ControlDictionary {
 
             ## The divider
 
-            `.dividerStyle(.line)`, `.capsule` or `.dots` chooses a look, `.dividerThickness(8)` its room, and `.divider { … }` draws
+            `.dividerLook(.line)`, `.capsule` or `.dots` chooses a look, `.dividerThickness(8)` its room, and `.divider { … }` draws
             your own ([SplitDivider](SplitDivider.md)). A divider takes 6 units unless you say; dots take 4, and 6 on a phone or a tablet.
 
             A list of places beside a page, sliding over it on a phone, is a [SidebarView](SidebarView.md).
@@ -496,7 +496,7 @@ extension ControlDictionary {
             | `isAdjustable` | it can be moved at all |
             | `orientation` | which way the line itself runs |
 
-            The three ready looks need no drawing: `.dividerStyle(.line)`, `.capsule`, `.dots`.
+            The three ready looks need no drawing: `.dividerLook(.line)`, `.capsule`, `.dots`.
             """#),
     ]
 }

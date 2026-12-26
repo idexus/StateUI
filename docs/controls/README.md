@@ -166,16 +166,16 @@ The scene, the window and the page an application is made of, the arrangements a
 | [MenuPicker](MenuPicker.md) | 7 | 6 ✅ · 1 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [MenuSeparator](MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](MenuToggle.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 5 ✅ · 2 – | 7 ✅ |
-| [NavigationStack](NavigationStack.md) | 11 | 4 ✅ · 2 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 5 ✅ · 1 ☑️ · 1 ✓ · 3 – | 9 ✅ · 1 ☑️ · 1 ✓ |
+| [NavigationStack](NavigationStack.md) | 13 | 4 ✅ · 2 ☑️ · 2 ✓ · 4 – | 8 ✅ · 1 ✓ · 4 – | 6 ✅ · 2 ☑️ · 1 ✓ · 4 – | 6 ✅ · 1 ☑️ · 2 ✓ · 4 – | 5 ✅ · 1 ☑️ · 1 ✓ · 5 – | 11 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ |
 | [Popover](Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
 | [ScrollEdge](ScrollEdge.md) | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
 | [Sheet](Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [SidebarView](SidebarView.md) | 14 | 8 ✅ · 2 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 6 ✅ · 3 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
+| [SidebarView](SidebarView.md) | 16 | 8 ✅ · 2 ☑️ · 1 ✓ · 5 – | 9 ✅ · 3 ✓ · 4 – | 4 ✅ · 4 ☑️ · 4 ✓ · 4 – | 7 ✅ · 3 ☑️ · 2 ✓ · 4 – | 6 ✅ · 3 ☑️ · 1 ✓ · 5 – | 12 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
-| [TabView](TabView.md) | 13 | 6 ✅ · 2 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 9 ✅ · 1 ☑️ · 1 ✓ · 2 – | 7 ✅ · 1 ☑️ · 1 ✓ · 3 – | 11 ✅ · 1 ☑️ · 1 ✓ |
+| [TabView](TabView.md) | 15 | 6 ✅ · 2 ☑️ · 2 ✓ · 4 – | 10 ✅ · 1 ✓ · 4 – | 8 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ · 4 – | 7 ✅ · 1 ☑️ · 1 ✓ · 5 – | 13 ✅ · 1 ☑️ · 1 ✓ |
 | [TextSpan](TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
@@ -185,10 +185,10 @@ The scene, the window and the page an application is made of, the arrangements a
 | [ToolbarSpacer](ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](ToolbarToggle.md) | 25 | 6 ✅ · 1 ☑️ · 17 – | 7 ✅ · 1 ☑️ · 17 – | 5 ✅ · 2 ☑️ · 18 – | 6 ✅ · 2 ✓ · 17 – | 7 ✅ · 18 – | 25 ✅ |
 | [Window](Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 133 | 135 | 111 | 150 | 126 | 207 |
+| ✅ |  | 133 | 135 | 111 | 150 | 126 | 213 |
 | ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
-| – |  | 69 | 74 | 91 | 70 | 89 | 18 |
-| **Met** | 254 | **230** | **238** | **229** | **242** | **235** | **239** |
+| – |  | 75 | 80 | 97 | 76 | 95 | 18 |
+| **Met** | 260 | **236** | **244** | **235** | **248** | **241** | **245** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- structure:end -->
@@ -246,6 +246,7 @@ Members many elements share, declared once.
 - [FocusElement](tiers/FocusElement.md) - An element that takes the keyboard focus itself - a field, a button, a list - and so holds the keyboard.
 - [RefreshElement](tiers/RefreshElement.md) - An element the user pulls to refresh what it shows - a scroller, a list.
 - [BarElement](tiers/BarElement.md) - What an arrangement declares of the bar while it stands on the visible path: its look.
+- [BottomBarElement](tiers/BottomBarElement.md) - What an arrangement declares of the bar at its pages' foot apart from the one at their top: `BarElementContract` is the top's, and a word said of both bars stands in each.
 - [ActionElement](tiers/ActionElement.md) - What an item that acts has - a menu's entry, a toolbar's button: what choosing it does, and how the platform marks it.
 - [ButtonMenuElement](tiers/ButtonMenuElement.md) - What a button that holds a menu has - a button's, a toolbar button's: how its menu opens, and whether the arrow saying so shows.
 - [TextAndIconElement](tiers/TextAndIconElement.md) - What an element showing words and a picture has - a button, a bar's item: which of them show.

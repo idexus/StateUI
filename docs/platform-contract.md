@@ -415,16 +415,16 @@ leads to the element's page.
 | [MenuPicker](controls/MenuPicker.md) | 7 | 6 ✅ · 1 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 5 ✅ · 2 – | 7 ✅ |
-| [NavigationStack](controls/NavigationStack.md) | 11 | 4 ✅ · 2 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 5 ✅ · 1 ☑️ · 1 ✓ · 3 – | 9 ✅ · 1 ☑️ · 1 ✓ |
+| [NavigationStack](controls/NavigationStack.md) | 13 | 4 ✅ · 2 ☑️ · 2 ✓ · 4 – | 8 ✅ · 1 ✓ · 4 – | 6 ✅ · 2 ☑️ · 1 ✓ · 4 – | 6 ✅ · 1 ☑️ · 2 ✓ · 4 – | 5 ✅ · 1 ☑️ · 1 ✓ · 5 – | 11 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
 | [ScrollEdge](controls/ScrollEdge.md) | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [SidebarView](controls/SidebarView.md) | 14 | 8 ✅ · 2 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 6 ✅ · 3 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
+| [SidebarView](controls/SidebarView.md) | 16 | 8 ✅ · 2 ☑️ · 1 ✓ · 5 – | 9 ✅ · 3 ✓ · 4 – | 4 ✅ · 4 ☑️ · 4 ✓ · 4 – | 7 ✅ · 3 ☑️ · 2 ✓ · 4 – | 6 ✅ · 3 ☑️ · 1 ✓ · 5 – | 12 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
-| [TabView](controls/TabView.md) | 13 | 6 ✅ · 2 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 9 ✅ · 1 ☑️ · 1 ✓ · 2 – | 7 ✅ · 1 ☑️ · 1 ✓ · 3 – | 11 ✅ · 1 ☑️ · 1 ✓ |
+| [TabView](controls/TabView.md) | 15 | 6 ✅ · 2 ☑️ · 2 ✓ · 4 – | 10 ✅ · 1 ✓ · 4 – | 8 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ · 4 – | 7 ✅ · 1 ☑️ · 1 ✓ · 5 – | 13 ✅ · 1 ☑️ · 1 ✓ |
 | [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
@@ -434,10 +434,10 @@ leads to the element's page.
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 25 | 6 ✅ · 1 ☑️ · 17 – | 7 ✅ · 1 ☑️ · 17 – | 5 ✅ · 2 ☑️ · 18 – | 6 ✅ · 2 ✓ · 17 – | 7 ✅ · 18 – | 25 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 133 | 135 | 111 | 150 | 126 | 207 |
+| ✅ |  | 133 | 135 | 111 | 150 | 126 | 213 |
 | ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
-| – |  | 69 | 74 | 91 | 70 | 89 | 18 |
-| **Met** | 254 | **230** | **238** | **229** | **242** | **235** | **239** |
+| – |  | 75 | 80 | 97 | 76 | 95 | 18 |
+| **Met** | 260 | **236** | **244** | **235** | **248** | **241** | **245** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -494,14 +494,15 @@ each element's page. Acts are under [Host acts](#host-acts).
 | [PaddingElement](controls/tiers/PaddingElement.md) | `padding` | 1 |
 | [BorderElement](controls/tiers/BorderElement.md) | `shape`, `stroke`, `lineWidth` | 3 |
 | [SafeAreaElement](controls/tiers/SafeAreaElement.md) | `ignoresSafeArea` | 1 |
-| [DividedElement](controls/tiers/DividedElement.md) | `dividerThickness`, `dividerStyle` | 2 |
+| [DividedElement](controls/tiers/DividedElement.md) | `dividerThickness`, `dividerLook` | 2 |
 | [ContentModeElement](controls/tiers/ContentModeElement.md) | `contentMode` | 1 |
 | [TintElement](controls/tiers/TintElement.md) | `tint` | 1 |
 | [LanguageElement](controls/tiers/LanguageElement.md) | `language` | 1 |
 | [KeyboardElement](controls/tiers/KeyboardElement.md) | `onKeyPressed` (`keyPressed`), `keysTaken` | 2 |
 | [FocusElement](controls/tiers/FocusElement.md) | `isFocusedChanged` | 1 |
 | [RefreshElement](controls/tiers/RefreshElement.md) | `isRefreshEnabled`, `isRefreshing`, `onRefreshRequested` (`refreshRequested`) | 3 |
-| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barButtonStyle`, `barGroupSpacing` | 4 |
+| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barItemLook`, `barGroupSpacing` | 4 |
+| [BottomBarElement](controls/tiers/BottomBarElement.md) | `bottomBarItemLook`, `bottomBarGroupSpacing` | 2 |
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
 | [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuOpening`, `showsMenuArrow` | 2 |
 | [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `shows` | 1 |

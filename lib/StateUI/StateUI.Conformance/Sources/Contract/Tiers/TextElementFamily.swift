@@ -13,6 +13,6 @@
     public static var cases: [ConformanceCase] {
         (TextualElementFamily.written + MenuFamily.written + ToolbarLabelFamily.written + ItemElementCases.written
             + MapMarkerFamily.written + MenuHeadingFamily.written + ToolbarButtonFamily.written
-            + ToolbarSearchFieldFamily.written + ButtonFamily.written).proving(TextElementContract.self)
+            + ToolbarSearchFieldFamily.written + ButtonFamily.written + ToggleLabelCases.written).proving(TextElementContract.self)
     }
 }

@@ -25,12 +25,12 @@
                 holds(
                     BarElementContract.barForegroundColor, on: element, .white, then: .black,
                     over: [Write(BarElementContract.barBackground, Material.color(.steelBlue))]),
-                holds(BarElementContract.barButtonStyle, on: element, .glass, then: .rounded),
+                holds(BarElementContract.barItemLook, on: element, .glass, then: .rounded),
                 holds(BarElementContract.barGroupSpacing, on: element, 6, then: 14),
             ]
             // An arrangement's bar is its pages' and a sheet's they present; a toolbar's look is its own alone.
             + (element == ToolbarContract.nodeType.name
-                ? [holds(BarElementContract.barButtonStyle, on: element, .plain, then: .glass, aspect: "choosesPlainOrSharedGlass")]
+                ? [holds(BarElementContract.barItemLook, on: element, .plain, then: .glass, aspect: "choosesPlainOrSharedGlass")]
                 : [crossesASheet(on: element)])
         }
     }

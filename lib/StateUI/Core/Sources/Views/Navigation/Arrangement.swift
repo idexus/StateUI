@@ -5,7 +5,7 @@
 /// what is written on it its own - an inset among it - so its own modifiers follow in any order. Only these three
 /// arrange pages: an element of the application's wearing it takes the same modifiers, and an inset written on it is
 /// left out, and said.
-public protocol Arrangement: ElementView, BarElement {}
+public protocol Arrangement: ElementView, BottomBarElement {}
 
 extension Arrangement {
     /// Stands `content` along `edge` of this arrangement as its own, around its pages and staying as they change, so a

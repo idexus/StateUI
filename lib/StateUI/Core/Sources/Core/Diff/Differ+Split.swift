@@ -23,7 +23,7 @@ extension Differ {
 
         let thickness = DividedElementContract.thickness(
             written: split.properties[DividedElementContract.dividerThickness.token]?.number,
-            style: split.properties[DividedElementContract.dividerStyle.token])
+            look: split.properties[DividedElementContract.dividerLook.token])
         let direction: Orientation = axis == .horizontal ? .vertical : .horizontal
         var orderedChildren: [RenderedNode] = []
         var orderedPatches: [HostPatch] = []
@@ -53,9 +53,9 @@ extension Differ {
     /// platform's line.
     func dividerDrawing(of element: Node) -> (@MainActor (SplitDividerContext) -> [Node])? {
         if let own = element.split?.dividerDrawing { return own }
-        guard let style = element.properties[DividedElementContract.dividerStyle.token].flatMap(SplitDividerStyle.init(memberValue:))
+        guard let look = element.properties[DividedElementContract.dividerLook.token].flatMap(SplitDividerLook.init(memberValue:))
         else { return nil }
-        return { style.drawing($0) }
+        return { look.drawing($0) }
     }
 }
 

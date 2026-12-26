@@ -1,0 +1,7 @@
+# revision 2.1
+NavigationStack.bottomBarGroupSpacing: – A toolbar's actions stand in Android's own look.
+NavigationStack.bottomBarItemLook: – The toolbar's actions keep Android's own look.
+SidebarView.bottomBarGroupSpacing: – A toolbar's actions stand in Android's own look.
+SidebarView.bottomBarItemLook: – The toolbar's actions keep Android's own look.
+TabView.bottomBarGroupSpacing: – A toolbar's actions stand in Android's own look.
+TabView.bottomBarItemLook: – The toolbar's actions keep Android's own look.

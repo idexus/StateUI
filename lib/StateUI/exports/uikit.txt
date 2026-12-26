@@ -259,7 +259,7 @@ SplitView
   adjustments
   background
   clipsContent
-  dividerStyle
+  dividerLook
   dividerThickness
   letsInputThrough
   lineWidth
@@ -392,8 +392,8 @@ Toggle
   toggled()
 Toolbar
   barBackground
-  barButtonStyle
   barForegroundColor
+  barItemLook
 ToolbarSearchField
   placeholder
   submitLabel

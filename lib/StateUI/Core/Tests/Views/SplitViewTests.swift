@@ -98,18 +98,18 @@ final class SplitViewTests: XCTestCase {
             HostBoundary.setDeviceInfo(HostDeviceInfo(formFactor: formFactor, platform: "", model: "", manufacturer: "",
                                                       name: "", platformVersion: "", isVirtual: nil))
             var stack = ZStack()
-            stack.node.children = SplitDividerStyle.dots.drawing(SplitDividerContext(
+            stack.node.children = SplitDividerLook.dots.drawing(SplitDividerContext(
                 orientation: .vertical, isHovered: false, isFocused: false, isResizing: false, isRevealed: true,
                 isAdjustable: true))
             let drawing = Renders().render(stack.node)
             let row = drawing.subtree.first { $0.children.contains { $0.type == EllipseContract.nodeType } }
-            return (DividedElementContract.defaultThickness(style: .dots),
+            return (DividedElementContract.defaultThickness(look: .dots),
                     drawing.subtree.filter { $0.type == EllipseContract.nodeType }.map { $0.properties[VisualElementContract.width.token] },
                     row?.properties[StackElementContract.spacing.token])
         }
-        func mark(_ style: SplitDividerStyle, _ type: NodeType, lit: Bool = false) -> [MemberValue?] {
+        func mark(_ look: SplitDividerLook, _ type: NodeType, lit: Bool = false) -> [MemberValue?] {
             var stack = ZStack()
-            stack.node.children = style.drawing(SplitDividerContext(
+            stack.node.children = look.drawing(SplitDividerContext(
                 orientation: .vertical, isHovered: lit, isFocused: false, isResizing: false, isRevealed: true,
                 isAdjustable: true))
             let shape = Renders().render(stack.node).subtree.first { $0.type == type }
@@ -132,15 +132,15 @@ final class SplitViewTests: XCTestCase {
         }
     }
 
-    func testADividerStyleDrawsTheStandardLook() throws {
+    func testADividerLookDrawsTheStandardLook() throws {
         let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
         func context(hovered: Bool = false, focused: Bool = false, resizing: Bool = false, revealed: Bool) -> SplitDividerContext {
             SplitDividerContext(orientation: .vertical, isHovered: hovered, isFocused: focused, isResizing: resizing,
                                 isRevealed: revealed, isAdjustable: true)
         }
-        func look(_ style: SplitDividerStyle, _ told: SplitDividerContext) -> HostPatch {
+        func look(_ look: SplitDividerLook, _ told: SplitDividerContext) -> HostPatch {
             var stack = ZStack()
-            stack.node.children = style.drawing(told)
+            stack.node.children = look.drawing(told)
             return Renders().render(stack.node)
         }
         func shapes(_ drawing: HostPatch?, _ type: NodeType) -> [HostPatch] { drawing?.subtree.filter { $0.type == type } ?? [] }
@@ -170,15 +170,15 @@ final class SplitViewTests: XCTestCase {
             Renders().render(split.node).children.first { $0.type == .splitDivider }?.children.first
         }
         let two = SplitView(.horizontal) { Text("First"); Text("Second") }
-        XCTAssertEqual(shapes(drawn(two.dividerStyle(.dots)), EllipseContract.nodeType).count, 3, "the split draws its look")
-        XCTAssertEqual(drawn(two.dividerStyle(.dots))?.properties[VisualElementContract.width.token], .number(4),
+        XCTAssertEqual(shapes(drawn(two.dividerLook(.dots)), EllipseContract.nodeType).count, 3, "the split draws its look")
+        XCTAssertEqual(drawn(two.dividerLook(.dots))?.properties[VisualElementContract.width.token], .number(4),
                        "in the dots' own narrower room where none is written")
-        XCTAssertEqual(drawn(two.dividerStyle(.dots).dividerThickness(10))?.properties[VisualElementContract.width.token],
+        XCTAssertEqual(drawn(two.dividerLook(.dots).dividerThickness(10))?.properties[VisualElementContract.width.token],
                        .number(10), "and in the room written")
-        XCTAssertEqual(drawn(two.dividerStyle(.capsule))?.properties[VisualElementContract.width.token], .number(6),
+        XCTAssertEqual(drawn(two.dividerLook(.capsule))?.properties[VisualElementContract.width.token], .number(6),
                        "a capsule in a split's own 6")
-        XCTAssertNil(drawn(two.dividerStyle(.line)), "the platform's line where the look draws nothing")
-        let own = drawn(two.dividerStyle(.dots).divider { _ in Text("Own") })
+        XCTAssertNil(drawn(two.dividerLook(.line)), "the platform's line where the look draws nothing")
+        let own = drawn(two.dividerLook(.dots).divider { _ in Text("Own") })
         XCTAssertTrue(own?.subtree.contains { $0.properties[.text] == .string("Own") } == true, "the split's own drawing")
         XCTAssertTrue(shapes(own, EllipseContract.nodeType).isEmpty, "over any look")
         XCTAssertNil(drawn(two), "the platform's line where nothing is said")
@@ -188,7 +188,7 @@ final class SplitViewTests: XCTestCase {
     /// accent line, and left, nothing again.
     func testALineAtRestHearsThePointerAndLightsUp() throws {
         let renders = Renders()
-        let split = SplitView(.horizontal) { Text("First"); Text("Second") }.dividerStyle(.line)
+        let split = SplitView(.horizontal) { Text("First"); Text("Second") }.dividerLook(.line)
         let first = renders.render(split.node)
         let divider = try XCTUnwrap(first.children.first { $0.type == .splitDivider })
         XCTAssertTrue(divider.children.isEmpty, "the platform's line at rest")

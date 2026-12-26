@@ -174,8 +174,8 @@ extension ControlDictionary {
             ## Where platforms differ
 
             - A Mac and a browser show the stack's bar as the window's own, one for the window.
-            - `.barButtonStyle` and `.barGroupSpacing` are for the Web and inline toolbars: the other platforms keep their own look
-              of a bar's buttons.
+            - `.barItemLook` and `.barGroupSpacing` are for the Web and inline toolbars: the other platforms keep their own look
+              of a bar's items.
             - A blur on the bar is Apple's, Windows' and the Web's; Android and GNOME show its color.
             """#),
 

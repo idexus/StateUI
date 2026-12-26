@@ -58,7 +58,7 @@ struct Workbench: View {
             .splitLength(.proportional(3))
             .id("work")
         }
-        .dividerStyle(.capsule)
+        .dividerLook(.capsule)
     }
 }
 ```

@@ -50,12 +50,18 @@ extension BarElement {
         barBackground(.gradient(value))
     }
 
-    /// The appearance of the bar’s buttons. Web bars offer glass, plain and rounded styles.
-    /// On an inline UIKit toolbar, plain removes the shared background and glass restores it.
+    /// The look of every item on its bars - a button, a toggle, a menu, a search field: on glass, plain or rounded.
+    /// The Web's bars take each; a `Toolbar` among views on an iPhone and an iPad takes plain and glass.
     ///
-    ///     .barButtonStyle(.plain)
-    public func barButtonStyle(_ value: BarButtonStyle) -> Modified {
-        setValue(BarElementContract.barButtonStyle, value)
+    ///     .barItemLook(.plain)
+    ///
+    /// On an arrangement of pages it is both bars', the top's and the foot's; `.barItemLook(_:at:)` is one's alone.
+    public func barItemLook(_ value: BarItemLook) -> Modified {
+        onItsBars {
+            $0.setValue(BarElementContract.barItemLook, value)
+        } foot: {
+            $0.setValue(BottomBarElementContract.bottomBarItemLook, value)
+        }
     }
 
     /// The room between the bar's groups - an item standing alone is a
@@ -63,8 +69,14 @@ extension BarElement {
     /// itself: the Web. Native bars keep their platform's room.
     ///
     ///     .barGroupSpacing(12)
+    ///
+    /// On an arrangement of pages it is both bars', the top's and the foot's; `.barGroupSpacing(_:at:)` is one's alone.
     public func barGroupSpacing(_ value: Double) -> Modified {
-        setValue(BarElementContract.barGroupSpacing, value)
+        onItsBars {
+            $0.setValue(BarElementContract.barGroupSpacing, value)
+        } foot: {
+            $0.setValue(BottomBarElementContract.bottomBarGroupSpacing, value)
+        }
     }
 
     /// The color of what stands on the bar: the title and the native
@@ -72,6 +84,17 @@ extension BarElement {
     /// platform's warning color.
     public func barForegroundColor(_ value: Color) -> Modified {
         setValue(BarElementContract.barForegroundColor, value)
+    }
+}
+
+extension BarElement {
+    /// Says a word of every bar this element has: `top` of its bar, and `foot` where its pages have one at their foot too -
+    /// told by its contract, so the same word means the same in an extension on any `BarElement`.
+    private func onItsBars(_ top: (AnyView) -> AnyView, foot: (AnyView) -> AnyView) -> Modified {
+        modified { node in
+            let said = top(AnyView(node: node))
+            node = node.contract?.wears(BottomBarElementContract.self) == true ? foot(said).node : said.node
+        }
     }
 }
 
@@ -87,14 +110,22 @@ extension BarElement where Self: VisualElement {
         twin(BarElementContract.barBackground, by: state)
     }
 
-    /// `barButtonStyle` from a state, `$x`: the host shows each new look as it stands.
-    public func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Modified {
-        twin(BarElementContract.barButtonStyle, by: state)
+    /// `barItemLook` from a state, `$x`: the host shows each new look as it stands.
+    public func barItemLook(_ state: Binding<BarItemLook>) -> Modified {
+        onItsBars {
+            $0.twin(BarElementContract.barItemLook, by: state)
+        } foot: {
+            $0.twin(BottomBarElementContract.bottomBarItemLook, by: state)
+        }
     }
 
     /// `barGroupSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
     public func barGroupSpacing(_ state: Binding<Double>) -> Modified {
-        twin(BarElementContract.barGroupSpacing, by: state)
+        onItsBars {
+            $0.twin(BarElementContract.barGroupSpacing, by: state)
+        } foot: {
+            $0.twin(BottomBarElementContract.bottomBarGroupSpacing, by: state)
+        }
     }
 
     /// `barForegroundColor` from a state, `$x`: the host animates the color to each new value.

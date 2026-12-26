@@ -610,11 +610,11 @@ share with controls - `BorderElement`, `PaddingElement`, `TextColorElement`
 and `FontElement`. Words on a bar nobody chooses (`ToolbarLabel`) wear the
 same look but the pointer's states and the press: a style, a background, the
 box and the words.
-Which members those are is said once (`HostRecord.barItemLook`): a host judges them all
+Which members those are is said once (`HostRecord.barItemStyling`): a host judges them all
 alike, realized where it draws the bar (the Web), not planned where the bar is
 the platform's own. Each is judged on the items, never on its tier: a view
 wears the pointer's and the background's tiers too, and keeps its own
-judgment (`BarItemLookTests`). The style and the states are resolved by StateUI before
+judgment (`BarItemStylingTests`). The style and the states are resolved by StateUI before
 the patch, as a control's are; a host shows the values an item holds and tells
 its element the pointer and the press. Every group on the bar wears the group
 style - a lone item's own too - so a button standing alone stands in the same
@@ -652,10 +652,14 @@ button's - stands as long as it is mounted.
 ## The bar a path declares
 
 What an arrangement declares of the bar - its look: its material, its words'
-color, its buttons' background and style - is a value on the arrangement
+color, how its items stand and how far apart - is a value on the arrangement
 (`BarElement`), not a
 declaration: each value of a page's bar is the nearest on its path, its own
 arrangement included (`barValue`), so a stack further in paints its own bar.
+A page has two bars, and what of its look the one at its foot takes has a
+value of its own (`BottomBarElement`): a word said of both bars is written in
+both values, so each bar is one walk up the path and the nearest arrangement
+that said anything of it stands, whichever edge the others spoke of.
 What the bar says is each page's own ([a page's title
 area](#a-pages-title-area)). The
 path is the declarations' (`arrangementsAround`), but for a sidebar view's

@@ -21,7 +21,7 @@ final class ReferenceClientTests: XCTestCase {
             ) {
                 _ = TextEditor(draft).selection(selection)
                 _ = TextEditor(draft).selection(TextSelection(start: 1, count: 1))
-                _ = Toolbar { Button("Clear") {} }.barButtonStyle(.plain)
+                _ = Toolbar { Button("Clear") {} }.barItemLook(.plain)
                 _ = ScrollView { Text("Notes") }.scrollOffset(offset).isRefreshing(refreshing)
                 _ = SidebarView { Text("Notes") } detail: { Text("Open") }.showsSidebar(shown)
                 _ = ItemsView(0..<4) { Text("Row \\($0)") }

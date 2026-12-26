@@ -57,17 +57,17 @@ final class WebFootBarTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(Self.grounds, on: 0), "foot bare")
     }
 
-    /// A STYLE THE PAGE'S BAR IS WRITTEN WITH REACHES ITS FOOT: the buttons at a page's foot stand as `barButtonStyle`
+    /// A STYLE THE PAGE'S BAR IS WRITTEN WITH REACHES ITS FOOT: the buttons at a page's foot stand as `barItemLook`
     /// says - rounded, on glass - and bare on a desktop only where it says nothing; a new style reaches them with
     /// their actions unchanged.
     func testAStyleWrittenForTheBarReachesItsFoot() throws {
-        let style = State(wrappedValue: BarButtonStyle.rounded)
+        let style = State(wrappedValue: BarItemLook.rounded)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) { Button("Print") {} }
             } destination: { _ in Text("Pushed") }
-            .barButtonStyle(style.projectedValue)
+            .barItemLook(style.projectedValue)
         }
         // How the foot's Print stands - on the group holding it, which draws a group's glass, or on its own: its
         // corners and whether it draws an edge.

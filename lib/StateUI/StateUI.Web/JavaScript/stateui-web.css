@@ -513,31 +513,31 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
 /* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons, a desktop's
    bar at a page's foot wearing it where its page says no other. */
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button) {
   background: transparent;
   box-shadow: none;
   border-radius: 6px;
 }
 @media (hover: hover) {
-  :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] button:hover:where(:not(:disabled)) {
+  :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button:hover:where(:not(:disabled)) {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
 }
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] button:active:where(:not(:disabled)) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button:active:where(:not(:disabled)) {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 /* A search field among plain buttons stands on the ground a plain button wears under the pointer, shaped as they are. */
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] input[type="search"] {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] input[type="search"] {
   background-color: color-mix(in srgb, currentColor 10%, transparent);
   box-shadow: none;
   border-radius: 6px;
 }
 /* Rounded buttons: a flat rounded rectangle behind each, a group of them sharing one. */
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button, input[type="search"]) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button, input[type="search"]) {
   border-radius: 8px;
   box-shadow: none;
 }
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style] button:focus-visible { box-shadow: var(--stateui-focus); }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look] button:focus-visible { box-shadow: var(--stateui-focus); }
 .stateui-glyph {
   display: block;
   width: 22px;

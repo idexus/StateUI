@@ -47,7 +47,7 @@ SplitView(.horizontal) {
 | `isAdjustable` | it can be moved at all |
 | `orientation` | which way the line itself runs |
 
-The three ready looks need no drawing: `.dividerStyle(.line)`, `.capsule`, `.dots`.
+The three ready looks need no drawing: `.dividerLook(.line)`, `.capsule`, `.dots`.
 
 ## On each host
 

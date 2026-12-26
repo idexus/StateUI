@@ -122,6 +122,7 @@
         FocusElementFamily.self,
         RefreshElementFamily.self,
         BarElementFamily.self,
+        BottomBarElementFamily.self,
         ToolbarFamily.self,
         ActionElementFamily.self,
         ButtonMenuElementFamily.self,

@@ -9,9 +9,9 @@ extension WebRegistrations {
     /// Its groups reach it as its children are arranged (`WebElement.arrangeChildren`).
     static func toolbars(_ registry: Registry<WebDOMView>) {
         registry.add(ToolbarContract.self, create: { _ in WebBottomToolbar(standsInContent: true) }) { bar in
-            bar.applies(BarElementContract.barButtonStyle, BarElementContract.barGroupSpacing) { view, values in
+            bar.applies(BarElementContract.barItemLook, BarElementContract.barGroupSpacing) { view, values in
                 view.wear(
-                    values[BarElementContract.barButtonStyle] ?? .automatic,
+                    values[BarElementContract.barItemLook] ?? .automatic,
                     groupSpacing: values[BarElementContract.barGroupSpacing])
             }
             bar.applies(BarElementContract.barBackground, BarElementContract.barForegroundColor) { view, values in

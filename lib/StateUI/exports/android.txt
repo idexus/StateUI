@@ -248,7 +248,7 @@ SplitDivider
 SplitView
   adjustments
   clipsContent
-  dividerStyle
+  dividerLook
   dividerThickness
   ignoresInput
   letsInputThrough

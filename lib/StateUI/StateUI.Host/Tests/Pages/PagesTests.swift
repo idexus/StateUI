@@ -1315,7 +1315,8 @@ final class PagesTests: XCTestCase {
     func testTheBarAPathDeclaresIsItsNearest() throws {
         let runtime = runtime(node("window", .window, children: [
             node("outer", .navigationStack, [
-                .barBackground: .string("window"), .barButtonStyle: BarButtonStyle.rounded.memberValue,
+                .barBackground: .string("window"), .barItemLook: BarItemLook.rounded.memberValue,
+                .bottomBarItemLook: BarItemLook.glass.memberValue, .bottomBarGroupSpacing: .number(14),
             ], children: [
                 node("split", .sidebarView, [.barForegroundColor: .string("split")], children: [
                     node("menu", .page),
@@ -1333,17 +1334,22 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(chrome.title, "Detail", "the page still names the window")
         XCTAssertEqual(chrome.background, .string("stack"))
         XCTAssertEqual(chrome.foreground, .string("split"))
-        XCTAssertEqual(chrome.barButtonStyle, .rounded, "the buttons' look is the window's page's")
+        XCTAssertEqual(chrome.barItemLook, .rounded, "the buttons' look is the window's page's")
 
         let menu = try XCTUnwrap(root.first(id: .named("menu")))
         XCTAssertEqual(menu.barColors.foreground, .string("split"), "the sidebar wears its sidebar view's bar")
         XCTAssertNil(menu.barColors.background, "and nothing from around the sidebar view")
-        XCTAssertEqual(menu.barButtonStyle, .automatic, "nor the buttons' look")
+        XCTAssertEqual(menu.barItemLook, .automatic, "nor the buttons' look")
 
         let sheet = try XCTUnwrap(root.first(id: .named("sheet")))
         XCTAssertEqual(sheet.barColors.background, .string("stack"), "a sheet wears the presenting view's look")
         XCTAssertEqual(sheet.barColors.foreground, .string("split"))
-        XCTAssertEqual(sheet.barButtonStyle, .rounded, "its buttons' look too")
+        XCTAssertEqual(sheet.barItemLook, .rounded, "its buttons' look too")
+
+        // The bar at a page's foot finds its own by the same path, apart from the top's.
+        let detail = try XCTUnwrap(root.first(id: .named("detail")))
+        XCTAssertEqual([detail.bottomBarItemLook, sheet.bottomBarItemLook, menu.bottomBarItemLook], [.glass, .glass, .automatic])
+        XCTAssertEqual([detail.bottomBarGroupSpacing, detail.barGroupSpacing], [14, nil])
     }
 
     /// A page says what its bar says of it, and nothing climbs: the chrome names the application over a sidebar view's

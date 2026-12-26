@@ -1,0 +1,7 @@
+# revision 2.1
+NavigationStack.bottomBarGroupSpacing: ✅
+NavigationStack.bottomBarItemLook: ✅
+SidebarView.bottomBarGroupSpacing: ✅
+SidebarView.bottomBarItemLook: ✅
+TabView.bottomBarGroupSpacing: ✅
+TabView.bottomBarItemLook: ✅

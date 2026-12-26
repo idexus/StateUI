@@ -87,14 +87,14 @@ swift.conformance AxisValues: Swift.Sendable
 swift.conformance BackgroundElementContract: StateUI.Tier
 swift.conformance BackgroundElementContract: StateUI.WornContract
 swift.conformance BackgroundElementContract: Swift.Sendable
-swift.conformance BarButtonStyle: Swift.CaseIterable
-swift.conformance BarButtonStyle: Swift.Equatable
-swift.conformance BarButtonStyle: Swift.Hashable
-swift.conformance BarButtonStyle: Swift.RawRepresentable
-swift.conformance BarButtonStyle: Swift.Sendable
 swift.conformance BarElementContract: StateUI.Tier
 swift.conformance BarElementContract: StateUI.WornContract
 swift.conformance BarElementContract: Swift.Sendable
+swift.conformance BarItemLook: Swift.CaseIterable
+swift.conformance BarItemLook: Swift.Equatable
+swift.conformance BarItemLook: Swift.Hashable
+swift.conformance BarItemLook: Swift.RawRepresentable
+swift.conformance BarItemLook: Swift.Sendable
 swift.conformance Battery: Swift.Sendable
 swift.conformance BatteryPowerSource: Swift.Equatable
 swift.conformance BatteryPowerSource: Swift.Hashable
@@ -115,6 +115,9 @@ swift.conformance Blur: Swift.Sendable
 swift.conformance BorderElementContract: StateUI.Tier
 swift.conformance BorderElementContract: StateUI.WornContract
 swift.conformance BorderElementContract: Swift.Sendable
+swift.conformance BottomBarElementContract: StateUI.Tier
+swift.conformance BottomBarElementContract: StateUI.WornContract
+swift.conformance BottomBarElementContract: Swift.Sendable
 swift.conformance BoxShape: Swift.Equatable
 swift.conformance BoxShape: Swift.Sendable
 swift.conformance Brush: Swift.Equatable
@@ -870,11 +873,11 @@ swift.conformance SplitDividerContext: Swift.Equatable
 swift.conformance SplitDividerContext: Swift.Sendable
 swift.conformance SplitDividerContract: StateUI.WornContract
 swift.conformance SplitDividerContract: Swift.Sendable
-swift.conformance SplitDividerStyle: Swift.CaseIterable
-swift.conformance SplitDividerStyle: Swift.Equatable
-swift.conformance SplitDividerStyle: Swift.Hashable
-swift.conformance SplitDividerStyle: Swift.RawRepresentable
-swift.conformance SplitDividerStyle: Swift.Sendable
+swift.conformance SplitDividerLook: Swift.CaseIterable
+swift.conformance SplitDividerLook: Swift.Equatable
+swift.conformance SplitDividerLook: Swift.Hashable
+swift.conformance SplitDividerLook: Swift.RawRepresentable
+swift.conformance SplitDividerLook: Swift.Sendable
 swift.conformance SplitPanelAdjustment: Swift.Equatable
 swift.conformance SplitPanelAdjustment: Swift.Sendable
 swift.conformance SplitPanelKey: Swift.Decodable
@@ -1179,12 +1182,13 @@ swift.enum ApplicationContract: enum ApplicationContract
 swift.enum Area: enum Area
 swift.enum AutomationElementContract: enum AutomationElementContract
 swift.enum BackgroundElementContract: enum BackgroundElementContract
-swift.enum BarButtonStyle: enum BarButtonStyle
 swift.enum BarElementContract: enum BarElementContract
+swift.enum BarItemLook: enum BarItemLook
 swift.enum BatteryPowerSource: enum BatteryPowerSource
 swift.enum BatteryState: enum BatteryState
 swift.enum Blur.Thickness: enum Thickness
 swift.enum BorderElementContract: enum BorderElementContract
+swift.enum BottomBarElementContract: enum BottomBarElementContract
 swift.enum BoxShape: enum BoxShape
 swift.enum ButtonContract: enum ButtonContract
 swift.enum ButtonMenuContract: enum ButtonMenuContract
@@ -1323,7 +1327,7 @@ swift.enum SliderContract: enum SliderContract
 swift.enum SpacerContract: enum SpacerContract
 swift.enum SpinnerContract: enum SpinnerContract
 swift.enum SplitDividerContract: enum SplitDividerContract
-swift.enum SplitDividerStyle: enum SplitDividerStyle
+swift.enum SplitDividerLook: enum SplitDividerLook
 swift.enum SplitPanelKey: enum SplitPanelKey
 swift.enum SplitViewContract: enum SplitViewContract
 swift.enum StackContract: enum StackContract
@@ -1416,10 +1420,10 @@ swift.enum.case ActionRole.destructive: case destructive
 swift.enum.case ActionRole.normal: case normal
 swift.enum.case Area.absolute(_:): case absolute(Rect)
 swift.enum.case Area.proportional(_:): case proportional(Rect)
-swift.enum.case BarButtonStyle.automatic: case automatic
-swift.enum.case BarButtonStyle.glass: case glass
-swift.enum.case BarButtonStyle.plain: case plain
-swift.enum.case BarButtonStyle.rounded: case rounded
+swift.enum.case BarItemLook.automatic: case automatic
+swift.enum.case BarItemLook.glass: case glass
+swift.enum.case BarItemLook.plain: case plain
+swift.enum.case BarItemLook.rounded: case rounded
 swift.enum.case BatteryPowerSource.ac: case ac
 swift.enum.case BatteryPowerSource.battery: case battery
 swift.enum.case BatteryPowerSource.unknown: case unknown
@@ -1630,9 +1634,9 @@ swift.enum.case SessionPhase.background: case background
 swift.enum.case SessionPhase.inactive: case inactive
 swift.enum.case SidebarViewPane.detail: case detail
 swift.enum.case SidebarViewPane.sidebar: case sidebar
-swift.enum.case SplitDividerStyle.capsule: case capsule
-swift.enum.case SplitDividerStyle.dots: case dots
-swift.enum.case SplitDividerStyle.line: case line
+swift.enum.case SplitDividerLook.capsule: case capsule
+swift.enum.case SplitDividerLook.dots: case dots
+swift.enum.case SplitDividerLook.line: case line
 swift.enum.case SplitPanelKey.number(_:): case number(Int)
 swift.enum.case SplitPanelKey.position(_:): case position(Int)
 swift.enum.case SplitPanelKey.text(_:): case text(String)
@@ -1964,12 +1968,12 @@ swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified in extension where Self : VisualElement
-swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
 swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
+swift.method BarElement.barItemLook(_:): @MainActor func barItemLook(_ state: Binding<BarItemLook>) -> Self.Modified in extension where Self : VisualElement
+swift.method BarElement.barItemLook(_:): @MainActor func barItemLook(_ value: BarItemLook) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
@@ -1983,6 +1987,10 @@ swift.method BorderElement.shape(_:): @MainActor func shape(_ value: BoxShape) -
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
+swift.method BottomBarElement.barGroupSpacing(_:at:): @MainActor func barGroupSpacing(_ state: Binding<Double>, at edge: ToolbarEdge) -> Self.Modified in extension where Self : VisualElement
+swift.method BottomBarElement.barGroupSpacing(_:at:): @MainActor func barGroupSpacing(_ value: Double, at edge: ToolbarEdge) -> Self.Modified
+swift.method BottomBarElement.barItemLook(_:at:): @MainActor func barItemLook(_ state: Binding<BarItemLook>, at edge: ToolbarEdge) -> Self.Modified in extension where Self : VisualElement
+swift.method BottomBarElement.barItemLook(_:at:): @MainActor func barItemLook(_ value: BarItemLook, at edge: ToolbarEdge) -> Self.Modified
 swift.method Button.role(_:): @MainActor func role(_ role: ButtonRole) -> Button.Modified
 swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
@@ -2044,7 +2052,7 @@ swift.method Device.honors(_:): @MainActor func honors<Owner, Value>(_ member: E
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Payload, Element>(_ event: ElementEvent<Owner, Payload>, on element: Element.Type) -> Bool where Owner : Tier, Element : ElementContract
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type) -> Bool where Owner : Tier, Value : HostRepresentable, Element : ElementContract
 swift.method Device.honors(_:on:value:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type, value: Value) -> Bool where Owner : Tier, Value : HostRepresentable, Value : RawRepresentable, Element : ElementContract, Value.RawValue == Int32
-swift.method DividedElement.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
+swift.method DividedElement.dividerLook(_:): @MainActor func dividerLook(_ value: SplitDividerLook) -> Self.Modified
 swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method Element.debugInfo(): @MainActor func debugInfo() -> String
@@ -3018,7 +3026,7 @@ swift.property WindowSession.x: @State @MainActor var x: Double? { get set }
 swift.property WindowSession.y: @State @MainActor var y: Double? { get set }
 swift.property Windows.body: @MainActor var body: Never { get }
 swift.protocol Application: @MainActor protocol Application
-swift.protocol Arrangement: @MainActor protocol Arrangement : BarElement, ElementView
+swift.protocol Arrangement: @MainActor protocol Arrangement : BottomBarElement, ElementView
 swift.protocol CorneredShape: @MainActor protocol CorneredShape : CorneredShapeProperties, Shape
 swift.protocol FilledShape: @MainActor protocol FilledShape : FilledShapeProperties, Shape
 swift.protocol LanguageCatalog: protocol LanguageCatalog
@@ -3376,9 +3384,9 @@ swift.type.property AxisValues.endpoints: static var endpoints: AxisValues { get
 swift.type.property BackgroundElementContract.background: static let background: ElementProperty<BackgroundElementContract, Material>
 swift.type.property BackgroundElementContract.name: static let name: String
 swift.type.property BarElementContract.barBackground: static let barBackground: ElementProperty<BarElementContract, Material>
-swift.type.property BarElementContract.barButtonStyle: static let barButtonStyle: ElementProperty<BarElementContract, BarButtonStyle>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
 swift.type.property BarElementContract.barGroupSpacing: static let barGroupSpacing: ElementProperty<BarElementContract, Double>
+swift.type.property BarElementContract.barItemLook: static let barItemLook: ElementProperty<BarElementContract, BarItemLook>
 swift.type.property BarElementContract.name: static let name: String
 swift.type.property Blur.regular: static let regular: Blur
 swift.type.property Blur.thick: static let thick: Blur
@@ -3389,6 +3397,9 @@ swift.type.property BorderElementContract.lineWidth: static let lineWidth: Eleme
 swift.type.property BorderElementContract.name: static let name: String
 swift.type.property BorderElementContract.shape: static let shape: ElementProperty<BorderElementContract, BoxShape>
 swift.type.property BorderElementContract.stroke: static let stroke: ElementProperty<BorderElementContract, Brush>
+swift.type.property BottomBarElementContract.bottomBarGroupSpacing: static let bottomBarGroupSpacing: ElementProperty<BottomBarElementContract, Double>
+swift.type.property BottomBarElementContract.bottomBarItemLook: static let bottomBarItemLook: ElementProperty<BottomBarElementContract, BarItemLook>
+swift.type.property BottomBarElementContract.name: static let name: String
 swift.type.property Button.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property ButtonContract.address: static let address: ElementProperty<ButtonContract, String>
 swift.type.property ButtonContract.kind: static let kind: ElementProperty<ButtonContract, ButtonKind>
@@ -3472,7 +3483,7 @@ swift.type.property DatePickerContract.dateChanged: static let dateChanged: Elem
 swift.type.property DatePickerContract.format: static let format: ElementProperty<DatePickerContract, DateFormat>
 swift.type.property DatePickerContract.maximum: static let maximum: ElementProperty<DatePickerContract, LocalDate>
 swift.type.property DatePickerContract.minimum: static let minimum: ElementProperty<DatePickerContract, LocalDate>
-swift.type.property DividedElementContract.dividerStyle: static let dividerStyle: ElementProperty<DividedElementContract, SplitDividerStyle>
+swift.type.property DividedElementContract.dividerLook: static let dividerLook: ElementProperty<DividedElementContract, SplitDividerLook>
 swift.type.property DividedElementContract.dividerThickness: static let dividerThickness: ElementProperty<DividedElementContract, Double>
 swift.type.property DividedElementContract.name: static let name: String
 swift.type.property EnabledElementContract.isEnabled: static let isEnabled: ElementProperty<EnabledElementContract, Bool>

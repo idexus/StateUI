@@ -132,6 +132,7 @@ final class GTKConformanceTests: XCTestCase {
     func testFocusElement() { conform(FocusElementFamily.self) }
     func testRefreshElement() { conform(RefreshElementFamily.self) }
     func testBarElement() { conform(BarElementFamily.self) }
+    func testBottomBarElement() { conform(BottomBarElementFamily.self) }
     func testToolbar() { conform(ToolbarFamily.self) }
     func testActionElement() { conform(ActionElementFamily.self) }
     func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }

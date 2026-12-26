@@ -51,12 +51,15 @@ struct Shop: View {
 | --- | --- | --- |
 | `.barBackground` | a color, a gradient, a blur or glass | the platform's own material |
 | `.barForegroundColor` | the title, the way back and the actions | the platform's color; on a dark ground of yours, light |
-| `.barButtonStyle` | `.plain`, `.rounded` or `.glass`, of all its buttons at once | the platform's look; `.plain` on the Web |
-| `.barGroupSpacing` | the room between groups of buttons | the platform's |
+| `.barItemLook` | `.plain`, `.rounded` or `.glass`, of all its items at once: buttons, toggles, menus, a search field | the platform's look; `.plain` on the Web |
+| `.barGroupSpacing` | the room between groups of items | the platform's |
 
 Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next
 look. A color of yours stays the same in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
 give both a dark half.
+
+A page has a bar at its foot too, `.toolbar(.bottom)`. `.barItemLook` and `.barGroupSpacing` are said of both, and
+`at:` says one ([BottomBarElement](BottomBarElement.md)); the background and the color are the top bar's.
 
 Written on a page's content it does not compile: a page has no bar's look of its own. The nearest arrangement around
 the page that says a value gives it ([the bar's look](../../interface/toolbars-and-menus.md#the-bars-look)). A
@@ -68,7 +71,7 @@ the page that says a value gives it ([the bar's look](../../interface/toolbars-a
 | --- | --- |
 | `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
 | `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
-| `.barButtonStyle` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
+| `.barItemLook` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
 | `.barGroupSpacing` | on the Web |
 
 ## Its members
@@ -83,7 +86,7 @@ How each of them realizes these members is on its own page.
 | --- | --- | --- | --- |
 | `barBackground` | `.barBackground(_:)` | `Material` | What the bar is made of - a color, a gradient, a blur or glass; unwritten, the platform's own material. |
 | `barForegroundColor` | `.barForegroundColor(_:)` | `Color` | The color of what stands on the bar: the title and the native affordances. |
-| `barButtonStyle` | `.barButtonStyle(_:)` | `BarButtonStyle`: `.automatic`, `.glass`, `.plain`, `.rounded` | How the bar's buttons stand, where the host draws them itself. |
-| `barGroupSpacing` | `.barGroupSpacing(_:)` | `Double` | The room between the bar's groups and its own buttons, where the host draws the bar itself. |
+| `barItemLook` | `.barItemLook(_:)` `.barItemLook(_:at:)` | `BarItemLook`: `.automatic`, `.glass`, `.plain`, `.rounded` | How the bar's items stand, where the host draws them itself. |
+| `barGroupSpacing` | `.barGroupSpacing(_:)` `.barGroupSpacing(_:at:)` | `Double` | The room between the bar's groups and its own buttons, where the host draws the bar itself. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

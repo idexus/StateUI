@@ -8,9 +8,9 @@ import XCTest
 @testable import StateUIUIKit
 
 @MainActor
-final class UIKitToolbarButtonStyleTests: XCTestCase {
+final class UIKitToolbarItemLookTests: XCTestCase {
     func testAnAuthorChoosesPlainOrGlassForOneToolbar() throws {
-        let style = State(wrappedValue: BarButtonStyle.plain)
+        let style = State(wrappedValue: BarItemLook.plain)
         let locked = State(wrappedValue: false)
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
@@ -19,7 +19,7 @@ final class UIKitToolbarButtonStyleTests: XCTestCase {
                     Toggle("Lock", isOn: locked.projectedValue)
                     Button("Other") {}.placement(at: .overflow)
                 }
-                .barButtonStyle(style.projectedValue)
+                .barItemLook(style.projectedValue)
                 .id("panel")
                 Toolbar { Button("Keep") {} }.id("other")
             }
@@ -33,7 +33,7 @@ final class UIKitToolbarButtonStyleTests: XCTestCase {
         func buttons(_ bar: UIKitToolbarView) -> [UIBarButtonItem] {
             (bar.items ?? []).filter { $0.primaryAction != nil || $0.menu != nil }
         }
-        for choice in [BarButtonStyle.plain, .glass, .plain, .automatic] {
+        for choice in [BarItemLook.plain, .glass, .plain, .automatic] {
             style.wrappedValue = choice
             host.settle { buttons(panel).allSatisfy { $0.hidesSharedBackground == (choice == .plain) } }
             XCTAssertEqual(buttons(panel).count, 3)

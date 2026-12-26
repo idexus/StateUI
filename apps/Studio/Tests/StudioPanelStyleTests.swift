@@ -14,7 +14,7 @@ import StateUITesting
                 Menu {} label: { Label("More", icon: .more) }.panelMenuFace().accessibilityIdentifier("menu")
             }
         }
-        XCTAssertEqual(try window.element("commands").value(BarElementContract.barButtonStyle), .plain)
+        XCTAssertEqual(try window.element("commands").value(BarElementContract.barItemLook), .plain)
         for id in ["tab", "menu"] {
             let button = try window.element(id)
             XCTAssertEqual(try button.value(BackgroundElementContract.background), .color(.transparent))

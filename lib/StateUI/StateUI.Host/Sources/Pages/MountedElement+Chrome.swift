@@ -179,16 +179,21 @@ extension MountedElement {
         value(.titlePosition)?.enumeration.flatMap(TitlePosition.init(rawValue:)) ?? .automatic
     }
 
-    /// How this element's bar's buttons stand, found as its bar's colors; `.automatic` where none is declared.
-    public var barButtonStyle: BarButtonStyle {
-        barValue(.barButtonStyle)?.enumeration.flatMap(BarButtonStyle.init(rawValue:)) ?? .automatic
+    /// How this element's bar's items stand, found as its bar's colors; `.automatic` where none is declared.
+    public var barItemLook: BarItemLook { itemLook(.barItemLook) }
+
+    /// The same of the bar at its foot, a value of its own.
+    public var bottomBarItemLook: BarItemLook { itemLook(.bottomBarItemLook) }
+
+    private func itemLook(_ member: PropertyKey) -> BarItemLook {
+        barValue(member)?.enumeration.flatMap(BarItemLook.init(rawValue:)) ?? .automatic
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.
-    public var barGroupSpacing: Double? {
-        barValue(.barGroupSpacing)?.number
-    }
+    public var barGroupSpacing: Double? { barValue(.barGroupSpacing)?.number }
 
+    /// The same of the bar at its foot, a value of its own.
+    public var bottomBarGroupSpacing: Double? { barValue(.bottomBarGroupSpacing)?.number }
 
     /// The tabbed views this arrangement of pages shows, itself first where it is one, through its pages and the
     /// arrangements in them: each wears the colors of the bar on its path, so a window's chrome shown again paints

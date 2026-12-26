@@ -521,25 +521,25 @@ extension ControlDictionary {
         (DividedElementContract.self, #"""
             ## The line between panels
 
-            A [SplitView](../SplitView.md) puts a divider between its panels, which the user drags. `.dividerStyle(_:)` says how
+            A [SplitView](../SplitView.md) puts a divider between its panels, which the user drags. `.dividerLook(_:)` says how
             it looks, and `.dividerThickness(_:)` how much room it takes and how wide it is to grab:
 
-            | Style | Drawn |
+            | Look | Drawn |
             | --- | --- |
             | `.line`, unless said | the platform's line, always |
             | `.capsule` | a short bar in the middle, while the pointer is over the split |
             | `.dots` | three dots in the middle, while the pointer is over the split |
 
             ```swift
-            @State var style = SplitDividerStyle.dots
+            @State var look = SplitDividerLook.dots
 
             VStack {
-                Picker(SplitDividerStyle.allCases, selection: $style).kind(.segmented)
+                Picker(SplitDividerLook.allCases, selection: $look).kind(.segmented)
                 SplitView(.horizontal) {
                     Text("Folders").minimumWidth(80)
                     Text("Messages")
                 }
-                .dividerStyle(style)
+                .dividerLook(look)
                 .dividerThickness(10)
                 .height(120)
             }
@@ -549,7 +549,7 @@ extension ControlDictionary {
             Each lights in the accent under the pointer and while it is dragged. Dots and a capsule show only then, so where the
             split is not plain to see keep the line. A finger needs more than a mouse: 10 or more on a phone or a tablet.
 
-            A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it wins over the style.
+            A drawing of your own is `.divider { … }` ([SplitDivider](../SplitDivider.md)), and it wins over the look.
             """#),
     ]
 }

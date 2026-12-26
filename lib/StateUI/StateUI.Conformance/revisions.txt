@@ -30,7 +30,8 @@ MenuSeparator 3
 Window 18
 Scene 4
 Overlay 6
-BarElement 20
+BarElement 21
+BottomBarElement 2
 android BarElement 2
 NavigationStack 3
 uikit WebView 2
@@ -51,7 +52,7 @@ ChoiceElement 10
 Image 10
 Page 12
 PageElement 8
-IconElement 10
+IconElement 11
 BackgroundElement 16
 View 72
 RefreshElement 2
@@ -104,8 +105,8 @@ Slider 5
 Spinner 3
 Capsule 2
 Toggle 2
-ToggleElement 9
-TextElement 9
+ToggleElement 10
+TextElement 10
 web TextElement 2
 Ellipse 2
 Grid 6
@@ -174,7 +175,7 @@ OpenedLinkElement 2
 LanguageElement 11
 StyledElement 13
 SplitView 12
-DividedElement 3
+DividedElement 4
 SplitDivider 5
 uikit ContentModeElement 2
 ShortcutElement 10

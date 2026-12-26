@@ -214,9 +214,9 @@ an item is one value in either place.
 
 Its node holds its groups as children, standing as the groups of a bar at a
 page's foot do (`BarStanding`): an item wears the styles a foot's item
-wears, and a look written for the foot dresses both. Its own look is a
+wears, and a style written for the foot's items dresses both. Its own look is a
 bar's (`BarElement`: `.barBackground`, `.barForegroundColor`,
-`.barButtonStyle`, `.barGroupSpacing`), on it or in a `Style<Toolbar>`; it
+`.barItemLook`, `.barGroupSpacing`), on it or in a `Style<Toolbar>`; it
 wears a view's tiers besides, and shows no scroll edge - that is a page's
 bar's, which follows a page's scroller.
 
@@ -272,7 +272,11 @@ between a tab view and a stack. Only the choice needs an anchor for its lifetime
 
 What a screen is - its title, its buttons - its view says of its page. An
 arrangement's bar belongs to the arrangement (`BarElement`) and looks the same
-whichever page it shows. An arrangement standing
+whichever page it shows. Its pages have two bars: a word with no edge is
+written for both, `at:` writes one (`BottomBarElement`), and the later of two
+stands. Which bars an element has is its contract's to say, asked as the word
+is written, so an extension on any `BarElement` says the same of a stack as the
+stack does; a `Toolbar` is one bar, and `at:` is not among its words. An arrangement standing
 where a page stands takes what of a page its contract wears from the same
 modifiers (`Node.takeAsArrangement`): a stack and tabs their own title and icon,
 for where they are shown as an item of something else, such as a tab. A split

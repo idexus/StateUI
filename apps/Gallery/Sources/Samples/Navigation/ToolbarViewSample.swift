@@ -7,12 +7,12 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
     @State private var list = "Milk, eggs"
     @State private var locked = false
     @State private var tools = true
-    @State private var look = BarButtonStyle.automatic
+    @State private var look = BarItemLook.automatic
 
-    // The looks this platform gives a bar's buttons: the platform's own first.
-    private var looks: [BarButtonStyle] {
+    // The looks this platform gives a bar's items: the platform's own first.
+    private var looks: [BarItemLook] {
         [.automatic, .plain, .glass, .rounded].filter {
-            $0 == .automatic || device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: $0)
+            $0 == .automatic || device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: $0)
         }
     }
     // listing: end
@@ -27,7 +27,7 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
             Text("Add bread, lock the list, clear it from More, turn the tools off.")
                 .font(.size(14))
 
-            // The buttons' look, where the platform gives a bar more than its own.
+            // The items' look, where the platform gives a bar more than its own.
             if looks.count > 1 {
                 Picker(looks, selection: $look) { Self.name(of: $0) }
                     .kind(.segmented)
@@ -52,7 +52,7 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
                 }
             }
             .accessibilityIdentifier("toolbarView.bar")
-            .barButtonStyle(look)
+            .barItemLook(look)
 
             Text(list.isEmpty ? "Nothing to buy" : list)
                 .accessibilityIdentifier("toolbarView.list")
@@ -65,7 +65,7 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
         .spacing(16)
     }
 
-    private static func name(of look: BarButtonStyle) -> String {
+    private static func name(of look: BarItemLook) -> String {
         switch look {
         case .automatic: "Automatic"
         case .plain: "Plain"

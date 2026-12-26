@@ -720,9 +720,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)` and `setUserLocale(_:)`.
 - **A text's role, a bar's buttons and a split view's pane say what they are.** The step of the platform's type ramp
   a text stands at is its font's role, `.font(.title)`, where it was `.textStyle(.title)`, and its member is
-  `FontElementContract.textRole`, where it was `textStyle`. How a bar's buttons stand and the room
-  between its groups are `.barButtonStyle(_:)` and `.barGroupSpacing(_:)`, where they were `.toolbarStyle(_:)` and
-  `.toolbarSpacing(_:)`. The pane of a split view whose part of the bar a toolbar item stands in is a
+  `FontElementContract.textRole`, where it was `textStyle`. How a bar's items stand and the room
+  between its groups are `.barItemLook(_:)` and `.barGroupSpacing(_:)`, where they were `.toolbarStyle(_:)` and
+  `.toolbarSpacing(_:)`; with `at: .top` or `at: .bottom` each says it of that one of a page's two bars. The pane of a split view whose part of the bar a toolbar item stands in is a
   `SidebarViewPane`, where it was a `ToolbarPart`, and the tier of a menu's and a bar's items is `ItemElement`, where it was
   `MenuItemElement`. For a host, the act showing the application in a theme is `ApplicationContract.useTheme`, where
   it was `useColorScheme`, and a toolbar group's pane is `ToolbarGroupContract.pane`, where it was `part`. The
@@ -743,7 +743,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   node type `"Spacer"`.
 - **Labels and members name what they hold.** `ItemsView`'s handle scrolls by `scroll(to:alignment:)`, where it was
   `anchor:`; a scroller's ways are `.orientations(_:)`, where they were `.axes(_:)`; a button's icon stands at
-  its label's `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
+  its label's `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's items stand is a `BarItemLook`, where it was a
   `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, and `Battery(energySaver:)`, where they were
   `energySaverStatus` and `Battery(energySaverStatus:)`; how a button's menu opens is its member
   `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape and a collection's layout are
@@ -837,7 +837,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `showBarEdges(_:)` handing a `BarEdge` for each side - its treatment, whether it holds the line - where a host asked
   `TopBarEdge` and `BottomBarPlace` as the page scrolled. A stack runs along an `Orientation`, the
   library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
-  bar's items wear is `HostRecord.barItemLook` and `HostRecord.barItemLook(notPlanned:)`, where `BarItemLook` held
+  bar's items wear is `HostRecord.barItemStyling` and `HostRecord.barItemStyling(notPlanned:)`, where `BarItemLook` held
   them. What only Apple's platforms draw stands in StateUI.Apple: `PlatformIcon.sfSymbol` there, and a marker's look
   wears a `MapMarkerLook.Symbol` - `.building`, `.star`, `.magnifyingGlass` - whose `sfSymbol` StateUI.Apple names.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
@@ -1063,8 +1063,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   menu leaves out the separators its pieces leave leading, trailing or repeated.
   [Reuse commands in a panel](docs/interface/toolbars-and-menus.md#several-commands-at-once)
 - **Whether the platform honors one case of a member.** `device.honors(_:on:value:)` answers whether the host
-  realizes one case of a closed vocabulary on an element - a bar's plain buttons,
-  `device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: .plain)`; a member it realizes
+  realizes one case of a closed vocabulary on an element - a bar's plain items,
+  `device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: .plain)`; a member it realizes
   only in part answers false without a case's evidence.
   [Check one appearance](docs/concepts/environment.md#what-the-platform-honors)
 - **A layout measures a child it does not stand.** `Placement.measureOnly`, among the placements a `Layout` returns,
@@ -1133,7 +1133,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A toolbar standing in content.** `Toolbar { … }` is a page's bar as a view: it stands where it is written, as
   wide as its room, and holds what `.toolbar { }` holds - buttons, toggles, menus, words, room and groups, an action
   behind More - each platform showing it with its own bar. Its look is a bar's (`.barBackground`,
-  `.barForegroundColor`, `.barButtonStyle`, `.barGroupSpacing`, `Style<Toolbar>`), its items wear the styles of a
+  `.barForegroundColor`, `.barItemLook`, `.barGroupSpacing`, `Style<Toolbar>`), its items wear the styles of a
   bar at a page's foot, and holding nothing it takes no room.
   [Navigation and presentation](docs/interface/toolbars-and-menus.md#a-toolbar-in-content)
 - **A button's own content.** `Button("My account", action: open) { … }` stands views of your own in place of the
@@ -1920,9 +1920,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   sidebar's part of the bar longer than its room - or many buttons there - pushed Save and More past the window's
   edge; the start is now bounded by the room its end leaves, and what it holds past that room steps behind its own
   More, the words an entry nobody chooses there.
-- **A page's foot wears the button style written for its bar.** On the Web the bar at a page's foot stood its buttons
-  bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
-  foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is
+- **A page's foot wears the look written for its bars.** On the Web the bar at a page's foot stood its buttons
+  bare on a desktop whatever `barItemLook` said; a look written for the bars - rounded, on glass - now stands its
+  foot's items too, a new one reaching them as it changes, `at: .bottom` says the foot's alone, and a desktop's foot stays bare only where nothing is
   said.
 - **In a browser, a split button's arrow is a button of its own.** Its arrow was a part inside the button, which no
   keyboard reached and no screen reader met; a page's split is now two buttons standing as one - the arrow beside the

@@ -36,7 +36,7 @@ allowed can be written" a compiler rule rather than a convention.
       LineHeightElement  LineBreakElement                  │   └── CorneredShape
       TextDecorationsElement  PlaceholderElement           └── TextInput
       PaddingElement  BorderElement  DividedElement  TintElement
-      ContentModeElement  PointsShape  BarElement
+      ContentModeElement  PointsShape  BarElement  BottomBarElement
       BarItemElement  TextAndIconElement  ButtonMenuElement
       RangeElement  SubmitElement  SafeAreaElement
 

@@ -92,14 +92,13 @@ final class WebBottomToolbar: WebDOMView {
         if !standsInContent { setShown(holdsItems) }
     }
 
-    /// Stands its buttons as `style` says - the style written for the page's bar - and, where nothing is said, a
-    /// desktop's bare, in the Web's own look for a bar's buttons, a touch screen's on glass; its groups `groupSpacing`
-    /// apart, the stylesheet's room where nil.
+    /// Stands its items as `look` says and, where nothing is said, a desktop's bare, in the Web's own look for a bar's
+    /// items, a touch screen's on glass; its groups `groupSpacing` apart, the stylesheet's room where nil.
     /// Design: docs/design/platforms/web/pages.md#the-bar-at-the-foot
-    func wear(_ style: BarButtonStyle, groupSpacing: Double?) {
-        attribute("data-bar-button-style",
-                  style == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.look(of: style))
-        self.style("--stateui-bar-spacing", WebCSS.pixels(groupSpacing))
+    func wear(_ look: BarItemLook, groupSpacing: Double?) {
+        attribute("data-bar-item-look",
+                  look == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.word(for: look))
+        style("--stateui-bar-spacing", WebCSS.pixels(groupSpacing))
         for button in [more, search.button] { own.show(button) }
     }
 

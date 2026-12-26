@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension SplitDividerStyle {
+extension SplitDividerLook {
     /// The quiet color of a look at rest.
     private static let quiet = Color(light: Color(hex: 0x000000, opacity: 0.3), dark: Color(hex: 0xFFFFFF, opacity: 0.35))
 

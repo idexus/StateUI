@@ -60,7 +60,8 @@ Swift protocols behind them refine each other.
   KeyboardElement                        keys a field takes while it holds the keyboard
   PageElement  (+ BackgroundElement, IconElement)
                                          a title, an icon, a link its window is given
-  BarElement                             a bar's look: its material, colors, buttons
+  BarElement                             a bar's look: its material, colors, items
+  BottomBarElement                       what of it the bar at a page's foot takes apart
   PresentedElement                       whether a sheet or a popover is shown
   SessionElement                         a scene's and a window's phases
 

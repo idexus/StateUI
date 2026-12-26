@@ -65,6 +65,7 @@ swift.conformance ApplicationTier: Swift.Sendable
 swift.conformance Area: StateUI.HostRepresentable
 swift.conformance Arrangement: StateUI.AutomationElement
 swift.conformance Arrangement: StateUI.BarElement
+swift.conformance Arrangement: StateUI.BottomBarElement
 swift.conformance Arrangement: StateUI.Element
 swift.conformance Arrangement: StateUI.ElementView
 swift.conformance Arrangement: StateUI.ModifiableElement
@@ -77,16 +78,19 @@ swift.conformance AutomationElementContract: StateUI.Contract
 swift.conformance BackgroundElementContract: StateUI.Contract
 swift.conformance BarButtonElement: StateUI.BarItemElement
 swift.conformance BarButtonElement: StateUI.PropertyContainer
-swift.conformance BarButtonStyle: StateUI.CarriedValue
-swift.conformance BarButtonStyle: StateUI.HostRepresentable
-swift.conformance BarButtonStyle: StateUI.LaneValue
-swift.conformance BarButtonStyle: StateUI.StateChoice
 swift.conformance BarElement: StateUI.PropertyContainer
 swift.conformance BarElementContract: StateUI.Contract
 swift.conformance BarItemElement: StateUI.PropertyContainer
+swift.conformance BarItemLook: StateUI.CarriedValue
+swift.conformance BarItemLook: StateUI.HostRepresentable
+swift.conformance BarItemLook: StateUI.LaneValue
+swift.conformance BarItemLook: StateUI.StateChoice
 swift.conformance Blur.Thickness: StateUI.HostRepresentable
 swift.conformance BorderElement: StateUI.PropertyContainer
 swift.conformance BorderElementContract: StateUI.Contract
+swift.conformance BottomBarElement: StateUI.BarElement
+swift.conformance BottomBarElement: StateUI.PropertyContainer
+swift.conformance BottomBarElementContract: StateUI.Contract
 swift.conformance BoxShape: StateUI.HostRepresentable
 swift.conformance Brush: StateUI.HostRepresentable
 swift.conformance Button: StateUI.AutomationElement
@@ -643,6 +647,7 @@ swift.conformance Name: Swift.Hashable
 swift.conformance Name: Swift.Sendable
 swift.conformance NavigationStack: StateUI.AutomationElement
 swift.conformance NavigationStack: StateUI.BarElement
+swift.conformance NavigationStack: StateUI.BottomBarElement
 swift.conformance NavigationStack: StateUI.Element
 swift.conformance NavigationStack: StateUI.ElementView
 swift.conformance NavigationStack: StateUI.ModifiableElement
@@ -997,6 +1002,7 @@ swift.conformance ShortcutElement: StateUI.PropertyContainer
 swift.conformance ShortcutElementContract: StateUI.Contract
 swift.conformance SidebarView: StateUI.AutomationElement
 swift.conformance SidebarView: StateUI.BarElement
+swift.conformance SidebarView: StateUI.BottomBarElement
 swift.conformance SidebarView: StateUI.Element
 swift.conformance SidebarView: StateUI.ElementView
 swift.conformance SidebarView: StateUI.ModifiableElement
@@ -1051,10 +1057,10 @@ swift.conformance SpinnerContract: StateUI.ElementContract
 swift.conformance SplitDividerContext: StateUI.HostRepresentable
 swift.conformance SplitDividerContract: StateUI.Contract
 swift.conformance SplitDividerContract: StateUI.ElementContract
-swift.conformance SplitDividerStyle: StateUI.CarriedValue
-swift.conformance SplitDividerStyle: StateUI.HostRepresentable
-swift.conformance SplitDividerStyle: StateUI.LaneValue
-swift.conformance SplitDividerStyle: StateUI.StateChoice
+swift.conformance SplitDividerLook: StateUI.CarriedValue
+swift.conformance SplitDividerLook: StateUI.HostRepresentable
+swift.conformance SplitDividerLook: StateUI.LaneValue
+swift.conformance SplitDividerLook: StateUI.StateChoice
 swift.conformance SplitView: StateUI.AutomationElement
 swift.conformance SplitView: StateUI.BorderElement
 swift.conformance SplitView: StateUI.DividedElement
@@ -1265,6 +1271,7 @@ swift.conformance SurfaceContract: StateUI.Contract
 swift.conformance SurfaceContract: StateUI.ElementContract
 swift.conformance TabView: StateUI.AutomationElement
 swift.conformance TabView: StateUI.BarElement
+swift.conformance TabView: StateUI.BottomBarElement
 swift.conformance TabView: StateUI.Element
 swift.conformance TabView: StateUI.ElementView
 swift.conformance TabView: StateUI.ModifiableElement
@@ -1643,7 +1650,7 @@ swift.init AccessibilityPresence.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityRole.init(rawValue:): init?(rawValue: Int32)
 swift.init ActionRole.init(rawValue:): init?(rawValue: Int32)
 swift.init Area.init(memberValue:): init?(memberValue: MemberValue)
-swift.init BarButtonStyle.init(rawValue:): init?(rawValue: Int32)
+swift.init BarItemLook.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryPowerSource.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryState.init(rawValue:): init?(rawValue: Int32)
 swift.init Blur.Thickness.init(rawValue:): init?(rawValue: Int32)
@@ -1740,7 +1747,7 @@ swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
 swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
-swift.init SplitDividerStyle.init(rawValue:): init?(rawValue: Int32)
+swift.init SplitDividerLook.init(rawValue:): init?(rawValue: Int32)
 swift.init SplitPanelKey.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitViewLayout.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitViewLayout.init(persistentValue:): init?(persistentValue: MemberValue)
@@ -1988,6 +1995,7 @@ swift.protocol BarButtonElement: @MainActor protocol BarButtonElement : BarItemE
 swift.protocol BarElement: @MainActor protocol BarElement : PropertyContainer
 swift.protocol BarItemElement: @MainActor protocol BarItemElement : PropertyContainer
 swift.protocol BorderElement: @MainActor protocol BorderElement : PropertyContainer
+swift.protocol BottomBarElement: @MainActor protocol BottomBarElement : BarElement
 swift.protocol ButtonMenuElement: @MainActor protocol ButtonMenuElement : PropertyContainer
 swift.protocol ButtonProperties: @MainActor protocol ButtonProperties : PropertyContainer
 swift.protocol CarriedValue: protocol CarriedValue : Equatable, Sendable
@@ -2121,6 +2129,7 @@ swift.type.property AutomationElementContract.members: static let members: [any 
 swift.type.property BackgroundElementContract.members: static let members: [any ContractMember]
 swift.type.property BarElementContract.members: static let members: [any ContractMember]
 swift.type.property BorderElementContract.members: static let members: [any ContractMember]
+swift.type.property BottomBarElementContract.members: static let members: [any ContractMember]
 swift.type.property Button.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ButtonContract.layer: static let layer: ElementLayer
 swift.type.property ButtonContract.members: static let members: [any ContractMember]

@@ -14,14 +14,14 @@ public enum BarElementContract: Tier {
     /// affordances.
     public static let barForegroundColor = ElementProperty<Self, Color>("barForegroundColor", layer: .adaptive)
 
-    /// How the bar's buttons stand, where the host draws them itself.
-    public static let barButtonStyle = ElementProperty<Self, BarButtonStyle>("barButtonStyle", layer: .adaptive)
+    /// How the bar's items stand, where the host draws them itself.
+    public static let barItemLook = ElementProperty<Self, BarItemLook>("barItemLook", layer: .adaptive)
 
     /// The room between the bar's groups and its own buttons, where the host draws the bar itself.
     public static let barGroupSpacing = ElementProperty<Self, Double>("barGroupSpacing", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [
-        barBackground, barForegroundColor, barButtonStyle, barGroupSpacing,
+        barBackground, barForegroundColor, barItemLook, barGroupSpacing,
     ]
 }
