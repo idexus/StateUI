@@ -4530,9 +4530,9 @@ enum Listings {
                     .onTapped { turned += 1 }
                     .accessibilityIdentifier("drawnAway.turned")
 
-                // Moved 70 points to the right: a tap where it stands counts, one where its frame lies does not.
+                // Moved 50 points to the right: a tap where it stands counts, one where its frame lies does not.
                 card("Tap the moved card")
-                    .translationX(70)
+                    .translationX(50)
                     .onTapped { moved += 1 }
                     .accessibilityIdentifier("drawnAway.moved")
 
@@ -5010,6 +5010,7 @@ enum Listings {
                 Button("Backup") { explained = "Backup saves a copy of your mail every night." }
             }
             .spacing(10)
+            .alignment(horizontal: .start)
             .popover(item: $explained) { words in
                 Text(words).width(220).padding(16)
             }
@@ -11012,12 +11013,16 @@ enum Listings {
             .spacing(12)
         }
 
-        /// A line in the scene's font and accent - what its two windows change.
+        /// A line in the scene's font, on its color - what its two windows change.
         private var preview: some View {
-            Text("The quick brown fox jumps over the lazy dog.")
+            let worn = appearance.look(dark: application.info.theme == .dark).bars.color
+
+            return Text("The quick brown fox jumps over the lazy dog.")
                 .font(.family(appearance.font.isEmpty ? .system : "\(appearance.font)").size(20))
-                .textColor(appearance.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
+                .textColor(worn.carriesThemesWords ? Palette.text : .white)
                 .textAlignment(horizontal: .center)
+                .padding(12)
+                .background(worn.color(system: application.info.accentColor, for: .bar))
         }
 
         /// The button that opens one of the scene's windows.

@@ -610,7 +610,7 @@ final class CatalogTests: XCTestCase {
         // Every OTHER sample is everywhere: hiding is the exception, and one
         // hidden by accident would simply vanish from a phone with no test
         // the wiser.
-        let hidden = notOnAPhone.union(["window", "tooltip", "windowClosing", "pullToRefresh"])
+        let hidden = notOnAPhone.union(["window", "tooltip", "windowClosing", "pullToRefresh", "map"])
 
         for group in catalog.groups {
             for other in group.samples where !hidden.contains(other.id) {
@@ -665,11 +665,13 @@ final class CatalogTests: XCTestCase {
     }
 
     /// A sample of what a host may not honor is listed where it does: the Window sample where the host sizes a
-    /// window - not where the system or the browser does - and the Tooltip sample where the host shows tooltips.
+    /// window - not where the system or the browser does - the Tooltip sample where the host shows tooltips, and the
+    /// Map sample where the platform has a map or the gallery registers its own.
     func testASampleOfWhatAHostMayNotHonorIsListedWhereItDoes() throws {
         let honoring = [
             "window": HostRealizedMember(element: "Window", owner: "Window", member: "width"),
             "tooltip": HostRealizedMember(element: "Button", owner: "VisualElement", member: "tooltip"),
+            "map": HostRealizedMember(element: "Map", owner: "Map", member: "moveToRegion"),
         ]
         defer { HostBoundary.setRealization(HostRealization()) }
 

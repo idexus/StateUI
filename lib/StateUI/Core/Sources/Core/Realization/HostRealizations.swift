@@ -73,6 +73,10 @@ enum HostRealizations {
             case .notPlanned, .unrealized, .byApplication: break
             }
         }
+        // An element left to the application is honored as its own registration realizes it.
+        for member in current.members where register.byApplication.contains(member.element) {
+            honored.insert(Owned(owner: member.owner, member: member.member))
+        }
         honoredMembers = honored
         return honored
     }
@@ -93,6 +97,9 @@ enum HostRealizations {
         }
         switch register.judgment(of: member, on: element, from: tier) {
         case .complete?, .partial?: return true
+        case .byApplication?:
+            let named = InternedName("\(tier).\(member)")
+            return current.members.contains { $0.element.name == element && $0.member == named }
         default: return false
         }
     }

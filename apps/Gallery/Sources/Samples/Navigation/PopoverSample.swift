@@ -48,6 +48,7 @@ private struct Explanations: ExampleContent {
             Button("Backup") { explained = "Backup saves a copy of your mail every night." }
         }
         .spacing(10)
+        .alignment(horizontal: .start)
         .popover(item: $explained) { words in
             Text(words).width(220).padding(16)
         }

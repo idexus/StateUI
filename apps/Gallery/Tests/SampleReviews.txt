@@ -42,7 +42,7 @@ DeviceDisplaySample.swift 35a2f1d6ff3b7a7d
 DeviceInfoSample.swift 6c478e8df561110d
 DialogsSample.swift 54768c212968c3c0
 DragAndDropSample.swift cff579119570e85a
-DrawnAwaySample.swift ae92ba04151be499
+DrawnAwaySample.swift 595d24be833febc9
 DrivenReadingSample.swift b877018a24db738a
 DrivenSample.swift 2a2c164a920e912d
 EngineAnimationSample.swift 87caa1ea07f8bc89
@@ -88,14 +88,14 @@ LocalDropSample.swift 08fd9f0234a77b03
 LocalizationSample.swift 9e7bf09c72f87edc
 LongPressSample.swift 9b5a84f308735640
 MainQueueSample.swift 0f67d3d302cc68a6
-MapSample.swift eae680c7c797ccb6
+MapSample.swift 29d17df337c91b68
 MaterialsSample.swift 90743b295c72651c
 MenuBarSample.swift 8b21e1af176fca68
 ModalSample.swift 89457364ef01b653
 MomentPickersSample.swift e922694eb02e9b1d
 MotionLawSample.swift 9e3636d858b586d5
 MovingEditorSample.swift 5a342cff8d738d70
-MultiWindowSample.swift 8fea6073f7858ec2
+MultiWindowSample.swift ef650c0a715c440b
 NavigationSample.swift 8885b093713b220a
 NextFieldSample.swift e81342fc982329ec
 OnChangedSample.swift 6b50ccf769a2ba63
@@ -111,7 +111,7 @@ PinchSample.swift 4ae7d4e3d60fc980
 PlatformSupportSample.swift bb86f919e5a8d199
 PointerSample.swift 3d03b4a43388a062
 PollSample.swift ff6405ed1271e6db
-PopoverSample.swift 198398ebff072465
+PopoverSample.swift 98a941c9f97460cf
 PositionDotsSample.swift d344b9abb6712cca
 ProgressBarSample.swift 7bbe5d9e6dcc1235
 PropertyReadsSample.swift 7cac0554eb8c94a0

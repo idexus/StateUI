@@ -287,7 +287,9 @@ hands one, what its registry said it realizes answers. A tier's member the
 register records element by element - realized on a slider, never on a
 switch - is honored by its tier in part, so the answer to
 `honors(TintElementContract.tint)` is the same before the register comes and
-after.
+after. An element the host leaves to the application - a map where the platform
+has none - the register says nothing of but that: there the application's own
+registration answers, member by member.
 
 ## Declarations
 

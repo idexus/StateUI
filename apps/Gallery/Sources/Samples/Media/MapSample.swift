@@ -32,6 +32,9 @@ struct MapSample: SampleContent, ExampleContent {
     static let title = "Map"
     static let summary = "The platform's own map, with markers on it - and the region an act away."
 
+    /// Listed where there is a map: the platform's own, or one the gallery registers - GNOME and Windows have none.
+    static func shows(_ device: Device) -> Bool { device.honors(MapContract.moveToRegion) }
+
     /// Held still: a map PANS, and the page's scroller would claim the drag -
     /// the rule every gesture sample follows.
     static let scrolls = false

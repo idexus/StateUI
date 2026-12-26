@@ -438,6 +438,30 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertFalse(device.honors(PlaceholderElementContract.placeholder), "said nowhere")
     }
 
+    /// An element the host leaves to the application is honored as the application registers it: the members its own
+    /// control takes, and none where it registers nothing.
+    func testTheDeviceHonorsWhatTheApplicationRegistersItself() {
+        HostBoundary.setRegister(HostRegister(records: [.complete(TextElementContract.text)], byApplication: [MapContract.self]))
+        defer {
+            HostBoundary.setRegister(nil)
+            HostBoundary.setRealization(HostRealization())
+        }
+        let device = Device()
+
+        HostBoundary.setRealization(HostRealization(elements: ["Text"], members: []))
+        XCTAssertFalse(device.honors(MapContract.region), "the application registers no map")
+
+        HostBoundary.setRealization(HostRealization(
+            elements: ["Text", "Map"],
+            members: [
+                HostRealizedMember(element: "Map", owner: "Map", member: "region"),
+                HostRealizedMember(element: "Map", owner: "VisualElement", member: "tooltip"),
+            ]))
+        XCTAssertTrue(device.honors(MapContract.region), "its own map takes a region")
+        XCTAssertFalse(device.honors(MapContract.showsTraffic), "and leaves the traffic out")
+        XCTAssertTrue(device.honors(VisualElementContract.tooltip, on: MapContract.self), "a tier's member on it")
+    }
+
     /// A tier's member the register records element by element - realized on one wearer, never on another - is
     /// honored in part: the device answers as it did before the register came.
     func testTheDeviceHonorsATierMemberSomeElementsRealize() {
