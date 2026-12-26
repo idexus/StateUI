@@ -75,6 +75,12 @@ application's other windows behind it. One standing on the screen beside it
 is left where and as big as it is - brought back, iPadOS would stand it in
 the closing window's place, at its size.
 
+An iPhone shows its one scene whatever the application closes, and an
+application leaves it at no word of its own: the window gone, the scene would
+stay black, no link and no return of the user's bringing anything in it. So a
+new window stands in it at once, as at launch, the record of the one closed
+taken out of the session (`UIKitRuntime.standAnew`).
+
 The trap: the scene of a window the tree lets go of is destroyed, and iPadOS
 ends the process once an application's last scene is destroyed. A host whose
 windows do not own their scenes (`ownsScenes` off) - the tests' host, which

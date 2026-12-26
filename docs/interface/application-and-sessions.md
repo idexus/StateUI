@@ -225,7 +225,7 @@ nothing.
 | `application.openWindow()` | one more window of the group with no kind, as *File ▸ New Window* |
 | `application.openWindow(.kind)`, `openWindow(.kind, value: id)` | a window of a kind; its scene opens with it where it is not open |
 | `application.closeWindow(.kind)`, `closeWindow(.kind, value: id)` | closes every window of the kind, or the one for the value |
-| `window.close()` | closes this window, and its scene with the last |
+| `window.close()` | closes this window, and its scene with the last; an iPhone always shows one, so a new window follows, as at launch |
 | `scene.close()` | closes every window of the scene |
 
 | `WindowError` | Thrown when |

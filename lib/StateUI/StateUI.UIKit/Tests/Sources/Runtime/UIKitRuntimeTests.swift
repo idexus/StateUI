@@ -201,6 +201,29 @@ final class UIKitRuntimeTests: XCTestCase {
         XCTAssertTrue(controller.window?.windowScene === scene)
     }
 
+    /// An iPhone's one scene outlives the window its application closes: a new window stands in it, as at launch, with
+    /// nothing of the one closed.
+    @MainActor
+    func testAWindowClosedOnAPhoneIsFollowedByANewOne() throws {
+        try XCTSkipIf(UIApplication.shared.supportsMultipleScenes, "an iPad's scene goes with its window")
+        let scene = try XCTUnwrap(TestScene.scene)
+        let host = UIKitRuntime.running { ClosingPage() }
+        host.ownsScenes = true
+        defer {
+            host.ownsScenes = false
+            host.finish()
+        }
+        let closed = try XCTUnwrap(host.roster.windows.first).0
+
+        host.runtime.pump.dispatch(try XCTUnwrap(closed.first(type: .button)?.handler(.clicked)))
+        host.settle { host.roster.windows.first.map { $0.0 !== closed } == true }
+
+        XCTAssertEqual(host.roster.windows.count, 1, "the screen is left black")
+        XCTAssertFalse(host.roster.windows.first?.0 === closed)
+        XCTAssertTrue(host.roster.windows.first?.1.window?.windowScene === scene)
+        XCTAssertEqual(scene.windows.filter { !$0.isHidden && $0.rootViewController is UIKitRootViewController }.count, 1)
+    }
+
     /// The record `scene`'s session keeps.
     @MainActor
     private static func keptWindow(in scene: UIWindowScene) -> KeptWindow? {
@@ -286,5 +309,14 @@ final class UIKitRuntimeTests: XCTestCase {
         field.unmarkText()
         field.sendActions(for: .editingChanged)
         XCTAssertEqual(field.text, "zhong", "cut once committed")
+    }
+}
+
+/// A page whose button closes its window.
+private struct ClosingPage: View {
+    @Environment(\.window) private var window
+
+    var body: some View {
+        Button("Close", policy: .ignoreWhileRunning) { try await window.close() }
     }
 }

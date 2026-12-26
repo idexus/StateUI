@@ -314,6 +314,7 @@ final class UIKitRuntime {
             return controller
         }, close: { [unowned self] closing in
             guard ownsScenes else { return closing.hide() }
+            guard UIApplication.shared.supportsMultipleScenes else { return standAnew(insteadOf: closing) }
             bringBack(insteadOf: closing, staying: root.windows)
             closing.close()
         })
@@ -326,6 +327,17 @@ final class UIKitRuntime {
         tellStandingPhases()
         rebuildMenuBarWhereItChanged()
         runtime.displayCycle.hold()
+    }
+
+    /// The window closing leaves its scene, which iOS keeps on the screen of a device with no other: a new window
+    /// stands in it, as the one launch opens, with nothing the closed one kept.
+    /// Design: docs/design/platforms/uikit/runtime.md#scenes
+    private func standAnew(insteadOf closing: UIKitWindowController) {
+        let scene = closing.window?.windowScene
+        closing.hide()
+        guard let scene else { return }
+        scene.session.userInfo?[Self.keptWindowKey] = nil
+        Task { @MainActor [weak self] in self?.connect(scene) }
     }
 
     /// A window closing in front of the user leaves the one they were in before in front of them, where it stood
