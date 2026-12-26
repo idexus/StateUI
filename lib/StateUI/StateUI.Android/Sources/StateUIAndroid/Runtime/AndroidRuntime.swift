@@ -485,14 +485,14 @@ final class AndroidRuntime {
     }
 
     /// Goes the way back the window offers the user - a sidebar sliding over the page closing first, then the host
-    /// layer's (`ShownWindow.backNavigation`); whether there was one.
+    /// layer's (`ShownWindow.backNavigation`); whether there was one, or a page holds Back where it is.
     /// Design: docs/design/host/pages.md#the-way-back
     func goBack() -> Bool {
         if let close = (shownWindow.sheets.last ?? shownWindow.arrangement)?.android.drawerBack {
             close()
             return true
         }
-        guard let way = systemBackNavigation else { return keptOpenAtTheRoot() }
+        guard let way = systemBackNavigation else { return shownWindow.holdsBack || keptOpenAtTheRoot() }
         goBack(way)
         return true
     }
@@ -564,10 +564,10 @@ final class AndroidRuntime {
         runtime.goBack(way, in: window)
     }
 
-    /// Tells the activity whether Back is the host's - a way back, or a window asked before it closes - so the
-    /// system's own back gesture knows whose it is.
+    /// Tells the activity whether Back is the host's - a way back, a page holding it, or a window asked before it
+    /// closes - so the system's own back gesture knows whose it is.
     func refreshBack() {
-        let handles = systemBackNavigation != nil
+        let handles = systemBackNavigation != nil || shownWindow.holdsBack
             || (shownWindow.sheets.last ?? shownWindow.arrangement)?.android.drawerBack != nil
             || runtime.tree.root?.first(type: .window).map(HostRuntime.isAskedToClose) == true
         guard handles != handlesBack else { return }

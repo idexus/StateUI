@@ -187,7 +187,9 @@ close, and a sidebar view's detail its own, with the sidebar's toggle
 (`showsTheStacksBar`, `offersClose`). GTK's back
 button finds the outer stack itself, and each page there says whether it goes. A
 system's own Back, which is on no bar, goes back from under a hidden one
-too. Going back tells the
+too; a pushed page that keeps no way back holds it (`ShownWindow.holdsBack`):
+taken, and going nowhere, where it would leave the application from a page its
+user has to finish. Going back tells the
 stack it is one page shorter, or writes false onto the top sheet's state
 (`HostRuntime.goBack`). Sheets the user took away together have their states
 written in one transaction, rendered once: a render between would ask again

@@ -167,7 +167,8 @@ the label its task shows among the recent ones.
 ## Back at the root
 
 Back with no way back - no page to pop, no sheet, no drawer - finishes the
-activity: the window's user closes it. Where a page of the window is asked
+activity: the window's user closes it. A pushed page without a way back is not
+that root and holds Back ([the way back](../../host/pages.md#the-way-back)). Where a page of the window is asked
 first ([a window asked before it
 closes](../../host/runtime.md#a-window-asked-before-it-closes)) the host takes
 that Back, the activity stays, and the request goes to the core. From

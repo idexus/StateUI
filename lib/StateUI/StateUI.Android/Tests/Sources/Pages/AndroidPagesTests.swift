@@ -1717,6 +1717,9 @@ extension AndroidPagesTests {
             path.wrappedValue = [1]
             host.runtime.pump.turn()
             XCTAssertEqual(navigation.bar.content.navigation, .none, "a page without a back button")
+            XCTAssertTrue(host.goBack(), "the system's back left the application from a page to finish")
+            host.runtime.pump.turn()
+            XCTAssertEqual(path.wrappedValue, [1], "and no page went")
             path.wrappedValue = [1, 2]
             host.runtime.pump.turn()
             XCTAssertFalse(navigation.showsBar, "a page without a navigation bar")

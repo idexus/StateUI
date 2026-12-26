@@ -1778,6 +1778,9 @@ final class PagesTests: XCTestCase {
             let outer = try XCTUnwrap(runtime.tree.root?.first(id: .named("outer")))
             XCTAssertEqual(outer.visibleBackStack?.id, onTheBar.map(ElementID.named), "\(tabsSay) \(pageSays)")
             XCTAssertEqual(outer.backStack(underABar: false)?.id, bySystem.map(ElementID.named), "\(tabsSay) \(pageSays)")
+            let shown = ShownWindow()
+            _ = shown.show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
+            XCTAssertEqual(shown.holdsBack, bySystem == nil, "a refused way back holds Back: \(tabsSay) \(pageSays)")
             // The bar is the inner stack's, which its own page alone hides.
             XCTAssertEqual(outer.bringsABar, pageSays[.showsNavigationBar] == nil, "\(tabsSay) \(pageSays)")
         }

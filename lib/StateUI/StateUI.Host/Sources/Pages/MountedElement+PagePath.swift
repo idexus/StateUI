@@ -189,6 +189,9 @@ extension MountedElement {
         return stack
     }
 
+    /// Whether the visible path has a page to pop, which it or what stands around it says has no way back.
+    var refusesItsWayBack: Bool { pushedStack != nil && backStack(underABar: false) == nil }
+
     private var pushedStack: MountedElement? {
         switch type {
         case .navigationStack: arrangedChildren.last?.pushedStack ?? (children.count > 1 ? self : nil)

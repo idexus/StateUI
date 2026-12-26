@@ -139,6 +139,11 @@
         return arrangement?.visibleBackStack.map(BackNavigation.pop)
     }
 
+    /// Whether a system's Back is taken and goes nowhere: with no sheet, the page pushed on top keeps no way back -
+    /// its user finishes it, and does not leave the application by it.
+    /// Design: docs/design/host/pages.md#the-way-back
+    public var holdsBack: Bool { sheets.isEmpty && arrangement?.refusesItsWayBack == true }
+
     /// The layers declared along the path to the page `shown` shows - an arrangement's, a sheet's - the outer under
     /// the inner, the first lowest.
     /// Design: docs/design/host/pages.md#the-overlays-of-a-window

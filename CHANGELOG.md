@@ -1549,6 +1549,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   sometimes never told, and an item scrolled to stood a few points off.
 - **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
   tabs away whole. Android's Back does so from a page hiding its bar in a sheet, too, instead of closing the sheet.
+- **Android's Back stays on a page with no way back.** On a pushed page saying `.showsBackButton(false)` it closed the application.
 - **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page
   has a Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On
   Linux a tab's page saying `.showsBackButton(false)` keeps the user from leaving, where the button and the gesture let

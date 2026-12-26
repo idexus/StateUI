@@ -91,7 +91,8 @@ extension View {
     }
 
     /// Whether the way back is offered while the page is on top - false for a page the user must finish rather than
-    /// leave. It controls the stack's own back affordances, not every system way of leaving.
+    /// leave. The stack offers none then, and Android's Back does nothing; other system ways of leaving stay, the
+    /// browser's Back among them.
     public func showsBackButton(_ value: Bool) -> Modified {
         pageSays { $0.setValue(PageContract.showsBackButton, value) }
     }
