@@ -30,7 +30,7 @@ percent of the radius.
 
 ## A marker's look
 
-A marker of a kind wears one hue and one symbol on every host drawing it
+A marker of a role wears one hue and one symbol on every host drawing it
 (`MapMarkerLook`): a plain one red with no symbol, a place blue with a
 building, one the user saved yellow with a star, a search result purple with
 a magnifying glass. The host draws the hue as its platform's own color of

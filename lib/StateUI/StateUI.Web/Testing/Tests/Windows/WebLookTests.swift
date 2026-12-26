@@ -1258,10 +1258,10 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(pointer, on: 0), "hover hover, any-hover hover, pointer fine, any-pointer fine")
     }
 
-    /// A grouped button lights under a pointer that hovers, whatever the bar's style: its group's ground at rest, its
+    /// A grouped button lights under a pointer that hovers, whatever the bar's look: its group's ground at rest, its
     /// own light over it - as a button standing alone lights.
     func testAGroupedButtonLightsUnderThePointerInEveryStyle() throws {
-        let style = State(wrappedValue: BarItemLook.glass)
+        let itemLook = State(wrappedValue: BarItemLook.glass)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
@@ -1271,7 +1271,7 @@ final class WebLookTests: XCTestCase {
                     }
                 }
             } destination: { _ in Text("Pushed") }
-            .barItemLook(style.wrappedValue)
+            .barItemLook(itemLook.wrappedValue)
         }
         let add = "[...document.querySelectorAll('.stateui-window > .stateui-bar .stateui-bar-group button')]"
             + ".find((b) => b.innerText.trim() === 'Add')"
@@ -1290,7 +1290,7 @@ final class WebLookTests: XCTestCase {
         }
         var lit: [String: String] = [:]
         for look in [BarItemLook.glass, .plain, .rounded] {
-            style.wrappedValue = look
+            itemLook.wrappedValue = look
             host.settle { (try? WebBrowser.evaluate("\(bar).dataset.barItemLook ?? 'glass'", on: 0)) == "\(look)" }
             move(0, 0)
             let rest = try ground()
@@ -1302,10 +1302,10 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(lit, ["glass": "lit", "plain": "lit", "rounded": "lit"])
     }
 
-    /// A button on a bar that cannot be chosen lights under no pointer and no press, whatever the bar's style - as a
+    /// A button on a bar that cannot be chosen lights under no pointer and no press, whatever the bar's look - as a
     /// menu's entry that cannot be chosen.
     func testADisabledBarButtonLightsUnderNoPointer() throws {
-        let style = State(wrappedValue: BarItemLook.glass)
+        let itemLook = State(wrappedValue: BarItemLook.glass)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
@@ -1315,7 +1315,7 @@ final class WebLookTests: XCTestCase {
                     }
                 }
             } destination: { _ in Text("Pushed") }
-            .barItemLook(style.wrappedValue)
+            .barItemLook(itemLook.wrappedValue)
         }
         let edit = "[...document.querySelectorAll('.stateui-window > .stateui-bar .stateui-bar-group button')]"
             + ".find((b) => b.innerText.trim() === 'Edit')"
@@ -1335,7 +1335,7 @@ final class WebLookTests: XCTestCase {
         }
         var lit: [String: String] = [:]
         for look in [BarItemLook.glass, .plain, .rounded] {
-            style.wrappedValue = look
+            itemLook.wrappedValue = look
             host.settle { (try? WebBrowser.evaluate("\(bar).dataset.barItemLook ?? 'glass'", on: 0)) == "\(look)" }
             mouse("mouseMoved", 0, 0)
             let rest = try ground()

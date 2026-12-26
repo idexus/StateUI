@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class UIKitToolbarItemLookTests: XCTestCase {
     func testAnAuthorChoosesPlainOrGlassForOneToolbar() throws {
-        let style = State(wrappedValue: BarItemLook.plain)
+        let look = State(wrappedValue: BarItemLook.plain)
         let locked = State(wrappedValue: false)
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
@@ -19,7 +19,7 @@ final class UIKitToolbarItemLookTests: XCTestCase {
                     Toggle("Lock", isOn: locked.projectedValue)
                     Button("Other") {}.placement(at: .overflow)
                 }
-                .barItemLook(style.projectedValue)
+                .barItemLook(look.projectedValue)
                 .id("panel")
                 Toolbar { Button("Keep") {} }.id("other")
             }
@@ -34,7 +34,7 @@ final class UIKitToolbarItemLookTests: XCTestCase {
             (bar.items ?? []).filter { $0.primaryAction != nil || $0.menu != nil }
         }
         for choice in [BarItemLook.plain, .glass, .plain, .automatic] {
-            style.wrappedValue = choice
+            look.wrappedValue = choice
             host.settle { buttons(panel).allSatisfy { $0.hidesSharedBackground == (choice == .plain) } }
             XCTAssertEqual(buttons(panel).count, 3)
             XCTAssertTrue(buttons(panel).allSatisfy { $0.hidesSharedBackground == (choice == .plain) }, "\(choice)")

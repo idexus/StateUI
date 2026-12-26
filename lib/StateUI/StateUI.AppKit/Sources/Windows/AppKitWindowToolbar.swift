@@ -16,7 +16,7 @@ struct AppKitToolbarAction {
     let perform: () -> Void
     /// A setting's state, on or off; nil for an action.
     var isOn: Bool? = nil
-    /// Whether the item stands out on the bar: a setting on that shows no picture of its own for it.
+    /// Whether the item stands out on the bar: a setting that is on.
     var standsOut = false
     /// The menu it opens; nil for an action holding none.
     var menu: AppKitToolbarMenu? = nil

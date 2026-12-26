@@ -37,8 +37,8 @@ public API keeps to these rules:
 - **Typed values.** A value's type says what it is: a color is
   `Color(hex: 0x512BD4)`, and text read as one is `Color(parsing:)`, which may
   fail; insets name their edges `start` and `end`, which follow the reading
-  direction; a button's role is a `ButtonRole`, a menu entry's and a bar
-  item's an `ActionRole`. No string, number or flag
+  direction; a button's role is a `ButtonRole`, on a page, in a menu and on
+  a bar alike. No string, number or flag
   stands for something that has a type of its own.
 - **One shape for one kind.** A modifier gives back `Modified` - a composed
   view's configures the view and gives it back - and names a state it borrows

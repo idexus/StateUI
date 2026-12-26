@@ -57,17 +57,17 @@ final class WebFootBarTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(Self.grounds, on: 0), "foot bare")
     }
 
-    /// A STYLE THE PAGE'S BAR IS WRITTEN WITH REACHES ITS FOOT: the buttons at a page's foot stand as `barItemLook`
-    /// says - rounded, on glass - and bare on a desktop only where it says nothing; a new style reaches them with
+    /// A LOOK THE PAGE'S BARS ARE WRITTEN WITH REACHES THE FOOT: the buttons at a page's foot stand as `barItemLook`
+    /// says - rounded, on glass - and bare on a desktop only where it says nothing; a new look reaches them with
     /// their actions unchanged.
-    func testAStyleWrittenForTheBarReachesItsFoot() throws {
-        let style = State(wrappedValue: BarItemLook.rounded)
+    func testALookWrittenForTheBarsReachesTheFoot() throws {
+        let look = State(wrappedValue: BarItemLook.rounded)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) { Button("Print") {} }
             } destination: { _ in Text("Pushed") }
-            .barItemLook(style.projectedValue)
+            .barItemLook(look.projectedValue)
         }
         // How the foot's Print stands - on the group holding it, which draws a group's glass, or on its own: its
         // corners and whether it draws an edge.
@@ -84,10 +84,10 @@ final class WebFootBarTests: XCTestCase {
 
         host.settle { stands() == "8px/flat" }
         XCTAssertEqual(stands(), "8px/flat", "rounded")
-        style.wrappedValue = .glass
+        look.wrappedValue = .glass
         host.settle { stands() == "999px/edged" }
         XCTAssertEqual(stands(), "999px/edged", "on glass")
-        style.wrappedValue = .automatic
+        look.wrappedValue = .automatic
         host.settle { stands() == "6px/flat" }
         XCTAssertEqual(stands(), "6px/flat", "a desktop's bare, where nothing is said")
     }

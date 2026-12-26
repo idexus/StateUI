@@ -220,6 +220,6 @@ final class UIKitToggleContentTests: XCTestCase {
         XCTAssertGreaterThan(actual.width, before.width,
                              "the second picture must need more room")
         XCTAssertEqual(row.measuredSize(width: nil), actual,
-                       "the row kept the off picture's measurement")
+                       "the row kept the first picture's measurement")
     }
 }

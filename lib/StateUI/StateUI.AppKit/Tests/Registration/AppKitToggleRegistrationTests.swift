@@ -119,7 +119,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertEqual(button.image.map { max($0.size.width, $0.size.height) }, 24, "its picture in the square written")
     }
 
-    /// A toggle's button shows the picture of the state it stands in - alone where it says so, its words naming it -
+    /// A toggle's button shows the picture its label says of its state - alone where it says so, its words naming it -
     /// and a click turning it shows the other at once.
     @MainActor
     func testAToggleButtonShowsThePictureOfItsState() throws {
@@ -132,13 +132,13 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.nativeViews(AppKitToggleButtonView.self).first)
-        let off = try XCTUnwrap(button.image, "off: its off picture")
+        let off = try XCTUnwrap(button.image, "off: its label's picture")
         XCTAssertEqual(button.imagePosition, .imageOnly)
         XCTAssertEqual(button.title, "", "its words out of sight")
         XCTAssertEqual(button.accessibilityLabel(), "Play", "its words name it")
 
         button.performClick(nil)
-        let turned = try XCTUnwrap(button.image, "on at the click: its on picture")
+        let turned = try XCTUnwrap(button.image, "on at the click: the one its label says now")
         XCTAssertFalse(turned === off)
         XCTAssertEqual(button.title, "")
         host.runtime.pump.turn()

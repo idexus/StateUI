@@ -11,7 +11,7 @@ public protocol ActionElement: AutomationElement, ClickElement {}
 
 extension ActionElement {
     /// What choosing it does beyond its words, a button's role: `.destructive` is drawn as an action that destroys
-    /// something. The look only: a confirmation is still the handler's to put up. A window's roles, `.primary` and
+    /// something. It marks the command alone: a confirmation is still the handler's to put up. A window's roles, `.primary` and
     /// `.cancel`, are a button's on a page: here they are left out, and said.
     public func role(_ role: ButtonRole) -> Modified {
         switch role {

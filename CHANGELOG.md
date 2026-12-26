@@ -297,7 +297,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `Toggle(isOn: $shows) { Label("Inspector", icon: shows ? "sidebar_filled.png" : "sidebar.png") }`, where a bar's was
   `.icon("sidebar.png", on: "sidebar_filled.png")`. A toggle's button, a bar's item and a menu's entry show it, where the
   platform's menus draw pictures; a switch or a check box among views shows its words alone. A bar marks a setting that is
-  on whatever its picture. `ToolbarToggleContract.onIcon` is gone: `icon` is the one picture a host is handed.
+  on whatever its picture, but for Android's, which shows it by the picture alone. `ToolbarToggleContract.onIcon` is gone:
+  `icon` is the one picture a host is handed.
 - **Which of a button's words and picture show is one choice, `shows`.** `.shows(.iconOnly)` replaces
   `.showsText(false)` and `.shows(.textAndIcon)` `.showsText(true)`; `.shows(.textOnly)` shows the words alone, its
   picture left out, and `.shows(.automatic)` is what saying nothing does - a button's words beside its picture, a
@@ -325,7 +326,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   words or its runs, never both, so one text no longer shows words on a bar and runs on a page, and a text of runs
   on a bar shows nothing, which is said. A button whose click only opens a menu is a `Menu`, in content and on a bar
   alike: `Menu("Sort") { Button("By name") { … } }`, where it was `Button("Sort").menu { … }`;
-  `Menu("More") { … }.icon(picture)` gives it a picture - beside a submenu's words too, where the platform's menus
+  a `Label` in its `label:` gives it a picture - beside a submenu's words too, where the platform's menus
   draw pictures; a menu on the menu bar shows its words alone - and `Menu($title) { … }` its words from a state; being
   enabled from a state, `.isEnabled($canMove)`, holds a submenu out of reach as it changes. A menu on a page wears a
   button's style, by a key of `Button`. A `Menu` takes no `.onClicked`, no `.menu` and no role: a button with an
@@ -1650,8 +1651,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A grid's items stand in their columns on Windows,** wherever it is scrolled as its width turns. A scrolled grid began
   a row with the item it held on to, and every row in view stood a column or two off until the grid was scrolled to its
   start.
-- **A toggle on a bar with a picture for off alone shows it,** and stands out as on where it has none: it showed its words
-  alone both ways.
 - **A scroll to a far item is answered on Android** where what the list keeps clear turns before it arrives: the list
   stayed at its old place, and the line after `try await list.scroll(to:)` never ran.
 - **A tab picker given a color still shows what is selected on Android.** With `.textColor` alone every tab looked alike.
