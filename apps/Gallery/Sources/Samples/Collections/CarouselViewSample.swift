@@ -159,6 +159,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
             HStack {
                 // THE SHAPE, one word: the cards travel to the new one.
                 Picker(Shape.allCases, selection: $shape) { $0.title }
+                    .alignment(vertical: .center)
 
                 SwitchRow("Shaded", $shaded)
 

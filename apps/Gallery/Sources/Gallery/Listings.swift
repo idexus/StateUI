@@ -1969,6 +1969,7 @@ enum Listings {
                         fileCommands()
                     }
                     .style(style)
+                    .alignment(vertical: .center)
 
                     Menu {
                         fileCommands()
@@ -2265,6 +2266,7 @@ enum Listings {
                 HStack {
                     // THE SHAPE, one word: the cards travel to the new one.
                     Picker(Shape.allCases, selection: $shape) { $0.title }
+                        .alignment(vertical: .center)
 
                     SwitchRow("Shaded", $shaded)
 
@@ -2531,6 +2533,7 @@ enum Listings {
                 HStack {
                     // A NEW ORDER: each card slides from where it stood.
                     Button("Reverse") { cards.reverse() }
+                        .alignment(vertical: .center)
 
                     SwitchRow("Spread", $spread)
                 }

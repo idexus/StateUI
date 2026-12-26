@@ -85,6 +85,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     fileCommands()
                 }
                 .style(style)
+                .alignment(vertical: .center)
 
                 Menu {
                     fileCommands()

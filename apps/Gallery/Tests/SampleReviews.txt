@@ -17,12 +17,12 @@ BindingReaderSample.swift 3c74292c7e27ac74
 BoundPropertiesSample.swift e7cefa37abc1475f
 BrushSample.swift a3847b8363310914
 BuilderSample.swift 74d61d8436549e3c
-ButtonMenuSample.swift 48afec7ccd84000b
+ButtonMenuSample.swift 08e47fbf26d820c0
 ButtonRoleSample.swift 7abe00cb5dbbe384
 ButtonSample.swift 52c615abfcb29fd2
 CanvasSample.swift 7a2b40404d6e669d
-CarouselViewSample.swift fb9fd342ec7cd375
-ChangingDeckSample.swift caeef48773319a09
+CarouselViewSample.swift 85fa51d82554cb66
+ChangingDeckSample.swift f71f5ecde17778d6
 ClipboardSample.swift f359e2a14c69dd7c
 ColorPickerSample.swift e26e03fe8190543f
 CommonBoardSample.swift f1c337fb123144d6

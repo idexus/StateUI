@@ -84,6 +84,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
             HStack {
                 // A NEW ORDER: each card slides from where it stood.
                 Button("Reverse") { cards.reverse() }
+                    .alignment(vertical: .center)
 
                 SwitchRow("Spread", $spread)
             }
