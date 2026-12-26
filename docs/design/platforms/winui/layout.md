@@ -71,7 +71,8 @@ wider than its place (`WinUIPagesTests`' words in their boxes): the repeat is
 what keeps each text's last measure at its slot.
 
 A line that never wraps - a label's, a button's caption - is measured at no
-width and keeps its natural size. Wrapped words keep the natural size the
+width and keeps its natural size. One cut short is measured in its room too
+([a line cut short](#a-line-cut-short)). Wrapped words keep the natural size the
 layout's own measure at no width gave them in a room at least as wide ([words
 in a wider room](../../host/layout.md#words-in-a-wider-room)), WinUI not
 asked again there - unless WinUI's last measure of them was at a width,
@@ -94,6 +95,17 @@ Measured at the widths it passes through, words that fit the destination on
 one line would break onto two inside the layout's measure and stand on one
 inside its parent's: their size would change with every pass, and WinUI ends
 the process over a layout that never settles (`AG_E_LAYOUT_CYCLE`).
+
+## A line cut short
+
+A line told to end in an ellipsis where it does not fit is one that never wraps,
+and its size is its natural one in any room, as every such line's is. WinUI
+ends it with the ellipsis only where it last measured it: stood narrower than a
+measure at no width, the line is cut at its place in the middle of a letter. So
+in a narrower room WinUI measures it once more at that width, inside a measure,
+and the answer - an ellipsis's worth shorter than the room - is read by nobody:
+fed back into the room offered, it would measure the line for ever. Inside an
+arrangement the size is the kept one and WinUI is asked nothing.
 
 ## A place XAML rounds
 

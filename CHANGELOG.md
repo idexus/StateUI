@@ -1752,6 +1752,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   the menu and blurred it.
 - **A picker as wide as its words shows them whole in Safari.** It stood 46 points narrower: `Picker` in a stack that
   gives it its own width read "Ea" for "Ease out".
+- **A line cut short ends in an ellipsis on Windows.** `.lineBreak(.tailTruncation)` in a room narrower than the words cut
+  the line in the middle of a letter.
 - **A local drop's refusal shows on the platform's own drag.** Where `onLocalDrop(in:proposing:preview:perform:)`
   proposes nothing, the drag answers with no operation - the no-drop cursor in GTK, in a browser and on Windows, the
   forbidden mark on iOS - where every point of the surface used to look taken; on a Mac a release over a refused point

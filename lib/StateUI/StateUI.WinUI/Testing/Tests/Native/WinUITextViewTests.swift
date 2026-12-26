@@ -44,6 +44,39 @@ final class WinUITextViewTests: XCTestCase {
         }
     }
 
+    /// A LINE TOLD TO END IN AN ELLIPSIS ENDS IN ONE in a room narrower than its words, and stands whole as the room
+    /// holds it again; a line told only not to wrap is cut with none.
+    /// Design: docs/design/platforms/winui/layout.md#a-line-cut-short
+    func testALineCutShortEndsInAnEllipsis() throws {
+        try onUIThread {
+            let room = State(wrappedValue: 80.0)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Text("Words a good deal longer than their room").lineBreak(.tailTruncation)
+                    Text("Words a good deal longer than their room").lineBreak(.noWrap)
+                }
+                .width(room.wrappedValue)
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            defer { host.finish() }
+            let ends = {
+                host.layOut()
+                return host.views(WinUITextView.self).map { text in
+                    WinUIStrings.read { stateui_winui_read(text.handle, "trimmed", $0, $1) }
+                }
+            }
+            XCTAssertEqual(ends(), ["1", "0"], "a room narrower than the words")
+
+            room.wrappedValue = 600
+            host.settle { host.views(WinUITextView.self).first.map { $0.frame.width > 200 } ?? false }
+            XCTAssertEqual(ends(), ["0", "0"], "a room holding them")
+
+            room.wrappedValue = 120
+            host.settle { host.views(WinUITextView.self).first.map { $0.frame.width <= 120 } ?? false }
+            XCTAssertEqual(ends(), ["1", "0"], "narrow again")
+        }
+    }
+
     /// Words offered their own width keep their lines at every scale: WinUI lays a TextBlock out on whole pixels,
     /// and its width read back through a 32-bit float can stand a pixel short of the words - at 125% a sentence of
     /// the Gallery broke in two there, and its layout measured it again at every pass until WinUI ended the process.

@@ -36,6 +36,7 @@ class WinUITextualView: WinUIView {
     /// (`MeasurementCache.holds`).
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     override func measure(width: Double?, height: Double?) -> Size {
+        if breaks.truncates { return measureCutShort(width: width, height: height) }
         guard breaks.wraps, let width else {
             let size = super.measure(width: nil, height: height)
             natural = size
@@ -50,6 +51,18 @@ class WinUITextualView: WinUIView {
             return natural
         }
         return super.measure(width: width, height: height)
+    }
+
+    /// The size of a line cut short with an ellipsis: its natural one in any room, WinUI asked once more in a narrower
+    /// one, where it ends the line - and nothing inside an arrangement.
+    /// Design: docs/design/platforms/winui/layout.md#a-line-cut-short
+    private func measureCutShort(width: Double?, height: Double?) -> Size {
+        let whole = natural ?? super.measure(width: nil, height: height)
+        natural = whole
+        guard !WinUIView.inArrangement else { return whole }
+        let narrower = width.flatMap { MeasurementCache.holds(whole, in: $0) ? nil : $0 }
+        _ = super.measure(width: narrower, height: height)
+        return whole
     }
 
     override func invalidateMeasure() {
