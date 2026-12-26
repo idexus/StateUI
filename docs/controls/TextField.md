@@ -182,7 +182,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>64 ✅ · 5 ☑️ · 39 ✓ · 4 –</td><td><code>NSTextField</code> / <code>NSSecureTextField</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>69 ✅ · 3 ☑️ · 40 ✓ · 3 –</td><td><code>UITextField</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>90 ✅ · 6 ☑️ · 13 ✓ · 4 –</td><td><code>EditText</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>72 ✅ · 6 ☑️ · 30 ✓ · 6 –</td><td><code>TextBox</code> / <code>PasswordBox</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>72 ✅ · 6 ☑️ · 30 ✓ · 7 –</td><td><code>TextBox</code> / <code>PasswordBox</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>73 ✅ · 5 ☑️ · 29 ✓ · 8 –</td><td><code>GtkEntry</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>87 ✅ · 2 ☑️ · 22 ✓ · 4 –</td><td><code>&lt;input type=text&gt;</code> / <code>&lt;input type=password&gt;</code></td></tr></tbody>
 </table>
@@ -449,8 +449,8 @@ What a field of one line holds beside its words, a text field and a search field
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center"></td><td align="center">–</td><td align="center">–</td></tr>
-<tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3: not realized<br>GTK 4: GTK's entry has no button of its own that empties it.<br>Web: The browser's text field has no button of its own that empties it.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">–</td></tr>
+<tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3: WinUI's text box shows its own button that empties it while the user types in it, and no property of it says when.<br>GTK 4: GTK's entry has no button of its own that empties it.<br>Web: The browser's text field has no button of its own that empties it.</td></tr></tbody>
 </table>
 
 ## From [HoverElement](tiers/HoverElement.md)
