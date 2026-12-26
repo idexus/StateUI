@@ -70,12 +70,18 @@ extension Conformance {
     static func outdated(
         _ recorded: [HostVerdict], of family: any ConformanceFamily.Type, byHost: (String) -> String?
     ) -> [String] {
-        recorded.compactMap { verdict -> String? in
+        // The cases by what each proves, made once: a family's are made anew each time they are asked for.
+        var proving: [String: [ConformanceCase]] = [:]
+        for each in family.cases {
+            for subject in Set(each.proves.map(\.description)) { proving[subject, default: []].append(each) }
+        }
+        return recorded.compactMap { verdict -> String? in
             switch verdict.mark {
             case .proven:
                 let named = verdict.subject.split(separator: ".", maxSplits: 1)
-                let cases = family.cases.filter { $0.proves.contains { $0.description == verdict.subject } }
-                guard named.count == 2, cases.count == 1, cases[0].name.hasSuffix(ConformanceCase.readsBack), let why = byHost("read \(named[1]) of \(named[0])") else { return nil }
+                guard named.count == 2, let cases = proving[verdict.subject], cases.count == 1,
+                      cases[0].name.hasSuffix(ConformanceCase.readsBack), let why = byHost("read \(named[1]) of \(named[0])")
+                else { return nil }
                 return "\(verdict) - and the driver says \(why)"
             case .byHost(let said):
                 guard let colon = said.firstIndex(of: ":") else { return nil }
