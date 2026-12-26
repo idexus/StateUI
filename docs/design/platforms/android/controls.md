@@ -239,6 +239,18 @@ number ending with an ellipsis (`ellipsize` at its end). A stated width, within
 the room its layout offers, is the width a view is measured at, so wrapped
 words are as tall as they will stand.
 
+
+## A listing's spans
+
+A listing is one text of hundreds of runs, and Android looks among all of a
+text's spans for the ones over each line, each stretch of one look and each
+letter it paints: spans twice as many cost four times the work. So a run gives
+a span for each part of its look apart, and neighbors sharing a part stand under
+one span of it (`AndroidRunSpan.shared`): a listing in one size and many colors
+is measured under one size, its colors, which measure nothing, only painted.
+The words come whole into a `SpannableString`, whose spans are written to its
+end; a builder sorts its spans again at every one it takes.
+
 ## The user's text size
 
 Words follow the user's font scale (`isFontAutoScalingEnabled`, on unless

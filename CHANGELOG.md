@@ -1554,6 +1554,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   onto a second line its page kept no room for, over what stands under it.
 - **A search on an iPad's bar folds as its page says it now:** `.collapses` changed while the page stood took hold only as it was
   opened again.
+- **A long text of many colors opens in half the time on Android:** neighbors of one size, font or color share its mark instead of
+  carrying one each.
 - **`device.honors` answers for a control the application registers itself,** a map on Android, Windows, GNOME or the Web: it said no.
 - **A bar over tabs offers its way out.** On Android, an iPhone and an iPad a tab whose stack stands at its first page
   has a Back button to the page before the tabs, and a sheet of tabs on a stack its close button on every platform. On

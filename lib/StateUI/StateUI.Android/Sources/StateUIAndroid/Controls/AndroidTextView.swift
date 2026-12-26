@@ -22,64 +22,28 @@ final class AndroidTextView: AndroidTextualView {
         }
     }
 
-    /// The words as runs, each spanning its own part of them with how its look differs from the label's.
+    /// The words as runs, each part of a look that differs from the label's in one Java span over all the neighbors
+    /// sharing it.
+    /// Design: docs/design/platforms/android/controls.md#a-listings-spans
     func setRuns(_ runs: [TextRun]) {
         let points = (scaled: Self.pixels(perPoint: true), fixed: Self.pixels(perPoint: false))
         let labelPoints = Double(Java.callFloat(reference, JavaAPI.getTextSize)) / (scales ? points.scaled : points.fixed)
+        let parts = runs.map { run in
+            (length: Int32(run.text.utf16.count),
+             spans: AndroidRunSpan.spans(of: run.look, labelScales: scales, points: points.scaled, labelPoints: labelPoints))
+        }
         Java.frame {
-            let words = Java.new(JavaAPI.spannableBuilder, JavaAPI.newSpannableBuilder)
-            var start: Int32 = 0
-            for run in runs {
-                let end = start + Int32(run.text.utf16.count)
-                Java.release(local: Java.callObject(words.reference, JavaAPI.append, .object(Java.string(run.text))))
-                for span in spans(of: run, points: points, labelPoints: labelPoints) {
-                    Java.call(
-                        words.reference, JavaAPI.setSpan,
-                        .object(span.reference), .int(start), .int(end), .int(Self.exclusive))
-                }
-                start = end
+            let words = Java.new(
+                JavaAPI.spannableString, JavaAPI.newSpannableString, .object(Java.string(runs.map(\.text).joined())))
+            for (span, range) in AndroidRunSpan.shared(parts) {
+                guard let made = span.make() else { continue }
+                Java.call(
+                    words.reference, JavaAPI.setSpan,
+                    .object(made.reference), .int(range.lowerBound), .int(range.upperBound), .int(Self.exclusive))
             }
             withExtendedLifetime(words) { Java.call(reference, JavaAPI.setText, .object(words.reference)) }
         }
         setLetterSpacing(letterSpacing)
-    }
-
-    /// The Java spans that make a run differ from the label: its color, size, family, weight, background and
-    /// lines. Android spaces the letters of a whole text alone. A run's size stands in pixels where it follows the
-    /// user's font scale and in density-independent points where not - the label's size where the run says none
-    /// and the label scales while the run does not.
-    private func spans(of run: TextRun, points: (scaled: Double, fixed: Double), labelPoints: Double) -> [JavaObject] {
-        let look = run.look
-        var spans: [JavaObject] = []
-        if let argb = look.color.flatMap(Self.argb) {
-            spans.append(Java.new(JavaAPI.foregroundSpan, JavaAPI.newForegroundSpan, .int(argb)))
-        }
-        let runScales = look.scales && scales
-        let (ownSize, weight) = look.standing(roleSize: look.role?.androidSize, roleWeight: look.role?.androidWeight)
-        if let size = ownSize ?? (runScales == scales ? nil : labelPoints) {
-            let held = AndroidPixels.size(size, density: runScales ? points.scaled : 1)
-            spans.append(Java.new(JavaAPI.sizeSpan, JavaAPI.newSizeSpan, .int(held), .bool(!runScales)))
-        }
-        let italic = look.attributes.contains(.italic)
-        if let face = AndroidTypeRamp.local(family: AndroidTypeRamp.familyName(look), weight: weight, italic: italic) {
-            spans.append(Java.new(JavaAPI.typefaceSpan, JavaAPI.newTypefaceSpan, .object(face)))
-        }
-        if weight == nil, italic {
-            spans.append(Java.new(JavaAPI.styleSpan, JavaAPI.newStyleSpan, .int(AndroidTypeRamp.italicStyle)))
-        }
-        if look.attributes.contains(.monospacedDigits) {
-            spans.append(Java.new(JavaAPI.digitsSpan, JavaAPI.newDigitsSpan))
-        }
-        if let argb = look.background.flatMap(Self.argb) {
-            spans.append(Java.new(JavaAPI.backgroundSpan, JavaAPI.newBackgroundSpan, .int(argb)))
-        }
-        if look.decorations.contains(.underline) {
-            spans.append(Java.new(JavaAPI.underlineSpan, JavaAPI.newUnderlineSpan))
-        }
-        if look.decorations.contains(.strikethrough) {
-            spans.append(Java.new(JavaAPI.strikethroughSpan, JavaAPI.newStrikethroughSpan))
-        }
-        return spans
     }
 
     /// Where the words stand in the label's room, across and down.

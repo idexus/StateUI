@@ -10,6 +10,7 @@ final class AndroidTextViewTests: XCTestCase {
     static var allTests: [(String, (AndroidTextViewTests) -> () throws -> Void)] {
         [
             ("testATextsSpansAreRunsOfItsWords", testATextsSpansAreRunsOfItsWords),
+            ("testNeighborsOfOneLookShareItsSpan", testNeighborsOfOneLookShareItsSpan),
             ("testWordsInTheWordsColorDrawAsWordsGivenNone", testWordsInTheWordsColorDrawAsWordsGivenNone),
             ("testALinkThatCannotBeChosenIsDimmed", testALinkThatCannotBeChosenIsDimmed),
             ("testATextShowsAsManyLinesAsItsBreakAllows", testATextShowsAsManyLinesAsItsBreakAllows),
@@ -103,6 +104,35 @@ final class AndroidTextViewTests: XCTestCase {
             let labels = host.views(AndroidTextView.self)
             XCTAssertEqual(labels[0].text, "small large")
             XCTAssertGreaterThan(labels[0].frame.height, labels[1].frame.height * 3 / 2)
+        }
+    }
+
+    /// Neighbors sharing a part of their look stand under one Java span of it - a listing of one size and many colors
+    /// under one size - and each run keeps the whole of its own look.
+    func testNeighborsOfOneLookShareItsSpan() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                Text {
+                    TextSpan("let ").textColor(.red).font(.size(13))
+                    TextSpan("size").textColor(.blue).font(.size(13))
+                    TextSpan("").textColor(.red).font(.size(20))
+                    TextSpan(" = ").textColor(.blue).font(.size(13).weight(.bold))
+                    TextSpan("13").textColor(.red).font(.size(13).weight(.bold)).textDecorations(.underline)
+                    TextSpan(" pt").textColor(.red).font(.size(20))
+                }
+            }
+            host.layOut()
+
+            let label = host.views(AndroidTextView.self)[0].reference
+            XCTAssertEqual(host.views(AndroidTextView.self)[0].text, "let size = 13 pt")
+            let count = Java.staticMethod(AndroidDriver.testSpans, "count", "(Landroid/widget/TextView;)I")
+            XCTAssertEqual(Java.callStaticInt(AndroidDriver.testSpans, count, .object(label)), 7, "two sizes, a weight, three colors, a line")
+            @MainActor func looks(at place: Int32) -> [Double] {
+                [Double(Java.callStaticFloat(AndroidDriver.testSpans, AndroidDriver.spanPoints, .object(label), .int(place))).rounded(),
+                 Double(Java.callStaticInt(AndroidDriver.testSpans, AndroidDriver.spanWeight, .object(label), .int(place))),
+                 Double(Java.callStaticInt(AndroidDriver.testSpans, AndroidDriver.spanLines, .object(label), .int(place)))]
+            }
+            XCTAssertEqual([0, 5, 9, 11, 14].map(looks), [[13, 400, 0], [13, 400, 0], [13, 700, 0], [13, 700, 1], [20, 400, 0]])
         }
     }
 

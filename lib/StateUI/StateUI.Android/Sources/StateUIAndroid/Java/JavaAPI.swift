@@ -414,11 +414,9 @@ enum JavaAPI {
 
     // MARK: - android.text
 
-    static let spannableBuilder = Java.findClass("android/text/SpannableStringBuilder")
-    static let newSpannableBuilder = Java.method(spannableBuilder, "<init>", "()V")
-    static let append = Java.method(
-        spannableBuilder, "append", "(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;")
-    static let setSpan = Java.method(spannableBuilder, "setSpan", "(Ljava/lang/Object;III)V")
+    static let spannableString = Java.findClass("android/text/SpannableString")
+    static let newSpannableString = Java.method(spannableString, "<init>", "(Ljava/lang/CharSequence;)V")
+    static let setSpan = Java.method(spannableString, "setSpan", "(Ljava/lang/Object;III)V")
     static let foregroundSpan = Java.findClass("android/text/style/ForegroundColorSpan")
     static let newForegroundSpan = Java.method(foregroundSpan, "<init>", "(I)V")
     static let backgroundSpan = Java.findClass("android/text/style/BackgroundColorSpan")
