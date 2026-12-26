@@ -60,7 +60,7 @@ final class WebButtonMenu {
         WebRelay.insert(arrow.node, into: button.node, at: .max)
         // A disabled button's arrow opens nothing, though the browser still tells its part the click.
         arrow.listen("click") { [weak self, weak button] in
-            guard (button as? WebButtonView)?.isEnabled ?? true else { return }
+            guard (button as? WebBarButton)?.item?.isEffectivelyEnabled ?? (button as? WebButtonView)?.isEnabled ?? true else { return }
             self?.arrowClicked = true
             open()
         }

@@ -70,10 +70,10 @@ final class WebBarButton: WebDOMView {
             WebMenu(MenuEntry.entries(of: item)).show(under: self, of: page)
         }
         // The pointer over the button and a press on it, which its item's states follow.
-        for (said, event) in [("pointerenter", EventKey.pointerEntered), ("pointerleave", .pointerExited),
-                              ("pointerdown", .pressed), ("pointerup", .released), ("pointercancel", .released)] {
-            listen(said) { [weak self] in (self?.item?.native as? WebElement)?.hearOnBar(event) }
-        }
+        let hear = { [weak self] (event: EventKey) in (self?.item?.native as? WebElement)?.hearOnBar(event) ?? () }
+        listen("pointerenter") { hear(.pointerEntered) }
+        listen("pointerleave") { hear(.pointerExited) }
+        listenForHolding(pressed: { hear(.pressed) }, released: { hear(.released) })
     }
 
     func show(_ item: MountedElement) {

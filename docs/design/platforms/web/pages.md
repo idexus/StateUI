@@ -14,8 +14,8 @@ leads with the sidebar view's toggle where the window shows a sidebar view that
 offers it (`showsSidebarToggle`), the
 way back where the visible stack offers it, and the leading actions the
 visible page's path declares. The title stands in the middle, with the
-trailing actions and the overflow at its end, each group of actions together
-on a glass of its own, apart from the next. Each action is a button with
+trailing actions and the overflow at its end, each group of actions together,
+apart from the next, on a glass of its own where the bar's look is glass. Each action is a button with
 its picture, its words beside it where it shows them, its name for assistive
 technology and its tooltip; a setting is a two-state button
 (`aria-pressed`), tinted in the accent while on, and a
@@ -34,7 +34,7 @@ a blur in the page's hue (`data-clear`, `data-under`). Beside a sidebar each
 part follows its own page - the part over the sidebar stands on the sidebar
 under it and shows its edge while the sidebar's rows pass under it
 (`data-side-under`); a bar of its own material paints that part with the
-sidebar's ground. No line stands under the bar. The same title
+sidebar's ground. A line stands under a clear bar alone, over a hard edge. The same title
 names the browser's tab, beside the site's name ([The tab](#the-tab)).
 
 Beside a sidebar shown, the bar stands in two parts as wide as the split
@@ -137,8 +137,9 @@ lets the keyboard go holding no words; a sheet's button closing it stays beside
 the field (`data-closes`). A search field matches the buttons on
 the bar. A glass bar gives it a capsule as tall as they are, flat among rounded
 ones, on a plain button's ground among plain ones, its magnifier at its
-start. The room's fields' look stands in the room alone, and the bar is not
-in it. The bar at a page's foot and a toolbar in content hold the same
+start. The window's bar stands outside the room; the bar at a page's foot and a
+toolbar in content stand in it, so the bar's field is told by the part holding
+it, over the look of the room's fields. They hold the same
 (`WebBarSearch`) among their parts, the field there taking the strip's free
 room, no narrower than 160 pixels; opened, it takes the strip whole, and asks
 for no least width of its own, as a field in a page's room does.

@@ -95,4 +95,41 @@ final class WebDisabledMenuTests: XCTestCase {
             WebBrowser.pause()
         }
     }
+
+    /// The arrow of a split button on a bar opens nothing while the button cannot be chosen, as on a page.
+    func testADisabledBarSplitsArrowOpensNothing() throws {
+        let enabled = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Save") {}
+                        .menu { Button("As PDF") {} }
+                        .isEnabled(enabled.projectedValue)
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let button = try XCTUnwrap(bar.buttons.values.first)
+        XCTAssertTrue(try WebBrowser.truth(
+            "e.disabled && !!e.querySelector('.stateui-split-arrow')",
+            on: button.node))
+
+        let arrow = "e.querySelector('.stateui-split-arrow').click()"
+        try WebBrowser.run(arrow, on: button.node)
+        host.step()
+        XCTAssertFalse(menuShows, "a disabled bar item's arrow opened its menu")
+        if menuShows { closeMenu(host) }
+
+        enabled.wrappedValue = true
+        host.settle {
+            (try? WebBrowser.truth("!e.disabled", on: button.node)) == true
+        }
+        try WebBrowser.run(arrow, on: button.node)
+        host.settle { self.menuShows }
+        XCTAssertTrue(menuShows)
+        closeMenu(host)
+    }
 }

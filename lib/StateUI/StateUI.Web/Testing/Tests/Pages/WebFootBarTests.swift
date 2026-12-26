@@ -289,4 +289,42 @@ final class WebFootBarTests: XCTestCase {
         host.settle { (try? spacing()) == 4 }
         XCTAssertFalse(bar.more.isShown, "all six fit again")
     }
+
+    /// WORDS AT THE FOOT'S END SHORTEN AS THOSE AT ITS START DO: Save stands on the bar beside a long status written with no place.
+    func testTheFootShortensWordsAtItsDefaultEndToo() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(360))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+
+        let status = String(repeating: "Synchronizing documents ", count: 8)
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").toolbar(.bottom) {
+                    Text(status)
+                    Button("Save") {}
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+
+        let page = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .page)?.native as? WebElement)
+        let bar = try XCTUnwrap(page.footBar?.toolbar)
+        let fits = """
+            (() => {
+              const save = e.querySelector('button[aria-label="Save"]');
+              const words = e.querySelector('.stateui-bar-label > span');
+              if (!save || !words || save.closest('[hidden]') ||
+                  words.closest('[hidden]')) return false;
+              const s = save.getBoundingClientRect();
+              const b = e.getBoundingClientRect();
+              return s.right <= b.right + 0.5 &&
+                     words.clientWidth > 0 &&
+                     words.scrollWidth > words.clientWidth;
+            })()
+            """
+        host.settle { (try? WebBrowser.truth(fits, on: bar.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(fits, on: bar.node),
+                      "the status must yield its room to Save")
+        XCTAssertFalse(bar.more.isShown)
+    }
 }

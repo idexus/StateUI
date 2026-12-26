@@ -667,4 +667,94 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertFalse(bar.more.isShown, "all six fit again")
     }
 
+
+    /// A search in a toolbar in content stands as one on the window's bar does - its words the bar's, as tall as the buttons, no
+    /// border of a page's field - and shows where the keyboard is.
+    func testASearchInContentWearsItsBarsColorsAndKeepsItsFocusRing() throws {
+        let query = State(wrappedValue: "")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    SearchField(query.projectedValue)
+                }
+                .barBackground(.color(.navy))
+                .barForegroundColor(.white)
+                .width(400)
+            }
+        }
+        defer { host.finish() }
+
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        host.settle { bar.search.standing == .field }
+        let field = try XCTUnwrap(bar.search.field)
+
+        let look = """
+            (() => {
+              const s = getComputedStyle(e);
+              const bar = getComputedStyle(e.closest('.stateui-toolbar'));
+              return [s.color === bar.color, s.minHeight,
+                      s.borderTopWidth].join('|');
+            })()
+            """
+        XCTAssertEqual(try WebBrowser.evaluate(look, on: field.node),
+                       "true|42px|0px")
+
+        try WebBrowser.run("e.style.transition = 'none'; e.focus()",
+                           on: field.node)
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === e && e.matches(':focus-visible')",
+            on: field.node))
+        XCTAssertNotEqual(try WebBrowser.evaluate(
+            "getComputedStyle(e).boxShadow", on: field.node), "none",
+            "the focused search has no ring")
+    }
+
+    /// A press begun on a bar's item and let go beside it is over: what its style says while pressed goes.
+    func testLeavingAPressedSettingRestoresItsOnBackground() throws {
+        let on = State(wrappedValue: true)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Toggle("Lock", isOn: on.projectedValue)
+                        .controlState(.on) { $0.background(.green) }
+                        .controlState(.pressed) { $0.background(.red) }
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let button = try XCTUnwrap(bar.buttons.values.first)
+        try WebBrowser.run("e.style.transition = 'none'", on: button.node)
+        let ground = {
+            try? WebBrowser.evaluate(
+                "getComputedStyle(e).backgroundColor", on: button.node)
+        }
+        host.settle { ground() == "rgb(0, 128, 0)" }
+        XCTAssertEqual(ground(), "rgb(0, 128, 0)")
+
+        try WebBrowser.run("""
+            e.dispatchEvent(new PointerEvent('pointerdown', {
+              pointerId: 7, pointerType: 'mouse', isPrimary: true,
+              bubbles: true, button: 0, buttons: 1
+            }))
+            """, on: button.node)
+        host.settle { ground() == "rgb(255, 0, 0)" }
+        XCTAssertEqual(ground(), "rgb(255, 0, 0)")
+
+        try WebBrowser.run("""
+            e.dispatchEvent(new PointerEvent('pointerleave', {
+              pointerId: 7, pointerType: 'mouse', isPrimary: true, buttons: 1
+            }));
+            document.body.dispatchEvent(new PointerEvent('pointerup', {
+              pointerId: 7, pointerType: 'mouse', isPrimary: true,
+              bubbles: true, button: 0, buttons: 0
+            }))
+            """, on: button.node)
+        host.settle { ground() == "rgb(0, 128, 0)" }
+        XCTAssertTrue(on.wrappedValue)
+        XCTAssertEqual(ground(), "rgb(0, 128, 0)",
+                       "the mouse was let go away from the setting")
+    }
 }
