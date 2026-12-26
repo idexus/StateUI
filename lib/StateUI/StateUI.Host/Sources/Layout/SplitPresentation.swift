@@ -114,6 +114,12 @@
     /// own margins still taking theirs. A split with no room itself, for a moment or not laid out yet, shuts none.
     public func shuts(_ panel: ElementID) -> Bool { shutPanels.contains(panel) }
 
+    /// The same of the split's child at `index`, as `places` answers them.
+    public func shuts(at index: Int) -> Bool {
+        guard let children = owner?.arrangedChildren, children.indices.contains(index) else { return false }
+        return shuts(children[index].placedID)
+    }
+
     /// Returns native frames in arranged-child order; inactive divider targets have zero area.
     public func places(in room: Rect) -> [Rect?] {
         takeCommittedState()

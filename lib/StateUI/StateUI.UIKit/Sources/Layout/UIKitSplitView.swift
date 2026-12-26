@@ -136,7 +136,9 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                     places.hide(mount: item.mount)
                     continue
                 }
-                pane.isHidden = false
+                // Shut to nothing it stands hidden in its place: what it holds keeps no keyboard.
+                pane.isHidden = split.shuts(at: index)
+                if pane.isHidden { pane.endEditing(true) }
                 let visible = SplitPanePlacement.viewport(in: slot, showing: frame)
                 let local = SplitPanePlacement(slot: visible, child: frame)
                 let oldOffset = pane.contentOffset

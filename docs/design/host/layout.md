@@ -332,6 +332,11 @@ ten from where the user left it - on every host by one rule
 (`SplitPanePlacement.offset(following:from:)`); the toolkit keeps the result
 within its document.
 
+A panel shut to nothing (`SplitPresentation.shuts`) - its share nought and no
+least said - stands hidden in its place: a field in it lets the keyboard go,
+so nothing is typed where nobody sees it, and takes it again once the panel is
+open. A split with no room itself, for a moment, shuts none.
+
 `SplitPresentation` owns one interaction across the hosts. A drag previews a
 delta against the allocation at pointer down. Only adjacent panes exchange
 length. Physical movement is converted to logical movement once, including

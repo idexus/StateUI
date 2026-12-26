@@ -9,7 +9,52 @@
     public static let name = "SplitView"
 
     public static var cases: [ConformanceCase] {
-        [MemberCases.standsAlone(name), changesAxis, remembersTheDrag]
+        [MemberCases.standsAlone(name), changesAxis, remembersTheDrag, shutsWithoutTheKeyboard]
+    }
+
+    /// A panel shut to nothing shows nothing: the field in it that held the keyboard lets it go, so nothing is typed where
+    /// nobody sees it, and takes it again once the panel is open.
+    @MainActor
+    private static var shutsWithoutTheKeyboard: ConformanceCase {
+        ConformanceCase("aPanelShutToNothingLetsTheKeyboardGo", proves: [
+            VerdictSubject(SplitViewContract.self),
+        ], needs: [
+            VerdictSubject(FocusElementContract.focus, on: "TextField"), VerdictSubject(ViewContract.layoutFrame, on: "Text"),
+        ]) { s in
+            let sizes = State(wrappedValue: SplitViewLayout())
+            let shown = Received<[Double]>()
+            s.start(reducesMotion: true) {
+                VStack {
+                    SplitView(.horizontal, layout: sizes.projectedValue) {
+                        TextField(State(wrappedValue: "Draft").projectedValue).id("files")
+                        Text("Preview").hearsLayoutFrame { shown.values.append($0) }.id("preview")
+                    }
+                    .dividerThickness(8).width(308).height(100)
+                }
+            }
+            /// Where the second panel starts: past the first one's room and the divider.
+            let start = { shown.values.last?[0] ?? -1 }
+            let field = try s.element("files")
+            s.settle { start() == 158 }
+            s.expect(start(), 158, "two equal panels")
+            try s.perform(.focus, on: field)
+            try s.settle { try s.focused(field) }
+            s.expect(try s.focused(field), true, "the field holds the keyboard")
+
+            var shut = SplitViewLayout()
+            shut[panel: .text("files"), along: .horizontal] = SplitPanelAdjustment(declared: .fill, value: .proportional(0))
+            sizes.wrappedValue = shut
+            s.settle { start() == 8 }
+            s.expect(start(), 8, "the first panel shut to nothing")
+            try s.settle { try !s.focused(field) }
+            s.expect(try s.focused(field), false, "a field nobody sees keeps no keyboard")
+
+            sizes.wrappedValue = SplitViewLayout()
+            s.settle { start() == 158 }
+            try s.perform(.focus, on: field)
+            try s.settle { try s.focused(field) }
+            s.expect(try s.focused(field), true, "open again, it takes it")
+        }
     }
 
     @MainActor

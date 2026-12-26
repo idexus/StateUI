@@ -34,8 +34,8 @@
         panes = panes.filter { held.contains($0.key) }
     }
 
-    /// Splits a panel's frame into a clipped viewport and scrollable content; a pane the arrangement leaves out is
-    /// handed nil and stands hidden. A divider receives its hit frame. Returns whether the document needs to be placed
+    /// Splits a panel's frame into a clipped viewport and scrollable content; a pane the arrangement leaves out, and one
+    /// shut to nothing, is handed nil and stands hidden, so what it holds keeps no keyboard. A divider receives its hit frame. Returns whether the document needs to be placed
     /// again.
     public func present(
         frames: [Rect?], from split: SplitPresentation, mounts: [UInt64],
@@ -49,7 +49,7 @@
                     continue
                 }
                 let visible = SplitPanePlacement.viewport(in: slot, showing: frame)
-                pane(viewport, SplitPanePlacement(slot: visible, child: frame))
+                pane(viewport, split.shuts(at: index) ? nil : SplitPanePlacement(slot: visible, child: frame))
                 places[index] = visible
             } else {
                 divider(index)
