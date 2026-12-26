@@ -101,13 +101,18 @@ the process over a layout that never settles (`AG_E_LAYOUT_CYCLE`).
 XAML ends an arrange pass where an element comes to need its measure again,
 goes back to measuring, and reaches the elements after it in the pass after. A
 property written as an element is placed does that where it bears on its size -
-a picture's source, a shape's corner or its line's width - be it the value it
-held. A page written so takes a pass for each such element, and XAML gives up
-after some hundred steps, the windows of a thread together. So what is known
-before a place is given is written before it: a box's corners stand as they are
-said until its first place, a capsule's as its layout measured it, and are
-written then only where that place asks for others. What needs the place waits for the pass to end ([drawn once the pass is
-over](controls.md#drawn-once-the-pass-is-over)).
+a picture's source, a figure, a corner's radius, a line's width - be it the
+value it held. A page written so took a pass for each picture, shape and round
+corner on it, the Gallery's first page forty-seven where it takes a few. XAML
+gives up after some hundred steps, the windows of a thread together, and an
+application brought back with two such windows ended at its start.
+
+So what follows a view's size is written once the pass placing it is over, for
+all the views it placed at once (`WinUIView.oweDrawing`, `drawPlaced`): WinUI
+says so in `LayoutUpdated`, before the frame is drawn, and one more pass lays
+out what the writing moved in that same frame. A view placed between passes is
+drawn as it is placed. The trap: a view drawing by its size adds what it writes
+to `drawAtItsPlace`, never to `layout`.
 
 ## A line cut short
 
@@ -196,7 +201,8 @@ the whole content, and the pass never settles.
 
 ## A figure's room
 
-A shape is placed first and drawn for its room after (`WinUIShapeView.layout`):
+A shape is placed first and drawn for its room after ([what ends a
+pass](#what-ends-a-pass)):
 drawing writes its figure's size, which asks WinUI for a measure, and a view
 waiting for one in a pass that only arranges - a band closing under a view that
 fades - keeps the size it stood at, though its panel told it another. Drawn

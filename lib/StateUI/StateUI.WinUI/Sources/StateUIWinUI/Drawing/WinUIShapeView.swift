@@ -93,7 +93,12 @@ final class WinUIShapeView: WinUIView {
     /// Design: docs/design/platforms/winui/layout.md#a-figures-room
     override func layout(_ place: Rect) {
         super.layout(place)
-        draw(in: place)
+        if drawn?.width != place.width || drawn?.height != place.height { oweDrawing() }
+    }
+
+    override func drawAtItsPlace() {
+        super.drawAtItsPlace()
+        if let placed { draw(in: placed) }
     }
 
     /// Runs `draw` with a transform's six numbers as WinUI's matrix takes them; with none where there is none, or

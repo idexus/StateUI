@@ -122,7 +122,7 @@ final class WinUIImageViewTests: XCTestCase {
     /// A PAGE'S FIRST LAYOUT TAKES A FEW PASSES, HOWEVER MANY PICTURES IT SHOWS: a drawing given to WinUI as its picture is
     /// placed ended the pass there, so the page took one for each - and WinUI gives up after some hundred steps, the windows
     /// of the thread together: an application brought back with two windows ended at its start.
-    /// Design: docs/design/platforms/winui/controls.md#drawn-once-the-pass-is-over
+    /// Design: docs/design/platforms/winui/layout.md#what-ends-a-pass
     func testAPagesFirstLayoutTakesAFewPassesHoweverManyPicturesItShows() {
         onUIThread {
             var passes: [Int] = []

@@ -567,18 +567,6 @@ the bitmap's `AutoPlay` and, once it is read as animated
 so it is told again as it is shown; the conformance case reads `AutoPlay`
 back (`ImageFamily`, `isAnimating`).
 
-## Drawn once the pass is over
-
-A picture is given its drawing once the layout pass placing it is over
-(`WinUIRuntime.afterLayout`). An image given a source asks to be measured
-again, and a measure asked for inside an arrangement ends the pass there: XAML
-goes back to measuring, and reaches the next picture in the pass after. The
-Gallery's first page, a menu of twenty icons and ten cards, took forty-seven
-passes so, where it takes a handful now. XAML gives up after some hundred steps,
-the windows of a thread together, so an application brought back with two such
-windows ended at its start. A turn later every picture of the page has its
-source at once, and one pass takes them all.
-
 ## Icons
 
 A picture crosses to the relay as lines: the files a name stands for, an

@@ -70,24 +70,6 @@ extern "C" StateUIObjectRef stateui_winui_box_make(StateUIOutline outline) {
     }
 }
 
-namespace {
-    /// Rounds a rectangle's corners; an ellipse has none.
-    void roundCorners(shapes::Shape const &shape, double radius) {
-        if (auto rectangle = shape.try_as<shapes::Rectangle>()) {
-            rectangle.RadiusX(radius);
-            rectangle.RadiusY(radius);
-        }
-    }
-}
-
-extern "C" void stateui_winui_box_round(StateUIObjectRef handle, double radius) {
-    try {
-        roundCorners(as<shapes::Shape>(handle), radius);
-    } catch (...) {
-        report("rounding a shape");
-    }
-}
-
 extern "C" void stateui_winui_box_set(
     StateUIObjectRef handle, double radius, StateUIBrush fill, StateUIBrush stroke, double lineWidth
 ) {
@@ -96,7 +78,10 @@ extern "C" void stateui_winui_box_set(
         shape.Fill(brush(fill));
         shape.Stroke(brush(stroke));
         shape.StrokeThickness(lineWidth);
-        roundCorners(shape, radius);
+        if (auto rectangle = shape.try_as<shapes::Rectangle>()) {
+            rectangle.RadiusX(radius);
+            rectangle.RadiusY(radius);
+        }
     } catch (...) {
         report("painting a shape");
     }

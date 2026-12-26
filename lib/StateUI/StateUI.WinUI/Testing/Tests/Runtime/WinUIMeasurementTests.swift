@@ -26,6 +26,26 @@ private func nest(_ depth: Int, _ words: String) -> AnyView {
     .margin(2))
 }
 
+/// What a view draws by the size of its place.
+private enum DrawnRow: CaseIterable {
+    case capsule, figure, gradient, button, picture
+}
+
+private struct DrawnRowView: View {
+    let kind: DrawnRow
+    let row: Int
+
+    var body: some View {
+        switch kind {
+        case .capsule: HStack { Text("Tag \(row)") }.padding(8).background(.red).shape(.capsule).alignment(horizontal: .start)
+        case .figure: Rectangle().fill(.red).width(24).height(24)
+        case .gradient: HStack { Text("Row \(row)") }.background(.linearGradient([GradientStop(.red, 0), GradientStop(.blue, 1)])).shape(.roundedRectangle(8))
+        case .button: Button("Row \(row)") {}.background(.red).shape(.capsule)
+        case .picture: Button { } label: { Label("Row \(row)", icon: "test_wide.svg") }
+        }
+    }
+}
+
 final class WinUIMeasurementTests: XCTestCase {
     /// A change sizes only the layouts above it and those whose room it moved, a few times each: words changing six
     /// grids deep size the grids above them and each grid's stack beside them, whose fill column narrows - a layout
@@ -79,25 +99,23 @@ final class WinUIMeasurementTests: XCTestCase {
         }
     }
 
-    /// Rows in capsules - tags, chips - are laid out in a few passes too: a capsule's corners follow its height, which its
-    /// layout measured before it is placed.
+    /// EVERYTHING DRAWN BY ITS SIZE IS LAID OUT IN A FEW PASSES, HOWEVER MANY STAND ON A PAGE: a capsule's corners, a figure, a
+    /// gradient, a round button and a picture beside its words are written for all of them once the pass placing them is over.
     /// Design: docs/design/platforms/winui/layout.md#what-ends-a-pass
-    func testCapsulesTakeAFewPassesHoweverMany() {
+    func testWhatIsDrawnByItsSizeTakesAFewPassesHoweverMany() {
         onUIThread {
-            var passes: [Int] = []
-            for count in [3, 30] {
-                let before = WinUILayoutView.passes
-                let host = WinUIRuntime.running(room: Size(width: 800, height: 1600)) {
-                    VStack {
-                        ForEach(Array(0..<count)) { row in
-                            HStack { Text("Tag \(row)") }.padding(8).background(.red).shape(.capsule).alignment(horizontal: .start)
-                        }
+            for kind in DrawnRow.allCases {
+                var passes: [Int] = []
+                for count in [3, 30] {
+                    let before = WinUILayoutView.passes
+                    let host = WinUIRuntime.running(room: Size(width: 800, height: 2400)) {
+                        VStack { ForEach(Array(0..<count)) { row in DrawnRowView(kind: kind, row: row) } }
                     }
+                    XCTAssertEqual(host.layOut(), 0, "\(count) of \(kind)")
+                    passes.append(WinUILayoutView.passes - before)
                 }
-                XCTAssertEqual(host.layOut(), 0, "\(count) capsules")
-                passes.append(WinUILayoutView.passes - before)
+                XCTAssertLessThanOrEqual(passes[1], passes[0] + 2, "\(kind): \(passes) passes for 3 and for 30")
             }
-            XCTAssertLessThanOrEqual(passes[1], passes[0] + 2, "\(passes) passes for 3 capsules and for 30")
         }
     }
 

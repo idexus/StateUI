@@ -169,11 +169,20 @@ final class WinUIButtonView: WinUIView {
     /// A picture beside the words stands no taller than the button's place leaves it.
     /// Design: docs/design/platforms/winui/controls.md#a-button
     override func layout(_ place: Rect) {
-        if let shown, shown.hasWords, !shown.icon.isEmpty, bounded != place.height {
-            bounded = place.height
-            stateui_winui_button_set_room(handle, place.height)
-        }
         super.layout(place)
+        if boundsItsPicture, bounded != place.height { oweDrawing() }
+    }
+
+    override func drawAtItsPlace() {
+        super.drawAtItsPlace()
+        guard boundsItsPicture, let placed, bounded != placed.height else { return }
+        bounded = placed.height
+        stateui_winui_button_set_room(handle, placed.height)
+    }
+
+    /// Whether it shows a picture beside its words.
+    private var boundsItsPicture: Bool {
+        shown.map { $0.hasWords && !$0.icon.isEmpty } ?? false
     }
 
     /// The shape of what a button shows: whether it has words, and its picture and how it stands.

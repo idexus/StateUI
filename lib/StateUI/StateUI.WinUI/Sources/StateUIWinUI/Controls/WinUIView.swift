@@ -350,9 +350,43 @@ class WinUIView {
             placingLayout?.invalidateArrange()
         }
         if resized, transform != .identity || placedDrawing != nil { writeTransform() }
-        if resized {
-            for what in paintsBySize.keys.sorted() { paintsBySize[what]?(Size(width: place.width, height: place.height)) }
+        if resized, !paintsBySize.isEmpty {
+            resizedSinceDrawn = true
+            oweDrawing()
         }
+    }
+
+    /// The views the layout pass under way placed that draw by their size, in the order they were placed.
+    private static var owing: [() -> WinUIView?] = []
+    private var owesDrawing = false
+    private var resizedSinceDrawn = false
+
+    /// Draws the view by its size: at once between passes, and inside one as the pass is over - a source, a figure or a
+    /// corner written as its view is placed has WinUI measure it anew, and ends the pass there.
+    /// Design: docs/design/platforms/winui/layout.md#what-ends-a-pass
+    func oweDrawing() {
+        guard Self.arranging > 0, WinUIRuntime.shared != nil else { return drawAtItsPlace() }
+        guard !owesDrawing else { return }
+        owesDrawing = true
+        Self.owing.append { [weak self] in self }
+    }
+
+    /// Draws every view the pass just over placed; whether there was any.
+    static func drawPlaced() -> Bool {
+        let placed = owing
+        owing = []
+        for view in placed.compactMap({ $0() }) {
+            view.owesDrawing = false
+            view.drawAtItsPlace()
+        }
+        return !placed.isEmpty
+    }
+
+    /// Writes what follows the size of the view's place: its brushes and its corners, and what a view adds.
+    func drawAtItsPlace() {
+        guard let placed, resizedSinceDrawn else { return }
+        resizedSinceDrawn = false
+        for what in paintsBySize.keys.sorted() { paintsBySize[what]?(Size(width: placed.width, height: placed.height)) }
     }
 
     /// Paints `what` with `paint` at the view's size now, and again at each new size where its brushes follow the

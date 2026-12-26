@@ -172,7 +172,9 @@ final class WinUIRuntime {
         if let window = windows.first(where: { $0.window.number == number })?.element {
             runtime.travelingLayouts.passEnded(in: window.mount)
         }
-        return runtime.frames.reportLaidOut()
+        // What the pass placed is drawn by its size, and laid out again with what the reports move, before the frame is drawn.
+        let drew = WinUIView.drawPlaced()
+        return runtime.frames.reportLaidOut() || drew
     }
 
     /// The window numbered `number` closed: one the tree closed tells nothing; one the user closed is heard by it

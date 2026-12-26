@@ -204,11 +204,10 @@ class WinUILayoutView: WinUIView {
         }
 
         forgetMeasurements()
+        _ = boxView?.measure(width: width, height: height)
         let offered = width.isFinite ? width : nil
         let offeredHeight = height.isFinite ? height : nil
         let size = naturalSize(width: offered, height: offeredHeight)
-        boxView?.expect(Size(width: offered ?? size.width, height: offeredHeight ?? size.height))
-        _ = boxView?.measure(width: width, height: height)
         reportChange(of: size, offered: offered, height: offeredHeight)
         guard placingLayout == nil else { return .zero }
         return Size(width: min(size.width, width), height: min(size.height, height))
