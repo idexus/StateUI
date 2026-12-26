@@ -179,6 +179,12 @@ where it takes files: its `enter` and `motion` say the drag is over it, its
 `leave` that it went, and its `drop` hands over the words or each file's
 path. The host layer's rule makes over once and no leave after a drop.
 
+What stands under the pointer is the widget as it shows, held where the press
+is (`gtk_widget_paintable_new`), for words and for a carried value alike.
+Without one GTK draws the icon of what is carried, a document for any words.
+GTK gives no reading of a source's icon, so a test cannot hold this: it is
+looked at in the Gallery, "Drag and drop".
+
 A private drag starts on the deepest source under the pointer. GTK can also
 prepare a source on its parent after the child's drag has begun. The parent
 declines that preparation so its drag cannot cancel the child's. The

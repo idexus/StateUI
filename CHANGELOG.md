@@ -2262,6 +2262,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   list near its end as a sidebar moved beside it, or a grid turned into a list. A list whose last items are hidden ends by the
   last that shows, on every platform.
 - **On Linux `.onVisibleItemsChanged` leaves out the items scrolled away.** Rows GTK keeps aside went on counting.
+- **On Linux a view dragged by its `.dragText` shows under the pointer.** GTK drew the icon of a document there.
 - **On an iPhone and an iPad a list just scrolled to its end stays there as a bar or the keyboard rises.** Its last rows
   went under the bar where it rose in the moment after the scroll.
 

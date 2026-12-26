@@ -77,9 +77,9 @@ final class GTKDragAndDrop {
             let sourceAddress = Int(bitPattern: source)
             let (part, words) = MainActor.assumeIsolated { () -> (Bool, String?) in
                 guard let drags = GTKView.find(viewNumber(data))?.dragAndDrop else { return (false, nil) }
-                if drags.carriesPart {
-                    return (drags.preparePart(OpaquePointer(bitPattern: sourceAddress), at: Point(x: x, y: y)), nil)
-                }
+                let (source, press) = (OpaquePointer(bitPattern: sourceAddress), Point(x: x, y: y))
+                if drags.carriesPart { return (drags.preparePart(source, at: press), nil) }
+                if drags.offered.words != nil { drags.carryPicture(source, at: press) }
                 return (false, drags.offered.words)
             }
             if part {
@@ -125,11 +125,15 @@ final class GTKDragAndDrop {
         if let deeper = Self.carried, deeper !== self, deeper.stands(in: widget) { return false }
         pressedInWidget = point
         Self.carried = self
-        if let source, let picture = gtk_widget_paintable_new(widget) {
-            gtk_drag_source_set_icon(source, picture, Int32(point.x), Int32(point.y))
-            g_object_unref(UnsafeMutableRawPointer(picture))
-        }
+        carryPicture(source, at: point)
         return true
+    }
+
+    /// Under the pointer goes the widget as it shows, held where the press is: with none said GTK draws a document.
+    private func carryPicture(_ source: OpaquePointer?, at point: Point) {
+        guard let source, let picture = gtk_widget_paintable_new(widget) else { return }
+        gtk_drag_source_set_icon(source, picture, Int32(point.x), Int32(point.y))
+        g_object_unref(UnsafeMutableRawPointer(picture))
     }
 
     func partBegan() {
