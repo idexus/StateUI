@@ -14323,7 +14323,7 @@ enum Listings {
                             .textAlignment(horizontal: .center)
                     }
                     .spacing(4)
-                    .width(150)
+                    .width(130)
 
                     VStack {
                         // The same button, saying what it is and what using it does.
@@ -14343,7 +14343,7 @@ enum Listings {
                             .textAlignment(horizontal: .center)
                     }
                     .spacing(4)
-                    .width(150)
+                    .width(130)
                 }
                 .spacing(12)
                 .alignment(horizontal: .center)

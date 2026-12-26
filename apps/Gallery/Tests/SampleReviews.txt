@@ -128,7 +128,7 @@ ScrollViewSample.swift 5dd707bf6a4a04c0
 SearchFieldSample.swift 0be9338c1bf3c84d
 SelectableTextSample.swift eb5f4e42dfea6f72
 SelectingItemsSample.swift 6ddec23b246a4908
-SemanticsSample.swift a08f3b4088c01cf9
+SemanticsSample.swift aaa9f5f609ee2839
 ShapesSample.swift b0fb9c214eeb86cb
 ShareSample.swift dffac75bab7d27e5
 SheetsSample.swift 3f0d4f44ac183d3f
