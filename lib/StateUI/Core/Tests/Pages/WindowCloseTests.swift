@@ -18,6 +18,7 @@ private extension WindowKind where Value == Void {
     static let leaving = WindowKind("leaving")
     static let saving = WindowKind("saving")
     static let twice = WindowKind("twice")
+    static let giving = WindowKind("giving")
 }
 
 private struct Unsaved: Error, CustomStringConvertible {
@@ -169,6 +170,23 @@ private struct SavingFirst: View {
     }
 }
 
+/// A page whose answer gives its draft up as it agrees; what stands in its place asks nothing.
+private struct GivingUp: View {
+    var body: some View {
+        if showing.draft {
+            Text("draft").onWindowCloseRequested {
+                guard try await answers.decide("giving up") else { return false }
+                showing.draft = false
+                // As an Apple host's turn: the render comes before whoever waits for this answer goes on.
+                Task { @MainActor in _ = Renderer.shared.renderHost(baseline: 0) }
+                return true
+            }
+        } else {
+            Text("gone")
+        }
+    }
+}
+
 /// A page that answers twice: two answers written on one view.
 private struct AnsweringTwice: View {
     var body: some View {
@@ -192,6 +210,7 @@ private struct DeskScene: Scene {
         Window(.leaving) { Leaving() }
         Window(.saving) { SavingFirst() }
         Window(.twice) { AnsweringTwice() }
+        Window(.giving) { GivingUp() }
     }
 }
 
@@ -427,6 +446,22 @@ final class WindowCloseTests: XCTestCase {
 
         answers.release(main)
         try await waitUntil("the close") { OpenScenes.shared.list.isEmpty }
+    }
+
+    /// AN ANSWER THAT TAKES ITS OWN VIEW AWAY AS IT AGREES STANDS: nothing is left there that was not asked.
+    func testAnAnswerGivingItsOwnViewUpStillAgrees() async throws {
+        try await application.openWindow(.giving)
+        whole()
+        let key = StructuralKey.window(kind: "giving", serial: 2)
+        answers.held = ["giving up"]
+        let closing = Task { @MainActor in await self.refusal { try await self.session(key).close() } }
+        try await waitUntil("the page is asked") { answers.asked == ["giving up"] }
+
+        answers.release("giving up")
+        let said = await closing.value
+        XCTAssertNil(said, "it answered true")
+        XCTAssertFalse(showing.draft, "the render came between")
+        XCTAssertEqual(try desk().windows.map(\.key), [main])
     }
 
     /// A page gone from its window before it answers gives no consent: what the window shows now was not asked.

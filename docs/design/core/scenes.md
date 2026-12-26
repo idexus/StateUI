@@ -111,7 +111,8 @@ The asking belongs to the core, one per open window:
   no answer, and no answer keeps the window: what the window shows now was not
   asked. Nor does an answer count that was given as its view's answers came or
   went: they are known by their places, so one withdrawn while it is awaited
-  would agree for the one that takes its place.
+  would agree for the one that takes its place. An answer that takes its own
+  view away as it agrees stands: nothing there is left unasked.
 - **All or none.** Several windows - a group, a scene - are asked in the order
   they opened and taken out in one write once all agreed; one refusal throws
   `WindowError.closeRefused` and closes nothing.

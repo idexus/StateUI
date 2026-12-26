@@ -90,8 +90,9 @@ extension OpenScene {
 
                 guard holds(key) else { return true }
                 guard run == nil || question.answer == true else { return false }
-                // An answer is known by its place: with one more or one fewer by now, one that stands was never asked.
-                guard handlers.places.elementsEqual(places, by: ===) else { return false }
+                // An answer is known by its place: with one more or one fewer by now, one that stands was never asked. A
+                // view gone with the answer that agreed has none left to ask.
+                guard handlers.places.isEmpty || handlers.places.elementsEqual(places, by: ===) else { return false }
             }
         }
 
