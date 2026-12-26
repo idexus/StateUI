@@ -252,6 +252,30 @@ final class UIKitBarSearchTests: XCTestCase {
         }
     }
 
+    /// A SEARCH HOLDING WORDS STANDS OPEN on the top bar though it always folds - a query kept from the last visit, one
+    /// the program writes - and folds as they go: a page is narrowed by no word unseen.
+    func testASearchHoldingWordsStandsOpenOnTheTopBar() throws {
+        let query = State(wrappedValue: "Al")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text(query.wrappedValue).toolbar(.top) { SearchField(query.projectedValue).collapses(.always) }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        host.settle { self.controller(in: host)?.navigationItem.searchController != nil }
+        let bar = try XCTUnwrap(controller(in: host)?.navigationController?.navigationBar)
+        func fields(_ view: UIView) -> [UISearchTextField] {
+            guard !view.isHidden, view.alpha > 0.01 else { return [] }
+            return ((view as? UISearchTextField).map { [$0] } ?? []) + view.subviews.flatMap(fields)
+        }
+        let open = { fields(bar).contains { $0.bounds.width > 100 } }
+        for words in ["Al", "", "Be"] {
+            query.wrappedValue = words
+            host.settle { open() == !words.isEmpty }
+            XCTAssertEqual(open(), !words.isEmpty, "holding \"\(words)\"")
+        }
+    }
+
     /// A SEARCH ENABLED ONCE ITS TOOLBAR STANDS IS OPENED BY ITS MAGNIFIER.
     func testTheMagnifierTakesInputAsItsSearchDoesNow() throws {
         let (query, enabled) = (query, State(wrappedValue: false))

@@ -64,7 +64,12 @@ struct UIKitPageChrome {
         } else if item.titleView is UIKitNoTitleView {
             item.titleView = nil
         }
-        let placement: UINavigationItem.SearchBarPlacement = searchCollapses ? .integratedButton
+        // Folded it holds no words, which would narrow the page unseen; one being edited stays as it stands.
+        // Design: docs/design/platforms/uikit/pages.md#the-bars-search
+        let edited = item.searchController === search && search?.isActive == true
+        let folds = searchCollapses && (edited ? item.preferredSearchBarPlacement == .integratedButton
+            : search?.searchBar.text?.isEmpty != false)
+        let placement: UINavigationItem.SearchBarPlacement = folds ? .integratedButton
             : searchStandsAtTheFoot ? .integrated : .automatic
         // One search in place of another on a page in sight comes after a pass with none, and so does the same one placed
         // another way: UIKit stands a search moved off its toolbar in one go on neither bar, and leaves one in sight as

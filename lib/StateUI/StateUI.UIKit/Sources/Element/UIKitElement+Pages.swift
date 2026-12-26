@@ -68,7 +68,10 @@ extension UIKitElement {
         chrome.overflow = actions.overflowSections.map { $0.map(Self.action) }
         let search = actions.search ?? (Self.systemStandsTheFootsSearch ? element.chromeBottomActions.search : nil)
         chrome.search = search.flatMap { search in
-            (search.uiKit.view as? UIKitBarSearchView).map(search.uiKit.searchController(of:))
+            (search.uiKit.view as? UIKitBarSearchView).map { bar in
+                bar.onRested = { [weak self] in self?.composeChrome() }
+                return search.uiKit.searchController(of: bar)
+            }
         }
         chrome.searchStandsAtTheFoot = search != nil && actions.search == nil
         chrome.searchCollapses = search?.alwaysCollapses == true

@@ -1553,7 +1553,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A row that wraps keeps its line in its own room.** On a phone one row in five - a date beside its time, two buttons - broke
   onto a second line its page kept no room for, over what stands under it.
 - **A search on an iPad's bar folds as its page says it now:** `.collapses` changed while the page stood took hold only as it was
-  opened again.
+  opened again; and one that always folds stands open while it holds words, which its magnifier hid.
 - **A long text of many colors opens in half the time on Android:** neighbors of one size, font or color share its mark instead of
   carrying one each.
 - **A window closed on an iPhone is followed by a new one.** `window.close()` left the screen black, and no link brought anything back.

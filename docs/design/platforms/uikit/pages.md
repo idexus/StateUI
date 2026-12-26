@@ -167,7 +167,10 @@ the user types it hides the page's bar and takes the field into its own containe
 controller in place of the one on a page in sight and shows it on neither bar, so a
 pass lays the stack out with none between the two. It reads the placement as it takes a
 search alone: one told to collapse, or no more, while its page stands is set anew the
-same way. A toolbar's search stands in one
+same way. One that always collapses stands as its field while it holds words nobody is
+editing - a query kept from the last visit, which the system's magnifier would hide -
+and folds once they go (`UIKitBarSearchView.onRested`); as it is edited it is left as it
+stands, a placement set anew taking the keyboard. A toolbar's search stands in one
 bar button item for as long as it is a search (`UIKitBarSearchHolder.item`): UIKit
 leaves the view of an item it already holds where it is as the items beside it are set
 anew, and the field keeps the keyboard. In a new item each time the field left the window
