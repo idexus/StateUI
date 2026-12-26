@@ -80,8 +80,7 @@ extension View {
     /// On a `Button` inside a menu, these commands follow the primary action and
     /// any `.menu` entries in one submenu.
     ///
-    /// The same entries a menu bar takes - `Button`, `Toggle`, `Menu`
-    /// and `Separator` - attached to a view instead of to a page.
+    /// The entries are those of any menu (`MenuBuilder`), attached to a view.
     ///
     /// On an item of an `ItemsView` it is the item's actions: a platform that
     /// swipes a list's items - UIKit - offers its items as the item's swipe

@@ -20,8 +20,8 @@ extension ButtonMenuElement {
 }
 
 extension ButtonMenuElement where Self: Element, Modified == Self {
-    /// A menu beside the button's action, holding what a menu holds - `Button`, `Toggle`, `Menu`, `Separator`: the
-    /// button splits, its click its own and an arrow of its own opening the menu. A button whose click only opens a
+    /// A menu beside the button's action, holding the entries of any menu (`MenuBuilder`): the button splits, its click its
+    /// own and an arrow of its own opening the menu. A button whose click only opens a
     /// menu is a `Menu`. A held press opens the button's `.contextMenu`. In a menu the button becomes a
     /// submenu with its primary action first, then its `.menu` entries, then its `.contextMenu` entries.
     ///

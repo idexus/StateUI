@@ -100,8 +100,8 @@ extension OpenScene {
         return true
     }
 
-    /// What is asked whether window `key` may close: the handlers of its visible pages, then those of the arrangements
-    /// around them, the innermost first; a host starts with the sheet on top.
+    /// What is asked whether window `key` may close, what is inside before what holds it: a host's window names its
+    /// visible pages, the sheet on top first.
     private func asked(in key: String) -> [EventHandlers] {
         Renderer.shared.closeAsked(scene: self.key, window: key)
     }
@@ -121,7 +121,8 @@ extension OpenScene {
 
 extension Renderer {
     /// The handlers of every element of window `window` of scene `scene` that is asked whether the window may
-    /// close, from the innermost visible page out; none for a window in no render yet.
+    /// close, as its host names them; with no host to say what is visible, every one rendered, children before their
+    /// holder. None for a window in no render yet.
     func closeAsked(scene: String, window: String) -> [EventHandlers] {
         let standing = rendered?.children.first { $0.id == .named(scene) }?
             .children.first { $0.id == .named(window) }
