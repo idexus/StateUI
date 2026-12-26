@@ -165,7 +165,9 @@ both: a search controller stays the owner of a bar it once held, in whatever vie
 stands since. It keeps the field without its capsule, which its own bar would draw; and as
 the user types it hides the page's bar and takes the field into its own container. UIKit takes a second
 controller in place of the one on a page in sight and shows it on neither bar, so a
-pass lays the stack out with none between the two. A toolbar's search stands in one
+pass lays the stack out with none between the two. It reads the placement as it takes a
+search alone: one told to collapse, or no more, while its page stands is set anew the
+same way. A toolbar's search stands in one
 bar button item for as long as it is a search (`UIKitBarSearchHolder.item`): UIKit
 leaves the view of an item it already holds where it is as the items beside it are set
 anew, and the field keeps the keyboard. In a new item each time the field left the window

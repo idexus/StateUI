@@ -64,9 +64,13 @@ struct UIKitPageChrome {
         } else if item.titleView is UIKitNoTitleView {
             item.titleView = nil
         }
-        // One search in place of another on a page in sight comes after a pass with none: UIKit stands a search moved off
-        // its toolbar in one go on neither bar. Design: docs/design/platforms/uikit/pages.md#the-bars-search
-        if item.searchController !== search, item.searchController != nil {
+        let placement: UINavigationItem.SearchBarPlacement = searchCollapses ? .integratedButton
+            : searchStandsAtTheFoot ? .integrated : .automatic
+        // One search in place of another on a page in sight comes after a pass with none, and so does the same one placed
+        // another way: UIKit stands a search moved off its toolbar in one go on neither bar, and leaves one in sight as
+        // it stood. Design: docs/design/platforms/uikit/pages.md#the-bars-search
+        let moves = item.searchController !== search || item.preferredSearchBarPlacement != placement
+        if moves, item.searchController != nil {
             item.searchController = nil
             bar?.superview?.layoutIfNeeded()
         }
@@ -75,8 +79,6 @@ struct UIKitPageChrome {
         if item.searchBarPlacementAllowsToolbarIntegration != searchStandsAtTheFoot {
             item.searchBarPlacementAllowsToolbarIntegration = searchStandsAtTheFoot
         }
-        let placement: UINavigationItem.SearchBarPlacement = searchCollapses ? .integratedButton
-            : searchStandsAtTheFoot ? .integrated : .automatic
         if item.preferredSearchBarPlacement != placement { item.preferredSearchBarPlacement = placement }
         // Under the title it stays in sight: a search hidden until the page is pulled down is one nobody sees.
         item.hidesSearchBarWhenScrolling = false

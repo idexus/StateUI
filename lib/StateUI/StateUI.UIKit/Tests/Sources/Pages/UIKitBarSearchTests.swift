@@ -222,6 +222,36 @@ final class UIKitBarSearchTests: XCTestCase {
         }
     }
 
+    /// A SEARCH ON THE BAR OF A PAGE IN SIGHT FOLDS AS IT IS TOLD TO ALWAYS, and stands as its field again as it is not.
+    func testASearchInSightTakesItsNewCollapsePolicy() throws {
+        let (query, always) = (query, State(wrappedValue: false))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Notes").toolbar(.top) {
+                    SearchField(query.projectedValue).collapses(always.wrappedValue ? .always : .automatic)
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        host.settle { self.controller(in: host)?.navigationItem.searchController != nil }
+        let bar = try XCTUnwrap(controller(in: host)?.navigationController?.navigationBar)
+        func controls(_ view: UIView) -> [UIControl] {
+            guard !view.isHidden, view.alpha > 0.01 else { return [] }
+            return ((view as? UIControl).map { [$0] } ?? []) + view.subviews.flatMap(controls)
+        }
+        let field = { controls(bar).contains { $0 is UISearchTextField && $0.bounds.width > 100 } }
+        host.settle { field() }
+        XCTAssertTrue(field(), "a field where the bar has room")
+        for _ in 0..<2 {
+            always.wrappedValue = true
+            host.settle { !field() }
+            XCTAssertFalse(field(), "folded into its magnifier")
+            always.wrappedValue = false
+            host.settle { field() }
+            XCTAssertTrue(field(), "and a field again")
+        }
+    }
+
     /// A SEARCH ENABLED ONCE ITS TOOLBAR STANDS IS OPENED BY ITS MAGNIFIER.
     func testTheMagnifierTakesInputAsItsSearchDoesNow() throws {
         let (query, enabled) = (query, State(wrappedValue: false))
