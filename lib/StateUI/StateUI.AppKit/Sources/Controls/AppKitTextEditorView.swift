@@ -72,13 +72,16 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
 
         addSubview(scrollView)
         addSubview(placeholder)
+        // Gives way while the editor has no room yet: both edges cannot hold at a width of nothing.
+        let end = placeholder.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset.width - 3)
+        end.priority = NSLayoutConstraint.Priority(999)
         NSLayoutConstraint.activate([
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.topAnchor.constraint(equalTo: topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
             placeholder.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.inset.width + 3),
-            placeholder.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset.width - 3),
+            end,
             placeholder.topAnchor.constraint(equalTo: topAnchor, constant: Self.inset.height),
         ])
     }

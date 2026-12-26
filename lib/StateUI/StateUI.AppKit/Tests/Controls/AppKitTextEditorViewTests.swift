@@ -26,6 +26,26 @@ final class AppKitTextEditorViewTests: XCTestCase {
         XCTAssertGreaterThan(ink.minX, 90, "centered, not at the leading edge")
     }
 
+    /// AN EDITOR WITH NO ROOM YET ASKS NOTHING IMPOSSIBLE OF AUTO LAYOUT: its placeholder's edges give way until the
+    /// editor has a width, then stand in from both its sides.
+    @MainActor
+    func testThePlaceholderAsksNothingImpossibleOfAnEditorWithNoRoom() throws {
+        let editor = AppKitTextEditorView(frame: .zero)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [], backing: .buffered, defer: true)
+        let ground = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        window.contentView = ground
+        ground.addSubview(editor)
+        window.layoutIfNeeded()
+        let words = try XCTUnwrap(editor.subviews.first { $0 is NSTextField })
+        let sides = editor.constraints.filter { ($0.firstItem === words) && [.leading, .trailing].contains($0.firstAttribute) }
+        XCTAssertEqual(sides.count, 2)
+        XCTAssertEqual(sides.filter { $0.priority == .required }.count, 1, "both its edges hold at a width of nothing")
+
+        editor.frame = NSRect(x: 0, y: 0, width: 200, height: 80)
+        window.layoutIfNeeded()
+        XCTAssertEqual(words.frame.minX, 200 - words.frame.maxX, accuracy: 0.5)
+    }
+
     @MainActor
     func testEditorUsesNativeMultilineTextViewAndScrollView() {
         let editor = AppKitTextEditorView()
