@@ -42,6 +42,30 @@ final class WebChoiceTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(count, on: 0), "Parcels: 3")
     }
 
+    /// A PICKER'S PADDING YIELDS TO A NARROWER ROOM ALONE: standing free it is as wide as its words and its padding, asked
+    /// for its width anew too; in a room narrower than its padding, as wide as its room.
+    /// Design: docs/design/platforms/web/look.md#a-fields-padding
+    func testAPickersPaddingYieldsToANarrowerRoomAlone() throws {
+        let picked = State(wrappedValue: "Ease out")
+        let host = WebRuntime.running {
+            VStack {
+                Picker(["Ease out"], selection: picked.projectedValue).alignment(horizontal: .center)
+                Picker(["Ease out"], selection: picked.projectedValue).width(30)
+                Picker(["Ease out"], selection: picked.projectedValue).width(0)
+            }
+        }
+        host.settle { host.views(WebPickerView.self).count == 3 }
+        let nodes = host.views(WebPickerView.self).map(\.node)
+        let read = "(() => { e.style.display = 'none'; e.offsetWidth; e.style.display = ''; const s = getComputedStyle(e); "
+            + "return [s.paddingLeft, s.paddingRight, e.getBoundingClientRect().width].map(parseFloat).join(' ') })()"
+        let sizes = try nodes.map { (try WebBrowser.evaluate(read, on: $0) ?? "").split(separator: " ").compactMap { Double($0) } }
+
+        XCTAssertEqual(Array(sizes[0].prefix(2)), [12, 34], "its padding whole")
+        XCTAssertGreaterThan(sizes[0][2], 46 + 30, "room for its words beside it")
+        XCTAssertEqual(sizes[1][2], 30, accuracy: 0.5, "a room narrower than its padding")
+        XCTAssertLessThanOrEqual(sizes[2][2], 2, "no room: its border alone")
+    }
+
     /// A picker the tree disables, offered as segments or radio buttons, takes no selection on any value - values it
     /// offers once disabled too.
     func testADisabledPickersValuesStayDisabledAsTheyChange() throws {

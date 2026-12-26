@@ -1750,6 +1750,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   [Layout](docs/interface/layout.md)
 - **A sidebar's foot stands at the foot in Safari.** Safari 27 measured it as tall as the whole sidebar, so it lay over
   the menu and blurred it.
+- **A picker as wide as its words shows them whole in Safari.** It stood 46 points narrower: `Picker` in a stack that
+  gives it its own width read "Ea" for "Ease out".
 - **A local drop's refusal shows on the platform's own drag.** Where `onLocalDrop(in:proposing:preview:perform:)`
   proposes nothing, the drag answers with no operation - the no-drop cursor in GTK, in a browser and on Windows, the
   forbidden mark on iOS - where every point of the surface used to look taken; on a Mac a release over a refused point

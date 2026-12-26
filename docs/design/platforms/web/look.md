@@ -52,6 +52,12 @@ width - is also written as `--stateui-width`, and those two fields' padding is
 that width less the border, in the same shares, wherever it is less than 48:
 a field stands as wide as the room it is given.
 
+That width is most often a percentage, and a browser asking how wide the field
+would be by itself has no room to take it of. Safari counts it as nothing there,
+and the padding with it: a picker stood 46 points narrower than its words. So
+where 100% is nothing the padding is whole (`max(..., 12px - 100% * 99)`), which
+in any real room is far below none and leaves the shares as they are.
+
 ## A view's background
 
 A view's plain background - one that paints no box of its own - is the CSS

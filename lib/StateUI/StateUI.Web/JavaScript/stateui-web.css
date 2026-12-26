@@ -1074,11 +1074,13 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
 /* An editor growing with its words is as tall as they are, from one line. */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea[data-grows] { min-height: 0; }
 /* A select's and a search field's padding - 12 and 34 points either side - yields to a narrower room the layout gives
-   it (--stateui-width), each side in its share, so the field stands as wide as its room. */
+   it (--stateui-width), each side in its share, so the field stands as wide as its room. It is whole where 100% is
+   nothing: Safari counts a percentage so while it asks how wide the field would be.
+   Design: docs/design/platforms/web/look.md#a-fields-padding */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(select, input[type="search"]) { --stateui-field-room: calc(var(--stateui-width, 100vw) - 2px); }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input[type="search"] {
-  padding-inline-start: min(34px, calc(var(--stateui-field-room) * 0.7391));
-  padding-inline-end: min(12px, calc(var(--stateui-field-room) * 0.2609));
+  padding-inline-start: max(min(34px, calc(var(--stateui-field-room) * 0.7391)), calc(34px - 100% * 99));
+  padding-inline-end: max(min(12px, calc(var(--stateui-field-room) * 0.2609)), calc(12px - 100% * 99));
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 11px center;
@@ -1226,8 +1228,8 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) select {
   appearance: none;
   -webkit-appearance: none;
-  padding-inline-start: min(12px, calc(var(--stateui-field-room) * 0.2609));
-  padding-inline-end: min(34px, calc(var(--stateui-field-room) * 0.7391));
+  padding-inline-start: max(min(12px, calc(var(--stateui-field-room) * 0.2609)), calc(12px - 100% * 99));
+  padding-inline-end: max(min(34px, calc(var(--stateui-field-room) * 0.7391)), calc(34px - 100% * 99));
   cursor: pointer;
   /* A picker's menu lets what lies behind it through, lit a breath, as the platforms' pickers do. */
   background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
