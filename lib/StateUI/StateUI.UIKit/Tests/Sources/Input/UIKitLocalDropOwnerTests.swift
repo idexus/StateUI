@@ -39,13 +39,14 @@ final class UIKitLocalDropOwnerTests: XCTestCase {
         var progressIndicatorStyle: UIDropSessionProgressIndicatorStyle = .none
         nonisolated let progress = Progress(totalUnitCount: 1)
         let allowsMoveOperation = true
+        var holdsFiles = false
         let isRestrictedToDraggingApplication = true
 
         func location(in view: UIView) -> CGPoint { .zero }
 
         func hasItemsConforming(
             toTypeIdentifiers identifiers: [String]
-        ) -> Bool { false }
+        ) -> Bool { holdsFiles }
 
         func canLoadObjects(
             ofClass type: any NSItemProviderReading.Type
@@ -82,6 +83,51 @@ final class UIKitLocalDropOwnerTests: XCTestCase {
             UIDropInteraction(delegate: drop), canHandle: session),
             "a private value was accepted as a file")
         withExtendedLifetime((source, well)) {}
+    }
+
+    /// A file's holder that says when it was asked for it.
+    private final class AskedProvider: NSItemProvider, @unchecked Sendable {
+        private(set) var asked = 0
+
+        override func loadFileRepresentation(
+            forTypeIdentifier type: String, completionHandler: @escaping @Sendable (URL?, (any Error)?) -> Void
+        ) -> Progress {
+            asked += 1
+            return super.loadFileRepresentation(forTypeIdentifier: type, completionHandler: completionHandler)
+        }
+    }
+
+    /// EVERY FILE OF A DROP IS ASKED FOR BEFORE `performDrop` ENDS: UIKit hands a drop's data to nobody asking later. Each
+    /// arrives, in the order dropped.
+    /// Design: docs/design/platforms/uikit/input.md#a-drag-between-views
+    func testADropsFilesAreAskedForWhileItIsPerformed() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("dropped-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let session = PartSession()
+        let providers = try ["one.txt", "two.txt"].map { name in
+            let file = folder.appendingPathComponent(name)
+            try Data(name.utf8).write(to: file)
+            let provider = try XCTUnwrap(AskedProvider(contentsOf: file))
+            provider.suggestedName = name
+            return provider
+        }
+        session.items = providers.map { UIDragItem(itemProvider: $0) }
+        session.holdsFiles = true
+        let well = UIView(), arrived = expectation(description: "the files arrive")
+        var names: [String] = []
+        let drop = UIKitDragAndDrop(view: well) { heard in
+            guard case .filesDropped(let files) = heard else { return }
+            names = files.map(\.name)
+            arrived.fulfill()
+        }
+        drop.offer(DragAndDropOffer(words: nil, takesWords: false, fileTypes: [FileType("Text", extensions: ["txt"])]))
+
+        drop.dropInteraction(UIDropInteraction(delegate: drop), performDrop: session)
+        XCTAssertEqual(providers.map(\.asked), [1, 1], "asked for within the drop")
+
+        wait(for: [arrived], timeout: 10)
+        XCTAssertEqual(names, ["one.txt", "two.txt"])
     }
 
     /// A VALUE IS DROPPED WHERE THE FINGER IS, on a page under a navigation bar and on a sheet shown from a view drawn aside: the

@@ -2265,6 +2265,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **On Linux a view dragged by its `.dragText` shows under the pointer.** GTK drew the icon of a document there.
 - **On Windows what another application drops arrives.** A file dragged from the Explorer onto a view with `.onDropped(files:)`
   was lost, as were words dragged from another application, and the drag's picture stayed on the screen.
+- **On an iPhone and an iPad a dropped file is asked for in time.** `.onDropped(files:)` asked UIKit for it after the drop was over.
 - **On an iPhone and an iPad a list just scrolled to its end stays there as a bar or the keyboard rises.** Its last rows
   went under the bar where it rose in the moment after the scroll.
 

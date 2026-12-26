@@ -177,12 +177,10 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
         guard !carriesPart(session) else { return }
         if offered.takesFiles, carriesFiles(session) {
-            let providers = session.items.map(\.itemProvider)
+            let asked = session.items.map { Self.asking($0.itemProvider) }
             Task { @MainActor [weak self] in
                 var files: [ChosenFile] = []
-                for provider in providers {
-                    if let file = await Self.kept(provider) { files.append(file) }
-                }
+                for answer in asked { for await file in answer { files.append(file) } }
                 self?.heard(.filesDropped(files))
             }
             return
@@ -193,27 +191,27 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
         }
     }
 
-    /// The file `provider` holds, copied to a folder of the application's own - UIKit's copy lasts only while it
-    /// hands it over - under the name the user knows it by; nil where it holds none.
-    private static func kept(_ provider: NSItemProvider) async -> ChosenFile? {
+    /// `provider` asked at once for the file it holds - UIKit answers nobody asking after `performDrop` - which comes
+    /// copied to a folder of the application's own under the name the user knows; nothing comes where it holds none.
+    /// Design: docs/design/platforms/uikit/input.md#a-drag-between-views
+    private static func asking(_ provider: NSItemProvider) -> AsyncStream<ChosenFile> {
+        let (files, told) = AsyncStream.makeStream(of: ChosenFile.self)
         let type = provider.registeredTypeIdentifiers.first ?? UTType.data.identifier
         let suggested = provider.suggestedName
-        return await withCheckedContinuation { done in
-            _ = provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
-                guard let url else { return done.resume(returning: nil) }
-                var name = suggested ?? url.lastPathComponent
-                if (name as NSString).pathExtension.isEmpty, !url.pathExtension.isEmpty { name += "." + url.pathExtension }
-                let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-                let file = folder.appendingPathComponent(name)
-                do {
-                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    try FileManager.default.copyItem(at: url, to: file)
-                    done.resume(returning: ChosenFile(address: file.path, name: name))
-                } catch {
-                    done.resume(returning: nil)
-                }
-            }
+        _ = provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
+            defer { told.finish() }
+            guard let url else { return }
+            var name = suggested ?? url.lastPathComponent
+            if (name as NSString).pathExtension.isEmpty, !url.pathExtension.isEmpty { name += "." + url.pathExtension }
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let file = folder.appendingPathComponent(name)
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: url, to: file)
+                told.yield(ChosenFile(address: file.path, name: name))
+            } catch {}
         }
+        return files
     }
 }
 #endif
