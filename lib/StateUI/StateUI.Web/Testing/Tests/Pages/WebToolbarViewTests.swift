@@ -616,4 +616,55 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.number("window.saveMoves", on: 0), 0,
                        "Save was taken out as the search before it went")
     }
+
+    /// A toolbar saying no look stands as one saying `.automatic`, and saying the room between its groups changes no look.
+    func testAnUnwrittenToolbarLookIsAutomatic() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar { Button("A") {} }
+                Toolbar { Button("B") {} }.barItemLook(.automatic)
+                Toolbar { Button("C") {} }.barGroupSpacing(12)
+            }
+        }
+        defer { host.finish() }
+
+        let looks = """
+            [...document.querySelectorAll('.stateui-toolbar')]
+              .map(b => b.dataset.barItemLook ?? 'glass').join('|')
+            """
+        host.settle { host.views(WebBottomToolbar.self).count == 3 }
+        XCTAssertEqual(try WebBrowser.evaluate(looks, on: 0),
+                       "plain|plain|plain",
+                       "spacing alone must not change the look")
+    }
+
+    /// Another room between a toolbar's groups, from a state alone, fits it again: with more, what has no room steps behind
+    /// More; with less, it comes back.
+    func testAnotherRoomBetweenItsGroupsFitsAToolbarAgain() throws {
+        let gap = State(wrappedValue: 4.0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    ["A", "B", "C", "D", "E", "F"].map { Button($0) {} }
+                }
+                .barGroupSpacing(gap.projectedValue)
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+
+        host.settle { WebRelay.size(of: bar.node).width == 340 && !bar.more.isShown }
+        XCTAssertFalse(bar.more.isShown, "all six fit")
+
+        gap.wrappedValue = 40
+        host.settle { bar.more.isShown }
+        XCTAssertTrue(bar.more.isShown, "what has no room is behind More")
+        XCTAssertFalse(WebRelay.crowded(bar.node), "nothing stands past the bar")
+
+        gap.wrappedValue = 4
+        host.settle { !bar.more.isShown }
+        XCTAssertFalse(bar.more.isShown, "all six fit again")
+    }
+
 }

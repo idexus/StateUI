@@ -73,6 +73,8 @@ final class WebBottomToolbar: WebDOMView {
         WebRelay.insert(trailing.node, into: node, at: 1)
         followSize { [weak self] in self?.fit() }
         standByWhatItHolds()
+        // One in content is dressed again only where its look or its room is said.
+        if standsInContent { wear(.automatic, groupSpacing: nil) }
     }
 
     /// Whether it is a toolbar standing in content, whose owner alone says whether it shows.
@@ -99,7 +101,6 @@ final class WebBottomToolbar: WebDOMView {
         attribute("data-bar-item-look",
                   look == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.word(for: look))
         style("--stateui-bar-spacing", WebCSS.pixels(groupSpacing))
-        for button in [more, search.button] { own.show(button) }
     }
 
     /// Wears the ground and the color a toolbar standing in content says: a color, a gradient over its size or a
@@ -119,6 +120,7 @@ final class WebBottomToolbar: WebDOMView {
 
     /// Shows `actions`, each item keeping its button.
     func show(_ actions: ChromeActions) {
+        for button in [more, search.button] { own.show(button) }
         var pool = groups
         var roomPool = rooms
         var kept: [ObjectIdentifier: WebBarButton] = [:]

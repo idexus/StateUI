@@ -34,8 +34,9 @@ final class WebFootBar {
 
     /// Shows `actions`, their items standing as `look` says and their groups `groupSpacing` apart.
     func show(_ actions: ChromeActions, look: BarItemLook, groupSpacing: Double?) {
-        toolbar.show(actions)
+        // Dressed first: what fits is judged with the room between the groups standing.
         toolbar.wear(look, groupSpacing: groupSpacing)
+        toolbar.show(actions)
         foot.attribute("hidden", toolbar.holdsItems ? nil : "")
         measure()
     }

@@ -505,11 +505,6 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 }
 :is(.stateui-bar, .stateui-bottom-toolbar) button:focus-visible { outline: none; box-shadow: var(--stateui-focus); }
 :is(.stateui-bar, .stateui-bottom-toolbar) button:disabled { opacity: 0.4; cursor: default; }
-/* A setting on the bar standing on: tinted in the accent, as a two-state button pressed. */
-:is(.stateui-bar, .stateui-bottom-toolbar) button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--stateui-accent) 24%, transparent);
-  color: var(--stateui-accent);
-}
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
 /* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons, a desktop's
    bar at a page's foot wearing it where its page says no other. */
@@ -525,6 +520,13 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 }
 :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button:active:where(:not(:disabled)) {
   background: color-mix(in srgb, currentColor 16%, transparent);
+}
+/* A setting on the bar standing on: tinted in the accent, as a two-state button pressed, whatever the bar's look - a
+   file keeps its own colors, so the ground alone says it. */
+:is(.stateui-bar, .stateui-bottom-toolbar) button[aria-pressed="true"],
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--stateui-accent) 24%, transparent);
+  color: var(--stateui-accent);
 }
 /* A search field among plain buttons stands on the ground a plain button wears under the pointer, shaped as they are. */
 :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] input[type="search"] {

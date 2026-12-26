@@ -151,7 +151,8 @@ clear of its height, and it stands on the page while nothing passes under it
 and on the bar's blur while rows do. Its groups and buttons are the window bar's -
 each item keeping its button across renders - standing as the page's path
 says of the bar at its foot, its groups as far apart
-(`bottomBarItemLook`, `bottomBarGroupSpacing`, `WebLookTests`), and where
+(`bottomBarItemLook`, `bottomBarGroupSpacing`, `WebLookTests`) - said before the
+groups are fitted, whose room the fitting judges - and where
 nothing is said bare on a desktop, in
 the Web's own look for a bar's buttons (plain: no fill at rest, one under the
 pointer), and on their glass on a touch screen, as the host tells the two
@@ -182,7 +183,8 @@ A `Toolbar` is the bar a page's foot stands (`WebBottomToolbar`, made
 paints the ground, the blur and the color it is given through the bars' own
 variables (`--stateui-bar-background`, `--stateui-bar-filter`,
 `--stateui-bar-foreground`), and none of its own where it is given none.
-It wears its own `barItemLook` and `barGroupSpacing` as the foot wears its. It shows its
+It wears its own `barItemLook` and `barGroupSpacing` as the foot wears its,
+`.automatic` from the moment it is made. It shows its
 groups as its children are arranged, and the browser lays it out as wide as
 its room. An unbounded measurement of an in-content toolbar, including one inside another
 layout, measures its full inline groups. More takes space in that measurement only when

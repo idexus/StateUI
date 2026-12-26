@@ -188,4 +188,105 @@ final class WebFootBarTests: XCTestCase {
             XCTAssertFalse(try holds(off), "and off the other bar")
         }
     }
+
+    /// A SETTING SHOWING ONE FILE ALONE STANDS MARKED WHILE ON at a page's foot: a file keeps its own colors, so the ground is
+    /// all that says it.
+    func testASettingWithOneFileAtTheFootShowsItsTurn() throws {
+        let on = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Editor")
+                    .toolbar(.bottom) {
+                        Toggle(isOn: on.projectedValue) {
+                            Label("Bold", icon: "test_dot.png")
+                        }
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+
+        let page = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .page)?.native as? WebElement)
+        let bar = try XCTUnwrap(page.footBar?.toolbar)
+        let button = try XCTUnwrap(bar.buttons.values.first)
+
+        host.settle {
+            (try? WebBrowser.truth(
+                "e.querySelector('img').naturalWidth > 0",
+                on: button.node)) == true
+        }
+        XCTAssertEqual(try WebBrowser.evaluate("e.dataset.barItemLook", on: bar.node), "plain")
+        let pressed = { (try? WebBrowser.evaluate("e.getAttribute('aria-pressed')", on: button.node)) == "true" }
+        XCTAssertTrue(try WebBrowser.truth(
+            "e.querySelector('img').naturalWidth > 0 && e.querySelector('span').hidden",
+            on: button.node))
+
+        try WebBrowser.run("e.style.transition = 'none'", on: button.node)
+        let ground = {
+            try WebBrowser.evaluate(
+                "getComputedStyle(e).backgroundColor", on: button.node)
+        }
+        let off = try XCTUnwrap(ground())
+
+        try WebBrowser.run("e.click()", on: button.node)
+        host.settle { on.wrappedValue && pressed() }
+        XCTAssertTrue(on.wrappedValue)
+        XCTAssertTrue(pressed())
+        XCTAssertNotEqual(try ground(), off,
+                          "the file alone shows nothing of the turn")
+
+        try WebBrowser.run("e.click()", on: button.node)
+        host.settle { !on.wrappedValue }
+        XCTAssertEqual(try ground(), off)
+    }
+
+    /// ANOTHER ROOM BETWEEN THE GROUPS FITS THE BAR AGAIN: with more, what has no room steps behind More; with less, it comes
+    /// back.
+    func testChangingTheFootsGroupSpacingFitsItsActionsAgain() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(360))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+
+        let gap = State(wrappedValue: 4.0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Editor")
+                    .toolbar(.bottom) {
+                        Button("A") {}
+                        Button("B") {}
+                        Button("C") {}
+                        Button("D") {}
+                        Button("E") {}
+                        Button("F") {}
+                    }
+            } destination: { _ in Text("Pushed") }
+            .barGroupSpacing(gap.projectedValue, at: .bottom)
+        }
+        defer { host.finish() }
+
+        let page = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .page)?.native as? WebElement)
+        let bar = try XCTUnwrap(page.footBar?.toolbar)
+        let spacing = {
+            try WebBrowser.number(
+                "parseFloat(getComputedStyle(e.querySelector('.stateui-bar-actions')).columnGap)",
+                on: bar.node)
+        }
+
+        host.settle { (try? spacing()) == 4 && !bar.more.isShown }
+        XCTAssertEqual(try spacing(), 4)
+        XCTAssertFalse(WebRelay.crowded(bar.node))
+        XCTAssertFalse(bar.more.isShown)
+
+        gap.wrappedValue = 32
+        host.settle { (try? spacing()) == 32 }
+        XCTAssertEqual(try spacing(), 32)
+        XCTAssertFalse(WebRelay.crowded(bar.node),
+                       "the groups were fitted with their old spacing")
+        XCTAssertTrue(bar.more.isShown,
+                      "the actions beyond the window have no More")
+
+        gap.wrappedValue = 4
+        host.settle { (try? spacing()) == 4 }
+        XCTAssertFalse(bar.more.isShown, "all six fit again")
+    }
 }
