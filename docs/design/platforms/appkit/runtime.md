@@ -185,6 +185,12 @@ word of its application, so a search that always collapses is a magnifier among
 the bar's actions, which the search item replaces as it is pressed
 (`AppKitWindowToolbar.searchFold`) until its field lets the keyboard go empty.
 
+Each bar has a name of its own (`NSToolbar.identifier`). AppKit takes toolbars
+of one name for one toolbar shown in several windows and repeats an item put
+in or taken out of one on all the others. A sheet made again for the same page,
+as one beneath it closes, would share the name of the bar leaving with the old
+sheet, and AppKit raises an exception over an item that bar no longer has.
+
 ## A search on a strip
 
 On the strip at a page's foot and in a toolbar in content the search has a part
@@ -344,7 +350,10 @@ A choice answers the place of the action pressed, nothing for its cancel; a
 prompt its field's words, which hold no more than their bound as the user
 types - in characters as the user sees them, by the host layer's rule
 (`InputWordsArithmetic.held`), as a text field's do. A host that shows no window holds the
-alert unshown, answered as a press answers it.
+alert unshown, answered as a press answers it. AppKit tells an alert's answer
+while its sheet still stands on the window, and takes it off after: the host
+takes it off first, as a file dialog's panel, so the next question - shown in
+answer to this one - hangs on the window and not on a sheet about to go.
 
 ## Files
 

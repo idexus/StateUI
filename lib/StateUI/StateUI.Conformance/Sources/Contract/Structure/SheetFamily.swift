@@ -78,6 +78,30 @@
                 try s.settle { try s.isShown("pushed") }
                 s.expect(try sheetReached(), true, "a sheet over a page pushed since")
             },
+            ConformanceCase("aSheetClosedBeneathAnotherLeavesTheOneAbove", proves: [
+                VerdictSubject(SheetContract.self),
+            ]) { s in
+                let (lower, upper) = (State(wrappedValue: true), State(wrappedValue: false))
+                s.start { SheetsSideBySide(lower: lower, upper: upper) }
+                @MainActor func reaches(_ id: String) throws -> Bool {
+                    try s.settle { try s.isShown(id) }
+                    let box = try s.element(id)
+                    try s.settle { try s.reaches(box, at: Point(x: 20, y: 20)) }
+                    return try s.reaches(box, at: Point(x: 20, y: 20))
+                }
+
+                s.expect(try reaches("lower"), true, "the first sheet")
+                upper.wrappedValue = true
+                s.expect(try reaches("upper"), true, "the one over it")
+                lower.wrappedValue = false
+                s.settle { (try? s.element("lower")) == nil }
+                s.expect(try reaches("upper"), true, "the one above stands on as the one beneath it closes")
+                upper.wrappedValue = false
+                s.settle { (try? s.element("upper")) == nil }
+                s.expect(try reaches("page"), true, "the page once both are gone")
+                lower.wrappedValue = true
+                s.expect(try reaches("lower"), true, "the first sheet again")
+            },
         ]
     }
 }
@@ -123,6 +147,26 @@ struct SheetsPage: View {
         }
         .onAppearing { states.log.values.append("beneath appearing") }
         .onDisappearing { states.log.values.append("beneath disappearing") }
+    }
+}
+
+/// A page presenting two sheets by a flag each, the one shown last over the other: the page and each sheet a box a press
+/// can reach.
+struct SheetsSideBySide: View {
+    let lower: State<Bool>
+    let upper: State<Bool>
+
+    var body: some View {
+        VStack {
+            Rectangle().fill(Color(hex: 0x374151)).width(240).height(160).id("page")
+                .sheet(isPresented: lower.projectedValue) {
+                    Rectangle().fill(Color(hex: 0x512BD4)).width(240).height(160).id("lower")
+                }
+            Text("Another")
+                .sheet(isPresented: upper.projectedValue) {
+                    Rectangle().fill(Color(hex: 0x0F766E)).width(240).height(160).id("upper")
+                }
+        }
     }
 }
 

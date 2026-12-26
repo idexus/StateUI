@@ -202,9 +202,14 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
     /// The last chrome is reused when the toolbar changes width.
     private var shown: AppKitWindowChrome?
 
-    init(windowIdentifier: String) {
-        toolbar = NSToolbar(identifier: NSToolbar.Identifier(
-            "StateUI.Window.\(windowIdentifier)"))
+    /// How many bars were made: each is named for its place among them, no two alike.
+    private static var made = 0
+
+    /// A bar of its own name: AppKit repeats what is done to one bar on every other of the same name.
+    /// Design: docs/design/platforms/appkit/runtime.md#the-toolbar
+    override init() {
+        Self.made += 1
+        toolbar = NSToolbar(identifier: NSToolbar.Identifier("StateUI.Bar.\(Self.made)"))
         super.init()
 
         toolbar.delegate = self

@@ -65,6 +65,8 @@ final class AppKitQuestion {
         let index = response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
         guard buttons.indices.contains(index), let answer else { return }
         self.answer = nil
+        // AppKit takes the sheet off its window once this returns: a question shown in answer would hang on it and go too.
+        alert.window.orderOut(nil)
         answer(HostQuestion.Given(pressed: buttons[index].role, typing: question.kind == .prompt ? field.stringValue : nil))
     }
 

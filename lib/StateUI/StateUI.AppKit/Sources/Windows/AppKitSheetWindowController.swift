@@ -22,13 +22,12 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
     private let content = AppKitWindowContentView()
 
     /// The bar a stack in the sheet brings; a sheet has none of its own.
-    private let toolbar: AppKitWindowToolbar
+    private let toolbar = AppKitWindowToolbar()
     var toolbarForTesting: AppKitWindowToolbar { toolbar }
 
     init(node: AppKitElement, owner: AppKitWindowController) {
         element = node.element
         stateUIOwner = owner
-        toolbar = AppKitWindowToolbar(windowIdentifier: "Sheet.\(node.element.mount)")
 
         let window = AppKitWindow(
             contentRect: NSRect(x: 0, y: 0, width: 560, height: 480),

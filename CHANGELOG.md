@@ -1963,6 +1963,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   A control - a button, a field, a toggle, a slider, a progress bar - or a spinner left out was met all the same,
   the browser meeting what takes focus or says a state whatever its role; it is now hidden whole. A list left out
   was met again once its entries changed; it now stays out.
+- **On a Mac, a question asked while another stands shows after it.** It was lost as the first was answered, and no
+  question or file dialog showed again while the application ran.
+- **On a Mac, a sheet closed beneath another leaves the one above.** The sheet above went too, and the window stopped
+  following its states.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
   picture hidden from the screen reader was still read, and one given words was read twice. The view around it is

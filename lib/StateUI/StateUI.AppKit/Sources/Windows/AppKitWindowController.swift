@@ -47,7 +47,7 @@ final class AppKitWindowController: NSWindowController {
     /// The window's first responder, watched so every element that follows its
     /// focus hears it move.
     var focusWatch: NSKeyValueObservation?
-    lazy var toolbar = AppKitWindowToolbar(windowIdentifier: keptWindow.identifier)
+    lazy var toolbar = AppKitWindowToolbar()
 
     /// The row a window's tabs stand in beneath its toolbar, and where it
     /// stands: the title bar's accessory, or a sidebar view detail's own.
