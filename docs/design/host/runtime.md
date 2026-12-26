@@ -1456,6 +1456,9 @@ does; else the first. Every page and arrangement of that window that hears
 links hears it, the outermost first. A link that comes before any window has
 one hearing links - a start the link made, a window still on its way - waits,
 in order, and the first turn after one stands gives it (`HostRuntime.openLink`).
+Where the application goes on with its last window closed - on a Mac, and in a
+browser's page, which stands empty then - a window opens for the link first
+(`openLinksInAWindow`).
 
 ## Starting
 

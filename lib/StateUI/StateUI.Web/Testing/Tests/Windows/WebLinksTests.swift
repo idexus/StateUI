@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 @testable import StateUIWeb
 import XCTest
 
@@ -83,6 +84,31 @@ final class WebLinksTests: XCTestCase {
         XCTAssertTrue(heard.addresses.last?.hasSuffix("#note/9") == true, "the application heard it: \(heard.addresses)")
     }
 
+    /// A LINK OPENS THE WINDOW AGAIN ONCE IT CLOSED: the page stands empty with none, and the link reaches the new one.
+    func testALinkOpensAWindowWhereNoneStands() async throws {
+        try WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
+        let heard = Heard()
+        let host = WebRuntime.running(application: { LinkedApplication(heard: heard) })
+        defer {
+            host.finish()
+            try? WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
+        }
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(host.runtime.tree.root?.windows.count, 1)
+        heard.closes.wrappedValue = true
+        try settle(host) { host.runtime.tree.root?.windows.isEmpty == true }
+        XCTAssertEqual(host.runtime.tree.root?.windows.count, 0, "the window closed")
+
+        try WebBrowser.run("location.hash = 'note/11'")
+        for _ in 0..<100 where heard.addresses.isEmpty {
+            host.step()
+            // The link is given by a task of the UI thread's own, once the window stands.
+            await Task.yield()
+        }
+        XCTAssertEqual(host.runtime.tree.root?.windows.count, 1, "no window opened for the link")
+        XCTAssertTrue(heard.addresses.last?.hasSuffix("#note/11") == true, "the new window heard it: \(heard.addresses)")
+    }
+
     /// Steps the page until `done`, a few seconds at most.
     private func settle(_ host: WebRuntime, until done: () throws -> Bool) throws {
         for _ in 0..<100 {
@@ -96,6 +122,8 @@ final class WebLinksTests: XCTestCase {
 @MainActor
 private final class Heard {
     var addresses: [String] = []
+    /// Turned on, the window closes itself.
+    let closes = State(wrappedValue: false)
 }
 
 private struct LinkedApplication: Application {
@@ -105,12 +133,22 @@ private struct LinkedApplication: Application {
 
     var body: some Scene {
         let (heard, link) = (self.heard, self.link)
-        return WindowGroup {
-            VStack {
-                Text("Links")
-                if let link { Link("Open the note", address: link) }
-            }
-            .onLinkOpened { heard.addresses.append($0) }
+        return WindowGroup { LinkedPage(heard: heard, link: link) }
+    }
+}
+
+private struct LinkedPage: View {
+    let heard: Heard
+    let link: String?
+    @Environment(\.window) private var window
+
+    var body: some View {
+        let (heard, link, window) = (self.heard, self.link, self.window)
+        return VStack {
+            Text("Links")
+            if let link { Link("Open the note", address: link) }
         }
+        .onChanged(heard.closes.wrappedValue, policy: .ignoreWhileRunning) { try await window.close() }
+        .onLinkOpened { heard.addresses.append($0) }
     }
 }

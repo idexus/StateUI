@@ -1967,6 +1967,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   question or file dialog showed again while the application ran.
 - **On a Mac, a sheet closed beneath another leaves the one above.** The sheet above went too, and the window stopped
   following its states.
+- **In a browser, a link opens the window that was closed.** An application that closed its window left an empty page that
+  followed no link until it was loaded again.
 - **A switch's long words stand on more lines.** On an iPhone, an iPad and a Mac words wider than their room ended in an
   ellipsis; a Mac's check box cut them the same way.
 - **On Android, a picker as wide as its words shows them whole.** Beside a spacer its closed field cut the last letters.

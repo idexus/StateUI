@@ -28,9 +28,7 @@ extension AppKitRuntime {
     /// window by the host layer's rule, a window opening first where none stands once the application started.
     /// Design: docs/design/platforms/appkit/runtime.md#a-link-opened
     func openLinks(_ addresses: [String]) {
-        for address in addresses { runtime.openLink(address) }
-        guard runtime.tree.root != nil, windowControllers.isEmpty else { return }
-        openNewWindow()
+        runtime.openLinksInAWindow(addresses)
     }
 
     func reopen(hasVisibleWindows: Bool) {

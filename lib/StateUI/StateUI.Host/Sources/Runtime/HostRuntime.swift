@@ -281,6 +281,16 @@
         giveLinks()
     }
 
+    /// The same where the application goes on with no window, as a Mac's does and a browser's page: one opens for the
+    /// `addresses` where none stands once the application started.
+    /// Design: docs/design/host/runtime.md#a-link-opened
+    public func openLinksInAWindow(_ addresses: [String]) {
+        for address in addresses { openLink(address) }
+        guard !addresses.isEmpty, let root = tree.root, root.windows.isEmpty else { return }
+        connectWindow()
+        pump.turn()
+    }
+
     /// Gives the waiting links to the views of the windows the rule chooses, each rendered before the next.
     private func giveLinks() {
         givingLinks = false

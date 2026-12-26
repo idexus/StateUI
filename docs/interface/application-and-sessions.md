@@ -313,7 +313,8 @@ The life of a scene and its windows:
 | it closes | `.background`, and its state ends | ends with its last window, and its state with it | goes on |
 
 With its last window closed, an application on Windows and GNOME ends. On a Mac
-it goes on, and a click in the Dock opens a new window.
+it goes on, and a click in the Dock opens a new window. In a browser the page
+stands empty, and loading it again or a link into the application opens one.
 
 Save as a window goes to the background: nothing promises that the process comes
 back. `.onChanged(window.phase, policy: .waitForPrevious) { _, phase in … }` hears

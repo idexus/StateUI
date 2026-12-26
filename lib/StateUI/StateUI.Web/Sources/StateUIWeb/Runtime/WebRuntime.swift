@@ -134,7 +134,7 @@ final class WebRuntime {
         // Design: docs/design/platforms/web/runtime.md#a-link-opened
         let links = WebRelay.listener { [weak self] in
             let address = WebRelay.pageLink
-            if !address.isEmpty { self?.runtime.openLink(address) }
+            if !address.isEmpty { self?.runtime.openLinksInAWindow([address]) }
         }
         pageListeners.append(links)
         WebRelay.listenForLinks(links)
