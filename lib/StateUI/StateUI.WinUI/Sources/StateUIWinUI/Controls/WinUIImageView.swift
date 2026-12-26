@@ -97,6 +97,15 @@ final class WinUIImageView: WinUIView {
             declared, in: Size(width: room.width, height: room.height), aspect: aspect, scale: 1)
         guard wanted.width > 0, wanted.height > 0, let size = rasters.asks(for: wanted) else { return }
 
+        // A source given inside a layout pass ends it there: the page would take a pass for each of its pictures.
+        // Design: docs/design/platforms/winui/controls.md#drawn-once-the-pass-is-over
+        guard Self.arranging > 0, WinUIRuntime.shared != nil else { return start(size) }
+        WinUIRuntime.afterLayout { [weak self] in self?.start(size) }
+    }
+
+    /// Has the drawing at `size` made, where it is still the one asked for.
+    private func start(_ size: Size) {
+        guard rasters.coming == size else { return }
         if stateui_winui_image_draw(handle, number, size.width, size.height) { _ = rasters.landed(size) }
     }
 

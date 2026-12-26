@@ -119,6 +119,37 @@ final class WinUIImageViewTests: XCTestCase {
         }
     }
 
+    /// A PAGE'S FIRST LAYOUT TAKES A FEW PASSES, HOWEVER MANY PICTURES IT SHOWS: a drawing given to WinUI as its picture is
+    /// placed ended the pass there, so the page took one for each - and WinUI gives up after some hundred steps, the windows
+    /// of the thread together: an application brought back with two windows ended at its start.
+    /// Design: docs/design/platforms/winui/controls.md#drawn-once-the-pass-is-over
+    func testAPagesFirstLayoutTakesAFewPassesHoweverManyPicturesItShows() {
+        onUIThread {
+            var passes: [Int] = []
+            for count in [3, 40] {
+                let before = WinUILayoutView.passes
+                let host = WinUIRuntime.running(room: Size(width: 600, height: 1200)) {
+                    VStack {
+                        ForEach(Array(0..<count)) { row in
+                            HStack {
+                                Image("test_wide.svg").width(20).height(16)
+                                Text("Row \(row)")
+                            }
+                        }
+                    }
+                }
+                XCTAssertEqual(host.layOut(), 0, "\(count) pictures")
+                passes.append(WinUILayoutView.passes - before)
+
+                let pictures = host.views(WinUIImageView.self)
+                XCTAssertEqual(pictures.count, count)
+                host.settle { pictures.allSatisfy { Self.pixelsAcross($0) > 0 } }
+                XCTAssertTrue(pictures.allSatisfy { Self.pixelsAcross($0) > 0 }, "each of the \(count) is drawn")
+            }
+            XCTAssertLessThanOrEqual(passes[1], passes[0] + 2, "\(passes) passes for 3 pictures and for 40")
+        }
+    }
+
     /// A PICTURE DRAWN AGAIN for more pixels keeps the drawing it shows until the new one is drawn: WinUI stands an
     /// image blank through the rasterization of each source it is given - a ring of cards growing under two
     /// fingers blinked out. Read by the drawing the image shows: a render to a bitmap draws a source whole that the

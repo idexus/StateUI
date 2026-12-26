@@ -245,9 +245,13 @@ class WinUILayoutView: WinUIView {
     /// How many times a layout has sized its children - what a test counts.
     static var sizings = 0
 
+    /// How many times WinUI arranged a layout no other places - once a pass on a page of layouts alone, what a test counts.
+    static var passes = 0
+
     /// Answers WinUI's arrange: places the box in `width` by `height` DIPs and every child in the room it is
     /// bound for, inside the pass.
     func arrange(width: Double, height: Double) {
+        if placingLayout == nil { Self.passes += 1 }
         WinUIView.arranging += 1
         defer { WinUIView.arranging -= 1 }
         boxView?.layout(Rect(x: 0, y: 0, width: width, height: height))

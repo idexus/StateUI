@@ -41,7 +41,12 @@ namespace stateui {
                 // goes on. Design: docs/design/platforms/winui/layout.md#a-layout-that-does-not-settle
                 UnhandledException(guarded("handling UnhandledException",
                     [](IInspectable const &, xaml::UnhandledExceptionEventArgs const &args) {
-                    if (args.Exception().value != layoutCycle) return;
+                    if (args.Exception().value != layoutCycle) {
+                        std::fprintf(stderr, "StateUI WinUI: an exception nobody took ends the application: 0x%08x %s\n",
+                                     static_cast<unsigned>(args.Exception().value), winrt::to_string(args.Message()).c_str());
+                        std::fflush(stderr);
+                        return;
+                    }
                     args.Handled(true);
                     if (callbacks.layoutDidNotSettle) callbacks.layoutDidNotSettle();
                 }));

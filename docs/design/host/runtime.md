@@ -561,7 +561,7 @@ added to a drag grew every patch, and a level of the tree by a tenth.
 What a host must do once the layout pass under way is over - on GTK a field's
 caret the toolkit's focus undid, a list's changes held while its rows bind and
 the entries it shows, and a sidebar view's first room; on WinUI a sidebar view's
-first room - waits in one queue
+first room and the drawing of a picture just placed - waits in one queue
 (`HostRuntime.afterLayout`): it runs once the pass is over, in the order it
 came, and work that comes while it runs waits for the next. The host asks once
 to be told a pass is over and then takes a turn: GTK at the idle after its
