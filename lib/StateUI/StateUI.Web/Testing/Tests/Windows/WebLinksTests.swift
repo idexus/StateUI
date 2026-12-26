@@ -100,7 +100,8 @@ final class WebLinksTests: XCTestCase {
         XCTAssertEqual(host.runtime.tree.root?.windows.count, 0, "the window closed")
 
         try WebBrowser.run("location.hash = 'note/11'")
-        for _ in 0..<100 where heard.addresses.isEmpty {
+        for _ in 0..<100 {
+            guard heard.addresses.isEmpty else { break }
             host.step()
             // The link is given by a task of the UI thread's own, once the window stands.
             await Task.yield()

@@ -98,8 +98,8 @@ enum HostRealizations {
         switch register.judgment(of: member, on: element, from: tier) {
         case .complete?, .partial?: return true
         case .byApplication?:
-            let named = InternedName("\(tier).\(member)")
-            return current.members.contains { $0.element.name == element && $0.member == named }
+            let (kind, named) = (NodeType(element), InternedName("\(tier).\(member)"))
+            return current.members.contains { $0.element == kind && $0.member == named }
         default: return false
         }
     }
