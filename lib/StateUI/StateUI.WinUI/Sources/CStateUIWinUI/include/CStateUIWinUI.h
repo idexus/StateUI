@@ -1218,6 +1218,9 @@ StateUIObjectRef stateui_winui_box_make(StateUIOutline outline);
 void stateui_winui_box_set(StateUIObjectRef box, double radius, StateUIBrush fill, StateUIBrush stroke,
                            double lineWidth);
 
+/// Rounds a box's corners by `radius`, in DIPs, its paint as it stands.
+void stateui_winui_box_round(StateUIObjectRef box, double radius);
+
 /// A shape: one WinUI Path, drawn by `stateui_winui_shape_draw` and painted by `stateui_winui_shape_paint`.
 StateUIObjectRef stateui_winui_shape_make(int64_t view);
 

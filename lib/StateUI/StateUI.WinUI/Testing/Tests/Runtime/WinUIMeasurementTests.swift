@@ -48,6 +48,59 @@ final class WinUIMeasurementTests: XCTestCase {
         }
     }
 
+    /// A RUN'S CARDS ARE LAID OUT IN A FEW PASSES, HOWEVER MANY: a card with round corners took its radius as it was placed,
+    /// which has WinUI measure it again and ends the pass, so the run took one for each.
+    /// Design: docs/design/platforms/winui/layout.md#what-ends-a-pass
+    func testARunsCardsTakeAFewPassesHoweverMany() {
+        onUIThread {
+            var passes: [Int] = []
+            for count in [3, 30] {
+                let before = WinUILayoutView.passes
+                let host = WinUIRuntime.running(room: Size(width: 800, height: 600)) {
+                    VStack {
+                        CarouselView(Array(0..<count)) { card in
+                            ZStack {
+                                Grid {
+                                    VStack { Text("Card \(card)") }.background(.black).alignment(vertical: .bottom)
+                                }
+                            }
+                            .background(.red)
+                            .shape(.roundedRectangle(16))
+                        }
+                        .height(300)
+                    }
+                }
+                XCTAssertEqual(host.layOut(), 0, "\(count) cards")
+                passes.append(WinUILayoutView.passes - before)
+                XCTAssertEqual(host.views(WinUITextView.self).count, count)
+                XCTAssertTrue(host.views(WinUITextView.self).allSatisfy { $0.frame.width > 0 }, "every card's words stand")
+            }
+            XCTAssertLessThanOrEqual(passes[1], passes[0] + 2, "\(passes) passes for 3 cards and for 30")
+        }
+    }
+
+    /// Rows in capsules - tags, chips - are laid out in a few passes too: a capsule's corners follow its height, which its
+    /// layout measured before it is placed.
+    /// Design: docs/design/platforms/winui/layout.md#what-ends-a-pass
+    func testCapsulesTakeAFewPassesHoweverMany() {
+        onUIThread {
+            var passes: [Int] = []
+            for count in [3, 30] {
+                let before = WinUILayoutView.passes
+                let host = WinUIRuntime.running(room: Size(width: 800, height: 1600)) {
+                    VStack {
+                        ForEach(Array(0..<count)) { row in
+                            HStack { Text("Tag \(row)") }.padding(8).background(.red).shape(.capsule).alignment(horizontal: .start)
+                        }
+                    }
+                }
+                XCTAssertEqual(host.layOut(), 0, "\(count) capsules")
+                passes.append(WinUILayoutView.passes - before)
+            }
+            XCTAssertLessThanOrEqual(passes[1], passes[0] + 2, "\(passes) passes for 3 capsules and for 30")
+        }
+    }
+
     /// A label that never wraps keeps its natural width whatever room is offered. WinUI measures such a line at
     /// the width just under its own - an ellipsis's worth shorter - so a layout feeding that size back into the
     /// room it offers measures it again for ever.

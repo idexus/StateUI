@@ -1754,9 +1754,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   the menu and blurred it.
 - **A picker as wide as its words shows them whole in Safari.** It stood 46 points narrower: `Picker` in a stack that
   gives it its own width read "Ea" for "Ease out".
-- **An application brought back with several windows starts on Windows.** A page took a layout pass for each picture it
-  shows, WinUI gives up after some hundred steps of all the windows together, and the application ended at its start.
-  A page of pictures takes a handful of passes now, and an exception that ends an application leaves its words in the log.
+- **An application brought back with several windows starts on Windows.** A page took a layout pass for each picture and
+  each box with round corners it shows, WinUI gives up after some hundred steps of all the windows together, and the
+  application ended at its start. Such a page takes a handful of passes now, and an exception that ends an application
+  leaves its words in the log.
 - **A line cut short ends in an ellipsis on Windows.** `.lineBreak(.tailTruncation)` in a room narrower than the words cut
   the line in the middle of a letter.
 - **A local drop's refusal shows on the platform's own drag.** Where `onLocalDrop(in:proposing:preview:perform:)`

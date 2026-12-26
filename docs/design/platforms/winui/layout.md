@@ -96,6 +96,19 @@ one line would break onto two inside the layout's measure and stand on one
 inside its parent's: their size would change with every pass, and WinUI ends
 the process over a layout that never settles (`AG_E_LAYOUT_CYCLE`).
 
+## What ends a pass
+
+XAML ends an arrange pass where an element comes to need its measure again,
+goes back to measuring, and reaches the elements after it in the pass after. A
+property written as an element is placed does that where it bears on its size -
+a picture's source, a shape's corner or its line's width - be it the value it
+held. A page written so takes a pass for each such element, and XAML gives up
+after some hundred steps, the windows of a thread together. So what is known
+before a place is given is written before it: a box's corners stand as they are
+said until its first place, a capsule's as its layout measured it, and are
+written then only where that place asks for others. What needs the place waits for the pass to end ([drawn once the pass is
+over](controls.md#drawn-once-the-pass-is-over)).
+
 ## A line cut short
 
 A line told to end in an ellipsis where it does not fit is one that never wraps,
