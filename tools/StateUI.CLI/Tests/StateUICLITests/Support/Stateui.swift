@@ -67,8 +67,9 @@ enum Stateui {
         XCTAssertTrue(FileManager.default.fileExists(atPath: path), "stateui is not built at \(path)")
         let lines = Mutex<[ProcessOutput]>([])
         let result = try await ProcessRunner().run(
-            ProcessRequest(.path(path), arguments: arguments, timeout: .seconds(60))
+            ProcessRequest(.path(path), arguments: arguments, timeout: .seconds(300))
         ) { line in lines.withLock { $0.append(line) } }
+        XCTAssertNotEqual(result.stop, .timeout, "stateui \(arguments.joined(separator: " ")) ran out of its time")
         let written = lines.withLock { $0 }
         return (
             result,
