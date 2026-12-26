@@ -58,8 +58,8 @@ struct SurfaceSample: SampleContent, ExampleContent {
 
             // Each over a stripe of color, so what it lets through shows.
             Grid {
-                tile("Color", Surface(Palette.accent), over: .tomato).gridColumn(0)
-                tile("Gradient", Surface(Palette.identity), over: .gold).gridColumn(1)
+                tile("Color", Surface(Palette.accent), over: .tomato, words: Palette.onAccent).gridColumn(0)
+                tile("Gradient", Surface(Palette.identity), over: .gold, words: Palette.onAccent).gridColumn(1)
                 tile("Blur", Surface(.blur(.regular)), over: .steelBlue).gridColumn(2)
                 tile("Glass", Surface(.glass(.regular)), over: .white).gridColumn(3)
             }
@@ -87,7 +87,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
     }
 
     /// A rounded surface with its name in its middle, standing alike on every side in a stripe of `stripe`.
-    private func tile(_ name: String, _ surface: Surface, over stripe: Color) -> ZStack {
+    private func tile(_ name: String, _ surface: Surface, over stripe: Color, words: Color = Palette.text) -> ZStack {
         ZStack {
             Surface(stripe)
             surface
@@ -95,6 +95,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
                 .margin(12)
             Text(name)
                 .font(.size(12).weight(.bold))
+                .textColor(words)
                 .alignment(horizontal: .center, vertical: .center)
         }
     }

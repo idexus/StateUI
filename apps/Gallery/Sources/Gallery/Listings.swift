@@ -10291,21 +10291,22 @@ enum Listings {
                     .columns(.fill, .fill, .fill, .fill, .fill)
 
                     Grid {
-                        panel("Color", .color(Palette.accent)).gridRow(0).gridColumn(0)
-                        panel("Gradient", .gradient(Palette.identity)).gridRow(0).gridColumn(1)
+                        panel("Color", .color(Palette.accent), on: Palette.onAccent).gridRow(0).gridColumn(0)
+                        panel("Gradient", .gradient(Palette.identity), on: Palette.onAccent).gridRow(0).gridColumn(1)
                         panel("Blur", .blur(blur)).gridRow(1).gridColumn(0)
                         panel("Glass", .glass(glass)).gridRow(1).gridColumn(1)
                         // A blur in the dark theme, and nearly white in the light one.
                         panel("Light and dark", Material(light: .color(Color.white.opacity(0.85)), dark: .blur(.regular)))
                             .gridRow(2).gridColumn(0)
                         // A color's channel: the host animates the color, and no view is built again.
-                        words("A color's channel")
+                        words("A color's channel", on: Palette.onAccent)
                             .background($wash)
                             .shape(.roundedRectangle(14))
                             .height(76)
                             .gridRow(2).gridColumn(1)
                         // One panel whose ground changes kind: a blur gives way to a color, and that to none.
-                        panel(["Blur", "Color", "None"][ground], [.blur(blur), .color(Palette.accent), .color(.transparent)][ground])
+                        panel(["Blur", "Color", "None"][ground], [.blur(blur), .color(Palette.accent), .color(.transparent)][ground],
+                              on: ground == 1 ? Palette.onAccent : Palette.text)
                             .gridRow(3).gridColumn(0)
                     }
                     .columns(.fill, .fill)
@@ -10333,19 +10334,20 @@ enum Listings {
             .spacing(10)
         }
 
-        /// A panel of `material`, named.
-        private func panel(_ name: String, _ material: Material) -> ZStack {
-            words(name)
+        /// A panel of `material`, named in a color that reads on it.
+        private func panel(_ name: String, _ material: Material, on color: Color = Palette.text) -> ZStack {
+            words(name, on: color)
                 .background(material)
                 .shape(.roundedRectangle(14))
                 .height(76)
         }
 
         /// A panel's name, in its middle.
-        private func words(_ name: String) -> ZStack {
+        private func words(_ name: String, on color: Color) -> ZStack {
             ZStack {
                 Text(name)
                     .font(.size(13).weight(.bold))
+                    .textColor(color)
                     .alignment(horizontal: .center, vertical: .center)
             }
         }
@@ -16069,8 +16071,8 @@ enum Listings {
 
                 // Each over a stripe of color, so what it lets through shows.
                 Grid {
-                    tile("Color", Surface(Palette.accent), over: .tomato).gridColumn(0)
-                    tile("Gradient", Surface(Palette.identity), over: .gold).gridColumn(1)
+                    tile("Color", Surface(Palette.accent), over: .tomato, words: Palette.onAccent).gridColumn(0)
+                    tile("Gradient", Surface(Palette.identity), over: .gold, words: Palette.onAccent).gridColumn(1)
                     tile("Blur", Surface(.blur(.regular)), over: .steelBlue).gridColumn(2)
                     tile("Glass", Surface(.glass(.regular)), over: .white).gridColumn(3)
                 }
@@ -16098,7 +16100,7 @@ enum Listings {
         }
 
         /// A rounded surface with its name in its middle, standing alike on every side in a stripe of `stripe`.
-        private func tile(_ name: String, _ surface: Surface, over stripe: Color) -> ZStack {
+        private func tile(_ name: String, _ surface: Surface, over stripe: Color, words: Color = Palette.text) -> ZStack {
             ZStack {
                 Surface(stripe)
                 surface
@@ -16106,6 +16108,7 @@ enum Listings {
                     .margin(12)
                 Text(name)
                     .font(.size(12).weight(.bold))
+                    .textColor(words)
                     .alignment(horizontal: .center, vertical: .center)
             }
         }

@@ -89,7 +89,7 @@ LocalizationSample.swift 9e7bf09c72f87edc
 LongPressSample.swift 9b5a84f308735640
 MainQueueSample.swift 0f67d3d302cc68a6
 MapSample.swift eae680c7c797ccb6
-MaterialsSample.swift 2aec8df4a5b50075
+MaterialsSample.swift 90743b295c72651c
 MenuBarSample.swift 8b21e1af176fca68
 ModalSample.swift 89457364ef01b653
 MomentPickersSample.swift e922694eb02e9b1d
@@ -144,7 +144,7 @@ StateClassSample.swift 4f455bb94363cab4
 StateSample.swift 92d45755f72700dc
 StepperSample.swift e3dfd4cdd0783ce0
 StyleSample.swift bde4354a5d1f980e
-SurfaceSample.swift 88796592135da653
+SurfaceSample.swift 6fb0e1ff48e42556
 SwipeSample.swift 960e3a75ac68ba10
 TabsSample.swift 7cc2552ea4578171
 TapSample.swift e866e8baecf6915e
