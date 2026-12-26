@@ -16599,7 +16599,7 @@ enum Listings {
         }
 
         private func selectOrClear() {
-            selection = selection.count == 0 ? TextSelection(start: 0, count: .max) : TextSelection(start: code.count)
+            selection = selection.count == 0 ? TextSelection(start: 0, count: code.count) : TextSelection(start: code.count)
         }
         """#,
         "TextSample": #"""
