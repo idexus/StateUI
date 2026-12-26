@@ -34,6 +34,12 @@ extension Node {
         (view as? any Flipping)?.flips ?? flips(Shown.self)
     }
 
+    /// The contract what is written on this node is judged by: its own; an anchor's, the view's it holds, which it
+    /// lands on.
+    var writtenContract: (any ElementContract.Type)? {
+        type == .anchor ? children.first?.writtenContract : contract
+    }
+
     /// Whether anything written here outlives the branch a view shows.
     var outlivesBranches: Bool {
         !watches.isEmpty || !created.isEmpty || !destroying.isEmpty || !hostEvents.isEmpty

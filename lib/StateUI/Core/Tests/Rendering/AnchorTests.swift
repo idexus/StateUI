@@ -254,6 +254,31 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(shown.children.map(\.type), [.sheet])
     }
 
+    /// WHAT IS WRITTEN AFTER THE ANCHOR IS MADE IS THE VIEW'S, NOT THE ANCHOR'S: its members and its interaction land
+    /// on the view it holds, and nothing is said of a member an anchor does not wear.
+    func testWhatIsWrittenAfterTheAnchorReachesTheViewItHolds() throws {
+        let wide = State(wrappedValue: false)
+        let built = VStack {
+            ViewScope {
+                if wide.wrappedValue { HStack { Text("Wide") } } else { VStack { Text("Narrow") } }
+            }
+            .onChanged(wide.wrappedValue) {}
+            .opacity(0.5)
+            .interaction(.press(values: .scale) { _ in PresentationOffset(scaleX: 0.9, scaleY: 0.9) })
+        }.node.built
+        let anchor = try XCTUnwrap(built.children.first)
+        XCTAssertEqual(anchor.type, .anchor)
+        let shown = try XCTUnwrap(anchor.children.first)
+        XCTAssertNotNil(shown.properties[.opacity])
+        XCTAssertNotNil(shown.program(ViewContract.interaction), "the interaction written after the watch is lost")
+
+        let rows = VStack {
+            ItemsView([1, 2], id: \.self) { Text("\($0)") }.onChanged(wide.wrappedValue) {}.ignoresSafeArea(.all)
+        }.node.built
+        XCTAssertNotNil(rows.children.first?.children.first?.properties[.ignoresSafeArea])
+        XCTAssertFalse(hasComplained("Anchor was handed"), "a member of the view is said to be the anchor's")
+    }
+
     /// Written on a view with an anchor, its look and its identity stand on the view its body builds; the anchor
     /// stands under an identity of its own, made from the view's.
     func testTheLookAndTheIdentityStandOnTheViewShown() throws {

@@ -489,6 +489,9 @@ through an anchor its body stands on (`Node.land`): what an anchor keeps is
 one list (`keep(outliving:)`) and what lands is the other. A handle is the
 one road apart: a composed view's names its element from the view's own place,
 so `land` leaves it there, and an anchor hands its own to what it holds.
+What is written on an anchor is judged by the contract of the view it holds
+(`Node.writtenContract`), so a member that view takes is neither complained of
+nor, an interaction, refused.
 
 An anchor is made only where the view's root may change, which its type tells
 (`Node.flips`): an `if/else`, an `AnyView`, a modifier or a composed view over

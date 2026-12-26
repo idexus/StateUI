@@ -93,7 +93,7 @@ extension BarElement {
     private func onItsBars(_ top: (AnyView) -> AnyView, foot: (AnyView) -> AnyView) -> Modified {
         modified { node in
             let said = top(AnyView(node: node))
-            node = node.contract?.wears(BottomBarElementContract.self) == true ? foot(said).node : said.node
+            node = node.writtenContract?.wears(BottomBarElementContract.self) == true ? foot(said).node : said.node
         }
     }
 }

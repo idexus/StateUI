@@ -22,7 +22,7 @@ extension TextAndIconElement {
     public func shows(_ value: TextAndIconShown) -> Modified {
         guard value == .automatic else { return setValue(TextAndIconElementContract.shows, value) }
         // `.automatic` is what an element says by saying nothing: a state given before it, given up.
-        WornMembers.takes(node.contract, TextAndIconElementContract.shows)
+        WornMembers.takes(node.writtenContract, TextAndIconElementContract.shows)
         return modified {
             $0.givesUp(TextAndIconElementContract.shows.token)
             $0.properties[TextAndIconElementContract.shows.token] = nil
