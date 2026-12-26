@@ -476,6 +476,41 @@ final class UIKitBarSearchTests: XCTestCase {
         XCTAssertTrue(next.isFirstResponder, "the later field owns the keyboard")
         XCTAssertTrue(searchItem() === before)
     }
+
+    /// The room a toolbar's search is given is what its other items leave in the look the toolbar wears now.
+    func testTheSearchMeasuresTheLookOfItsToolbar() throws {
+        let query = self.query
+        let look = State(wrappedValue: BarItemLook.glass)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Clear") {}
+                    SearchField(query.projectedValue).id("search")
+                }
+                .barItemLook(look.projectedValue)
+                .width(400)
+            }
+        }
+        defer { host.finish() }
+
+        host.settle { self.search(in: host)?.holder?.standing == .field }
+        let holder = try XCTUnwrap(search(in: host)?.holder)
+
+        for next in [BarItemLook.glass, .plain, .glass] {
+            look.wrappedValue = next
+            host.settle { holder.standsPlain == (next == .plain) }
+
+            let clear = try XCTUnwrap(
+                holder.measuring.first { $0.title == "Clear" })
+            let field = try XCTUnwrap(
+                holder.measuring.first { $0.customView != nil })
+
+            XCTAssertEqual(clear.hidesSharedBackground, next == .plain,
+                           "Clear was measured in another look")
+            XCTAssertTrue(field.hidesSharedBackground,
+                          "the field was measured on shared glass")
+        }
+    }
 }
 
 /// A page whose search stands on a toolbar beside a button for the words it holds: enabled by them, or come with them.

@@ -36,10 +36,12 @@ final class UIKitToolbarView: UIToolbar {
         bar.readySearch()
         guard bar.itemsSaid != said else { return }
         said = bar.itemsSaid
-        measuringItems = bar.items(measuring: true)
+        let shown = styled(bar.items())
+        // One set of items is measured, for the bar and for the room its search is given.
+        let search = shown.lazy.compactMap { $0.customView as? UIKitBarSearchHolder }.first
+        measuringItems = search?.measuring ?? styled(bar.items(measuring: true))
         naturalWidth = nil
-        setItems(styled(bar.items()), animated: false)
-        styled(measuringItems)
+        setItems(shown, animated: false)
         invalidateIntrinsicContentSize()
         // The room its search is given is the other items' to leave.
         setNeedsLayout()

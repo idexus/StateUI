@@ -29,7 +29,11 @@ final class UIKitBarSearchHolder: UIView {
 
     /// Whether its toolbar's items stand on no ground of the system's: its magnifier is one of them.
     var standsPlain = false {
-        didSet { if standsPlain != oldValue { dressItem() } }
+        didSet {
+            guard standsPlain != oldValue else { return }
+            dressItem()
+            dressMeasuring()
+        }
     }
 
     /// Stands its magnifier on the ground the buttons beside it stand on; a field draws its own.
@@ -80,9 +84,19 @@ final class UIKitBarSearchHolder: UIView {
 
     /// The toolbar's items as they are measured, the search's narrowest room among them; and how wide they stand.
     var measuring: [UIBarButtonItem] = [] {
-        didSet { natural = nil }
+        didSet { dressMeasuring() }
     }
     private var natural: CGFloat?
+
+    /// Stands the items measured on the ground those shown stand on, which UIKit counts: the search's own stand-in is a
+    /// field, which draws its own, unless it always folds.
+    private func dressMeasuring() {
+        natural = nil
+        for item in measuring {
+            let hides = standsPlain || item.customView is UIKitBarLabel || (item.customView != nil && !collapses)
+            if item.hidesSharedBackground != hides { item.hidesSharedBackground = hides }
+        }
+    }
 
     /// The room the toolbar's other items leave the search.
     private var room = 0.0
