@@ -6,7 +6,7 @@ import StateUIToolingProtocol
 
 /// The owner packages' suites, each apart, run at once as far as the machine carries them and told in their order:
 /// `portable`, those every machine runs - the library, the host layer, the conformance runner, application testing,
-/// the Gallery, HelloWorld, Studio and the tool; `native`, the host suites this machine runs - on a Mac the applications built
+/// Aura, the Gallery, HelloWorld, Studio and the tool; `native`, the host suites this machine runs - on a Mac the applications built
 /// as AppKit heads too - a suite it cannot listed with why. A suite failing never stops another.
 /// Design: docs/design/tooling/repository.md#a-plan
 public struct RepositoryPlan: Sendable {

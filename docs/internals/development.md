@@ -413,7 +413,7 @@ agreement's check runs on pull requests and their comments alone.
 
 | Workflow | Runs |
 | --- | --- |
-| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, the Gallery, HelloWorld and Studio; on macOS the libraries once more under Thread Sanitizer, the benchmarks in release, and the offline reference's check |
+| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, Aura, the Gallery, HelloWorld and Studio; on macOS the libraries once more under Thread Sanitizer, the benchmarks in release, and the offline reference's check |
 | **AppKit** | the host's suite |
 | **UIKit** | the host's suite, on an iPhone and an iPad simulator |
 | **Android** | the test APK built on macOS and run on a Linux emulator |

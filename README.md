@@ -142,11 +142,14 @@ a vulnerability in [Security](SECURITY.md).
 ## Working on StateUI itself
 
 The Gallery is the application that shows every part of the library, and Studio
-a document editor built with it. From this repository:
+a document editor built with it. [Aura](apps/Aura/README.md) is a weather app
+with an adaptive layout, a live city search and an animated forecast. It needs
+an internet connection. From this repository:
 
 ```bash
 stateui run --project apps/Gallery --host appkit
 stateui run --project apps/Studio --host appkit
+stateui run --project apps/Aura --host web --configuration release
 ```
 
 [Working on StateUI itself](docs/internals/README.md) has the library's parts,

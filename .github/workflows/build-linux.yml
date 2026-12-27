@@ -72,6 +72,9 @@ jobs:
       - name: Gallery tests
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
+      - name: Aura tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
       - name: HelloWorld tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld

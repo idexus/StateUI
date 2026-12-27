@@ -193,7 +193,8 @@ final class AppsTests: XCTestCase {
     /// A native control's or an activity's own Java stands in the head's `Java/`, as the Android page says: every head's build
     /// takes the folder, whether or not it stands yet.
     func testEveryAndroidHeadCompilesItsOwnJava() throws {
-        for application in ["Gallery", "HelloWorld", "Studio"] {
+        for folder in try SourceTree.applications() {
+            let application = folder.lastPathComponent
             let build = try String(
                 contentsOf: SourceTree.repository.appendingPathComponent("apps/\(application)/Platforms/Android/build.gradle.kts"),
                 encoding: .utf8)

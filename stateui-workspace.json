@@ -3,6 +3,7 @@
     "path" : "."
   },
   "projects" : [
+    "apps/Aura",
     "apps/Gallery",
     "apps/HelloWorld",
     "apps/Studio"
