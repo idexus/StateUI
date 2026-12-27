@@ -105,5 +105,9 @@ final class WebDriverBarMenuTests: XCTestCase {
         shows.wrappedValue = false
         for _ in 0..<5 { driver.step() }
         XCTAssertEqual(try driver.menu(of: window), "", "no More shown, no menu")
+
+        shows.wrappedValue = true
+        for _ in 0..<5 { driver.step() }
+        XCTAssertEqual(try driver.menu(of: window), "File[New]", "the menu brings the bar back")
     }
 }

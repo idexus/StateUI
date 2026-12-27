@@ -55,7 +55,8 @@ extension WebDriver {
 
     func place(of element: MountedElement) throws -> Rect {
         let view = try self.view(of: element, reading: .layoutFrame)
-        let numbers = try numbers("stateui.box(e)", on: view.node)
+        let numbers = try numbers("e.isConnected ? stateui.box(e) : []", on: view.node)
+        guard !numbers.isEmpty else { throw NotPlaced(element) }
         guard numbers.count == 4 else { throw DriverCannot("read where \(element.type.name) stands") }
         let laid = Rect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
         return view.frame(laidOut: laid) ?? laid

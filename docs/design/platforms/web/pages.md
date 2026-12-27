@@ -9,7 +9,7 @@ beneath it. What the bar shows is the host layer's `WindowChrome`
 
 The window shows a `<header>` with the role of a toolbar above a stack
 or sidebar. A standalone page gets the header for
-a visible title, a top action or a search. An explicit `showsNavigationBar`
+a visible title, a top action, a search or a menu behind More. An explicit `showsNavigationBar`
 overrides that choice. Without the header only the device's safe area
 remains above the page. The bar leads with the sidebar view's toggle where the window shows a sidebar view that
 offers it (`showsSidebarToggle`), the

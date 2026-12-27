@@ -189,7 +189,8 @@ final class WebWindowController {
         window.bar.show(chrome, title: title, sidebar: split?.isPresented, split: split)
         let page = shownWindow.arrangement?.visiblePage
         window.bar.follow(page: page, sidebar: shownWindow.arrangement?.sidebarPage)
-        let needsBar = page?.standsUnderABar == true || (chrome.showsTitle && !title.isEmpty) || !chrome.actions.holdsNothing
+        let needsBar = page?.standsUnderABar == true || (chrome.showsTitle && !title.isEmpty)
+            || !chrome.actions.holdsNothing || !chrome.menus.menus.isEmpty
         window.bar.setShown(page?.value(.showsNavigationBar)?.bool ?? needsBar)
         for tabs in shownWindow.arrangement?.tabViewsShown ?? [] { tabs.web.showBarColors() }
         for (page, sheet) in sheets {

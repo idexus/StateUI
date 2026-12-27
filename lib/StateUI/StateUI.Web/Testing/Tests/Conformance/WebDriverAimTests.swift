@@ -16,6 +16,19 @@ final class WebDriverAimTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testAnEntryWithoutADOMParentHasNoPlaceInTheWindow() throws {
+        let driver = WebDriver()
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            VStack { Text("Row").id("row") }
+        }
+        defer { driver.runtime?.finish() }
+        let row = try XCTUnwrap(tree.root?.first(id: .named("row")))
+        let view = try driver.view(of: row, reading: .layoutFrame)
+        XCTAssertGreaterThan(try driver.place(of: row).height, 0)
+        WebRelay.detach(view.node)
+        XCTAssertThrowsError(try driver.place(of: row)) { XCTAssertTrue($0 is NotPlaced) }
+    }
+
     func testAButtonOnASheetStillRisingIsMeasuredWhereItComesToStand() throws {
         let shows = State(wrappedValue: false)
         let driver = WebDriver()
