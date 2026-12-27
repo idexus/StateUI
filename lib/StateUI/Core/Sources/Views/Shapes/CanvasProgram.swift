@@ -12,14 +12,14 @@
     private static var next: UInt64 = 0
     private let revision: UInt64
     let valueType: ObjectIdentifier?
-    let inputs: [(channel: ConsumedChannel, lane: Int?)]
+    let inputs: [SampledChannel]
     let input: ((ThemeInForce) -> [Double]?)?
-    private let drawing: (Size, Double, [HostChannelLanes], [Double]?) -> [DrawCommand]?
+    private let drawing: (Size, Double, [ChannelSample], [Double]?) -> [DrawCommand]?
 
     init(
-        inputs: [(ConsumedChannel, Int?)] = [], valueType: ObjectIdentifier? = nil,
+        inputs: [SampledChannel] = [], valueType: ObjectIdentifier? = nil,
         input: ((ThemeInForce) -> [Double]?)? = nil,
-        drawing: @escaping (Size, Double, [HostChannelLanes], [Double]?) -> [DrawCommand]?
+        drawing: @escaping (Size, Double, [ChannelSample], [Double]?) -> [DrawCommand]?
     ) {
         Self.next &+= 1
         revision = Self.next
@@ -44,7 +44,11 @@
         }
         let complete = attachments.count == inputs.count
         if !complete { complain("Canvas received a binding with no motion channel. A host feed cannot be sampled.") }
-        return HostCanvasProgram(inputs: attachments) { [drawing] size, time, samples, input in
+        let readers = inputs.map(\.sample)
+        return HostCanvasProgram(inputs: attachments, samples: {
+            let frame = readers.compactMap { $0() }
+            return !complete || frame.count == readers.count ? frame : nil
+        }) { [drawing] size, time, samples, input in
             guard complete else { return .values([]) }
             guard let commands = FrameArithmetic.run(as: .canvas, { drawing(size, time, samples, input) }) else { return nil }
             let value = commands.memberValue

@@ -58,6 +58,7 @@ class WebLayoutView: WebDOMView {
     private var rows = ByWidth<[GridLength]>([])
     private var columns = ByWidth<[GridLength]>([])
     private var gridWidth = Double.infinity
+    private var gridInterval = 0.0..<Double.infinity
     private var gridFollower: Int?
 
     /// The room inside the layout's edge, which a ZStack's areas stand in.
@@ -373,10 +374,13 @@ class WebLayoutView: WebDOMView {
 
     private func updateGridWidth() {
         let width = GridArithmetic.innerWidth(laidOutSize.width, padding: padding)
-        guard width != gridWidth else { return }
         gridWidth = width
+        guard !gridInterval.contains(width) else { return }
         writeTracks()
-        placeAll()
+        placing?.arrange(self)
+        for index in children.indices where rawValues(at: index).variesByWidth {
+            writeCell(children[index], values(at: index))
+        }
     }
 
     private func rawValues(at index: Int) -> LayoutValues {
@@ -449,10 +453,7 @@ class WebLayoutView: WebDOMView {
         }
         switch arrangement {
         case .grid:
-            // The cell the host layer gives every grid (`GridArithmetic.cell`), its lines counted from one.
-            let cell = GridArithmetic.cell(of: values)
-            view.style("grid-row", "\(cell.row + 1) / span \(cell.rowSpan)")
-            view.style("grid-column", "\(cell.column + 1) / span \(cell.columnSpan)")
+            writeCell(view, values)
         case .layers:
             placeInArea(view, area)
         default:
@@ -585,9 +586,21 @@ class WebLayoutView: WebDOMView {
         children[1].setOpacity(opacity)
     }
 
+    private func writeCell(_ view: WebDOMView, _ values: LayoutValues) {
+        let cell = GridArithmetic.cell(of: values)
+        view.style("grid-row", "\(cell.row + 1) / span \(cell.rowSpan)")
+        view.style("grid-column", "\(cell.column + 1) / span \(cell.columnSpan)")
+    }
+
     /// The grid's tracks as the host layer gives them (`GridArithmetic.tracks`): those it defines, then one share for
     /// each further one its children reach.
     private func writeTracks() {
+        if gridFollower != nil {
+            gridInterval = rows.interval(at: gridWidth).clamped(to: columns.interval(at: gridWidth))
+            for index in readValues.indices {
+                gridInterval = rawValues(at: index).gridInterval(at: gridWidth, within: gridInterval)
+            }
+        }
         let tracks = GridArithmetic.tracks(
             reaching: readValues.indices.map(values(at:)), rows: rows.value(at: gridWidth), columns: columns.value(at: gridWidth))
         style("grid-template-rows", WebCSS.tracks(tracks.rows))

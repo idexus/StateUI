@@ -180,36 +180,65 @@ private struct ColumnsFromData: ExampleContent {
 
 private struct ResponsiveForm: ExampleContent {
     // listing: ResponsiveForm
-    @State private var width = 240.0
-    @State private var name = ""
-    @State private var city = ""
+    @State private var homeWidth = 240.0
+    @State private var workWidth = 180.0
 
     var body: some View {
-        let row = ByWidth(false).from(220, true)
         VStack {
-            Slider($width).minimum(160).maximum(260)
-            Adaptive(by: row) { across in
-                Text(across ? "Two columns" : "One column")
-            }
-            .height(28)
-            .width($width)
-            Grid {
-                TextField($name).placeholder("Name")
-                TextField($city).placeholder("City")
-                    .gridRow(row.map { $0 ? 0 : 1 })
-                    .gridColumn(row.map { $0 ? 1 : 0 })
-            }
-            .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
-            .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
-            .columnSpacing(8).rowSpacing(8)
-            .width($width)
+            Contact(title: "Home", width: $homeWidth)
+            Separator()
+            Contact(title: "Work", width: $workWidth)
         }
-        .spacing(8)
+        .spacing(16)
+    }
+
+    private struct Contact: View {
+        let title: String
+        let width: Binding<Double>
+        @State private var name = ""
+        @State private var city = ""
+
+        var body: some View {
+            let row = ByWidth(false).from(220, true)
+            VStack {
+                Grid {
+                    Text(title).font(.size(16).weight(.semibold))
+                        .alignment(vertical: .center)
+                    Slider(width).minimum(160).maximum(260)
+                        .accessibilityLabel(title + " width")
+                        .accessibilityIdentifier(title + ".width")
+                        .gridColumn(1)
+                }
+                .columns(.automatic, .fill)
+                .rows(.automatic)
+                .columnSpacing(12)
+                .maximumWidth(300)
+
+                // Each form chooses its own columns, even in the same window.
+                Adaptive(by: row) { across in
+                    Text(across ? "Two columns" : "One column")
+                }
+                .height(24)
+                .width(width)
+                Grid {
+                    TextField($name).placeholder("Name")
+                    TextField($city).placeholder("City")
+                        .accessibilityIdentifier(title + ".city")
+                        .gridRow(row.map { $0 ? 0 : 1 })
+                        .gridColumn(row.map { $0 ? 1 : 0 })
+                }
+                .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
+                .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
+                .columnSpacing(8).rowSpacing(8)
+                .width(width)
+            }
+            .spacing(8)
+        }
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Type in both fields and narrow the form. The fields keep their text as they move.")
+        Text("Type in both forms. Move either slider and watch only that form change its columns.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

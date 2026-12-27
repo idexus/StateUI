@@ -106,10 +106,12 @@ compiles: a chart draws a bar per value that way.
 The input is either the complete drawing or a `CanvasProgram`. Its build
 revision and theme decide when to replace the host closure. Only the
 numeric input of a value drawing travels under a described motion.
-A sampled drawing consumes the same channels as an engine and keeps a
-presenter for each state. The ordered arguments retain duplicates and
-select a single axis where appropriate. A drawing reads their settled
-positions in one display instant, after placement and before readings.
+A sampled drawing and an engine read the same channel samples. A custom
+animator gives the platform its current position as a stationary target.
+Only the original sample also carries the intended destination and speed.
+A drawing keeps a presenter for each state. Ordered arguments preserve
+duplicates and select a single axis where appropriate. The drawing reads
+the settled samples at one display instant after placement and before readings.
 The native element replays its last complete drawing. The program and its
 channel attachments leave when the view is deactivated.
 

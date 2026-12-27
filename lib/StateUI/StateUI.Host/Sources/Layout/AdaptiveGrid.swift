@@ -7,6 +7,11 @@ extension LayoutValues {
     /// Whether this child's place depends on the enclosing grid's available width.
     public var variesByWidth: Bool { !gridRules.isEmpty }
 
+    /// Narrows a grid's stable width range to the widths that also keep this cell in place.
+    public func gridInterval(at width: Double, within interval: Range<Double>) -> Range<Double> {
+        gridRules.values.reduce(interval) { $0.clamped(to: $1.interval(at: width)) }
+    }
+
     /// The cell at the same width the grid chooses its tracks at.
     public func inGrid(width: Double) -> Self {
         guard variesByWidth else { return self }

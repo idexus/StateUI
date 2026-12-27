@@ -12,6 +12,35 @@ final class WebSplitViewTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testACellOnlyThresholdKeepsTheFocusedFieldInItsOwnGrid() throws {
+        let width = State(wrappedValue: 239.0)
+        let text = State(wrappedValue: "Ada")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Grid {
+                    TextField(text.projectedValue)
+                        .gridColumn(ByWidth(0).from(220, 1))
+                        .gridRow(ByWidth(1).from(220, 0))
+                        .id("editor")
+                }
+                .columns(.fill, .fill).rows(.fill, .fill)
+                .padding(10).width(width.projectedValue).height(110)
+                .layoutDirection(.rightToLeft)
+            }
+        }
+        let field = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("editor"))?.native as? WebElement)
+        let node = try XCTUnwrap(field.view?.node)
+        try WebBrowser.run("e.focus()", on: node)
+        for (size, column, row) in [(239.0, 1, 2), (240, 2, 1), (250, 2, 1), (239, 1, 2)] {
+            width.wrappedValue = size
+            let cell = "getComputedStyle(e).gridColumnStart === '\(column)' && getComputedStyle(e).gridRowStart === '\(row)'"
+            host.settle { (try? WebBrowser.truth(cell, on: node)) == true }
+            XCTAssertTrue(try WebBrowser.truth(cell, on: node))
+            XCTAssertTrue(try WebBrowser.truth("document.activeElement === e && e.value === 'Ada'", on: node))
+        }
+        host.finish()
+    }
+
     func testAScopedWebViewKeepsItsDocumentAndFocusedFieldAcrossSplitPanes() throws {
         let left = State(wrappedValue: true)
         let contents = { VStack { WebView(html: "<input id='name' value='original'>").id("web-editor") }.id("opening") }

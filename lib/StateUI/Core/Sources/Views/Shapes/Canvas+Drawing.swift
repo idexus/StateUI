@@ -31,9 +31,8 @@ extension Canvas {
         self.init(program: CanvasProgram(inputs: inputs) { size, time, samples, _ in
             var index = 0
             func sample<T: ChannelValue>(_ type: T.Type) throws(Unsampled) -> MotionSample<T> {
-                let lanes = samples[index]
+                let sample = samples[index]
                 index += 1
-                let sample = ChannelSample(value: lanes.value, destination: lanes.destination, velocity: lanes.velocity)
                 guard let result = sample.motion(type, at: time) else { throw .silent }
                 return result
             }

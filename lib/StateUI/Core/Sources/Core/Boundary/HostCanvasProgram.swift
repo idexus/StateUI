@@ -6,8 +6,11 @@
     /// The channels in argument order, including repeated arguments and their selected lanes.
     public let inputs: [HostStateAttachment]
 
+    /// Reads the complete frame in argument order, using the same samples as an engine.
+    public let samples: @MainActor () -> [ChannelSample]?
+
     /// Draws at the settled size and time with all channel samples and the optional animated value.
-    public let draw: @MainActor (Size, Double, [HostChannelLanes], [Double]?) -> MemberValue?
+    public let draw: @MainActor (Size, Double, [ChannelSample], [Double]?) -> MemberValue?
 }
 
 /// The change to a canvas's drawing function in a patch.

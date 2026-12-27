@@ -9,12 +9,8 @@ struct SampledState<Value: ChannelValue> {
     let watch: any EngineWatch
 
     /// The state's channel, which the engine is a consumer of while its view stands.
-    let consumed: ConsumedChannel
-    private let lane: Int?
-    var input: (ConsumedChannel, Int?) { (consumed, lane) }
-
-    /// The host's last word of the channel; nil with none.
-    private let said: () -> ChannelSample?
+    let input: SampledChannel
+    var consumed: ConsumedChannel { input.channel }
 
     /// Whether an engine wrote the state - this number of it - on the cycle under way: its sample of the frame
     /// is the host's answer, still to come.
@@ -27,27 +23,23 @@ struct SampledState<Value: ChannelValue> {
         if let axis = (binding as? Binding<Double>)?.ownedAxis(), let lane = axis.lane {
             let lanes = axis.owner.laneWatch(lane)
             watch = lanes
-            self.lane = lane
-            consumed = axis.consumed
-            said = { lanes.sample }
+            input = SampledChannel(channel: axis.consumed, lane: lane) { lanes.sample }
             awaited = { [weak owner = axis.owner] in
                 (owner?.shownChannel?.awaited ?? 0) & CarriedImage.bit(of: lane) != 0
             }
             return
         }
 
-        lane = nil
         let storage = binding.storage
         watch = storage.presentation
-        consumed = ConsumedChannel(of: binding)
-        said = { storage.shownChannel?.sample }
+        input = SampledChannel(channel: ConsumedChannel(of: binding), lane: nil) { storage.shownChannel?.sample }
         awaited = { (storage.shownChannel?.awaited ?? 0) != 0 }
     }
 
     /// The frame's sample, thrown for where the channel has said nothing yet - or has yet to answer what an
     /// engine wrote on this cycle: the engine runs in the round after the answer, handed one set of the frame.
     func taken(at time: Double) throws(Unsampled) -> MotionSample<Value> {
-        guard let sample = said()?.motion(Value.self, at: time) else { throw .silent }
+        guard let sample = input.sample()?.motion(Value.self, at: time) else { throw .silent }
         guard !awaited() else { throw .awaited }
 
         return sample

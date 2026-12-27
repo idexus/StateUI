@@ -48,6 +48,18 @@ public struct ByWidth<Value: Equatable & Sendable>: Equatable, Sendable {
         return result
     }
 
+    /// The contiguous range of nonnegative widths selecting the same value as this finite width.
+    @_spi(Host) public func interval(at width: Double) -> Range<Double> {
+        var lower = 0.0
+        var current = base
+        for step in steps where step.value != current {
+            if step.minimum > width { return lower..<step.minimum }
+            lower = step.minimum
+            current = step.value
+        }
+        return lower..<Double.infinity
+    }
+
     /// Whether a host needs to watch for a change of width.
     @_spi(Host) public var varies: Bool { !steps.isEmpty }
 }

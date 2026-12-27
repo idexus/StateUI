@@ -17,6 +17,12 @@ no width of its own, which gives up its words' width where the row is short
 of room, and a spacer or a child that grows, which takes a share of the room
 the others leave (below).
 
+The browser stretches a grid within a range of widths without a change of
+CSS tracks or cells. The host intersects the intervals selected by the track
+and cell rules at the inner width. It keeps the actual width on every resize,
+including within that interval, so a replacement rule takes effect at the
+right width. Crossing a boundary or changing the rules rebuilds the interval.
+
 ## A row that wraps
 
 A row that wraps is a flexbox that wraps (`flex-wrap: wrap`): the browser

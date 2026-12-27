@@ -139,6 +139,7 @@ extension Differ {
         if let canvas {
             let stamp = ReadScope.collect(into: &work.reads) { canvas.stamp() }
             work.canvas = stamp
+            if work.placeholder == nil { work.placeholder = work.authored }
             if let values = canvas.input?(stamp.theme) { node.write(CanvasContract.input, values) }
         }
 

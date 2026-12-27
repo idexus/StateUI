@@ -20,7 +20,8 @@ BuilderSample.swift 74d61d8436549e3c
 ButtonMenuSample.swift 08e47fbf26d820c0
 ButtonRoleSample.swift 7abe00cb5dbbe384
 ButtonSample.swift 52c615abfcb29fd2
-CanvasSample.swift c163ba19eea073a1
+CanvasAnimationSample.swift a3fbe039c99bc1e6
+CanvasSample.swift 56eaa1a5a3e7de49
 CarouselViewSample.swift 85fa51d82554cb66
 ChangingDeckSample.swift f71f5ecde17778d6
 ClipboardSample.swift f359e2a14c69dd7c
@@ -53,7 +54,7 @@ FontSample.swift 545abbffd87a7f7e
 FoundationProbeSample.swift f5c3f55d8f14de6d
 GateSample.swift 5582305f237e13ad
 GeometryReaderSample.swift e0eea8c35e439cd2
-GridSample.swift 7a9a423780d9f145
+GridSample.swift 87f06b5e4f3cba23
 HTTPRequestSample.swift 1a3f2d610360cfb7
 HandMovesStateSample.swift bfc257b8a90cd996
 HandOnViewSample.swift b318f9469283d986

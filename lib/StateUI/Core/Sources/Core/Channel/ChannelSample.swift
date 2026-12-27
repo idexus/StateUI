@@ -4,7 +4,7 @@
 /// The host's last report of one channel, as the core keeps it: the lanes of value, destination and speed. It has
 /// no time of its own: a channel standing still is the same sample on every frame.
 /// Design: docs/design/core/channels.md#the-sample
-struct ChannelSample: Equatable {
+@_spi(Host) public struct ChannelSample: Equatable, Sendable {
     /// Where each lane stands.
     let value: [Double]
 

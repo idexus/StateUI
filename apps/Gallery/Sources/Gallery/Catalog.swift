@@ -334,6 +334,7 @@ final class Catalog {
                 Sample(ShapesSample()),
                 Sample(BrushSample()),
                 Sample(CanvasSample()),
+                Sample(CanvasAnimationSample()),
             ])
     }
 

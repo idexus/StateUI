@@ -9,6 +9,55 @@ import XCTest
 /// A layout stands its children's elements on the page in the tree's order.
 @MainActor
 final class WebLayoutViewTests: XCTestCase {
+    private final class CountingGrid: WebLayoutView {
+        var placed = 0
+        var tracks = 0
+
+        override func place(_ view: WebDOMView, _ values: LayoutValues) {
+            placed += 1
+            super.place(view, values)
+        }
+
+        override func style(_ name: String, _ value: String?) {
+            if name == "grid-template-columns" { tracks += 1 }
+            super.style(name, value)
+        }
+    }
+
+    func testAResizeUpdatesOnlyTheGridWhoseChoiceChanges() {
+        let grid = CountingGrid(arrangement: .grid)
+        let field = WebTextView()
+        defer { grid.release(); field.release() }
+        func resize(_ width: Double) {
+            WebPage.layOut(grid.node, at: Rect(x: 0, y: 0, width: width, height: 50))
+            grid.setPadding(Insets(10))
+        }
+        resize(340)
+        grid.setTracks(rows: ByWidth([]), columns: ByWidth([.fill]).from(400, [.fill]).from(480, [.fill, .fill]))
+        grid.setItems([(field, { LayoutValues() })])
+        grid.placed = 0
+        grid.tracks = 0
+        for width in 341...499 { resize(Double(width)) }
+        XCTAssertEqual(grid.placed, 0)
+        XCTAssertEqual(grid.tracks, 0)
+        resize(500)
+        resize(590)
+        XCTAssertEqual(grid.tracks, 1)
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr) minmax(0, 1fr)")
+        resize(499)
+        XCTAssertEqual(grid.tracks, 2)
+        XCTAssertEqual(grid.placed, 0, "a change of tracks does not restyle a fixed cell")
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr)")
+        resize(470)
+        XCTAssertEqual(grid.tracks, 2)
+        grid.setTracks(rows: ByWidth([]), columns: ByWidth([.fill]).from(460, [.fill, .fill]))
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr)")
+        resize(480)
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr) minmax(0, 1fr)")
+        grid.setTracks(rows: ByWidth([]), columns: ByWidth([]))
+        XCTAssertEqual(grid.sizeFollowerCount, 0)
+    }
+
     func testTurningAStackMovesBothGapsAndKeepsItsChildren() {
         let layout = WebLayoutView(arrangement: .stack(.horizontal))
         let child = WebTextView()

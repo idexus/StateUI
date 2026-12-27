@@ -4213,7 +4213,7 @@ enum Listings {
         }
         """#,
         "CurvedChart": #"""
-        // Sources/Samples/Shapes/CanvasSample.swift
+        // Sources/Samples/Shapes/CanvasAnimationSample.swift
         @State private var rising = true
 
         var body: some View {
@@ -13715,31 +13715,60 @@ enum Listings {
         """#,
         "ResponsiveForm": #"""
         // Sources/Samples/Layout/GridSample.swift
-        @State private var width = 240.0
-        @State private var name = ""
-        @State private var city = ""
+        @State private var homeWidth = 240.0
+        @State private var workWidth = 180.0
 
         var body: some View {
-            let row = ByWidth(false).from(220, true)
             VStack {
-                Slider($width).minimum(160).maximum(260)
-                Adaptive(by: row) { across in
-                    Text(across ? "Two columns" : "One column")
-                }
-                .height(28)
-                .width($width)
-                Grid {
-                    TextField($name).placeholder("Name")
-                    TextField($city).placeholder("City")
-                        .gridRow(row.map { $0 ? 0 : 1 })
-                        .gridColumn(row.map { $0 ? 1 : 0 })
-                }
-                .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
-                .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
-                .columnSpacing(8).rowSpacing(8)
-                .width($width)
+                Contact(title: "Home", width: $homeWidth)
+                Separator()
+                Contact(title: "Work", width: $workWidth)
             }
-            .spacing(8)
+            .spacing(16)
+        }
+
+        private struct Contact: View {
+            let title: String
+            let width: Binding<Double>
+            @State private var name = ""
+            @State private var city = ""
+
+            var body: some View {
+                let row = ByWidth(false).from(220, true)
+                VStack {
+                    Grid {
+                        Text(title).font(.size(16).weight(.semibold))
+                            .alignment(vertical: .center)
+                        Slider(width).minimum(160).maximum(260)
+                            .accessibilityLabel(title + " width")
+                            .accessibilityIdentifier(title + ".width")
+                            .gridColumn(1)
+                    }
+                    .columns(.automatic, .fill)
+                    .rows(.automatic)
+                    .columnSpacing(12)
+                    .maximumWidth(300)
+
+                    // Each form chooses its own columns, even in the same window.
+                    Adaptive(by: row) { across in
+                        Text(across ? "Two columns" : "One column")
+                    }
+                    .height(24)
+                    .width(width)
+                    Grid {
+                        TextField($name).placeholder("Name")
+                        TextField($city).placeholder("City")
+                            .accessibilityIdentifier(title + ".city")
+                            .gridRow(row.map { $0 ? 0 : 1 })
+                            .gridColumn(row.map { $0 ? 1 : 0 })
+                    }
+                    .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
+                    .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
+                    .columnSpacing(8).rowSpacing(8)
+                    .width(width)
+                }
+                .spacing(8)
+            }
         }
         """#,
         "RestStrips": #"""
@@ -13821,7 +13850,7 @@ enum Listings {
         }
         """#,
         "RevealCurve": #"""
-        // Sources/Samples/Shapes/CanvasSample.swift
+        // Sources/Samples/Shapes/CanvasAnimationSample.swift
         @State private var progress = 0.6
         @State private var color = Color.steelBlue
 
@@ -14913,6 +14942,49 @@ enum Listings {
             } catch {
                 answer = "\(error)"
             }
+        }
+        """#,
+        "SharedOutline": #"""
+        // Sources/Samples/Shapes/CanvasSample.swift
+        @State private var filled = true
+
+        var body: some View {
+            let heart = PathGeometry(from: Point(x: 40, y: 74)) { path in
+                path.cubic(to: Point(x: 4, y: 28), control1: Point(x: 28, y: 62), control2: Point(x: 4, y: 46))
+                path.cubic(to: Point(x: 40, y: 18), control1: Point(x: 4, y: 6), control2: Point(x: 28, y: 6))
+                path.cubic(to: Point(x: 76, y: 28), control1: Point(x: 52, y: 6), control2: Point(x: 76, y: 6))
+                path.cubic(to: Point(x: 40, y: 74), control1: Point(x: 76, y: 46), control2: Point(x: 52, y: 62))
+                path.close()
+            }
+            let ink = Palette.accent
+            let inside = filled ? ink : Color.transparent
+            VStack {
+                HStack {
+                    VStack {
+                        // Center the path at its own size to match the canvas coordinates.
+                        Path(heart).fill(inside).stroke(ink).lineWidth(3)
+                            .contentMode(.center)
+                            .width(80).height(80)
+                        Text("Path")
+                    }
+                    VStack {
+                        Canvas {
+                            Draw.fillColor(inside)
+                            Draw.fillPath(heart)
+                            Draw.strokeColor(ink)
+                            Draw.lineWidth(3)
+                            Draw.strokePath(heart)
+                        }
+                        .width(80).height(80)
+                        Text("Canvas")
+                    }
+                }
+                .spacing(28)
+                .alignment(horizontal: .center)
+                SwitchRow("Fill both", $filled)
+                    .alignment(horizontal: .center)
+            }
+            .spacing(16)
         }
         """#,
         "SharedPictures": #"""
@@ -16551,7 +16623,7 @@ enum Listings {
         }
         """#,
         "TemperatureReading": #"""
-        // Sources/Samples/Shapes/CanvasSample.swift
+        // Sources/Samples/Shapes/CanvasAnimationSample.swift
         @State private var warm = false
 
         var body: some View {

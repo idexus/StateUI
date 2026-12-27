@@ -429,6 +429,14 @@ it in a guessed color.
 
 ## Grids
 
+A grid resolves every width rule against the same inner width before
+counting tracks. A finite proposal loses its horizontal padding, down to
+zero. An unbounded proposal selects the base choices. Placement uses the
+actual width, which can select a different arrangement than measurement.
+Only the cell values change. The original children still measure their own
+content and keep their identities. On the Web the browser sizes those cells
+[between changes of the selected rules](../platforms/web/layout.md#a-layout-is-the-browsers).
+
 A grid has as many rows and columns as it defines, or as its children reach,
 whichever is more; an undefined track is a proportional track of one share.
 A child's cell is its row and column, clamped into the grid, spanning its

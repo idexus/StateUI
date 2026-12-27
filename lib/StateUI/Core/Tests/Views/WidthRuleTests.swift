@@ -1,10 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import StateUI
+@_spi(Host) import StateUI
 import XCTest
 
 final class WidthRuleTests: XCTestCase {
+    func testTheIntervalStopsAtADifferentValueAndIncludesItsLowerBound() {
+        let rule = ByWidth(0).from(0, 1).from(240, 1).from(480, 2).from(500, 2).from(680, 1)
+        XCTAssertEqual(rule.interval(at: 0), 0..<480)
+        XCTAssertEqual(rule.interval(at: 479.9), 0..<480)
+        XCTAssertEqual(rule.interval(at: 480), 480..<680)
+        XCTAssertEqual(rule.interval(at: 520), 480..<680)
+        XCTAssertEqual(rule.interval(at: 680), 680..<Double.infinity)
+        XCTAssertEqual(rule.map { _ in 1 }.interval(at: 520), 0..<Double.infinity)
+    }
+
     func testOneChoiceAtEachInclusiveThreshold() {
         let rule = ByWidth(1).from(910, 3).from(640, 7).from(640, 2)
         XCTAssertEqual(rule, ByWidth(1).from(640, 2).from(910, 3))
