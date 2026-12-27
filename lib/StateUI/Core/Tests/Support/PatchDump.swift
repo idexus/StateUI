@@ -17,7 +17,7 @@
 
 enum PatchDump {
     /// A patch and everything under it.
-    static func text(_ patch: HostPatch) -> String {
+    @MainActor static func text(_ patch: HostPatch) -> String {
         var out = ""
         write(patch, depth: 0, into: &out)
         return out
@@ -42,11 +42,21 @@ enum PatchDump {
         return out
     }
 
-    private static func write(_ patch: HostPatch, depth: Int, into out: inout String) {
+    private static func attachment(_ entry: HostStateAttachment) -> String {
+        let kind = entry.laneKind.map { String(describing: $0) } ?? "text"
+        let lane = entry.lane.map(String.init) ?? "all"
+        return "\(entry.state) \(entry.direction) \(entry.door) \(kind)[\(lane)]"
+    }
+
+    @MainActor private static func write(_ patch: HostPatch, depth: Int, into out: inout String) {
         let indent = String(repeating: "  ", count: depth)
 
         var head = indent + patch.type.name + " " + spelled(patch.id)
         if patch.replace { head += " replace" }
+        if patch.fresh { head += " fresh" }
+        if patch.scopedIdentity { head += " scoped" }
+        if let wraps = patch.wrapsContent { head += " wraps=\(wraps)" }
+        if case .changed(let children) = patch.children { head += " changed(\(children.count))" }
         if let placement = patch.layoutMotion { head += moving(placement) }
         if case .arranged(let children) = patch.children { head += " arranged(\(children.count))" }
         out += head + "\n"
@@ -61,12 +71,52 @@ enum PatchDump {
             out += indent + "  \(key.name) \(traveling(patch.describedMotions[key]!.law))\n"
         }
 
-        if case .replace(let driven, _)? = patch.driven {
+        func field(_ value: String) { out += indent + "  " + value + "\n" }
+        if case .replace(let inputs)? = patch.consumed {
+            field("consumed " + inputs.map(attachment).joined(separator: ","))
+        }
+        switch patch.canvas {
+        case .replace(let canvas): field("canvas " + canvas.inputs.map(attachment).joined(separator: ","))
+        case .clear: field("canvas cleared")
+        case nil: break
+        }
+        switch patch.layout {
+        case .replace(let layout):
+            field("layout \(layout.slot) revision \(layout.revision) measure=\(layout.measure != nil)")
+            for axis in layout.axes {
+                field("axis \(axis.lane) \(axis.segments) \(String(describing: axis.turn))")
+            }
+        case .clear: field("layout cleared")
+        case nil: break
+        }
+        switch patch.interaction {
+        case .replace(let interaction):
+            field("interaction press=\(interaction.press != nil) drag=\(interaction.drag != nil)")
+            for value in interaction.values {
+                field("state \(value.state)[\(value.lane)] \(value.gesture) \(value.low)...\(value.high) "
+                    + "reversed=\(value.reversed) periodic=\(value.periodic)")
+            }
+        case .clear: field("interaction cleared")
+        case nil: break
+        }
+        if case .replace(let request)? = patch.frames {
+            if let request {
+                field("frames keyed=\(request.key != nil) collects=\(request.collects != nil) "
+                    + "items=\(request.items != nil) preserve=\(request.preserveItem) deliver=\(request.deliver != nil)")
+            } else {
+                field("frames cleared")
+            }
+        }
+        if case .cover(let covered)? = patch.driven {
+            field("cover " + covered.map(\.name).joined(separator: ","))
+        }
+        if case .replace(let driven, let covered)? = patch.driven {
+            if !covered.isEmpty { field("covered " + covered.map(\.name).joined(separator: ",")) }
             let all = driven.keys
                 .sorted { ($0.name, driven[$0]!.door.rawValue) < ($1.name, driven[$1]!.door.rawValue) }
                 .map { key in
                     let entry = driven[key]!
-                    return "\(key.name)<-\(entry.state) \(entry.direction) \(entry.door)"
+                    return "\(key.name)<-\(attachment(entry))"
                 }
 
             out += indent + "  driven " + (all.isEmpty ? "none" : all.joined(separator: " ")) + "\n"
@@ -76,9 +126,9 @@ enum PatchDump {
             out += indent + "  clears \(patch.clearedProperties.map(\.name).joined(separator: " "))\n"
         }
 
-        if case .replace(let events)? = patch.events, !events.isEmpty {
+        if case .replace(let events)? = patch.events {
             let all = events.keys.sorted().map { "\($0.name)=\(events[$0]!)" }
-            out += indent + "  on \(all.joined(separator: " "))\n"
+            field(all.isEmpty ? "events cleared" : "on " + all.joined(separator: " "))
         }
 
         switch patch.children {

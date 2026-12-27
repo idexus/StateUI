@@ -521,9 +521,7 @@ What the library was handed and cannot use, it says once and goes on: a carousel
 fade of 1.4, two views with one identity, a write by a run no longer wanted. The
 words are in the platform's log, or on the standard output, and in the
 inspector. Read them while you build: the mistake that does nothing is said
-there. Only what no value can mend stops the application, such as one
-[persistent key](../concepts/state-and-reactivity.md#persistent-state) with two
-types.
+there. A refused write leaves the original owner in control.
 
 A complaint is its code in brackets, where it has one, and its words: the code
 stays the same from version to version, and the words may be mended.
@@ -535,6 +533,10 @@ stays the same from version to version, and the words may be mended.
 | `UNSUPPORTED_CONTEXT` | something is written where it cannot be shown: a context menu on a `Menu`, `.collapses(_:)` on a search field off a bar, a view no bar shows in a `.toolbar` | the words name what was left out, and where it belongs |
 | `SUPERSEDED_RUN` | a write came from a [run no longer wanted](concurrency.md#a-run-no-longer-wanted) | give work that must outlive its view a task of its own |
 | `ELEMENT_GONE` | `$rows[3]` names a row the list no longer has | hand on the row's own state, or find it by its identity ([editing a record](../concepts/state-and-reactivity.md#editing-a-record-three-ways)) |
+| `UNDECLARED_MEMBER` | an element cannot receive this member or type | declare it on the contract the element wears and use the declared member |
+| `CONFLICTING_STATE_KEY` | two value types claim one [key](../concepts/state-and-reactivity.md#persistent-state) in one store or scene | share the typed key or give each type its own name |
+| `UNREADABLE_STATE` | an existing value cannot be decoded | check the saved format before writing a replacement |
+| `STATE_WRITE_REFUSED` | code tried to change state in a read-only context | move the write to an event handler |
 | `HANDLER_FAILED` | in a test, a handler threw and nobody caught it | [read the window's complaints](testing.md#what-the-page-says-by-itself) |
 
 One mistake is said, and then stops the page from being built again:

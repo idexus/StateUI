@@ -579,9 +579,10 @@ decides the storage, and only it reads the store.
 
 A key is typed by its value - `PersistentKey<Appearance>` - so a state of
 another type than its key's does not compile. Two keys giving one name to
-different types stop the application as the second is claimed: one name in the
-store holds one value. The
-label `persistentKey:` is the argument's own type, lowercased, as `sceneKey:`
+different types have one owner. Both stores return the original `KeptStorage`.
+`State` checks its concrete type before installing the writer. A mismatch
+leaves the later box local. A failed read reports the key and type without
+including the saved value or writing back a default. The label `persistentKey:` is the argument's own type, lowercased, as `sceneKey:`
 is: there is one kind of state, and the brackets say only what else
 is true of one. The unlabeled position already means the initial value.
 

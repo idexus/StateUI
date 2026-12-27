@@ -23,13 +23,14 @@ public struct ControlValues<Realized: ElementContract> {
     public subscript<Owner: WornContract, Value: HostRepresentable>(
         _ member: ElementProperty<Owner, Value>
     ) -> Value? {
-        values[member]
+        guard WornMembers.takes(Realized.self, member) else { return nil }
+        return values[member]
     }
 
     /// Whether `member`'s value changed since the control last took them.
     public func changed<Owner: WornContract, Value: HostRepresentable>(
         _ member: ElementProperty<Owner, Value>
     ) -> Bool {
-        values.changed(member)
+        values.changed(member) && Realized.wears(Owner.self) && WornMembers.lists(Owner.self, member)
     }
 }

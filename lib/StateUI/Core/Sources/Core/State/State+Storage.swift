@@ -338,7 +338,7 @@ extension State {
         @usableFromInline
         func admitsWrite(_ value: Value) -> Bool {
             if FrameArithmetic.running == .canvas {
-                complain("A canvas drawing cannot write state. Change the state in an event handler.")
+                complain("A canvas drawing cannot write state. Change the state in an event handler.", code: .stateWriteRefused)
                 return false
             }
             // A conversion's arithmetic writes nothing: it is worked out, and may be worked out again.

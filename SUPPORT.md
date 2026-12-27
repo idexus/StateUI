@@ -23,10 +23,11 @@ the whole answer.
 - **Help with your own application's code.** Questions about StateUI's own
   behavior are the interesting kind; an application's own design is its
   author's to answer.
-- **A stable API.** This is a version before 1.0 and the shape of things is still being
-  found, so **using StateUI in a project is at your own risk**: names and
-  signatures move between versions, and there is no deprecation cycle yet to
-  soften it.
+- **A 1.x compatibility guarantee before 1.0.** We plan to keep application,
+  extension and test code compatible from 0.9 onward. Check the
+  [changelog](CHANGELOG.md) for necessary corrections and migrations.
+  The [compatibility policy](docs/internals/api-rules.md#compatibility-from-09)
+  describes the release checks and the scope of that commitment.
 - **Backports, or a fix on your schedule.** A fix lands when it lands.
 - **Paid support.** It is not offered at this stage - not as an upsell, and not
   quietly on request.

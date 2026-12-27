@@ -36,7 +36,7 @@ extension Node {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value
     ) {
-        WornMembers.takes(writtenContract, property)
+        guard WornMembers.takes(writtenContract, property) else { return }
         properties.write(property, value)
     }
 

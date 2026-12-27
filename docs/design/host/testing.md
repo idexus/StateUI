@@ -187,7 +187,11 @@ the failures since a step’s mark leaves earlier errors available to
 is reported nowhere (`Renderer.report`).
 The complaint buffer sees each report before
 global logging removes duplicates. Detached work outside the window’s
-tasks has no window to report to.
+tasks has no window to report to. Explicit close checks expected replies,
+outstanding handler errors and unacknowledged coded complaints after
+teardown. Each expectation consumes one index in the window's history.
+`HANDLER_FAILED` is checked through the handler queue alone so an error
+already reported by an action is never reported by close as well.
 
 ## A clock wound by hand
 
@@ -216,6 +220,12 @@ one time fails the flush after a thousand turns. A frame is flushed before
 and after, so what an act raised is on the page when its time comes and
 what the frame raised - a movement's end, the handler waiting on it - has
 run when `advance` returns.
+
+The same window record carries a test clock's delay function. Debounce waits
+in its normal cancellable gate. Before advancing, the clock flushes sent
+input. It visits pending deadlines in time and registration order, flushing
+each before the next, then runs the scheduled display frame. Application
+sleeps remain independent.
 
 One clock winds one window: a second window on a clock whose window stands
 is refused, where an ordinary new window closes the last. A clock whose

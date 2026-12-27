@@ -109,12 +109,10 @@ A modifier stands on the tier of the elements that can honor it, so the typed
 roads offer nothing an element's contract does not wear. The generic roads -
 `setValue`, `onEvent` over any member - cannot be tied to an element's tiers
 by type: Swift has no constraint saying a contract is among those another
-wears. So the differ holds every element of the library to its contract
-(`Node.keepingDeclared`): a value, a driven value or a handler its contract
-does not wear is left out before any host sees it, and said once - "Text
-takes no role". An arrangement says why: it fills where a page stands. An
-application's own element is not held: its node names no contract the
-library knows.
+wears. Each typed write must match a declared member, including its type.
+The differ checks the merged style and each state's setters against the
+receiver before attaching internal event handlers. This also applies to an
+application's own element. See [the member check](../core/contracts.md#a-member-the-element-does-not-wear).
 
 A place belongs to a layout too. A grid's row or column written on a view
 that stands outside a Grid, or an area outside a ZStack, places nothing; the

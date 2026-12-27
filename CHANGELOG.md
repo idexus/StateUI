@@ -7,6 +7,20 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- Give each row a unique ID across all sections. An ambiguous row cannot
+  receive selection or activation. `scroll(to:)` throws `StateUIError.ambiguousItem`
+  for repeated IDs. Add that case to exhaustive error switches.
+- While typing, unmodified Delete and Shift-Delete edit the field. Use a
+  modified shortcut for a record action that must remain available.
+- Await `TestWindow.close()` in tests. It checks outstanding page errors and
+  coded complaints, including teardown. For an intentional refusal, replace
+  a history-only check with `try window.expectComplaint(.unsupportedContext)`
+  or the corresponding code. A `TestClock` also advances `onChanged` debounce.
+- A name shared by two different state types in one scene or persistent store
+  now leaves the later state local (`CONFLICTING_STATE_KEY`). Give distinct
+  values distinct keys. An unreadable value reports `UNREADABLE_STATE`.
+- Custom elements now reject undeclared members before they reach a host.
+  Use the member from its declaring contract and include it in `members`.
 - Grid track and cell contract members hold `ByWidth` rules. Wrap constants in
   `ByWidth(value)` when writing those contracts directly. The ordinary modifiers
   still accept the same values and bindings. See [layout](docs/interface/layout.md#as-the-room-changes).

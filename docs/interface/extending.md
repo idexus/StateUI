@@ -161,6 +161,7 @@ let window = try await TestWindow(motionLaw: .none) { Porch() }
 try await window.element("switch").perform(.activate)
 let shown = try window.element("lamp").value(LampContract.isLit)
 assert(shown == true)
+try await window.close()
 ```
 
 No act of a test raises an event of your own contract, so check the tap on the

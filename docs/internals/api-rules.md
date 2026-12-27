@@ -12,6 +12,34 @@ Nothing is taken on trust, whoever wrote it: a rule kept only by convention, a
 second way to say the same thing and a defect mended with no test that fails
 without the mend are not accepted.
 
+## Compatibility from 0.9
+
+The 0.9 release is the source and behavior baseline for the road to 1.0.
+Settle names, labels, overload resolution, type constraints, defaults,
+exhaustive cases and ownership before tagging it. The baseline covers
+application code, documented extensions and application tests. It includes
+which handler receives an action, when state can be written, what an awaited
+operation guarantees, and how a saved value is read.
+
+From 0.9 onward, prefer additions that leave existing calls and behavior
+intact. An added overload that changes an existing call or a case that
+breaks an exhaustive switch counts as a breaking change. Keep growing
+vocabularies such as diagnostic codes open. A correction that must change
+observable behavior needs a failing example, a migration in the changelog
+and explicit release review. Defer elective incompatible changes. In 1.x,
+deprecate before removal and reserve removal for a major release.
+
+Check the recorded API and build the previous release's unchanged application,
+extension and tests against the candidate. Exercise saved data and compare
+observable results for the same ordered inputs, service replies, timing and
+measurements. Test each host against its declared behavior. Fonts and native
+metrics can differ. A recorded signature alone cannot establish compatibility.
+
+The project format, editor protocol, symbol index and stored data each have
+their own compatibility checks. Keep an older project usable without rewriting
+authored files. The host SPI ships with its matching library and carries no
+independent binary compatibility guarantee.
+
 ## One road to one place
 
 A consistent API is one where every place is reached one way, spelled one way,

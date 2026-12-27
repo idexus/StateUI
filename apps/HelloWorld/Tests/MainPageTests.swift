@@ -15,5 +15,6 @@ final class MainPageTests: XCTestCase {
         try await button.perform(.activate)
 
         XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 2 times")
+        try await window.close()
     }
 }

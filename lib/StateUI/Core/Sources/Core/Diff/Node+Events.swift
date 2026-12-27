@@ -18,7 +18,7 @@ extension Node {
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ handler: @escaping @MainActor (repeat each Value) throws -> Void
     ) {
-        WornMembers.takes(writtenContract, event)
+        guard WornMembers.takes(writtenContract, event) else { return }
         addHandler(event.token) {
             guard let values = MemberValues.carried(EventBuffer.current, by: event.name, as: repeat (each Value).self)
             else { return }
@@ -39,7 +39,7 @@ extension Node {
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<repeat each Value>
     ) {
-        WornMembers.takes(writtenContract, event)
+        guard WornMembers.takes(writtenContract, event) else { return }
         addHandler(event.token, policy: policy) {
             guard let values = MemberValues.carried(EventBuffer.current, by: event.name, as: repeat (each Value).self)
             else { return }

@@ -19,15 +19,17 @@ extension Control {
     ///   - item: the item, by the identity the list's items have.
     ///   - alignment: where in the list's view the item is to stand.
     /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` first, then `.noItem` where the list
-    ///   holds no such item - each before anything is sent; `.notPerformed` where its view left before the host
+    ///   holds no such item or `.ambiguousItem` for a repeated ID, before sending a request.
+    ///   Throws `.notPerformed` where its view left before the host
     ///   performed it; `CancellationError` where a later scroll, the user moving the list, or the item or the list
     ///   leaving ended it before the item stood.
     public func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws
     where Target == ItemsView<ID> {
         // The token the live list wrote for the item; no described identity stands in for a missing one.
-        guard let identity = try address.pinned.items?(item).first else {
+        guard let matches = try address.pinned.items?(item), let identity = matches.first else {
             throw StateUIError.noItem("\(item)")
         }
+        guard matches.count == 1 else { throw StateUIError.ambiguousItem("\(item)") }
         try await call(ItemsViewContract.scrollTo, identity, alignment)
     }
 }

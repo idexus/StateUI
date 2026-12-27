@@ -386,6 +386,7 @@ final class LocalDragPressTests: XCTestCase {
                 XCTAssertNil(first.wrappedValue, "\(shape), \(end)")
                 XCTAssertNil(second.wrappedValue, "\(shape), \(end)")
                 XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext }, "\(shape): the surface says so")
+                try window.expectComplaint(.unsupportedContext)
                 try await window.close()
             }
         }

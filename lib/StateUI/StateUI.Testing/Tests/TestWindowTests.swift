@@ -13,6 +13,10 @@ final class TestWindowTests: XCTestCase {
         let window = try await TestWindow(motionLaw: .none) { Text("words").accessibilityIdentifier("words") }
 
         XCTAssertEqual(try window.element("words").value(TextElementContract.text), "words")
+        let unlisted = ElementProperty<TextElementContract, String>("unlisted")
+        XCTAssertThrowsError(try window.element("words").value(unlisted))
+        let wrong = ElementProperty<TextElementContract, Int>("text")
+        XCTAssertThrowsError(try window.element("words").value(wrong))
         XCTAssertThrowsError(try window.element("words").value(RangeElementContract.value), "a text holds no slider's value")
         try await window.close()
     }

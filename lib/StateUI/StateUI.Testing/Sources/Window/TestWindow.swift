@@ -15,6 +15,7 @@
 ///         try await button.perform(.activate)
 ///
 ///         XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 1 time")
+///         try await window.close()
 ///     }
 ///
 /// The page runs on StateUI's core without a platform toolkit. A new test window closes the previous one.
@@ -27,6 +28,26 @@ public final class TestWindow {
 
     /// Complaints raised by this window before process-wide deduplication, including its initial render.
     public var complaints: [Complaint] { diagnostics.complaints }
+
+    private var acknowledged: Set<Int> = []
+
+    /// Checks and acknowledges one occurrence of an expected refusal. The full history stays in `complaints`.
+    /// Use `checkForUnhandledErrors()` for a throwing handler.
+    ///
+    ///     try window.expectComplaint(.unsupportedContext)
+    ///
+    /// - Throws: `TestFailure.Code.mismatch` when no such unacknowledged refusal has occurred.
+    @discardableResult
+    public func expectComplaint(_ code: Complaint.Code) throws -> Complaint {
+        let history = complaints
+        guard code != .handlerFailed, let index = history.indices.first(where: {
+            !acknowledged.contains($0) && history[$0].code == code
+        }) else {
+            throw TestFailure(code: .mismatch, description: "Expected a refusal [\(code)] in this window.")
+        }
+        acknowledged.insert(index)
+        return history[index]
+    }
 
     /// Reports outstanding handler errors once, including after close, without waiting for services.
     public func checkForUnhandledErrors() throws {
@@ -143,6 +164,7 @@ public final class TestWindow {
     ) {
         self.driver = driver
         self.clock = clock
+        if let clock { diagnostics.debounce = clock.sleep }
         Self.standing?.beginClose()
         if !(driver is ToolkitlessDriver) { HostBoundary.keepHandlerFailures() }
         // End the previous registration before setting the new window's law.
@@ -164,7 +186,8 @@ public final class TestWindow {
     ///
     ///     try await window.close()
     ///
-    /// - Throws: `TestFailure` if the page's cleanup is still under way after ten seconds; `CancellationError` if
+    /// - Throws: `TestFailure` for outstanding handler errors, unexpected coded refusals, unsatisfied replies
+    ///   or cleanup still under way after ten seconds. Throws `CancellationError` if
     ///   the task waiting for it is cancelled. The window remains closed in either case.
     public func close() async throws {
         try await close(until: .now + Self.patience)
@@ -231,7 +254,7 @@ public final class TestWindow {
             diagnostics.observing { driver.step() }
             await Task.yield()
         }
-        try (driver as? ToolkitlessDriver)?.verifyReplies(closing: true)
+        try verifyClose()
     }
 
     /// The same wait in a native host's own loop, whose steps run the UI thread's work.
@@ -242,6 +265,24 @@ public final class TestWindow {
             try Self.checkCloseDeadline(deadline)
             diagnostics.observing { driver.step() }
         }
+        try verifyClose()
+    }
+
+    private func verifyClose() throws {
+        let failures = diagnostics.takeFailures(since: nil)
+        var messages = failures
+        let reason: TestFailure.Code = failures.isEmpty ? .unexpectedComplaint : .handlerFailed
+        for (index, issue) in complaints.enumerated() {
+            guard let code = issue.code, code != .handlerFailed, acknowledged.insert(index).inserted else { continue }
+            messages.append(issue.description)
+        }
+        do { try (driver as? ToolkitlessDriver)?.verifyReplies(closing: true) }
+        catch let failure as TestFailure {
+            if messages.isEmpty { throw failure }
+            messages.append(failure.description)
+        }
+        guard !messages.isEmpty else { return }
+        throw TestFailure(code: reason, description: "Window closed with unhandled issues:\n" + messages.joined(separator: "\n"))
     }
 
     /// One teardown for explicit closure, replacement and release, scoped to the application this window made.

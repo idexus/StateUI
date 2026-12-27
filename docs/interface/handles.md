@@ -74,7 +74,8 @@ struct NumberList: View {
 }
 ```
 
-The item is looked for in the list standing now; one it does not hold throws `StateUIError.noItem`. The call
+The current list must contain exactly one matching row. A missing item throws
+`StateUIError.noItem`. A repeated ID throws `StateUIError.ambiguousItem` before the list moves. The call
 returns once the item is where it was asked, its row built, so the handler's next line finds it - a field in it
 takes `focus()` at once. A later scroll, the user moving the list, or the item or the list leaving ends it first, and
 the call throws `CancellationError`, which ends the handler quietly. Every one of

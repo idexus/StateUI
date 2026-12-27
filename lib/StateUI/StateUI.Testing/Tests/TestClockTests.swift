@@ -9,6 +9,28 @@ import XCTest
 /// movement travels only as far as the test advances the clock.
 @MainActor
 final class TestClockTests: XCTestCase {
+    func testDebounceUsesTheClockAndNewInputWinsBeforeTheDeadline() async throws {
+        let clock = TestClock()
+        var queries: [String] = []
+        let window = try await TestWindow(clock: clock) { DelayedQuery { queries.append($0) } }
+        let query = try window.element("query")
+        try query.send(.type("Lo"))
+        try await window.flush()
+        try await clock.advance(by: .milliseconds(299), step: .milliseconds(299))
+        XCTAssertTrue(queries.isEmpty)
+        try query.send(.type("London"))
+        try await clock.advance(by: .milliseconds(1))
+        XCTAssertTrue(queries.isEmpty)
+        try await clock.advance(by: .milliseconds(298), step: .milliseconds(298))
+        XCTAssertTrue(queries.isEmpty)
+        try await clock.advance(by: .milliseconds(1))
+        XCTAssertEqual(queries, ["London"])
+        try query.send(.type("Gone"))
+        try await window.flush()
+        try await window.close()
+        XCTAssertEqual(queries, ["London"])
+    }
+
     /// The page stands, and no time passed mounting it.
     func testAWindowWithAClockMountsMovingNoTime() async throws {
         let clock = TestClock()
@@ -331,6 +353,18 @@ private struct ThreeRows: View {
 }
 
 /// A box a button fades out over 200 milliseconds, linearly, another stops, and words saying how the fade ended.
+private struct DelayedQuery: View {
+    @State private var query = ""
+    let lookup: @MainActor (String) -> Void
+
+    var body: some View {
+        TextField($query).accessibilityIdentifier("query")
+            .onChanged(query, debounce: .milliseconds(300), policy: .cancelPrevious) { _, value in
+                lookup(value)
+            }
+    }
+}
+
 private struct FadingPage: View {
     @State private var fade = 1.0
     @State private var said = "still"
@@ -346,6 +380,7 @@ private struct FadingPage: View {
                 said = "moving"
                 guard let channel = $fade.motionChannel else { return }
                 let result = try await channel.move(to: 0, .eased(.milliseconds(200), curve: .linear)).result()
+                try Task.checkCancellation()
                 said = result == .reached ? "reached" : "\(result)"
             }
             .accessibilityIdentifier("fade.go")

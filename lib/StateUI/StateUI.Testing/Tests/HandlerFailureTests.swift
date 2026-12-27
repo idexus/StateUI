@@ -16,7 +16,10 @@ final class HandlerFailureTests: XCTestCase {
             let window = try await TestWindow(motionLaw: .none) {
                 SearchField("").collapses(.always)
             }
+            XCTAssertThrowsError(try window.expectComplaint(.emptyViewport))
+            try window.expectComplaint(.unsupportedContext)
             XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext })
+            XCTAssertThrowsError(try window.expectComplaint(.unsupportedContext))
             try await window.close()
         }
         let clean = try await TestWindow { Text("Clean") }
@@ -29,8 +32,14 @@ final class HandlerFailureTests: XCTestCase {
             Menu("Share") { Button("Mail") {} }
                 .contextMenu { Button("Pin") {} }
         }
-        XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext && $0.message.contains("Menu") })
+        XCTAssertTrue(try window.expectComplaint(.unsupportedContext).message.contains("Menu"))
         try await window.close()
+    }
+
+    func testAnUnexpectedRefusalFailsClose() async throws {
+        let window = try await TestWindow { SearchField("").collapses(.always) }
+        XCTAssertFalse(window.complaints.isEmpty)
+        await assertFails("UNSUPPORTED_CONTEXT") { try await window.close() }
     }
 
     func testPageFailuresSurviveASeparateActionAndClosing() async throws {
@@ -44,10 +53,9 @@ final class HandlerFailureTests: XCTestCase {
             XCTAssertEqual(($0 as? TestFailure)?.code, .handlerFailed)
         }
         try window.checkForUnhandledErrors()
-        try await window.close()
+        await assertFails("the draft could not be saved") { try await window.close() }
         let next = try await TestWindow { Text("Clean") }
         try next.checkForUnhandledErrors()
-        XCTAssertThrowsError(try window.checkForUnhandledErrors())
         try window.checkForUnhandledErrors()
         try await next.close()
     }
@@ -159,8 +167,8 @@ final class HandlerFailureTests: XCTestCase {
         XCTAssertEqual(routed.withLock { $0.compactMap { $0.code } }, [.handlerFailed])
     }
 
-    /// The page's appearing is the page's own work: its error fails no opening, no act and no closing.
-    func testAnErrorAsThePageAppearsFailsNoWait() async throws {
+    /// The page's appearing is the page's own work: only close reports its outstanding error.
+    func testAnUnhandledAppearanceErrorFailsCloseOnce() async throws {
         let heard = Heard()
         let window = try await TestWindow(motionLaw: .none) {
             Button("Count") { heard.counted += 1 }
@@ -172,6 +180,7 @@ final class HandlerFailureTests: XCTestCase {
         try await window.flush()
 
         XCTAssertEqual(heard.counted, 1)
+        await assertFails("the draft could not be saved") { try await window.close() }
         try await window.close()
     }
 
@@ -192,9 +201,10 @@ final class HandlerFailureTests: XCTestCase {
         try await window.close()
     }
 
-    func testAnErrorThrownByTheFarewellFailsNoClosing() async throws {
+    func testAnUnhandledFarewellErrorFailsCloseOnce() async throws {
         let window = try await TestWindow(motionLaw: .none) { Text("page").onDestroying { throw Refused() } }
 
+        await assertFails("the draft could not be saved") { try await window.close() }
         try await window.close()
         XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 1)
     }
@@ -208,6 +218,7 @@ final class HandlerFailureTests: XCTestCase {
         latch.open()
 
         let heard = Heard()
+        await assertFails("the draft could not be saved") { try await old.close() }
         let next = try await TestWindow(motionLaw: .none) { SavePage(heard: heard) }
         try await next.element("count").perform(.activate)
 

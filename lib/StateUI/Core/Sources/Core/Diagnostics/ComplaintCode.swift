@@ -23,6 +23,18 @@ extension Complaint {
         /// An uncaught handler error in a test window, including work begun by the page itself.
         public static let handlerFailed = Code("HANDLER_FAILED")
 
+        /// A property, event or program is missing from the receiving element's contract or has a different type.
+        public static let undeclaredMember = Code("UNDECLARED_MEMBER")
+
+        /// A scene or persistent key already belongs to a different value type. The later state stays local.
+        public static let conflictingStateKey = Code("CONFLICTING_STATE_KEY")
+
+        /// The stored value could not be decoded. Reading the declared default leaves the stored value intact.
+        public static let unreadableState = Code("UNREADABLE_STATE")
+
+        /// A state write was refused in a read-only context.
+        public static let stateWriteRefused = Code("STATE_WRITE_REFUSED")
+
         /// A container cannot show an element in the context in which it was declared.
         public static let unsupportedContext = Code("UNSUPPORTED_CONTEXT")
 

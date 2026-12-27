@@ -1661,6 +1661,7 @@ swift.enum.case StandardMenu.file: case file
 swift.enum.case StandardMenu.help: case help
 swift.enum.case StandardMenu.view: case view
 swift.enum.case StandardMenu.window: case window
+swift.enum.case StateUIError.ambiguousItem(_:): case ambiguousItem(String)
 swift.enum.case StateUIError.controlOnNoView: case controlOnNoView
 swift.enum.case StateUIError.controlOnSeveralViews: case controlOnSeveralViews
 swift.enum.case StateUIError.noItem(_:): case noItem(String)
@@ -3499,11 +3500,15 @@ swift.type.property Color.yellow: static let yellow: Color
 swift.type.property ColorPickerContract.choosesOpacity: static let choosesOpacity: ElementProperty<ColorPickerContract, Bool>
 swift.type.property ColorPickerContract.color: static let color: ElementProperty<ColorPickerContract, Color>
 swift.type.property ColorPickerContract.colorChanged: static let colorChanged: ElementEvent<ColorPickerContract, Color>
+swift.type.property Complaint.Code.conflictingStateKey: static let conflictingStateKey: Complaint.Code
 swift.type.property Complaint.Code.elementGone: static let elementGone: Complaint.Code
 swift.type.property Complaint.Code.emptyViewport: static let emptyViewport: Complaint.Code
 swift.type.property Complaint.Code.handlerFailed: static let handlerFailed: Complaint.Code
 swift.type.property Complaint.Code.repeatedIdentity: static let repeatedIdentity: Complaint.Code
+swift.type.property Complaint.Code.stateWriteRefused: static let stateWriteRefused: Complaint.Code
 swift.type.property Complaint.Code.supersededRun: static let supersededRun: Complaint.Code
+swift.type.property Complaint.Code.undeclaredMember: static let undeclaredMember: Complaint.Code
+swift.type.property Complaint.Code.unreadableState: static let unreadableState: Complaint.Code
 swift.type.property Complaint.Code.unsupportedContext: static let unsupportedContext: Complaint.Code
 swift.type.property ContentModeElementContract.contentMode: static let contentMode: ElementProperty<ContentModeElementContract, ContentMode>
 swift.type.property ContentModeElementContract.name: static let name: String

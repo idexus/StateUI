@@ -122,7 +122,9 @@ final class HostRenderTests: XCTestCase {
         ]
         for (field, say) in saying.sorted(by: { $0.key < $1.key }) {
             var patch = HostPatch(id: .numbered(1), type: .button)
+            let baseline = PatchDump.text(patch)
             say(&patch)
+            XCTAssertNotEqual(PatchDump.text(patch), baseline, "the comparison missed \(field)")
             XCTAssertFalse(patch.isEmpty, "a patch saying only its \(field) was left out")
         }
 
@@ -131,6 +133,19 @@ final class HostRenderTests: XCTestCase {
         let naming: Set = ["id", "type", "fresh", "describedMotions"]
         let fields = Set(Mirror(reflecting: HostPatch(id: .numbered(1), type: .button)).children.compactMap(\.label))
         XCTAssertEqual(fields, Set(saying.keys).union(toldElsewhere).union(naming))
+    }
+
+    func testFreshAndCoveredPatchesAreDistinguishable() {
+        let baseline = HostPatch(id: .numbered(42), type: .canvas)
+        var change = baseline
+        change.fresh = true
+        XCTAssertNotEqual(PatchDump.text(baseline), PatchDump.text(change))
+        change = baseline
+        change.driven = .cover([])
+        XCTAssertNotEqual(PatchDump.text(baseline), PatchDump.text(change))
+        let cover = PatchDump.text(change)
+        change.driven = .replace([:])
+        XCTAssertNotEqual(cover, PatchDump.text(change))
     }
 
     /// A VIEW WRAPPING ITS CONTENT SAYS SO ON ITS COMPLETE ELEMENT, AND ONCE: a scope and an inset tell it, a later

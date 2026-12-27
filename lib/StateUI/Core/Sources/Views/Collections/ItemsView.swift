@@ -97,7 +97,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
         element.node.producer = { source.children(within: reach) }
         element.node.itemIdentities = { [weak source] item in
             guard let source, let id = item as? ID else { return [] }
-            return source.identities(of: [id])
+            return source.tokens(for: id)
         }
 
         element.node.addHandler(ItemsViewContract.itemsReachChanged.token) {
@@ -126,8 +126,12 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
 
                 var ids: [ID] = []
                 var seen = Set<ID>()
-                for id in identities.compactMap({ source.id(for: $0) }) where seen.insert(id).inserted {
-                    ids.append(id)
+                for identity in identities {
+                    if let id = source.id(for: identity) {
+                        if seen.insert(id).inserted { ids.append(id) }
+                    } else if source.ambiguous.contains(identity) {
+                        return false
+                    }
                 }
                 return selectionBinding.write(ids)
             }

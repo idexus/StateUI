@@ -41,7 +41,7 @@ final class OpenScene {
     private var restored: [String: MemberValue] = [:]
 
     /// The storage standing for each key - one key, one piece of state.
-    private var keyed: [InternedName: AnyObject] = [:]
+    private var keyed: [InternedName: any KeptStorage] = [:]
 
     /// The keys written since the host last took them, each with its last value.
     private var waiting: [InternedName: MemberValue] = [:]
@@ -200,7 +200,9 @@ final class OpenScene {
 
     /// The storage a key of this scene means: the one standing, or the offered one
     /// adopted, with what the platform kept landed in it.
-    func claim(_ key: InternedName, orAdopt storage: AnyObject, landing land: (MemberValue) -> Void) -> AnyObject {
+    func claim(
+        _ key: InternedName, orAdopt storage: any KeptStorage, landing land: (MemberValue) -> Void
+    ) -> any KeptStorage {
         if let standing = keyed[key] { return standing }
 
         keyed[key] = storage

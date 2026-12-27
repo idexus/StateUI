@@ -56,13 +56,15 @@
     }
 
     /// Whether `shortcut` gives way to what the field holding the keyboard does (`typing`): held with neither the
-    /// platform's own key nor Alt - alone, or with Shift - a character's key, Space or Return is a field's, a
+    /// platform's own key nor Alt - alone, or with Shift - a character key, Space, Delete or Return goes to the field, for a
     /// character or the end of what was typed, and every key is an input method's while it composes words; not a shortcut there.
     public static func givesWay(_ shortcut: KeyboardShortcut, to typing: Typing) -> Bool {
         guard shortcut.modifiers.isDisjoint(with: [.primary, .alt]) else { return false }
         switch typing {
         case .none: return false
-        case .words: return shortcut.key.character != nil || shortcut.key.named == .space || shortcut.key.named == .return
+        case .words:
+            return shortcut.key.character != nil || shortcut.key.named == .space
+                || shortcut.key.named == .return || shortcut.key.named == .delete
         case .composing: return true
         }
     }

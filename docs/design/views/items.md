@@ -32,8 +32,10 @@ Sections reserve their previous names just as items do.
 
 The same authored value twice is invalid data and is reported. The book
 keeps the token of each occurrence in writing order so that collision handling
-is stable as other names leave. This does not distinguish equal authored
-values semantically: selection and scrolling still name the first occurrence.
+is stable as other names leave. Only a unique occurrence can be selected,
+activated, reported as visible or scrolled to. A selection report containing
+an ambiguous row is refused as a whole. Unknown tokens are skipped so
+the remaining valid selection still lands.
 A new occurrence uses the first occurrence's token with a group separator and
 an unused suffix. Two unequal values with equal descriptions remain distinct.
 

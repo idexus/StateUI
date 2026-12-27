@@ -41,6 +41,7 @@ final class MainPageTests: XCTestCase {
         try await button.perform(.activate)
 
         XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 2 times")
+        try await window.close()
     }
 }
 ```
@@ -322,9 +323,11 @@ try await app.close()
 
 ## What the page says by itself
 
-An error thrown in the act's own handler fails the act. One thrown by the page -
-as it appears, in a service, as it leaves - fails nothing by itself, and neither
-does a [complaint](composition-and-identity.md#complaints). Ask for both:
+An uncaught error in an action fails that action. Always call `try await
+window.close()`. It waits for teardown and reports outstanding errors from
+the page, including its appearance and farewell. Unexpected coded
+[complaints](composition-and-identity.md#complaints) also fail close.
+A test that deliberately causes a refusal acknowledges it by code.
 
 ```swift
 import StateUI
@@ -336,14 +339,18 @@ let window = try await TestWindow(motionLaw: .none) {
     }
     .contextMenu { Button("Pin") {} }
 }
-assert(window.complaints.contains { $0.code == .unsupportedContext })
+try window.expectComplaint(.unsupportedContext)
 try window.checkForUnhandledErrors()
 try await window.close()
 ```
 
 `complaints` holds this window's own, from its first build on, whatever the log
-has said before. `checkForUnhandledErrors()` fails on an error the page left,
-each told once; call it after `close()` to hear what leaving threw.
+has said before. Reading the history acknowledges nothing. Each
+`expectComplaint(_:)` matches one existing occurrence and throws if missing.
+For a throwing handler, `checkForUnhandledErrors()` reports outstanding
+errors early. Each handler error is reported once. Messages without codes
+remain informational. Releasing a window without awaiting close cannot
+report teardown failures.
 
 ## Test a measured page
 
@@ -391,6 +398,12 @@ presses, moves and lets go. `TestDropPoint` is `.center`, an edge, or an exact
 What the drop did, read from the page.
 
 ## Time wound by hand
+
+A `TestClock` also controls `onChanged` debounce. Send input and call `flush()`
+to deliver it without advancing time. For a 300 ms delay, an advance of
+299 ms makes no request. The next millisecond admits the latest change.
+Input already sent takes priority before the clock advances. Application
+tasks that use `Task.sleep` still use real time.
 
 A window given a `TestClock` stays still until the test moves the time, so a
 test can stop halfway through a movement, look, and interrupt it:

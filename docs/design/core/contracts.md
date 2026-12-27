@@ -55,11 +55,14 @@ A member's type pairs it with its value, not with who may wear it: a view is
 handed a member of any contract, and the compiler takes it. The description
 checks instead. A node made through its contract, `Node(contract:)`, keeps
 it, and a value, a state, a handler, or an act through a handle on it - each
-written with its member - is judged once per element, contract and member:
-the element takes a member a contract it wears declares among its `members`.
-One it does not take is said once and left out of what the host is told - its
-properties, driven values and events (`Node.keepingDeclared`).
-A node made by type - a style's, the library's structure - judges nothing.
+written with its member - must match a declaration in a contract the element
+wears. `WornMembers` caches successes by element, name and concrete member
+type, including its owner, kind and payload. The write stops before it can
+replace a value or register a handler or state channel. A style can check the
+declaration before it knows the receiver. `Node.keepingDeclared` checks the
+merged style and each state's setters, including those on application
+elements. The renderer then attaches the internal events needed to follow
+the control states. Those events belong to the renderer.
 A test reads the same judgment: `TestElement.value` fails for a member of a
 contract its view does not wear.
 

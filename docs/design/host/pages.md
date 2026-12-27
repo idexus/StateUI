@@ -68,7 +68,9 @@ it still holds the page's handlers then: by the time a host meets the patch
 that takes the page away, nothing of it answers. The core knows a page
 stands shown by the phases the host told it (`Differ.heard`); a page that
 listens for its disappearing alone hears its appearing too, unseen, so the
-host tells it.
+host tells it. Each appearing handler names its paired disappearing
+handler. The pair belongs to one mounted page even when two stacks use
+the same local root identity. Removing a registration forgets its phase.
 
 ## Tabs
 

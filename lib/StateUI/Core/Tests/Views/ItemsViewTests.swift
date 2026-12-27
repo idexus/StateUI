@@ -360,19 +360,26 @@ final class ItemsViewTests: XCTestCase {
         XCTAssertEqual(after.sections.map(\.items), [["Apple"], ["Pear", "Plum"]])
     }
 
-    /// The same item in two sections is the same item twice, said; one selected names one row, the first.
-    func testTheSameItemInTwoSectionsIsSelectedOnce() throws {
+    func testAnAmbiguousItemCannotReceiveSelectionOrActivation() throws {
         let selected = State<String?>(wrappedValue: "Quince")
+        var opened: [String] = []
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
             ItemsSection(["Quince"]) { Text($0) }.id("Fruit"),
             ItemsSection(["Quince"]) { Text($0) }.id("Jam"),
-        ]).selection(selected.projectedValue).node))
+        ]).selection(selected.projectedValue).onItemActivated { opened.append($0) }.node))
 
         let entries = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections.map(\.items), [["Quince"], ["Quince\u{1D}1"]])
         XCTAssertTrue(hasComplained("the same item twice, \"Quince\""))
-        XCTAssertEqual(list.properties[.selectedItems], .strings(["Quince"]), "one row for one item selected")
+        XCTAssertEqual(list.properties[.selectedItems], .strings([]))
+        selected.wrappedValue = "pear"
+        for token in entries.sections.flatMap(\.items) {
+            renders.fire(try XCTUnwrap(list.events?[.itemActivated]), with: [.string(token)])
+            renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([token])])
+        }
+        XCTAssertEqual(selected.wrappedValue, "pear")
+        XCTAssertTrue(opened.isEmpty)
     }
 
     /// A section is known by its id's value: two ids that describe alike keep their names across a reorder, as two

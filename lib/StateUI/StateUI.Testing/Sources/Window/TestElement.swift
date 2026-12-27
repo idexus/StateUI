@@ -109,8 +109,9 @@ public struct TestElement {
         _ member: ElementProperty<Owner, Value>
     ) throws -> Value? {
         let element = try mounted()
-        if WornMembers.element(element.type, wears: Owner.self) == false {
-            throw TestFailure(description: "\(self) wears no \(Owner.name): it holds no `\(Owner.name).\(member.name)`")
+        guard WornMembers.element(element.type, takes: member) else {
+            throw TestFailure(code: .unsupportedAction,
+                description: "\(self) does not declare \(Owner.name).\(member.name) with that type.")
         }
         do {
             return try window.driver.held(member.token, on: element).flatMap { Value(memberValue: $0) }

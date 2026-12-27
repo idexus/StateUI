@@ -1219,6 +1219,26 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(walked.subtree.first { $0.id == page.id }?.properties["PageElement.title"], .string("Renamed"))
     }
 
+    func testTwoStacksCanEachHaveAPageNamedRoot() async throws {
+        for shown in [0, 1] {
+            let differ = Differ()
+            var retired: [Int] = []
+            let roots = [0, 1].map { index in
+                var page = Node.page(Text("Root").onDisappearing { retired.append(index) })
+                page.id = "root"
+                return differ.reconcile(nil, with: page).node
+            }
+            XCTAssertEqual(roots[0].id, roots[1].id)
+            differ.heard(try XCTUnwrap(roots[shown].events[.appearing]))
+            differ.forget(roots[1 - shown])
+            for handler in differ.takeFoundHandlers() { try await handler.run() }
+            XCTAssertTrue(retired.isEmpty)
+            differ.forget(roots[shown])
+            for handler in differ.takeFoundHandlers() { try await handler.run() }
+            XCTAssertEqual(retired, [shown])
+        }
+    }
+
     /// A PAGE LETTING A PHASE GO KEEPS NO RECORD OF IT.
     func testAContinuingPageReleasesRemovedPhaseRecords() throws {
         let differ = Differ()
@@ -1227,7 +1247,7 @@ final class PageTests: XCTestCase {
         XCTAssertFalse(next.patch.replace)
         XCTAssertTrue(next.node.events.isEmpty)
         let records = try XCTUnwrap(
-            Mirror(reflecting: differ).descendant("pagePhases") as? [Int: (page: ElementID, appears: Bool)])
+            Mirror(reflecting: differ).descendant("pagePhases") as? [Int: Int])
         XCTAssertTrue(records.isEmpty)
     }
 

@@ -73,7 +73,8 @@ final class MainPageTests: XCTestCase {
             return HTTPResponse(status: 200, body: Array(ForecastFixture.places.utf8))
         }
         let room = TestLayout(size: Size(width: 639, height: 1100))
-        let window = try await TestWindow(configuration: .init(layout: room, responses: replies), motionLaw: .none) {
+        let clock = TestClock()
+        let window = try await TestWindow(configuration: .init(layout: room, responses: replies), motionLaw: .none, clock: clock) {
             MainPage()
         }
         let field = try window.element("city.search")
@@ -81,7 +82,6 @@ final class MainPageTests: XCTestCase {
         let forecast = try window.element("forecast.scroll")
         XCTAssertEqual(try forecast.count("city.search"), 0)
         XCTAssertEqual(try forecast.count("day.0"), 1)
-        // Send one burst before yielding. A full debug layout can take longer than the quiet interval.
         for word in ["L", "Lo", "Lon"] { try field.send(.type(word)) }
         try await window.flush()
         for width in [640.0, 909, 910, 640, 639] {
@@ -89,11 +89,9 @@ final class MainPageTests: XCTestCase {
             XCTAssertEqual(try window.element("city.search").presentation().generation, generation)
             XCTAssertEqual(try forecast.count("city.search"), 0)
         }
-        let deadline = ContinuousClock.now + .seconds(3)
-        while lookups.isEmpty && ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(5))
-            try await window.flush()
-        }
+        try await clock.advance(by: .milliseconds(299), step: .milliseconds(299))
+        XCTAssertTrue(lookups.isEmpty)
+        try await clock.advance(by: .milliseconds(1))
         XCTAssertEqual(lookups, [SearchAnswer.address("Lon")])
         try await window.close()
     }
@@ -117,6 +115,7 @@ final class MainPageTests: XCTestCase {
         XCTAssertTrue(model.fahrenheit)
         try await window.element("unit.c").perform(.activate)
         XCTAssertFalse(model.fahrenheit)
+        try await window.close()
     }
 
     func testFailureOffersRetryWithoutShowingAnotherForecast() async throws {

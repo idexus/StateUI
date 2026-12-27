@@ -45,7 +45,8 @@ width. A list with items and no room for them is not seen, and the log says `EMP
 An item is known by its value, or by the key you named, and not by the words it shows. The key stays the same while it is
 the same item, and may be once in the whole list, whatever section it is in. An item moved to another section is still
 that item. Where one thing shows twice - a favorite, and again among all the contacts - give each row a key of its own,
-made of the section's and the thing's.
+made of the section's and the thing's. A repeated key reports `REPEATED_IDENTITY`. It cannot be selected or
+activated, and `scroll(to:)` throws `StateUIError.ambiguousItem` before sending a request.
 
 Each item is a view of its own. A state read in the row is the row's to follow, so a write builds the rows that read it
 and never the list:

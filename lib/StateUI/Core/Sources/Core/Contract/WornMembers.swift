@@ -10,13 +10,13 @@
     /// Each element's declaration by its node type, as its first node was made.
     private static var contracts: [NodeType: any ElementContract.Type] = [:]
 
-    /// The members judged so far, and whether the element takes each.
-    private static var judged: [Judged: Bool] = [:]
+    /// Successful checks only. Each window must hear its own refusals.
+    private static var accepted: Set<Judged> = []
 
     /// One member of one contract, handed to one element.
     private struct Judged: Hashable {
-        let element: ObjectIdentifier
-        let owner: ObjectIdentifier
+        let element: ObjectIdentifier?
+        let kind: ObjectIdentifier
         let member: InternedName
     }
 
@@ -30,7 +30,20 @@
     /// `owner`, and `owner` lists the member. It says nothing - a handle asks before it sends an act, and throws.
     static func element(_ type: NodeType, takes member: any KeyedMember, of owner: any Contract.Type) -> Bool {
         guard let element = contracts[type], element.wears(owner) else { return false }
-        return owner.members.contains { ($0 as? any KeyedMember)?.memberKey == member.memberKey }
+        return lists(owner, member)
+    }
+
+    /// Whether this property belongs to the mounted element with its declared value type.
+    public static func element<Owner: WornContract, Value: HostRepresentable>(
+        _ type: NodeType, takes property: ElementProperty<Owner, Value>
+    ) -> Bool {
+        element(type, takes: property, of: Owner.self)
+    }
+
+    nonisolated static func lists(_ owner: any Contract.Type, _ member: any KeyedMember) -> Bool {
+        owner.members.contains {
+            type(of: $0) == type(of: member) && ($0 as? any KeyedMember)?.memberKey == member.memberKey
+        }
     }
 
     /// What the element of node type `type` is called: its contract's name, or its node type's where none is known.
@@ -44,8 +57,7 @@
     }
 
     /// Whether `element` takes `member`: a contract it wears declares it among its members. Said once where it
-    /// does not; an element made with no contract takes anything.
-    @discardableResult
+    /// does not. A style's target is checked when the style lands on the element.
     static func takes<Member: KeyedMember>(_ element: (any ElementContract.Type)?, _ member: Member) -> Bool {
         takes(element, member, of: Member.Owner.self)
     }
@@ -55,21 +67,22 @@
     private static func takes(
         _ element: (any ElementContract.Type)?, _ member: any KeyedMember, of owner: any Contract.Type
     ) -> Bool {
-        guard let element else { return true }
+        let key = Judged(
+            element: element.map(ObjectIdentifier.init), kind: ObjectIdentifier(type(of: member)), member: member.memberKey)
+        if accepted.contains(key) { return true }
 
-        let key = Judged(element: ObjectIdentifier(element), owner: ObjectIdentifier(owner), member: member.memberKey)
-        if let known = judged[key] { return known }
-
-        let worn = element.wears(owner)
-        let listed = owner.members.contains { ($0 as? any KeyedMember)?.memberKey == member.memberKey }
-        if !worn {
+        if let element, !element.wears(owner) {
             complain("\(element.name) was handed `\(owner.name).\(member.name)`, and \(element.name) wears no "
-                + "\(owner.name): no host shows it there.")
-        } else if !listed {
-            complain("`\(owner.name).\(member.name)` is not among \(owner.name)'s members: no host shows it.")
+                + "\(owner.name): no host shows it there.", code: .undeclaredMember)
+            return false
         }
-        judged[key] = worn && listed
-        return worn && listed
+        guard lists(owner, member) else {
+            complain("`\(owner.name).\(member.name)` is not among \(owner.name)'s members with this kind and type.",
+                code: .undeclaredMember)
+            return false
+        }
+        accepted.insert(key)
+        return true
     }
 }
 

@@ -307,9 +307,6 @@ extension Differ {
             node.takeAsArrangement(pageValues)
         }
 
-        // An arrangement keeps what its contract declares (Differ+Arrangements.swift).
-        node.keepingDeclared()
-
         // A scene written as a node rather than a scene type - a test's own tree.
         if node.type == .scene, scene == nil, case .named(let name) = id {
             scene = OpenScenes.shared.openScene(key: name)

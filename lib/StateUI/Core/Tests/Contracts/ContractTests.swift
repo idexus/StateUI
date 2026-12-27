@@ -57,29 +57,32 @@ final class ContractTests: XCTestCase {
     /// A property is kept only where the contract declares a property of that name: an event of the same name is
     /// another member, so a property named like a button's event is left out of a button.
     func testAPropertyNamedLikeAnEventItWearsIsLeftOut() {
-        let button = Button("Save").setValue(EchoContract.clicked, true)
+        let heard = WindowDiagnostics()
+        let button = heard.observing { Button("Save").setValue(EchoContract.clicked, true) }
 
         let patch = Renders().render(button.id("save").node)
 
         XCTAssertNil(patch.properties[EchoContract.clicked.token])
-        XCTAssertTrue(hasComplained("Button takes no \(EchoContract.clicked.token) - its contract does not wear it"))
+        XCTAssertEqual(heard.complaints.map(\.code), [.undeclaredMember])
     }
 
     /// A library element keeps only what its contract wears: a member another contract declares, written on it by
     /// the generic road, reaches no host - it is left out and said once - and what it wears stays.
     func testALibraryElementLeavesOutWhatItsContractDoesNotWear() {
-        let text = Text("Save")
-            .setValue(ButtonContract.role, .primary)
-            .onEvent(RangeElementContract.valueChanged) { _ in }
-            .setValue(FontElementContract.fontSize, 20)
+        let heard = WindowDiagnostics()
+        let text = heard.observing {
+            Text("Save")
+                .setValue(ButtonContract.role, .primary)
+                .onEvent(RangeElementContract.valueChanged) { _ in }
+                .setValue(FontElementContract.fontSize, 20)
+        }
 
         let patch = Renders().render(text.id("label").node)
 
         XCTAssertNil(patch.properties["Button.role"])
         XCTAssertFalse(patch.eventNames.contains("RangeElement.valueChanged"))
         XCTAssertEqual(patch.properties["fontSize"], .number(20))
-        XCTAssertTrue(hasComplained("Text takes no Button.role - its contract does not wear it"))
-        XCTAssertTrue(hasComplained("Text takes no RangeElement.valueChanged - its contract does not wear it"))
+        XCTAssertEqual(heard.complaints.map(\.code), [.undeclaredMember, .undeclaredMember])
     }
 
     /// What comes back from a host is the declared kind or no value at all -
@@ -113,9 +116,9 @@ final class ContractTests: XCTestCase {
     /// A name crosses as a name, never as prose - the type decides: a style
     /// key, a font family, a window's kind, a kept value's key alike.
     func testANameCrossesAsAName() {
-        let lamp = Lamp().setValue(StyledElementContract.style, "Card")
+        let title = Text("Title").setValue(StyledElementContract.style, "Card")
 
-        XCTAssertEqual(lamp.node.properties["style"], .name("Card"))
+        XCTAssertEqual(title.node.properties["style"], .name("Card"))
         XCTAssertEqual(Name("Menlo").memberValue, .name("Menlo"))
         XCTAssertEqual(Name(memberValue: .name("Menlo")), "Menlo")
         XCTAssertNil(Name(memberValue: .string("Menlo")), "prose is not a name")

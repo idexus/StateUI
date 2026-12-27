@@ -14,6 +14,7 @@
 ///     try await clock.advance(by: .milliseconds(150))
 ///     // Half-way through a movement of 300 milliseconds.
 ///
+/// The same clock advances StateUI debounce intervals. An application's own sleeps use their original clock.
 /// One clock winds one window at a time.
 @MainActor
 public final class TestClock {
@@ -24,14 +25,48 @@ public final class TestClock {
     /// The window this clock winds; a closed one is wound no more.
     weak var window: TestWindow?
 
+    private struct Delay {
+        let id: Int
+        let deadline: Duration
+        let continuation: CheckedContinuation<Void, any Error>
+    }
+
+    private var nextID = 0
+    private var delays: [Delay] = []
+
+    func sleep(for duration: Duration) async throws {
+        nextID += 1
+        let id = nextID
+        try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            try await withCheckedThrowingContinuation { continuation in
+                let delay = Delay(id: id, deadline: now + duration, continuation: continuation)
+                let index = delays.firstIndex { $0.deadline > delay.deadline } ?? delays.endIndex
+                delays.insert(delay, at: index)
+            }
+        } onCancel: {
+            Task { @MainActor in
+                if let index = self.delays.firstIndex(where: { $0.id == id }) {
+                    self.delays.remove(at: index).continuation.resume(throwing: CancellationError())
+                }
+            }
+        }
+    }
+
     /// A clock at nought, winding no window yet.
     public init() {}
 
     /// How far the clock has been advanced.
-    public var now: Duration { .milliseconds(source.now) }
+    public private(set) var now: Duration = .zero
+
+    private func setTime(_ time: Duration) {
+        now = time
+        source.now = Self.milliseconds(time)
+    }
 
     /// Advances the clock by `duration`, a display frame at every `step` and a last, shorter one for what is left:
     /// each frame moves what is under way to its time and runs the work that came ready.
+    /// Input already sent is processed first. A debounce expires at its deadline even between frames.
     ///
     ///     try await clock.advance(by: .milliseconds(250))
     ///
@@ -51,11 +86,17 @@ public final class TestClock {
             throw TestFailure(description: "the clock winds no open window: nothing stands at its time")
         }
 
-        var left = duration
-        while left > .zero {
-            let taken = min(step, left)
-            left -= taken
-            source.now += Self.milliseconds(taken)
+        guard duration > .zero else { return }
+        try await window.flush()
+        let end = now + duration
+        while now < end {
+            let frame = min(now + step, end)
+            while let first = delays.first, first.deadline <= frame {
+                setTime(first.deadline)
+                delays.removeFirst().continuation.resume()
+                try await window.flush()
+            }
+            setTime(frame)
             try await window.frame()
         }
     }

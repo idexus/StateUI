@@ -61,6 +61,7 @@ swift.init TestStep.Source.init(rawValue:): init?(rawValue: String)
 swift.init TestWindow.init(configuration:motionLaw:clock:_:): @MainActor convenience init(configuration: TestConfiguration, motionLaw law: MotionLaw = .standard, clock: TestClock? = nil, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, clock: TestClock? = nil, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.method TestApplication.close(): @MainActor func close() async throws
+swift.method TestApplication.expectComplaint(_:): @discardableResult @MainActor func expectComplaint(_ code: Complaint.Code) throws -> Complaint
 swift.method TestApplication.firstWindow(): @MainActor func firstWindow() throws -> TestApplicationWindow
 swift.method TestApplication.openWindow(): @MainActor func openWindow() async throws -> TestApplicationWindow
 swift.method TestApplicationWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
@@ -88,6 +89,7 @@ swift.method TestWindow.close(): @MainActor func close() async throws
 swift.method TestWindow.count(_:activeOnly:): @MainActor func count(_ identifier: String, activeOnly: Bool = false) throws -> Int
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
 swift.method TestWindow.element(_:): @MainActor func element<Target>(_ handle: Control<Target>) throws -> TestElement where Target : View
+swift.method TestWindow.expectComplaint(_:): @discardableResult @MainActor func expectComplaint(_ code: Complaint.Code) throws -> Complaint
 swift.method TestWindow.flush(): @MainActor func flush() async throws
 swift.method TestWindow.perform(_:): @MainActor func perform(_ press: KeyPress) async throws
 swift.method TestWindow.presentation(_:): @MainActor func presentation(_ id: TestViewID) -> TestPresentation?
@@ -163,6 +165,7 @@ swift.type.property TestFailure.Code.handlerFailed: static let handlerFailed: Te
 swift.type.property TestFailure.Code.inactive: static let inactive: TestFailure.Code
 swift.type.property TestFailure.Code.mismatch: static let mismatch: TestFailure.Code
 swift.type.property TestFailure.Code.notFound: static let notFound: TestFailure.Code
+swift.type.property TestFailure.Code.unexpectedComplaint: static let unexpectedComplaint: TestFailure.Code
 swift.type.property TestFailure.Code.unsupportedAction: static let unsupportedAction: TestFailure.Code
 swift.type.property TestFailure.Code.windowClosed: static let windowClosed: TestFailure.Code
 swift.type.property UserAction.activate: static let activate: UserAction

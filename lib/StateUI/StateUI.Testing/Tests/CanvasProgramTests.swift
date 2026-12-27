@@ -234,6 +234,8 @@ final class CanvasProgramTests: XCTestCase {
         try await window.flush()
         try view.expect(CanvasContract.drawing, [Draw.lineWidth(40)])
         XCTAssertEqual(bad.wrappedValue, 0)
+        try window.expectComplaint(.stateWriteRefused)
+        try window.expectComplaint(.stateWriteRefused)
         try await window.close()
     }
 }

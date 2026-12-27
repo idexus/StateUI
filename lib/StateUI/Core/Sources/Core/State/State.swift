@@ -145,17 +145,17 @@ extension State where Value: PersistentValue {
         // Design: docs/design/core/state.md#kept-state
         let own = storage
 
-        if let shared = PersistentStore.shared.claim(
+        let shared = PersistentStore.shared.claim(
             key,
             orAdopt: own,
             landing: { held in
                 if let value = Value(persistentValue: held) {
                     own.land(kept: value)
+                } else {
+                    complain("Could not read persistent key '\(key.name)' as \(Value.self).", code: .unreadableState)
                 }
-            }) as? Storage {
-            storage = shared
-        }
-
+            })
+        guard adopt(shared, named: key.name) else { return }
         storage.keep = { PersistentStore.shared.record(key, $0.persistentValue) }
     }
 }
@@ -195,17 +195,17 @@ extension State where Value: Codable {
     private func claim(_ key: SceneKey<Value>, in scene: OpenScene) {
         let own = storage
 
-        if let kept = scene.claim(
+        let kept = scene.claim(
             key.key,
             orAdopt: own,
             landing: { held in
                 if let text = held.string, let value = JSONText.read(Value.self, from: text) {
                     own.land(kept: value)
+                } else {
+                    complain("Could not read scene key '\(key.name)' as \(Value.self).", code: .unreadableState)
                 }
-            }) as? Storage {
-            storage = kept
-        }
-
+            })
+        guard adopt(kept, named: key.name) else { return }
         storage.keep = { [weak scene] value in
             guard let text = try? JSONText.write(value) else {
                 return complain("'\(key.name)' holds a value its scene cannot write down: it is not kept")
@@ -213,6 +213,27 @@ extension State where Value: Codable {
             scene?.record(key.key, .string(text))
         }
     }
+}
+
+extension State {
+    private func adopt(_ claimed: any KeptStorage, named name: String) -> Bool {
+        guard let shared = claimed as? Storage else {
+            complain("Key '\(name)' already holds \(claimed.valueType). The \(Value.self) state stays local.",
+                code: .conflictingStateKey)
+            return false
+        }
+        storage = shared
+        return true
+    }
+}
+
+@MainActor
+protocol KeptStorage: AnyObject {
+    var valueType: Any.Type { get }
+}
+
+extension State.Storage: KeptStorage {
+    var valueType: Any.Type { Value.self }
 }
 
 extension State: SceneClaiming {

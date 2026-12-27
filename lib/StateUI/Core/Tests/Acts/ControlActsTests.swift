@@ -126,6 +126,23 @@ final class ControlActsTests: XCTestCase {
 
     // MARK: - A list's handle
 
+    func testAnAmbiguousScrollNeverReachesTheHost() async throws {
+        let renders = Renders()
+        let list = Control<ItemsView<Int>>()
+        renders.render(stack([ItemsView([1, 1, 2]) { Text("Row \($0)") }.control(list).node], id: "rows"))
+        _ = drainedActs()
+        do {
+            _ = try await performing { try await list.scroll(to: 1) }
+            XCTFail("an ambiguous item was scrolled to")
+        } catch let error as StateUIError {
+            XCTAssertEqual(error, .ambiguousItem("1"))
+        }
+        let sent = try await performing { try await list.scroll(to: 2) }
+        XCTAssertEqual(sent.queued.map(\.name), ["ItemsView.scrollTo"])
+        withExtendedLifetime(renders) {}
+    }
+
+
     /// A list's handle scrolls to an item by the identity the list's items have, in view or not: the act carries
     /// the token the list wrote for it and where it is to stand.
     func testAListsHandleNamesTheItemAsTheListWroteIt() async throws {

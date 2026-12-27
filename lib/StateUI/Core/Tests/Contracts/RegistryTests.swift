@@ -47,6 +47,30 @@ final class RegistryTests: XCTestCase {
         HostBoundary.setRealization(HostRealization())
     }
 
+    func testARegisteredElementOnlyReportsAndReadsDeclaredTypes() {
+        let signal = ElementProperty<LampContract, Double>("signal")
+        let tapped = ElementEvent<LampContract, String>("lampTapped")
+        var count = 0
+        let reports = ControlReports<LampContract>(
+            sending: { _, _ in count += 1 }, reporting: { _, _, _ in count += 1 })
+        reports.raise(tapped, "wrong")
+        reports.report(signal, 2)
+        reports.report(LampContract.signal, 2, as: ElementEvent<LampContract, Int>("missing"))
+        XCTAssertEqual(count, 0)
+        reports.raise(LampContract.lampTapped, 1)
+        XCTAssertEqual(count, 1)
+
+        let registration = Registration<LampContract, LampView>()
+        registration.property(signal) { _, _ in }
+        registration.declares(tapped)
+        XCTAssertTrue(registration.members.isEmpty)
+        let values = ControlValues(ElementValues<LampContract>(changed: [signal.token], reading: { _ in .number(2) }))
+        XCTAssertFalse(values.changed(signal))
+        XCTAssertNil(values[signal])
+        XCTAssertTrue(values.changed(LampContract.signal))
+        XCTAssertEqual(values[LampContract.signal], 2)
+    }
+
     /// A registered contract makes its view, the class its registration makes;
     /// a node type nothing registered makes none, and is the caller's to show.
     func testARegisteredContractMakesItsView() {
@@ -199,10 +223,12 @@ final class RegistryTests: XCTestCase {
         let told = Told()
         let view = try XCTUnwrap(Self.view(of: LampContract.nodeType, in: registry, told: told) as? LampView)
 
-        view.straySettled?()
+        let heard = WindowDiagnostics()
+        heard.observing { view.straySettled?() }
 
         XCTAssertTrue(told.events.isEmpty, "the lamp wears no StrayDial, so nothing is raised")
-        XCTAssertTrue(hasComplained("Test.RegisteredLamp raised `StrayDial.settled`"))
+        XCTAssertEqual(heard.complaints.map(\.code), [.undeclaredMember])
+        XCTAssertTrue(heard.complaints.first?.message.contains("StrayDial.settled") == true)
     }
 
     /// A view taking several members at once is applied whole, once, when any

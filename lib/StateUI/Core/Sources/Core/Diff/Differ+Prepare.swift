@@ -87,6 +87,7 @@ extension Differ {
         // The style is applied here, so a host receives every value already on the
         // control (StyleSheet.swift).
         node = styled(node, with: styles)
+        node.keepingDeclared()
 
         // And its control states resolved, the element reading what they follow.
         // Design: docs/design/views/styles.md#which-state-a-control-is-in
@@ -450,7 +451,7 @@ extension Differ {
             events[.appearing] = handlerId
             register([], under: handlerId)
         }
-        if node.type == .page { keepPhases(of: id, events) }
+        if node.type == .page { keepPhases(events) }
 
         if let previous = previous {
             // An event this element no longer handles takes its id and its runs with it.

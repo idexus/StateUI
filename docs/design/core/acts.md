@@ -205,7 +205,7 @@ standing now:
 - a list described again says its items again; one left standing keeps what it said (`ControlAddress.pin`);
 - a handle on several lists throws that before it looks for the item (`pinned` first), and with one of them gone
   the other's own items are found - the closure is each pin's, never the handle's;
-- an item the list does not hold throws `noItem`, and nothing is sent;
+- a missing ID throws `noItem` and a repeated ID throws `ambiguousItem` before the request reaches the host
 - a pin goes as its element leaves and the closure with it, which holds its source weakly besides: a handle kept
   after its list keeps neither the source nor what the rows' content captured.
 

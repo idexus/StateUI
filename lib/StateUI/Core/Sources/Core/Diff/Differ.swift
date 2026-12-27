@@ -111,12 +111,9 @@ final class Differ {
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
     var handlers: [Int: EventHandlers] = [:]
 
-    /// The two phases of each page listening for its disappearing, by their handler ids: the page, and whether the
-    /// phase is its appearing.
-    private var pagePhases: [Int: (page: ElementID, appears: Bool)] = [:]
-
-    /// The pages the host told they appeared and not yet that they disappeared.
-    private var shownPages: Set<ElementID> = []
+    /// Each appearing handler names its paired disappearing handler. Both are unique across stacks.
+    private var pagePhases: [Int: Int] = [:]
+    private var shownPages: Set<Int> = []
 
     /// The scene the walk is inside; `OpenScenes.building` follows it.
     var scene: OpenScene? {
@@ -377,20 +374,20 @@ final class Differ {
     /// The host told the event under `handlerId`: a page appearing stands shown, one disappearing no longer.
     /// Design: docs/design/host/pages.md#a-page-that-leaves-the-tree
     func heard(_ handlerId: Int) {
-        guard let phase = pagePhases[handlerId] else { return }
-        if phase.appears { shownPages.insert(phase.page) } else { shownPages.remove(phase.page) }
+        if let disappearing = pagePhases[handlerId] {
+            shownPages.insert(disappearing)
+        } else if !shownPages.isEmpty {
+            shownPages.remove(handlerId)
+        }
     }
 
-    /// Lets go of the phase held under `handlerId`, which its page no longer hears.
     func forgetPhase(_ handlerId: Int) {
-        pagePhases.removeValue(forKey: handlerId)
+        pagePhases[handlerId] = nil
+        shownPages.remove(handlerId)
     }
 
-    /// Keeps the two phases of page `id` that tell whether it stands shown, under the ids its `events` hold them by.
-    func keepPhases(of id: ElementID, _ events: [EventKey: Int]) {
-        guard let appearing = events[.appearing], let disappearing = events[.disappearing] else { return }
-        pagePhases[appearing] = (id, true)
-        pagePhases[disappearing] = (id, false)
+    func keepPhases(_ events: [EventKey: Int]) {
+        if let appearing = events[.appearing] { pagePhases[appearing] = events[.disappearing] }
     }
 
     /// The handlers the last walk found - what left first, then the rest - taken so
@@ -415,7 +412,7 @@ final class Differ {
         if !replacing, identityScopes.contains(where: { $0.keeps(node) }) { return }
         if !node.shown.isEmpty { readsChanged = true }
         for reading in node.shown { reading.end() }
-        if shownPages.remove(node.id) != nil, let id = node.events[.disappearing], let registration = handlers[id] {
+        if let id = node.events[.disappearing], shownPages.remove(id) != nil, let registration = handlers[id] {
             // Heard as a host tells a phase: carrying nothing, whatever the event that left it carried.
             leaving.append(contentsOf: registration.handlers.map { handler in
                 let run = handler.run

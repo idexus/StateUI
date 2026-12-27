@@ -143,12 +143,16 @@ private struct BoardPage: View {
             Button("Far", policy: .cancelPrevious) {
                 try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(120)))
                 guard let channel = $across.motionChannel else { return saidFar = "not shown" }
-                saidFar = "\(try await channel.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result())"
+                let result = try await channel.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result()
+                try Task.checkCancellation()
+                saidFar = "\(result)"
             }.accessibilityIdentifier("board.far")
             Button("Near", policy: .cancelPrevious) {
                 try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(80), curve: .linear))
                 guard let channel = $across.motionChannel else { return saidNear = "not shown" }
-                saidNear = "\(try await channel.move(to: 40, .spring()).result())"
+                let result = try await channel.move(to: 40, .spring()).result()
+                try Task.checkCancellation()
+                saidNear = "\(result)"
             }.accessibilityIdentifier("board.near")
             Button("Stop") { try $across.motionChannel?.stop() }.accessibilityIdentifier("board.stop")
             Toggle($shown).kind(.switch).accessibilityIdentifier("board.shown")

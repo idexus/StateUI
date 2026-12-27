@@ -48,7 +48,7 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value
     ) -> Modified {
-        WornMembers.takes(node.writtenContract, property)
+        guard WornMembers.takes(node.writtenContract, property) else { return modified { _ in } }
         return setValue(property.token, value.memberValue)
     }
 }

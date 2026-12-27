@@ -104,6 +104,78 @@ final class PersistenceTests: XCTestCase {
 
     // MARK: - Coming back
 
+    func testAKeyWithASecondTypeCannotOverwriteTheFirst() {
+        let scene = OpenScene(id: "review", declaration: 1)
+        let first = State(wrappedValue: 1, sceneKey: SceneKey<Int>("draft"))
+        let second = State(wrappedValue: "initial", sceneKey: SceneKey<String>("draft"))
+        first.claimScene(scene)
+        second.claimScene(scene)
+        first.wrappedValue = 7
+        second.wrappedValue = "archive"
+        let writes = scene.takeWaiting()
+        XCTAssertEqual(writes.count, 1)
+        XCTAssertEqual(writes.first?.name, "draft")
+        XCTAssertEqual(writes.first?.value, .string("7"), "The first type owns the name in this scene")
+    }
+
+    func testACompatibleSceneKeySharesItsValueAndAnotherSceneStaysIndependent() {
+        let a = OpenScene(id: "review-a", declaration: 1)
+        let b = OpenScene(id: "review-b", declaration: 2)
+        let key = SceneKey<Int>("draft")
+        let writer = State(wrappedValue: 1, sceneKey: key)
+        let reader = State(wrappedValue: 2, sceneKey: key)
+        let separate = State(wrappedValue: 3, sceneKey: key)
+        writer.claimScene(a)
+        reader.claimScene(a)
+        separate.claimScene(b)
+        writer.wrappedValue = 7
+        XCTAssertEqual(reader.wrappedValue, 7)
+        XCTAssertEqual(separate.wrappedValue, 3)
+        XCTAssertEqual(a.takeWaiting().first?.value, .string("7"))
+        XCTAssertTrue(b.takeWaiting().isEmpty)
+    }
+
+    func testAConflictingSceneKeyCannotWriteEvenBeforeTheFirstOwnerDoes() {
+        let scene = OpenScene(id: "draft", declaration: 1)
+        let first = State(wrappedValue: "current", sceneKey: SceneKey<String>("draft"))
+        let second = State(wrappedValue: 1, sceneKey: SceneKey<Int>("draft"))
+        let heard = WindowDiagnostics()
+        first.claimScene(scene)
+        heard.observing { second.claimScene(scene) }
+        second.wrappedValue = 22
+        XCTAssertTrue(scene.takeWaiting().isEmpty)
+        XCTAssertEqual(first.wrappedValue, "current")
+        XCTAssertEqual(second.wrappedValue, 22)
+        XCTAssertEqual(heard.complaints.map(\.code), [.conflictingStateKey])
+        XCTAssertFalse(heard.complaints.contains { $0.message.contains("current") })
+    }
+
+    func testAConflictingPersistentKeyStaysLocal() {
+        let first = State(wrappedValue: 1, persistentKey: .count)
+        let heard = WindowDiagnostics()
+        let second = heard.observing {
+            State(wrappedValue: "private", persistentKey: PersistentKey<String>("test.count"))
+        }
+        first.wrappedValue = 7
+        second.wrappedValue = "archive"
+        XCTAssertEqual(first.wrappedValue, 7)
+        XCTAssertEqual(second.wrappedValue, "archive")
+        XCTAssertEqual(PersistentStore.shared.takeWaiting().map(\.value), [7.persistentValue])
+        XCTAssertEqual(heard.complaints.map(\.code), [.conflictingStateKey])
+    }
+
+    func testUnreadableSceneDataIsDiagnosedWithoutWritingTheDefault() {
+        let scene = OpenScene(id: "draft", declaration: 1)
+        scene.restore(["draft": .string("private")])
+        let first = State(wrappedValue: 1, sceneKey: SceneKey<Int>("draft"))
+        let heard = WindowDiagnostics()
+        heard.observing { first.claimScene(scene) }
+        XCTAssertEqual(first.wrappedValue, 1)
+        XCTAssertTrue(scene.takeWaiting().isEmpty)
+        XCTAssertEqual(heard.complaints.map(\.code), [.unreadableState])
+        XCTAssertFalse(heard.complaints.contains { $0.message.contains("private") })
+    }
+
     /// A state under a key reads the host's store as it is first made, by the key's name and the kind of its
     /// value - an enum's raw value's - once: a second state under the key shares the first's.
     func testAStateUnderAKeyReadsTheStoreAsItIsMade() {

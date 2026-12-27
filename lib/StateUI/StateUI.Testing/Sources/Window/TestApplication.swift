@@ -9,6 +9,12 @@
 @MainActor public final class TestApplication {
     private let session: TestWindow
 
+    /// Acknowledges one refusal raised in this application, including any of its windows.
+    @discardableResult
+    public func expectComplaint(_ code: Complaint.Code) throws -> Complaint {
+        try session.expectComplaint(code)
+    }
+
     /// Starts the application and its first window.
     public init<App: Application>(_ application: @escaping @MainActor () -> App) async throws {
         session = try await TestWindow(application: application)

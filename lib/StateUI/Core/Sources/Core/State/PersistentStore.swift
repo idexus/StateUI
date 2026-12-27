@@ -14,7 +14,7 @@ final class PersistentStore {
 
     /// The storage standing for each key, the type it keeps, and the typed write that lands a read value in it - the
     /// first state to claim a key puts its own here.
-    private var storages: [InternedName: (storage: AnyObject, type: ObjectIdentifier, kind: PersistentKind,
+    private var storages: [InternedName: (storage: any KeptStorage, kind: PersistentKind,
                                      land: @MainActor (MemberValue) -> Void)] = [:]
 
     /// The keys written since the last take, each with its last value.
@@ -34,18 +34,14 @@ final class PersistentStore {
     /// Design: docs/design/core/state.md#kept-state
     func claim<Value>(
         _ key: PersistentKey<Value>,
-        orAdopt storage: AnyObject,
+        orAdopt storage: any KeptStorage,
         landing land: @escaping @MainActor (MemberValue) -> Void
-    ) -> AnyObject {
+    ) -> any KeptStorage {
         if let standing = storages[key.key] {
-            // Two keys of one name and two types would write each other's value.
-            precondition(
-                standing.type == ObjectIdentifier(Value.self),
-                "'\(key.name)' is declared as a key of two types: one name, one value")
             return standing.storage
         }
 
-        storages[key.key] = (storage, ObjectIdentifier(Value.self), Value.persistentKind, land)
+        storages[key.key] = (storage, Value.persistentKind, land)
 
         if let held = reader?(key.name, Value.persistentKind) {
             land(held)

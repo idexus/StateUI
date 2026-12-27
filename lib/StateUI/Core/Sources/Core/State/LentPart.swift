@@ -97,7 +97,7 @@ struct LentPart<Value> {
                 return false
             }
             if FrameArithmetic.running == .canvas {
-                complain("A canvas drawing cannot write state. Change the state in an event handler.")
+                complain("A canvas drawing cannot write state. Change the state in an event handler.", code: .stateWriteRefused)
                 return false
             }
             guard HandlerRun.admitsWrite(of: name) else { return false }

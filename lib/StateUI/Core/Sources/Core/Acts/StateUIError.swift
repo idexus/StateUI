@@ -34,6 +34,9 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
     /// A list asked to scroll to an item it does not hold.
     case noItem(String)
 
+    /// A scroll target names several rows. Nothing was sent to the host.
+    case ambiguousItem(String)
+
     /// Views wrote state while being built, render after render; the pending change was dropped to stop the loop.
     case writesWhileBuilding
 
@@ -53,6 +56,8 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
                 + "its control's contract declares"
         case .noItem(let item):
             "the list holds no item \(item) to scroll to"
+        case .ambiguousItem(let item):
+            "the list holds more than one item \(item) to scroll to"
         case .writesWhileBuilding:
             "A view writes state while it is being built - render after render ended with the tree dirty again. "
                 + "A body reads state; a handler writes it. The pending change was dropped to stop the render loop."

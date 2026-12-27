@@ -551,7 +551,15 @@ there for the state's first description, and every change is written back.
 
 ```swift
 enum Appearance: String, PersistentValue, CaseIterable {
-    case system = "As the system", light = "Light", dark = "Dark"
+    case system, light, dark
+
+    var title: String {
+        switch self {
+        case .system: "Follow system"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
 
     var theme: Theme? {
         switch self {
@@ -571,7 +579,7 @@ struct RootPage: View {
     @Environment(\.application) private var application
 
     var body: some View {
-        Picker(Appearance.allCases, selection: $appearance) { $0.rawValue }
+        Picker(Appearance.allCases, selection: $appearance) { $0.title }
             .onCreated { application.theme = appearance.theme }
             .onChanged(appearance) { _, chosen in application.theme = chosen.theme }
     }
@@ -587,9 +595,15 @@ page the user may never open. A language is kept the same way:
 The declared value is the default when the store has no entry. Nothing lists
 the keys in advance: a key is claimed by the first state that uses it, typed
 by the value it keeps, and the store is read by its name and that type's
-kind. A second state of the same key shares the first's value; two keys
-giving one name to different types stop the application as the second is
-claimed, since one name in the store holds one value.
+kind. A second state of the same key shares the first's value. If two types
+claim one name in a store or in one scene, the first keeps it. The later
+state stays local and StateUI reports `CONFLICTING_STATE_KEY`.
+
+Keep stored codes stable when translating a title. Here `system` stays the
+same even when “Follow system” changes. If a value returned by the host
+cannot be decoded, StateUI reports `UNREADABLE_STATE`. Reading the default
+leaves the saved value intact. A subsequent write replaces it. Use a new key
+for an incompatible format and migrate the old value explicitly.
 
 `Bool`, `Int`, `Double`, and `String` conform to `PersistentValue`. An enum
 whose raw value conforms gains the same representation. Larger records belong

@@ -193,7 +193,11 @@ final class RunOwner {
         let waiting = quiet ?? GateRuns()
         quiet = waiting
         waiting.start({
-            try await Task.sleep(for: found.debounce)
+            if let sleep = WindowDiagnostics.current?.debounce {
+                try await sleep(found.debounce)
+            } else {
+                try await Task.sleep(for: found.debounce)
+            }
             try Task.checkCancellation()
             runs.start(found.run, found.policy, payload: nil, owner: self)
         }, .cancelPrevious, payload: nil, owner: self)

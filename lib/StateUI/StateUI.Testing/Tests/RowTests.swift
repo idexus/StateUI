@@ -55,6 +55,7 @@ import XCTest
         }
         try await window.flush()
         XCTAssertEqual(window.complaints.filter { $0.code == .emptyViewport }.count, 1)
+        try window.expectComplaint(.emptyViewport)
         try await window.close()
     }
 

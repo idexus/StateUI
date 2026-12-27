@@ -56,11 +56,7 @@ public struct ControlReports<Realized: ElementContract> {
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ value: repeat each Value
     ) {
-        guard Realized.wears(Owner.self) else {
-            return complain("\(Realized.name) raised `\(Owner.name).\(event.name)`, and "
-                + "\(Realized.name) wears no \(Owner.name): nothing was raised.")
-        }
-
+        guard WornMembers.takes(Realized.self, event) else { return }
         send(event.token, MemberValues.encode(repeat each value))
     }
 
@@ -87,17 +83,7 @@ public struct ControlReports<Realized: ElementContract> {
         _ value: Value,
         as event: ElementEvent<Raised, Value>
     ) {
-        guard Realized.wears(Owner.self) else {
-            return complain("\(Realized.name) reported `\(Owner.name).\(property.name)`, and "
-                + "\(Realized.name) wears no \(Owner.name): nothing was reported.")
-        }
-
-        guard Realized.wears(Raised.self) else {
-            return complain("\(Realized.name) reported `\(property.name)` as "
-                + "`\(Raised.name).\(event.name)`, and \(Realized.name) wears no \(Raised.name): "
-                + "nothing was reported.")
-        }
-
+        guard WornMembers.takes(Realized.self, property), WornMembers.takes(Realized.self, event) else { return }
         carry(property.token, event.token, value.memberValue)
     }
 
@@ -109,11 +95,7 @@ public struct ControlReports<Realized: ElementContract> {
     ///   - property: the value's member, written with its contract.
     ///   - value: what the user made it.
     public func report<Owner: WornContract, Value: HostRepresentable>(_ property: ElementProperty<Owner, Value>, _ value: Value) {
-        guard Realized.wears(Owner.self) else {
-            return complain("\(Realized.name) reported `\(Owner.name).\(property.name)`, and "
-                + "\(Realized.name) wears no \(Owner.name): nothing was reported.")
-        }
-
+        guard WornMembers.takes(Realized.self, property) else { return }
         carry(property.token, nil, value.memberValue)
     }
 }

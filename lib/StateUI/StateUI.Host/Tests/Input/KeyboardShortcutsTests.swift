@@ -346,6 +346,17 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertFalse(KeyboardShortcuts.press(one, under: root, in: runtime, typing: .words))
     }
 
+    func testDeleteEditsTheFieldBeforeItCanDeleteARecord() throws {
+        for shortcut in [KeyboardShortcut(.delete, modifiers: []), KeyboardShortcut(.delete, modifiers: [.shift])] {
+            let runtime = mount([element("remove", .button, shortcut)])
+            let root = try XCTUnwrap(runtime.tree.root)
+            XCTAssertTrue(KeyboardShortcuts.stated(under: root, typing: .words).isEmpty)
+            XCTAssertFalse(KeyboardShortcuts.press(shortcut, under: root, in: runtime, typing: .words))
+            XCTAssertTrue(KeyboardShortcuts.press(shortcut, under: root, in: runtime, typing: .none))
+        }
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut(.delete), to: .words))
+    }
+
     /// While an input method composes words in the field holding the keyboard, every key is the method's - Escape
     /// and the arrows too - but one held with the platform's own key or Alt, which stays a shortcut; with no field
     /// holding the keyboard no key gives way.
