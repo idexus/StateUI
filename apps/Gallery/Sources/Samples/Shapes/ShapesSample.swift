@@ -12,6 +12,12 @@ struct ShapesSample: SampleContent, ExampleContent {
     static let summary = "Seven shapes sharing one shape vocabulary, drawn with each platform's own paths."
 
     // listing: ShapesSample
+    private static let triangle = PathGeometry(from: Point(x: 28, y: 0)) { path in
+        path.line(to: Point(x: 56, y: 56))
+        path.line(to: Point(x: 0, y: 56))
+        path.close()
+    }
+
     /// A pentagram: five points, each joined to the one two along, so the
     /// outline crosses itself - which is the whole point of a fill rule.
     private static let star = [
@@ -102,9 +108,8 @@ struct ShapesSample: SampleContent, ExampleContent {
                 .spacing(28)
 
                 HStack {
-                    // The one shape that is whatever you can write down: SVG path
-                    // syntax, normalized by StateUI for every native host.
-                    Path("M 28,0 L 56,56 L 0,56 Z")
+                    // Both figures share one outline. Only the second leans.
+                    Path(Self.triangle)
                         .fill(Palette.accent)
                         .width(56)
                         .height(56)
@@ -113,7 +118,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                     // every view takes, drawn whole: a lean draws here, and the
                     // stroke follows the shape it makes. On any shape, not only
                     // a Path. Narrowed first, the lean stays inside its room.
-                    Path("M 28,0 L 56,56 L 0,56 Z")
+                    Path(Self.triangle)
                         .fill(Palette.accent)
                         .geometryTransform(.scaleX(0.6).skew(20, 0))
                         .width(56)
@@ -252,10 +257,9 @@ struct ShapesSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A `Path` is whatever you can write down: `M` moves the pen, `L` draws a "
-                + "line to a point, `Z` closes the figure back to where it started - the "
-                + "same SVG path vocabulary on every StateUI host. A `Polygon` closes its "
-                + "figure for you and a `Polyline` leaves it open.")
+            Text("The triangles share one `PathGeometry`. Each `line(to:)` adds a side "
+                + "and `close()` draws the last side back to the start. "
+                + "A `Polygon` closes its figure for you and a `Polyline` leaves it open.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

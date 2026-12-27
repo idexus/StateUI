@@ -64,7 +64,10 @@ final class AndroidShapeViewTests: XCTestCase {
     func testAPathsArcBendsToItsTop() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Path("M 0 10 A 10 10 0 0 1 20 10 Z").fill(.red).contentMode(.center)
+                Path(PathGeometry(from: Point(x: 0, y: 10)) { path in
+                    path.arc(to: Point(x: 20, y: 10), radii: Size(width: 10, height: 10), rotation: 0, size: .small, sweep: .clockwise)
+                    path.close()
+                }).fill(.red).contentMode(.center)
                     .width(20).height(20).alignment(horizontal: .start)
             }
             host.layOut()

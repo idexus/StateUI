@@ -112,8 +112,8 @@ Path
   contentMode
   dash
   dashPhase
-  data
   fill
+  geometry
   geometryTransform
   lineCap
   lineJoin

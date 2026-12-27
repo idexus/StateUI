@@ -7,6 +7,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
+
 The entries below come first for whoever moves over. The compiler names every place for most of them; the two
 paragraphs here name those that build as they stand and change what runs.
 
@@ -2428,6 +2434,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Breaking changes
 
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
+
 - **A build names its host by a package trait, and each head is a package of its own.** `STATEUI_HOST` is gone: a
   head, `Platforms/<Host>`, has a `Package.swift` of its own that builds the application with its host's trait and
   depends on `lib/StateUI.Head` with the same trait, which brings the host. The application's own package is its
@@ -2642,6 +2654,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Breaking changes
 
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
+
 - **AppKit builds through `stateui`.** `.scripts/AppKit/run-app.sh`, `build-gallery-appkit.sh` and `deploy.sh` are
   gone: `stateui run`, `stateui build` and `stateui package --host appkit` take their place, and every application,
   not only the Gallery, runs as a bundle.
@@ -2826,6 +2844,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Breaking changes
 
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
+
 - **A split view stands at a window's or a sheet's root.** A `SplitView` is the root of a window or of a sheet; on a
   stack's page, in a tab or in another split view's detail it is left out, and said so as a complaint. It has no
   title or icon of its own: `.pageTitle(_:)` and `.pageIcon(_:)` written on a split view, or on a view whose body is
@@ -2920,6 +2944,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Breaking changes
 
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
+
 - **A page's title is `.pageTitle(_:)`.** `.title(_:)` written on the view a page shows is `.pageTitle(_:)`, as
   `.pageIcon(_:)` and `.pageBackground(_:)` are: `SettingsPage().pageTitle("Settings")`. A map marker keeps its
   `.title(_:)`.
@@ -2973,6 +3003,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ## 0.8.2 - 2026-11-08
 
 ### Breaking changes
+
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
 
 - **Apple's systems from 26.4.** StateUI runs on iOS, iPadOS, Mac Catalyst and macOS 26.4 or newer: an application's
   manifest says `.iOS("26.4")`, `.macCatalyst("26.4")` and `.macOS("26.4")`. The Swift runtime of 26.0 to 26.2 stops
@@ -3055,6 +3091,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ## 0.8.1 - 2026-11-02
 
 ### Breaking changes
+
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
 
 - **The clock is the application's.** `ClockTime.now()` is `application.clock.now()`, the day
   `application.clock.today()`, and `TimeZoneInfo.utcOffset(of:on:)` is `application.clock.utcOffset(of:on:)`, its zone
@@ -3180,6 +3222,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ## 0.8.0 - 2026-10-31
 
 ### Breaking changes
+
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
 
 - **A state is lent whole, or its value is handed with an event.** Every member that takes a state takes a
   `Binding<Value>` made from a `@State`: `$name`, or `contact.$name` where a class declares `@State var name`.
@@ -3368,6 +3416,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Breaking changes
 
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
+
 - **An identity is compared as the value it is.** `.id(_:)` and `ForEach`'s `id:` match an element by its value,
   not by its description: two values that describe themselves alike - two instances of one class - are two
   elements, and a route or a tab need not describe itself apart from the others. `Node.id` can no longer be set;
@@ -3429,6 +3483,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ## 0.7.0 - 2026-10-19
 
 ### Breaking changes
+
+- `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
+  Build it from points or convert SVG path data once with `stateui path import --file mark.d`.
+  Extensions use `PathContract.geometry` in place of `PathContract.data`. Matching segments
+  interpolate when the drawing changes. If you already compute each frame in an engine,
+  use `.motionLaw(.none)` on the canvas to show those frames immediately.
 
 - **Motion lengths are durations.** `.eased(400, .cubicOut)` is `.eased(.milliseconds(400), .cubicOut)`, and
   `.spring(response: 320)` is `.spring(response: .milliseconds(320))`.

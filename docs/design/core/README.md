@@ -195,7 +195,7 @@ and stand in the folder of the topic they serve, usually the type's own.
   Core/Threads      the UI thread's executor, the doorbell, the           concurrency
                     timetable of jobs kept for later
   Core/Boundary     the typed SPI: HostBoundary, HostRender, HostPatch     (this note)
-                    and the values it carries, SVG path data, the tally
+                    and the values it carries, path geometry, the tally
   Core/Contract     contracts and tiers, members, their facts and         contracts
                     values, the tokens
   Core/Realization  a host's registry and reports, realizations and       contracts

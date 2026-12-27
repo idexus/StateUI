@@ -148,7 +148,7 @@ extension NodeType {
     static let iconSize = IconPlacementElementContract.iconSize.token
     static let cornerRadius = RectangleContract.cornerRadius.token
     static let selectedTab = TabViewContract.selectedTab.token
-    static let data = PathContract.data.token
+    static let geometry = PathContract.geometry.token
     static let date = DatePickerContract.date.token
     static let localDragScope = ViewContract.localDragScope.token
     static let localDropScope = ZStackContract.localDropScope.token

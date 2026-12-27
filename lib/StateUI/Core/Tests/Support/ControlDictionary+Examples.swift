@@ -403,7 +403,12 @@ extension ControlDictionary {
             """#),
 
         (PathContract.self, #"""
-            Path("M 0,40 L 20,0 L 40,40 Z")
+            let triangle = PathGeometry(from: Point(x: 0, y: 40)) { path in
+                path.line(to: Point(x: 20, y: 0))
+                path.line(to: Point(x: 40, y: 40))
+                path.close()
+            }
+            Path(triangle)
                 .fill(.gold)
                 .contentMode(.fit)
             """#),

@@ -753,7 +753,12 @@
         ]
         case "Polygon": [Write(PointsShapeContract.points, figure), Write(FilledShapeContract.fill, redFill), atItsSize]
         case "Polyline": [Write(PointsShapeContract.points, figure + [figure[0]]), Write(FilledShapeContract.fill, redFill), atItsSize]
-        case "Path": [Write(PathContract.data, "M 20 5 L 60 5 L 60 35 L 20 35 Z"), Write(FilledShapeContract.fill, redFill), atItsSize]
+        case "Path": [Write(PathContract.geometry, PathGeometry(from: Point(x: 20, y: 5)) { path in
+            path.line(to: Point(x: 60, y: 5))
+            path.line(to: Point(x: 60, y: 35))
+            path.line(to: Point(x: 20, y: 35))
+            path.close()
+        }), Write(FilledShapeContract.fill, redFill), atItsSize]
         case "Image": [Write(ImageContract.source, "test_dot.png")]
         default: []
         }

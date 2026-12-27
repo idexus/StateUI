@@ -19,7 +19,7 @@ final class AndroidShapeView: AndroidView {
         /// Authored geometry in points, closed where it is a polygon's.
         case line(Point, Point)
         case points([Point], closed: Bool, evenOdd: Bool)
-        case path(String)
+        case path([HostArclessCommand])
     }
 
     init() {
@@ -151,8 +151,8 @@ final class AndroidShapeView: AndroidView {
             (drawn, pixels(([HostArclessCommand.move(from), .line(to)]).flatMap(\.numbers), density), false)
         case .points(let points, let closed, let evenOdd):
             (drawn, pixels(ShapeArithmetic.curves(through: points, closed: closed).flatMap(\.numbers), density), evenOdd)
-        case .path(let data):
-            (drawn, pixels((HostPath(svg: data)?.arcsAsCubics ?? []).flatMap(\.numbers), density), false)
+        case .path(let curves):
+            (drawn, pixels(curves.flatMap(\.numbers), density), false)
         }
     }
 

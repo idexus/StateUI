@@ -4213,6 +4213,51 @@ enum Listings {
             .spacing(12)
         }
         """#,
+        "CurvedChart": #"""
+        // Sources/Samples/Shapes/CanvasSample.swift
+        @State private var rising = true
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                Canvas {
+                    let left = Point(x: 6, y: rising ? 88 : 18)
+                    let right = Point(x: 238, y: rising ? 18 : 88)
+                    let curve = PathGeometry(from: left) { path in
+                        path.cubic(to: right, control1: Point(x: 122, y: left.y), control2: Point(x: 122, y: right.y))
+                    }
+
+                    // Fill a closed copy so the stroke follows only the top edge.
+                    Draw.fillColor(Palette.accent.opacity(0.18))
+                    Draw.fillPath(filledArea(under: curve))
+                    Draw.strokeColor(Palette.accent)
+                    Draw.lineWidth(4)
+                    Draw.strokePath(curve)
+                    Draw.fillColor(Palette.accent)
+                    for point in [left, right] {
+                        Draw.fillEllipse(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
+                    }
+                }
+                .width(244)
+                .height(112)
+                .alignment(horizontal: .center)
+                .motionLaw(.eased(.milliseconds(560), curve: .sineInOut))
+
+                Button("Reverse slope") { rising.toggle() }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        private func filledArea(under curve: PathGeometry) -> PathGeometry {
+            var area = curve
+            area.line(to: Point(x: 238, y: 108))
+            area.line(to: Point(x: 6, y: 108))
+            area.close()
+            return area
+        }
+        """#,
         "DatePickerSample": #"""
         // Sources/Samples/DateTime/DatePickerSample.swift
         @State private var due = LocalDate(year: 2026, month: 8, day: 2)
@@ -14543,6 +14588,12 @@ enum Listings {
         @State private var rightToLeft = false
         @State private var evenOdd = true
 
+        private static let triangle = PathGeometry(from: Point(x: 28, y: 0)) { path in
+            path.line(to: Point(x: 56, y: 56))
+            path.line(to: Point(x: 0, y: 56))
+            path.close()
+        }
+
         /// A pentagram: five points, each joined to the one two along, so the
         /// outline crosses itself - which is the whole point of a fill rule.
         private static let star = [
@@ -14633,9 +14684,8 @@ enum Listings {
                     .spacing(28)
 
                     HStack {
-                        // The one shape that is whatever you can write down: SVG path
-                        // syntax, normalized by StateUI for every native host.
-                        Path("M 28,0 L 56,56 L 0,56 Z")
+                        // Both figures share one outline. Only the second leans.
+                        Path(Self.triangle)
                             .fill(Palette.accent)
                             .width(56)
                             .height(56)
@@ -14644,7 +14694,7 @@ enum Listings {
                         // every view takes, drawn whole: a lean draws here, and the
                         // stroke follows the shape it makes. On any shape, not only
                         // a Path. Narrowed first, the lean stays inside its room.
-                        Path("M 28,0 L 56,56 L 0,56 Z")
+                        Path(Self.triangle)
                             .fill(Palette.accent)
                             .geometryTransform(.scaleX(0.6).skew(20, 0))
                             .width(56)

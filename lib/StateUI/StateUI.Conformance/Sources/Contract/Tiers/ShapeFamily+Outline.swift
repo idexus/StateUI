@@ -100,7 +100,12 @@ extension ShapeFamily {
         ]
         case "Polygon": [Write(PointsShapeContract.points, square), atItsSize]
         case "Polyline": [Write(PointsShapeContract.points, square + [Point(x: 8, y: 8)]), atItsSize]
-        case "Path": [Write(PathContract.data, "M 8 8 L 32 8 L 32 32 L 8 32 Z"), atItsSize]
+        case "Path": [Write(PathContract.geometry, PathGeometry(from: Point(x: 8, y: 8)) { path in
+            path.line(to: Point(x: 32, y: 8))
+            path.line(to: Point(x: 32, y: 32))
+            path.line(to: Point(x: 8, y: 32))
+            path.close()
+        }), atItsSize]
         default: []
         }
     }

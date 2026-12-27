@@ -20,7 +20,7 @@ enum AppKitShapeGeometry {
     case rectangle([Double])
     case ellipse
     case line(x1: CGFloat, y1: CGFloat, x2: CGFloat, y2: CGFloat)
-    case path(String)
+    case path([HostArclessCommand])
     case points([Double], fillRule: Int32)
 }
 
@@ -57,7 +57,7 @@ final class AppKitShapeView: AppKitPanelView {
         case .rectangle: geometry = .rectangle([0, 0, 0, 0])
         case .ellipse: geometry = .ellipse
         case .line: geometry = .line(x1: 0, y1: 0, x2: 0, y2: 0)
-        case .path: geometry = .path("")
+        case .path: geometry = .path([])
         case .polygon, .polyline: geometry = .points([], fillRule: 0)
         }
         super.init(frame: .zero)
@@ -199,8 +199,8 @@ final class AppKitShapeView: AppKitPanelView {
             path.windingRule = fillRule == 0 ? .evenOdd : .nonZero
             stretchesAuthoredGeometry = true
 
-        case .path(let data):
-            path = Self.svgPath(data)
+        case .path(let curves):
+            path = Self.bezierPath(curves)
             stretchesAuthoredGeometry = true
         }
 
@@ -258,15 +258,12 @@ final class AppKitShapeView: AppKitPanelView {
     /// Points - x and y in turn - joined by lines as the host layer joins them, closed where the shape is.
     private static func pointsPath(_ values: [Double], closed: Bool) -> NSBezierPath {
         let points = stride(from: 0, to: values.count - 1, by: 2).map { Point(x: values[$0], y: values[$0 + 1]) }
-        let path = CGMutablePath()
-        append(ShapeArithmetic.curves(through: points, closed: closed), to: path)
-        return NSBezierPath(cgPath: path)
+        return bezierPath(ShapeArithmetic.curves(through: points, closed: closed))
     }
 
-    static func svgPath(_ data: String) -> NSBezierPath {
-        guard let source = HostPath(svg: data) else { return NSBezierPath() }
+    private static func bezierPath(_ curves: [HostArclessCommand]) -> NSBezierPath {
         let path = CGMutablePath()
-        append(source.arcsAsCubics, to: path)
+        append(curves, to: path)
         return NSBezierPath(cgPath: path)
     }
 

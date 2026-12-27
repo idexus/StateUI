@@ -41,8 +41,8 @@ extension AppKitRegistrations {
         }
 
         registry.add(PathContract.self, create: { _ in AppKitShapeView(kind: .path) }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
-                Self.draw(view, values, .path(values[PathContract.data] ?? ""))
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
+                Self.draw(view, values, .path(values[PathContract.geometry]?.arcsAsCubics ?? []))
             }
         }
 

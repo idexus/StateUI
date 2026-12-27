@@ -234,27 +234,36 @@ extension ControlDictionary {
         (PathContract.self, #"""
             ## Any outline
 
-            A path is written in SVG's path syntax, so a figure drawn elsewhere comes over as its `d` attribute. `.contentMode(.fit)`
-            fits it in the room given:
+            Start a `PathGeometry` at a point. Every endpoint and control is an absolute point. A line or curve continues
+            from the previous endpoint. A move starts a separate contour. Closing returns to that contour's start.
 
             ```swift
-            Path("M12 21 L3 12 C0 8 3 3 8 3 C10 3 12 5 12 6 C12 5 14 3 16 3 C21 3 24 8 21 12 Z")
-                .fill(.firebrick)
-                .contentMode(.fit)
-                .width(48)
-                .height(48)
-            ```
-
-            An outline without a fill is a drawing in lines:
-
-            ```swift
-            Path("M0 30 Q 30 0 60 30 T 120 30")
+            let wave = PathGeometry(from: Point(x: 0, y: 30)) { path in
+                path.quadratic(to: Point(x: 60, y: 30), control: Point(x: 30, y: 0))
+                path.cubic(to: Point(x: 120, y: 30), control1: Point(x: 75, y: 60), control2: Point(x: 105, y: 60))
+            }
+            Path(wave)
                 .stroke(.steelBlue)
                 .lineWidth(3)
                 .lineCap(.round)
                 .width(120)
                 .height(60)
             ```
+
+            An arc takes the two radii and an optional rotation in degrees. Its size selects the shorter or longer arc.
+            With y increasing down the page, the clockwise arc from left to right bends up.
+
+            ```swift
+            let arch = PathGeometry(from: Point(x: 0, y: 40)) { path in
+                path.arc(to: Point(x: 80, y: 40), radii: Size(width: 40, height: 40), size: .small, sweep: .clockwise)
+                path.close()
+            }
+            Path(arch).fill(.firebrick).contentMode(.fit).width(80).height(40)
+            ```
+
+            A change to the points of the same segments moves under the view's motion law for `.shape`.
+            Changing a segment's kind or the choice of arc replaces the outline at once. A nonfinite number
+            leaves the whole outline blank. A move alone draws nothing.
 
             `.geometryTransform` turns, sizes or slants the figure in its own room, where `.transform` moves the view that shows it.
 
@@ -263,6 +272,33 @@ extension ControlDictionary {
             """#),
 
         (CanvasContract.self, #"""
+            ## Filling and stroking one curve
+
+            Canvas coordinates are local points. Give the canvas room for the endpoints and the stroke. Fill a copy
+            closed against the baseline, then stroke the open curve. Stroking the copy would also outline the baseline.
+
+            ```swift
+            let curve = PathGeometry(from: Point(x: 4, y: 44)) { path in
+                path.cubic(to: Point(x: 116, y: 12), control1: Point(x: 60, y: 44), control2: Point(x: 60, y: 12))
+            }
+            let area: PathGeometry = {
+                var area = curve
+                area.line(to: Point(x: 116, y: 56))
+                area.line(to: Point(x: 4, y: 56))
+                area.close()
+                return area
+            }()
+            Canvas {
+                Draw.fillColor(.gold)
+                Draw.fillPath(area)
+                Draw.strokeColor(.steelBlue)
+                Draw.lineWidth(3)
+                Draw.strokePath(curve)
+            }
+            .width(120)
+            .height(60)
+            ```
+
             ## A drawing
 
             A canvas runs a list of commands in order. Its closure is ordinary code: a loop, an `if`, a function of yours returning

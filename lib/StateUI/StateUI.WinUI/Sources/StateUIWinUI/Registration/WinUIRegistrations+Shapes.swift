@@ -35,9 +35,9 @@ extension WinUIRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in WinUIShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
                 paint(view, values)
-                let curves = HostPath(svg: values[PathContract.data] ?? "")?.arcsAsCubics ?? []
+                let curves = values[PathContract.geometry]?.arcsAsCubics ?? []
                 view.draw(authored(curves.flatMap(\.numbers), evenOdd: false, values))
             }
         }

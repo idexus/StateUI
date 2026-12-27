@@ -46,11 +46,18 @@ final class WinUIShapeViewTests: XCTestCase {
         XCTAssertEqual(colors, [Self.red, Self.red, 0])
     }
 
-    /// A path's figure after a close begins where the closed one began, as the SVG grammar draws it: two thin
+    /// A path's figure after a close begins where the closed one began: two thin
     /// triangles from one corner, the room between them empty - not one figure running on past the close.
     func testAFigureAfterACloseBeginsWhereTheClosedOneBegan() throws {
         let colors = try drawn(width: 40, height: 40, at: [(20, 15), (35, 3), (2, 35)]) {
-            Path("M 0 0 L 40 0 L 40 10 Z L 0 40 L 10 40 Z").fill(Color(hex: 0xFF0000)).width(40).height(40)
+            Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 40, y: 0))
+                path.line(to: Point(x: 40, y: 10))
+                path.close()
+                path.line(to: Point(x: 0, y: 40))
+                path.line(to: Point(x: 10, y: 40))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).width(40).height(40)
         }
         XCTAssertEqual(colors, [0, Self.red, Self.red])
     }
@@ -59,12 +66,20 @@ final class WinUIShapeViewTests: XCTestCase {
     /// room.
     func testAPathIsPlacedByItsAspect() throws {
         let fitted = try drawn(width: 40, height: 40, at: [(35, 5), (5, 35)]) {
-            Path("M 0 0 L 10 0 L 10 10 Z").fill(Color(hex: 0xFF0000)).width(40).height(40)
+            Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 10, y: 0))
+                path.line(to: Point(x: 10, y: 10))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).width(40).height(40)
         }
         XCTAssertEqual(fitted, [Self.red, 0])
 
         let stretched = try drawn(width: 80, height: 40, at: [(75, 5), (70, 20), (5, 35)]) {
-            Path("M 0 0 L 10 0 L 10 10 Z").fill(Color(hex: 0xFF0000)).contentMode(.stretch).width(80).height(40)
+            Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 10, y: 0))
+                path.line(to: Point(x: 10, y: 10))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).contentMode(.stretch).width(80).height(40)
         }
         XCTAssertEqual(stretched, [Self.red, Self.red, 0])
     }
@@ -131,7 +146,11 @@ final class WinUIShapeViewTests: XCTestCase {
     /// a geometry given the identity for a transform.
     func testAGeometryAtItsOwnSizeIsDrawn() throws {
         let colors = try drawn(width: 56, height: 56, at: [(28, 40), (5, 5)]) {
-            Path("M 28,0 L 56,56 L 0,56 Z").fill(Color(hex: 0xFF0000)).width(56).height(56)
+            Path(PathGeometry(from: Point(x: 28, y: 0)) { path in
+                path.line(to: Point(x: 56, y: 56))
+                path.line(to: Point(x: 0, y: 56))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).width(56).height(56)
         }
         XCTAssertEqual(colors, [Self.red, 0])
     }

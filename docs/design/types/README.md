@@ -100,7 +100,7 @@ numbers back as the types `ApplicationContract.currentTime` declares.
 
 | Kind | What it carries | Used by |
 | --- | --- | --- |
-| `.string` | text an author wrote | captions, placeholders, picture file names, path data, formats |
+| `.string` | text an author wrote | captions, placeholders, picture file names, formats |
 | `.name` | a word from an open vocabulary | `Name`: font families, kept keys; a style key is resolved in the core |
 | `.enumeration` | a member's number, or a flag set's bits | every closed vocabulary, `FontAttributes`, `ScreenDirections`, `SafeAreaEdges` |
 | `.number` | one number | `Double`, `Int`, a uniform `CornerRadius` |
@@ -108,7 +108,7 @@ numbers back as the types `ApplicationContract.currentTime` declares.
 | `.numbers` | a run of numbers in a stated order | `Insets`, `Rect`, `Point`, a list of points, `LocalDate`, `LocalTime` |
 | `.strings` | a list of text | a `Picker`'s options |
 | `.color` | four channels | `Color` |
-| `.values` | parts of different kinds | `Brush`, `GridLength`, `BoxShape`, `ViewTransform`, a drawing |
+| `.values` | parts of different kinds | `Brush`, `GridLength`, `BoxShape`, `ViewTransform`, `PathGeometry`, a drawing |
 | `.nothing` | a position with no value | an optional argument or payload position |
 | `.themed` | a half for each theme | `Color(light:dark:)`, a file's name with its dark file's (`ImageSource`); resolved by the differ, never handed to a host |
 | `.systemColor` | the accent in force and its alpha | `Color.accent`; resolved by the differ, never handed to a host |

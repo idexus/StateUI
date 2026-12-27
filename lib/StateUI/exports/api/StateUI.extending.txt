@@ -694,6 +694,7 @@ swift.conformance Path: StateUI.VisualElement
 swift.conformance Path: StateUI.VisualElementProperties
 swift.conformance PathContract: StateUI.Contract
 swift.conformance PathContract: StateUI.ElementContract
+swift.conformance PathGeometry: StateUI.HostRepresentable
 swift.conformance PersistentKind: Swift.Equatable
 swift.conformance PersistentKind: Swift.Hashable
 swift.conformance PersistentKind: Swift.RawRepresentable
@@ -1723,6 +1724,9 @@ swift.init NodeType.init(_:): init(_ name: String)
 swift.init NodeType.init(stringLiteral:): init(stringLiteral value: String)
 swift.init Orientation.init(rawValue:): init?(rawValue: Int32)
 swift.init Orientations.init(rawValue:): init(rawValue: Int32)
+swift.init PathGeometry.ArcSize.init(rawValue:): init?(rawValue: Int32)
+swift.init PathGeometry.Sweep.init(rawValue:): init?(rawValue: Int32)
+swift.init PathGeometry.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PersistentKind.init(rawValue:): init?(rawValue: Int32)
 swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue)
 swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
@@ -1931,6 +1935,7 @@ swift.property NodeType.description: var description: String { get }
 swift.property NodeType.name: var name: String { get }
 swift.property Orientations.rawValue: let rawValue: Int32
 swift.property Path.node: @MainActor var node: Node
+swift.property PathGeometry.memberValue: var memberValue: MemberValue { get }
 swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get }
 swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
 swift.property Picker.node: @MainActor var node: Node

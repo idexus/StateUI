@@ -4,21 +4,26 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `PathContract` on a host: a path is filled inside the figure its data draws, and drawn again when the tree changes
-/// its data.
+/// A path fills its outline and follows a change of geometry.
 @_spi(Host) public enum PathFamily: ConformanceFamily {
     public static let name = "Path"
 
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Path"),
-            ConformanceCase("aPathIsFilledInsideTheFigureItsDataDraws", proves: [
-                VerdictSubject(PathContract.data),
+            ConformanceCase("aPathFollowsItsGeometry", proves: [
+                VerdictSubject(PathContract.geometry),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let flipped = State(wrappedValue: false)
                 s.start {
                     VStack {
-                        Path(flipped.wrappedValue ? "M 0 40 L 40 40 L 40 0 Z" : "M 0 0 L 40 0 L 0 40 Z")
+                        let isFlipped = flipped.wrappedValue
+                        let y = isFlipped ? 40.0 : 0.0
+                        Path(PathGeometry(from: Point(x: 0, y: y)) { path in
+                            path.line(to: Point(x: 40, y: y))
+                            path.line(to: Point(x: isFlipped ? 40 : 0, y: 40 - y))
+                            path.close()
+                        })
                             .fill(.red).contentMode(.stretch).width(40).height(40).id("shape")
                         Button("Flip") { flipped.wrappedValue = true }.id("change")
                     }

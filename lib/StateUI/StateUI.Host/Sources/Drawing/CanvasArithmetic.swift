@@ -33,7 +33,7 @@ import StateUIFoundation
         let steps = whole ? [(from, halfway), (halfway, to)] : [(from, to)]
         var commands: [HostArclessCommand] = wedge ? [.move(middle), .line(point(from))] : [.move(point(from))]
         for (a, b) in steps {
-            commands += HostPath.arc(
+            commands += PathGeometry.arc(
                 from: point(a), to: point(b), radiusX: radiusX, radiusY: radiusY, rotation: 0,
                 largeArc: abs(b - a) > .pi, sweep: clockwise)
         }

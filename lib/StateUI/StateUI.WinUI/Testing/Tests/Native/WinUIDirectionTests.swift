@@ -72,7 +72,13 @@ final class WinUIDirectionTests: XCTestCase {
         XCTAssertEqual(picture, [Self.red, Self.blue], "the picture's red half still at its left")
 
         let figure = try drawnRightToLeft(at: [(95, 15), (65, 15)]) {
-            HStack { Path("M 0 0 L 10 0 L 10 10 Z").fill(Color(hex: 0xFF0000)).width(40).height(40) }
+            HStack {
+                Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                    path.line(to: Point(x: 10, y: 0))
+                    path.line(to: Point(x: 10, y: 10))
+                    path.close()
+                }).fill(Color(hex: 0xFF0000)).width(40).height(40)
+            }
         }
         XCTAssertEqual(figure, [Self.red, 0], "the triangle's corner still at its right")
     }

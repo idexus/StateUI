@@ -179,7 +179,7 @@ polyline is its own geometry, placed in the view by the host layer's rule
 ([a shape's own geometry](../../host/layout.md#a-shapes-own-geometry)) from
 the bounds Android measures it at, then moved by the transform. Swift works
 the six numbers out each time the room changes, and the view draws by them.
-A path's arcs come as the shared parser's cubic curves. The geometry crosses
+A path's arcs come as cubic curves from `PathGeometry`. The geometry crosses
 as one array of commands in pixels, and the brush, the outline, a
 rectangle's corners - fitted as a box's are - and the six numbers one call
 each. The fill is the brush

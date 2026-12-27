@@ -20,7 +20,7 @@ BuilderSample.swift 74d61d8436549e3c
 ButtonMenuSample.swift 08e47fbf26d820c0
 ButtonRoleSample.swift 7abe00cb5dbbe384
 ButtonSample.swift 52c615abfcb29fd2
-CanvasSample.swift 7a2b40404d6e669d
+CanvasSample.swift dfb73bce9c7c65cd
 CarouselViewSample.swift 85fa51d82554cb66
 ChangingDeckSample.swift f71f5ecde17778d6
 ClipboardSample.swift f359e2a14c69dd7c
@@ -113,7 +113,7 @@ PointerSample.swift 3d03b4a43388a062
 PollSample.swift ff6405ed1271e6db
 PopoverSample.swift 98a941c9f97460cf
 PositionDotsSample.swift d344b9abb6712cca
-ProgressBarSample.swift 7bbe5d9e6dcc1235
+ProgressBarSample.swift cb728d002c47d770
 PropertyReadsSample.swift 7cac0554eb8c94a0
 ReaderSample.swift 52ba72d09158dff9
 RebuildSample.swift 1fa3357fb74e7071
@@ -129,7 +129,7 @@ SearchFieldSample.swift 0be9338c1bf3c84d
 SelectableTextSample.swift eb5f4e42dfea6f72
 SelectingItemsSample.swift 6ddec23b246a4908
 SemanticsSample.swift aaa9f5f609ee2839
-ShapesSample.swift b0fb9c214eeb86cb
+ShapesSample.swift ca3f22a390b0f25b
 ShareSample.swift dffac75bab7d27e5
 SheetsSample.swift 3f0d4f44ac183d3f
 ShortcutSample.swift 25850af4bc3a7e21

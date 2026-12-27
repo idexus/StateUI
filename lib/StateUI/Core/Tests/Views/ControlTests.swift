@@ -458,8 +458,8 @@ final class ControlTests: XCTestCase {
                 Line(from: Point(x: 0, y: 0), to: Point(x: 240, y: 40))),
 
             ControlCase("Path", source: "Path.swift",
-                Path("M 0,40 L 20,0 L 40,40 Z")
-                    .data("M 0,40 L 20,0 L 40,40 Z")
+                Path(PathGeometry(from: .zero))
+                    .geometry(PathGeometry(from: .zero) { $0.line(to: Point(x: 20, y: 40)) })
                     // The one transform, sent as its whole matrix: a matrix
                     // with a lean in it exercises the part only a geometry
                     // can draw.
@@ -493,7 +493,7 @@ final class ControlTests: XCTestCase {
                     Draw.strokeArc(
                         x: 0, y: 0, width: 20, height: 20,
                         startAngle: 0, endAngle: 90, clockwise: true, closed: false)
-                    Draw.strokePath("M 0,0 L 10,10 Z")
+                    Draw.strokePath(PathGeometry(from: .zero) { $0.line(to: Point(x: 10, y: 10)) })
 
                     Draw.fillRectangle(x: 0, y: 0, width: 20, height: 10)
                     Draw.fillRoundedRectangle(x: 0, y: 0, width: 20, height: 10, cornerRadius: 4)
@@ -501,7 +501,7 @@ final class ControlTests: XCTestCase {
                     Draw.fillArc(
                         x: 0, y: 0, width: 20, height: 20,
                         startAngle: 0, endAngle: 90, clockwise: true)
-                    Draw.fillPath("M 0,0 L 10,10 Z")
+                    Draw.fillPath(PathGeometry(from: .zero) { $0.line(to: Point(x: 10, y: 10)) })
 
                     // A comma in the text: the string carries its own length,
                     // so it is text and never a separator.
@@ -896,10 +896,10 @@ final class ControlTests: XCTestCase {
             // A button's purpose in its window, said where it is written.
             "role",
             // Named rather than valued.
-            "style", "source", "userAgent", "data", "content",
+            "style", "source", "userAgent", "content",
             // A value the host cannot be handed whole - a gradient among them.
             "icon", "pageIcon", "dash", "points", "options", "columns", "rows",
-            "shape", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",
+            "shape", "geometry", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",
             "layoutBodies", "transition",
             "id", "assign", "area",
             // Tiers no view wears: a bar's item, a run of text, a map's marker - and an entry's automation name,

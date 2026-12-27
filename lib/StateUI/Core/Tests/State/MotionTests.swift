@@ -376,6 +376,20 @@ final class MotionTests: XCTestCase {
         XCTAssertNotNil(patch.describedMotions[.background], "the color still travels")
     }
 
+    func testPathCoordinatesMoveWithShapeAndIgnoreColorLaws() {
+        func moves(holding still: MotionValues) -> Bool {
+            let renders = Renders()
+            func view(_ x: Double) -> Node {
+                Path(PathGeometry(from: .zero) { $0.line(to: Point(x: x, y: 20)) })
+                    .motionLaw(.none, still).id("path").node
+            }
+            renders.render(view(10))
+            return renders.render(view(20)).describedMotions[PathContract.geometry.token] != nil
+        }
+        XCTAssertTrue(moves(holding: .color))
+        XCTAssertFalse(moves(holding: .shape))
+    }
+
     /// A shape's corners and outline are its shape, not its size: a size held
     /// still leaves them traveling, and a law naming the shape holds them.
     func testAShapesCornersAndOutlineAreItsShapeNotItsSize() {

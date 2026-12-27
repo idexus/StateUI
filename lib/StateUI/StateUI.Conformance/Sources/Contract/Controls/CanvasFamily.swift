@@ -34,6 +34,26 @@
                 s.expect(try s.color(of: canvas, at: Point(x: 60, y: 20)), shows: .blue, "the later fill over it")
                 s.expect(try s.color(of: canvas, at: Point(x: 95, y: 20)), nil, "nothing past both")
             },
+            ConformanceCase("aCurveCanBeFilledAndStroked", proves: [VerdictSubject(CanvasContract.drawing)]) { s in
+                let arch = PathGeometry(from: Point(x: 10, y: 40)) { path in
+                    path.quadratic(to: Point(x: 70, y: 40), control: Point(x: 40, y: 0))
+                }
+                s.start {
+                    Canvas {
+                        Draw.fillColor(.red)
+                        Draw.fillPath(arch)
+                        Draw.strokeColor(.blue)
+                        Draw.lineWidth(8)
+                        Draw.strokePath(arch)
+                    }.width(80).height(50).id("arch")
+                }
+                let canvas = try s.element("arch")
+                let peak = Point(x: 40, y: 20)
+                try s.settle { try s.shows(.blue, on: canvas, at: peak) }
+                s.expect(try s.color(of: canvas, at: peak), shows: .blue, "the curved edge")
+                s.expect(try s.color(of: canvas, at: Point(x: 40, y: 38)), shows: .red, "fill leaves the baseline unstroked")
+                s.expect(try s.color(of: canvas, at: Point(x: 40, y: 8)), nil, "outside the curve")
+            },
             ConformanceCase("aWholeTurnFillsTheWholeOval", proves: [VerdictSubject(CanvasContract.drawing)]) { s in
                 s.start {
                     VStack {

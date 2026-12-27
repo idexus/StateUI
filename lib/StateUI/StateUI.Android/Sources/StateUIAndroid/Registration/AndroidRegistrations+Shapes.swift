@@ -26,8 +26,8 @@ extension AndroidRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in AndroidShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
-                draw(view, values, .path(values[PathContract.data] ?? ""))
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
+                draw(view, values, .path(values[PathContract.geometry]?.arcsAsCubics ?? []))
             }
         }
         registry.add(PolygonContract.self, create: { _ in AndroidShapeView() }) { shape in

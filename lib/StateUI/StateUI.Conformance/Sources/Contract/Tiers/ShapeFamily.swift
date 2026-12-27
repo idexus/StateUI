@@ -122,12 +122,16 @@
             [Write(LineContract.from, Point(x: 0, y: 0)), Write(LineContract.to, Point(x: 10, y: 10))]
         case "Polygon": [Write(PointsShapeContract.points, [Point(x: 0, y: 0), Point(x: 10, y: 0), Point(x: 10, y: 10)])]
         case "Polyline": [Write(PointsShapeContract.points, [Point(x: 0, y: 0), Point(x: 10, y: 10)])]
-        case "Path": [Write(PathContract.data, "M 0 0 L 10 0 L 10 10 Z")]
+        case "Path": [Write(PathContract.geometry, PathGeometry(from: Point(x: 0, y: 0)) { path in
+            path.line(to: Point(x: 10, y: 0))
+            path.line(to: Point(x: 10, y: 10))
+            path.close()
+        })]
         default: []
         }
     }
 
-    /// What `element`'s specimen needs to be a figure at all: a line's ends, a polygon's points, a path's data.
+    /// What `element`'s specimen needs to be a figure at all: a line's ends, a polygon's points, a path's geometry.
     @MainActor
     static func figure(_ element: String) -> [any Worn] {
         switch element {
@@ -138,7 +142,12 @@
         case "Polyline":
             [Write(PointsShapeContract.points, [Point(x: 0, y: 0), Point(x: 40, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 40), Point(x: 0, y: 0)])]
         case "Path":
-            [Write(PathContract.data, "M 0 0 L 40 0 L 40 40 L 0 40 Z"), Write(ContentModeElementContract.contentMode, ContentMode.stretch)]
+            [Write(PathContract.geometry, PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 40, y: 0))
+                path.line(to: Point(x: 40, y: 40))
+                path.line(to: Point(x: 0, y: 40))
+                path.close()
+            }), Write(ContentModeElementContract.contentMode, ContentMode.stretch)]
         default:
             []
         }

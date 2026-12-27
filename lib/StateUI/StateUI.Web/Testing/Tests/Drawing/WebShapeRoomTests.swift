@@ -35,8 +35,15 @@ final class WebShapeRoomTests: XCTestCase {
         let across = Brush.linearGradient(
             [GradientStop(.red, 0), GradientStop(.blue, 1)], from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))
         let host = WebRuntime.running {
-            VStack { Path("M0 0 H10 V10 H0 Z").fill(across).contentMode(.fill).width(100).height(100) }
-                .alignment(horizontal: .start, vertical: .top)
+            VStack {
+                Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                    path.line(to: Point(x: 10, y: 0))
+                    path.line(to: Point(x: 10, y: 10))
+                    path.line(to: Point(x: 0, y: 10))
+                    path.close()
+                }).fill(across).contentMode(.fill).width(100).height(100)
+            }
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)

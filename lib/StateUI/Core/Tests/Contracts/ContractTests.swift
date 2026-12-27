@@ -210,6 +210,11 @@ final class ContractTests: XCTestCase {
             BoxShape.capsule,
             [GridLength.automatic, .proportional(2), .fixed(100)] as [GridLength],
             GridLength.fixed(112), ElementID.named("editor"), ElementID.numbered(7), adjustedAxes,
+            PathGeometry(from: .zero) { path in
+                path.move(to: Point(x: 2, y: 1))
+                path.arc(to: Point(x: 8, y: 5), radii: Size(width: 4, height: 6), rotation: 20, size: .large, sweep: .clockwise)
+                path.close()
+            },
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio, [ImageSource?.some(.home)], ToggleKind.checkbox,
             FontFamily.system, FontFamily.monospaced, "Inter" as FontFamily, ButtonKind.link,

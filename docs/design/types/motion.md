@@ -149,12 +149,12 @@ them unless it names some. A panel whose content changes shape says
 `.motionLaw(.none, .size)`: its children move to their new places and take
 their new size at once, since a view growing out of nothing is the one
 movement a user reads as a fault. How big a view is and how it is drawn stay
-apart: `.size` is its width and height, `.shape` its corner radius and the
+apart: `.size` is its width and height, `.shape` its path geometry, corner radius and the
 width of its outline, so a panel's size can arrive while its corners travel.
 
-A color's group is read off the value rather than from a list of property
-names, so a color property added later is in the group the day it arrives.
-Every other property says its group through its member's `moves`; see
+The member's `moves` decides the group when specified. Otherwise the value
+supplies it, including the color group for a structured brush. This order
+matters because a path also uses structured records. See
 [moves](../contracts/member-facts.md#moves).
 
 A selective law steers the properties the tree describes. What a host

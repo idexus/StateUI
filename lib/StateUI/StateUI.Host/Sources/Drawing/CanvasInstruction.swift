@@ -71,7 +71,10 @@
         }
         func rect() -> Rect? { numbers(4).map { Rect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) } }
         func flag(_ index: Int) -> Bool? { values.indices.contains(index) ? values[index].bool : nil }
-        func curves() -> [HostArclessCommand]? { values.first?.string.flatMap { HostPath(svg: $0)?.arcsAsCubics } }
+        func curves() -> [HostArclessCommand]? {
+            guard values.count == 1 else { return nil }
+            return PathGeometry(memberValue: values[0])?.arcsAsCubics
+        }
         func radius(_ r: Rect, _ n: [Double]) -> Double {
             BoxArithmetic.fitted(max(0, n[4]), width: abs(r.width), height: abs(r.height))
         }

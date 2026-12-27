@@ -9,6 +9,35 @@ import XCTest
 /// and lands exactly.
 @MainActor
 final class DescribedMotionsTests: XCTestCase {
+    func testPathsInterpolateCoordinatesButNeverSegmentKindsOrArcChoices() {
+        let animator = Animator()
+        let motion = DescribedMotions(animator: animator)
+        func outline(_ x: Double, sweep: PathGeometry.Sweep = .clockwise) -> PathGeometry {
+            PathGeometry(from: .zero) { path in
+                path.cubic(to: Point(x: x, y: 20), control1: Point(x: x, y: 0), control2: .zero)
+                path.arc(to: .zero, radii: Size(width: x, height: 10), size: .small, sweep: sweep)
+            }
+        }
+        func drawing(_ x: Double) -> MemberValue {
+            [Draw.strokePath(outline(x)), Draw.fillPath(outline(x))].memberValue
+        }
+        func halfway(_ property: PropertyKey, _ from: MemberValue, _ to: MemberValue) -> MemberValue? {
+            let key = DescribedMotionKey(mount: 1, property: property)
+            motion.receive(key: key, standing: from, target: to, law: .eased(.milliseconds(200), curve: .linear),
+                           now: 0, reducesMotion: false)
+            motion.follow(animator.advance(to: 100))
+            return motion.presentedValue(for: key)
+        }
+        XCTAssertTrue(TravelingProperties.presents(.geometry, on: .path))
+        XCTAssertEqual(halfway(.geometry, outline(10).memberValue, outline(30).memberValue), outline(20).memberValue)
+        XCTAssertEqual(halfway(.drawing, drawing(10), drawing(30)), drawing(20))
+        let reversed = outline(30, sweep: .counterclockwise)
+        XCTAssertNil(halfway(.geometry, outline(10).memberValue, reversed.memberValue))
+        let line = PathGeometry(from: .zero) { $0.line(to: Point(x: 1, y: 2)) }
+        let move = PathGeometry(from: .zero) { $0.move(to: Point(x: 1, y: 2)) }
+        XCTAssertNil(halfway(.geometry, line.memberValue, move.memberValue))
+    }
+
     @MainActor
     func testAStructuredBrushMovesOnlyInsideItsStableShape() throws {
         let animator = Animator()

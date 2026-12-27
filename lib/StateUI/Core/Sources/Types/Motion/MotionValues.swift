@@ -43,7 +43,7 @@ public struct MotionValues: OptionSet, Sendable {
     /// Both dimensions: `.width` and `.height`.
     public static let size: MotionValues = [.width, .height]
 
-    /// How its outline is drawn: `.cornerRadius` and `.lineWidth`.
+    /// Its path geometry and how its outline is drawn: `.cornerRadius` and `.lineWidth`.
     public static let shape = MotionValues(rawValue: 1 << 8)
 
     /// Where it sits: the place its layout gives it, and `.translationX` or

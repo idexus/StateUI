@@ -22,9 +22,16 @@ the list of those records, so it crosses as one `.values` holding one
   [[0, #FF6495ED], [13, 0, 0, 120, 40, 8]]
 ```
 
-Nothing is formatted on this side, and on arrival only a path's SVG text is
-parsed, once, by the shared parser (`HostPath`) as the host layer reads the
-instructions (`CanvasInstruction`).
+A path argument is the same `PathGeometry` record that `PathContract.geometry`
+holds. Each segment starts with its kind, then its numeric arguments in
+order. A close has no arguments. An arc also records the size and sweep as
+enumerations. The numeric arguments can travel while all the tags agree.
+An operation, contour or arc choice that changes replaces the drawing at
+once. Expand arcs only after interpolation, since the number of cubic
+segments can change within one arc's motion.
+
+An invalid geometry crosses as `.nothing`. A shape clears its outline and
+`CanvasInstruction` skips that instruction, leaving the others intact.
 
 ## The kinds are the contract
 
@@ -59,8 +66,8 @@ holds, as `HostDrawing` lays it out in three flat lists:
   strings  ["Go"]
 ```
 
-A path's arcs arrive as the shared parser's cubic curves, so no relay parses
-SVG; an arc or a wedge of an oval arrives as a path, its curves the host
+A path's arcs arrive as cubic curves. An arc or a wedge of an oval
+arrives as a path, its curves the host
 layer's (`CanvasArithmetic.arc` - a turn or more the whole oval), so no relay
 works out an arc. The records are read once, as every host drawing in Swift
 reads them (`CanvasInstruction`), and the lists are the host layer's. An instruction whose values do not read whole is left out on this side,

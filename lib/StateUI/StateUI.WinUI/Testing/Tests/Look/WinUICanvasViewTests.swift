@@ -111,7 +111,11 @@ final class WinUICanvasViewTests: XCTestCase {
     func testAPathIsFilledAndAnEllipseOutlined() throws {
         let path = try drawn(width: 40, height: 40, at: [(5, 5), (35, 35)]) {
             Draw.fillColor(Color(hex: 0xFF0000))
-            Draw.fillPath("M 0 0 L 40 0 L 0 40 Z")
+            Draw.fillPath(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 40, y: 0))
+                path.line(to: Point(x: 0, y: 40))
+                path.close()
+            })
         }
         XCTAssertEqual(path, [Self.red, 0])
 

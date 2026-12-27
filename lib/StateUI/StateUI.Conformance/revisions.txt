@@ -65,7 +65,7 @@ Application 19
 TextSpan 6
 TextSpans 3
 Separator 4
-Canvas 6
+Canvas 7
 Rectangle 8
 Stepper 8
 KeyboardElement 22
@@ -116,7 +116,7 @@ ItemsView 28
 uikit ItemsView 2
 Line 3
 Map 7
-Path 2
+Path 3
 Polygon 3
 ProgressBar 3
 TabView 8

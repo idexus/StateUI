@@ -42,7 +42,7 @@ enum Look {
     ///   - picture: the drawing - `expanding`, `folding` or `closing`.
     ///   - words: what it does, in a word.
     ///   - run: what a tap does.
-    static func icon(_ picture: String, _ words: String, _ run: @escaping () -> Void) -> some View {
+    static func icon(_ picture: PathGeometry, _ words: String, _ run: @escaping () -> Void) -> some View {
         Grid {
             Path(picture)
                 .stroke(ink)
@@ -62,13 +62,24 @@ enum Look {
     }
 
     /// Opening a folded panel out: the square a window is enlarged with.
-    static let expanding = "M1.5 1.5 H10.5 V10.5 H1.5 Z"
+    static let expanding = PathGeometry(from: Point(x: 1.5, y: 1.5)) { path in
+        path.line(to: Point(x: 10.5, y: 1.5))
+        path.line(to: Point(x: 10.5, y: 10.5))
+        path.line(to: Point(x: 1.5, y: 10.5))
+        path.close()
+    }
 
     /// Folding it to one line: the bar a window is made small with.
-    static let folding = "M1.5 9 H10.5"
+    static let folding = PathGeometry(from: Point(x: 1.5, y: 9)) { path in
+        path.line(to: Point(x: 10.5, y: 9))
+    }
 
     /// Closing it: a cross.
-    static let closing = "M2 2 L10 10 M10 2 L2 10"
+    static let closing = PathGeometry(from: Point(x: 2, y: 2)) { path in
+        path.line(to: Point(x: 10, y: 10))
+        path.move(to: Point(x: 10, y: 2))
+        path.line(to: Point(x: 2, y: 10))
+    }
 
     /// One line of the selected render's numbers.
     static func line(_ text: String) -> some View {

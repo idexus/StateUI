@@ -2,37 +2,51 @@
 
 # Path
 
-Whatever an outline can be, written in SVG path syntax.
+A figure drawn from a sequence of lines and curves.
 
 ```swift
-Path("M 0,40 L 20,0 L 40,40 Z")
+let triangle = PathGeometry(from: Point(x: 0, y: 40)) { path in
+    path.line(to: Point(x: 20, y: 0))
+    path.line(to: Point(x: 40, y: 40))
+    path.close()
+}
+Path(triangle)
     .fill(.gold)
     .contentMode(.fit)
 ```
 
 ## Any outline
 
-A path is written in SVG's path syntax, so a figure drawn elsewhere comes over as its `d` attribute. `.contentMode(.fit)`
-fits it in the room given:
+Start a `PathGeometry` at a point. Every endpoint and control is an absolute point. A line or curve continues
+from the previous endpoint. A move starts a separate contour. Closing returns to that contour's start.
 
 ```swift
-Path("M12 21 L3 12 C0 8 3 3 8 3 C10 3 12 5 12 6 C12 5 14 3 16 3 C21 3 24 8 21 12 Z")
-    .fill(.firebrick)
-    .contentMode(.fit)
-    .width(48)
-    .height(48)
-```
-
-An outline without a fill is a drawing in lines:
-
-```swift
-Path("M0 30 Q 30 0 60 30 T 120 30")
+let wave = PathGeometry(from: Point(x: 0, y: 30)) { path in
+    path.quadratic(to: Point(x: 60, y: 30), control: Point(x: 30, y: 0))
+    path.cubic(to: Point(x: 120, y: 30), control1: Point(x: 75, y: 60), control2: Point(x: 105, y: 60))
+}
+Path(wave)
     .stroke(.steelBlue)
     .lineWidth(3)
     .lineCap(.round)
     .width(120)
     .height(60)
 ```
+
+An arc takes the two radii and an optional rotation in degrees. Its size selects the shorter or longer arc.
+With y increasing down the page, the clockwise arc from left to right bends up.
+
+```swift
+let arch = PathGeometry(from: Point(x: 0, y: 40)) { path in
+    path.arc(to: Point(x: 80, y: 40), radii: Size(width: 40, height: 40), size: .small, sweep: .clockwise)
+    path.close()
+}
+Path(arch).fill(.firebrick).contentMode(.fit).width(80).height(40)
+```
+
+A change to the points of the same segments moves under the view's motion law for `.shape`.
+Changing a segment's kind or the choice of arc replaces the outline at once. A nonfinite number
+leaves the whole outline blank. A move alone draws nothing.
 
 `.geometryTransform` turns, sizes or slants the figure in its own room, where `.transform` moves the view that shows it.
 
@@ -77,7 +91,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/PathContract.swi
 
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `data` | in the initializer | `String` | The outline, in SVG path syntax. |
+| `geometry` | in the initializer | `PathGeometry` | The outline in its own coordinates. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
@@ -85,7 +99,7 @@ How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td><code>data</code></td><td>property</td><td><code>String</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>geometry</code></td><td>property</td><td><code>PathGeometry</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)

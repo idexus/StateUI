@@ -37,9 +37,9 @@ extension UIKitRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in UIKitShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
                 paint(view, values)
-                view.draw(authored(HostPath(svg: values[PathContract.data] ?? "")?.arcsAsCubics ?? [], evenOdd: false, values))
+                view.draw(authored(values[PathContract.geometry]?.arcsAsCubics ?? [], evenOdd: false, values))
             }
         }
         registry.add(PolygonContract.self, create: { _ in UIKitShapeView() }) { shape in

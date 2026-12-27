@@ -127,15 +127,13 @@ public enum Draw {
         ])
     }
 
-    /// The outline of a shape written in SVG path syntax - the same string a
-    /// `Path` takes.
+    /// Strokes an outline in canvas coordinates using the current stroke color and line width.
     ///
-    ///     Draw.strokePath("M 0,20 L 20,0 L 40,20 Z")
-    ///
-    /// The path's own numbers are canvas coordinates, so a shape is moved with
-    /// `translate` rather than by rewriting them.
-    public static func strokePath(_ data: String) -> DrawCommand {
-        DrawCommand(.strokePath, [.string(data)])
+    ///     Draw.strokePath(PathGeometry(from: .zero) { path in
+    ///         path.line(to: Point(x: 40, y: 20))
+    ///     })
+    public static func strokePath(_ geometry: PathGeometry) -> DrawCommand {
+        DrawCommand(.strokePath, [geometry.memberValue])
     }
 
     // MARK: - Solid shapes
@@ -202,9 +200,9 @@ public enum Draw {
         ])
     }
 
-    /// A filled shape written in SVG path syntax.
-    public static func fillPath(_ data: String) -> DrawCommand {
-        DrawCommand(.fillPath, [.string(data)])
+    /// Fills an outline in canvas coordinates using the nonzero rule. Open contours are closed for this fill only.
+    public static func fillPath(_ geometry: PathGeometry) -> DrawCommand {
+        DrawCommand(.fillPath, [geometry.memberValue])
     }
 
     // MARK: - Text

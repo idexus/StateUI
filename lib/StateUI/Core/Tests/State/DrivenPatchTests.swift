@@ -487,7 +487,11 @@ final class DrivenPatchTests: XCTestCase {
 
         for source in sources {
             for line in source.text.split(separator: "\n") where line.contains("func move(to") {
-                declared.append((source.path, String(line).trimmingCharacters(in: .whitespacesAndNewlines)))
+                let signature = line.trimmingCharacters(in: .whitespacesAndNewlines)
+                // Moving a pen starts a contour. It sends no value to a channel.
+                if SourceTree.name(of: source.path) == "PathGeometry.swift",
+                   signature.hasPrefix("public mutating func move(to "), signature.hasSuffix(": Point) {") { continue }
+                declared.append((source.path, signature))
             }
         }
 

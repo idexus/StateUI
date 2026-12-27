@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Whatever an outline can be, written in SVG path syntax.
+/// A figure drawn from a sequence of lines and curves.
 public enum PathContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Path"
@@ -13,9 +13,9 @@ public enum PathContract: ElementContract {
     /// A path is a shape.
     public static let tiers: [any Tier.Type] = [FilledShapeContract.self, CorneredShapeContract.self]
 
-    /// The outline, in SVG path syntax.
-    public static let data = ElementProperty<Self, String>("data", layer: .stateUI)
+    /// The outline in its own coordinates.
+    public static let geometry = ElementProperty<Self, PathGeometry>("geometry", layer: .stateUI, moves: .shape)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [data]
+    public static let members: [any ContractMember] = [geometry]
 }

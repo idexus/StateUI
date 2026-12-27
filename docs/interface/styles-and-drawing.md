@@ -342,10 +342,25 @@ every state the control declares.
 | a pill; an oval, a circle, a ring | [`Capsule`](../controls/Capsule.md); [`Ellipse`](../controls/Ellipse.md) |
 | a line between two points; a line through many | [`Line`](../controls/Line.md); [`Polyline`](../controls/Polyline.md) |
 | a closed figure with straight sides | [`Polygon`](../controls/Polygon.md) |
-| any outline, a figure from an SVG file | [`Path`](../controls/Path.md) |
+| an outline made of lines, curves and arcs | [`Path`](../controls/Path.md) |
 | one of the platform's signs | `Image(.star)` ([Image](../controls/Image.md)) |
 | a gauge, a chart of many parts, a drawing under the hand | [`Canvas`](../controls/Canvas.md) |
 | a ground, a card, a line between views | no shape: [a layout's box](../controls/tiers/BorderElement.md), [`Surface`](../controls/Surface.md), [`Separator`](../controls/Separator.md) |
+
+A `PathGeometry` works in both places. A [Path](../controls/Path.md) fits it
+into the view's room. [Canvas](../controls/Canvas.md#filling-and-stroking-one-curve)
+draws it in local points with `Draw.fillPath` and `Draw.strokePath`.
+
+To bring over a figure from an SVG file, save just the value of its `d`
+attribute in a UTF-8 file and run `stateui path import --file mark.d`.
+Paste the resulting Swift expression into your code. It keeps the points
+and curves. Apply the fill, stroke and transforms separately.
+
+A canvas can animate the coordinates of a new drawing with the same
+sequence of commands and segments. If an engine already produces each
+frame, put `.motionLaw(.none)` on the canvas itself. Otherwise the drawing
+can lag behind the points you supply. Keep the law on the binding that
+the engine samples.
 
 A shape or a canvas? A shape is a view: its fill, its size and its outline
 animate from a state, it hears a tap, and it takes a style. A canvas is one

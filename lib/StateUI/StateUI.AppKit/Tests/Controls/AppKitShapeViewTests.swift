@@ -102,7 +102,7 @@ final class AppKitShapeViewTests: XCTestCase {
     }
 
     @MainActor
-    func testSVGPathUsesTheSharedParserForLinesCurvesAndClosure() {
+    func testPathDrawsLinesCurvesAndClosure() {
         let view = AppKitShapeView(kind: .path)
         view.apply(
             fill: brush(.gold),
@@ -115,7 +115,11 @@ final class AppKitShapeViewTests: XCTestCase {
             miterLimit: 10,
             aspect: .center,
             geometryTransform: nil,
-            geometry: .path("M 0 40 L 20 0 C 25 5 35 5 40 40 Z"))
+            geometry: .path(PathGeometry(from: Point(x: 0, y: 40)) { path in
+                path.line(to: Point(x: 20, y: 0))
+                path.cubic(to: Point(x: 40, y: 40), control1: Point(x: 25, y: 5), control2: Point(x: 35, y: 5))
+                path.close()
+            }.arcsAsCubics))
 
         let path = view.pathForTesting(in: NSRect(x: 0, y: 0, width: 40, height: 40))
         let types = (0..<path.elementCount).map { path.element(at: $0).type }
@@ -126,7 +130,7 @@ final class AppKitShapeViewTests: XCTestCase {
     }
 
     @MainActor
-    func testSVGArcEndsAtItsAuthoredPoint() {
+    func testArcEndsAtItsAuthoredPoint() {
         let view = AppKitShapeView(kind: .path)
         view.apply(
             fill: nil,
@@ -139,7 +143,9 @@ final class AppKitShapeViewTests: XCTestCase {
             miterLimit: 10,
             aspect: .center,
             geometryTransform: nil,
-            geometry: .path("M 0 20 A 20 20 0 0 1 40 20"))
+            geometry: .path(PathGeometry(from: Point(x: 0, y: 20)) { path in
+                path.arc(to: Point(x: 40, y: 20), radii: Size(width: 20, height: 20), rotation: 0, size: .small, sweep: .clockwise)
+            }.arcsAsCubics))
 
         let path = view.pathForTesting(in: NSRect(x: 0, y: 0, width: 40, height: 20))
         let curves = (0..<path.elementCount)
@@ -266,7 +272,9 @@ final class AppKitShapeViewTests: XCTestCase {
     func testHostPatchPlacesAndMovesEveryAuthoredGeometry() throws {
         let authored: [(NodeType, [PropertyKey: MemberValue])] = [
             (.line, [.from: .numbers([0, 0]), .to: .numbers([100, 50])]),
-            (.path, [.data: .string("M 0 0 L 100 50")]),
+            (.path, [.geometry: PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 100, y: 50))
+            }.memberValue]),
             (.polygon, [
                 .points: .numbers([0, 0, 100, 0, 100, 50]),
                 .fillRule: .enumeration(FillRule.nonzero.rawValue),
@@ -363,7 +371,12 @@ final class AppKitShapeViewTests: XCTestCase {
         (.rectangle, [:]),
         (.ellipse, [:]),
         (.line, [.from: .numbers([0, 10]), .to: .numbers([40, 10])]),
-        (.path, [.data: .string("M 0 0 L 40 0 L 40 20 L 0 20 Z")]),
+        (.path, [.geometry: PathGeometry(from: Point(x: 0, y: 0)) { path in
+            path.line(to: Point(x: 40, y: 0))
+            path.line(to: Point(x: 40, y: 20))
+            path.line(to: Point(x: 0, y: 20))
+            path.close()
+        }.memberValue]),
         (.polygon, [.points: .numbers([0, 0, 40, 0, 40, 20, 0, 20])]),
         (.polyline, [.points: .numbers([0, 0, 40, 0, 40, 20, 0, 20])]),
     ]

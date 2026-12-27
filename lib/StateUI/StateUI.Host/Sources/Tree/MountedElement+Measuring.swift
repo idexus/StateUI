@@ -31,7 +31,7 @@ extension MountedElement {
         ShapeContract.stroke.token, BorderElementContract.stroke.token, .fill, ShapeContract.lineWidth.token,
         BorderElementContract.lineWidth.token, .dash, .dashPhase, .lineCap, .lineJoin,
         .miterLimit, .shape, .cornerRadius, .geometryTransform, .barBackground, .barForegroundColor,
-        .drawing, .scrollOffset, .clipsContent, .ignoresInput, .letsInputThrough, .parameters,
+        .drawing, .geometry, .scrollOffset, .clipsContent, .ignoresInput, .letsInputThrough, .parameters,
     ]).union(transformProperties).union(accessibilityProperties)
 
     /// Where this element's size may change, the elements whose layouts forget what they measured - this one and

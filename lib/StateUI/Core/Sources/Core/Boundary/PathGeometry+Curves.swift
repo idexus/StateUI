@@ -51,7 +51,7 @@ extension HostArclessCommand.Kind {
     }
 }
 
-extension HostPath {
+@_spi(Host) extension PathGeometry {
     /// The path with every elliptical arc drawn as cubic Bézier segments, and every other command as it is.
     /// Design: docs/design/views/controls.md#canvas-and-path
     public var arcsAsCubics: [HostArclessCommand] {
@@ -59,7 +59,7 @@ extension HostPath {
         var current = Point(x: 0, y: 0)
         var start = Point(x: 0, y: 0)
 
-        for command in commands {
+        for command in segments {
             switch command {
             case .move(let point):
                 current = point
@@ -74,10 +74,10 @@ extension HostPath {
             case .quadratic(let control, let end):
                 current = end
                 drawn.append(.quadratic(control: control, end: end))
-            case .arc(let radiusX, let radiusY, let rotation, let largeArc, let sweep, let end):
+            case .arc(let radii, let rotation, let size, let sweep, let end):
                 drawn += Self.arc(
-                    from: current, to: end, radiusX: radiusX, radiusY: radiusY, rotation: rotation,
-                    largeArc: largeArc, sweep: sweep)
+                    from: current, to: end, radiusX: radii.width, radiusY: radii.height, rotation: rotation,
+                    largeArc: size == .large, sweep: sweep == .clockwise)
                 current = end
             case .close:
                 current = start
@@ -87,7 +87,7 @@ extension HostPath {
         return drawn
     }
 
-    /// An SVG elliptical arc from `start` to `end` as cubic Bézier segments of a quarter turn at most - a line
+    /// An elliptical arc from `start` to `end` as cubic Bézier segments of a quarter turn at most - a line
     /// where it has no radius or goes nowhere.
     public static func arc(
         from start: Point, to end: Point, radiusX: Double, radiusY: Double, rotation: Double,
@@ -95,7 +95,7 @@ extension HostPath {
     ) -> [HostArclessCommand] {
         guard start != end, radiusX != 0, radiusY != 0 else { return [.line(end)] }
 
-        let angle = rotation * .pi / 180
+        let angle = rotation.truncatingRemainder(dividingBy: 360) * .pi / 180
         let cosine = cos(angle)
         let sine = sin(angle)
         let halfX = (start.x - end.x) / 2
@@ -150,10 +150,10 @@ extension HostPath {
             Point(x: -rx * sin(at) * cosine - ry * cos(at) * sine, y: -rx * sin(at) * sine + ry * cos(at) * cosine)
         }
 
+        guard delta.isFinite, center.x.isFinite, center.y.isFinite else { return [.line(end)] }
         let count = max(1, Int((abs(delta) / (.pi / 2)).rounded(.up)))
         let step = delta / Double(count)
         let reachOut = 4 / 3 * tan(step / 4)
-        guard delta.isFinite, center.x.isFinite, center.y.isFinite else { return [.line(end)] }
         var segments: [HostArclessCommand] = []
         for index in 0..<count {
             let to = from + step
@@ -167,10 +167,9 @@ extension HostPath {
             from = to
         }
         // What a double cannot hold draws the chord rather than a curve that is no number.
-        let numbers = segments.flatMap { segment -> [Double] in
-            guard case .cubic(let a, let b, _) = segment else { return [] }
-            return [a.x, a.y, b.x, b.y]
+        for case .cubic(let a, let b, let p) in segments {
+            guard a.x.isFinite, a.y.isFinite, b.x.isFinite, b.y.isFinite, p.x.isFinite, p.y.isFinite else { return [.line(end)] }
         }
-        return numbers.allSatisfy(\.isFinite) ? segments : [.line(end)]
+        return segments
     }
 }

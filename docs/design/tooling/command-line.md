@@ -7,6 +7,15 @@ to a log of them. An operation's events - its progress, a program's output,
 an application started - are the protocol's (`operation/event`, through
 `stateui serve`); the terminal writes them as words on standard error.
 
+## Importing path data
+
+`stateui path import --file mark.d` reads the UTF-8 value of an SVG path's
+`d` attribute. The tool resolves relative positions and shorthand controls
+to absolute points. It consumes arc flags one character at a time because
+two flags and the next coordinate can touch. Only a complete path produces
+a Swift expression. An error names the first unreadable argument's position.
+The importer lives in the tool so applications ship only the geometry.
+
 ## Standard output
 
 In `json` and `jsonl`, standard output holds the envelope and nothing else, so

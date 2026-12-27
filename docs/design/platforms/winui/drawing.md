@@ -91,13 +91,13 @@ outline drawn, none without a color (`BoxArithmetic.outlineWidth`), while
 the `Path` holds the width the tree gave - then
 moved by their transform; a rectangle's corners are its own arcs, each
 corner its radius. A line, a
-path, a polygon and a polyline draw a geometry of their own - a path's data
-read by the core's parser, its arcs as curves - placed in the room by their
+path, a polygon and a polyline draw their own geometry, with arcs expanded
+by `PathGeometry.arcsAsCubics` and placed in the room by their
 aspect: fitted, covering, stretched or at their own size, centered, then
 moved by their transform, as every host places them
 ([a shape's own geometry](../../host/layout.md#a-shapes-own-geometry)). A
 curve after a close, with no move between, begins a figure of its own where
-the closed one began, as the SVG grammar draws it - a `PathFigure` closed
+the closed one began. A closed `PathFigure`
 takes no segment after it, which would run the two figures into one. WinUI
 measures the geometry's bounds, once for each geometry, and the host hands
 the relay the place the arithmetic gives for the room; a geometry left where

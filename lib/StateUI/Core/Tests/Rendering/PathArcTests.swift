@@ -5,83 +5,7 @@
 import XCTest
 
 @MainActor
-final class HostPathTests: XCTestCase {
-    func testRelativeCommandsAndRepeatedMovePairsBecomeAbsoluteCommands() throws {
-        let path = try XCTUnwrap(HostPath(svg: "M 10,20 30,40 l 5,-10 h 10 v 5 z"))
-
-        XCTAssertEqual(path.commands, [
-            .move(Point(x: 10, y: 20)),
-            .line(Point(x: 30, y: 40)),
-            .line(Point(x: 35, y: 30)),
-            .line(Point(x: 45, y: 30)),
-            .line(Point(x: 45, y: 35)),
-            .close,
-        ])
-    }
-
-    func testSmoothCurvesReflectThePreviousControlPoint() throws {
-        let path = try XCTUnwrap(HostPath(
-            svg: "M0 0 C10 0 20 10 30 10 S50 20 60 10 Q70 0 80 10 T100 10"))
-
-        XCTAssertEqual(path.commands, [
-            .move(.zero),
-            .cubic(control1: Point(x: 10, y: 0), control2: Point(x: 20, y: 10), end: Point(x: 30, y: 10)),
-            .cubic(control1: Point(x: 40, y: 10), control2: Point(x: 50, y: 20), end: Point(x: 60, y: 10)),
-            .quadratic(control: Point(x: 70, y: 0), end: Point(x: 80, y: 10)),
-            .quadratic(control: Point(x: 90, y: 20), end: Point(x: 100, y: 10)),
-        ])
-    }
-
-    func testArcFlagsAndExponentNumbersAreParsedWithoutLocale() throws {
-        let path = try XCTUnwrap(HostPath(svg: "M1e1 -.5 A 20 10 30 1 0 50 60"))
-
-        XCTAssertEqual(path.commands, [
-            .move(Point(x: 10, y: -0.5)),
-            .arc(
-                radiusX: 20,
-                radiusY: 10,
-                rotation: 30,
-                largeArc: true,
-                sweep: false,
-                end: Point(x: 50, y: 60)),
-        ])
-    }
-
-    /// An arc's two flags are one digit each, so a path written without spaces - as minified icons are - reads the
-    /// flags and the end apart.
-    func testArcFlagsWrittenTogetherAreReadOneDigitEach() throws {
-        XCTAssertEqual(try XCTUnwrap(HostPath(svg: "M0 0a1 1 0 011 1")).commands, [
-            .move(.zero),
-            .arc(radiusX: 1, radiusY: 1, rotation: 0, largeArc: false, sweep: true, end: Point(x: 1, y: 1)),
-        ])
-        XCTAssertEqual(try XCTUnwrap(HostPath(svg: "M0 0A5 5 0 1110 10,5 5 0 0,0 0 0")).commands, [
-            .move(.zero),
-            .arc(radiusX: 5, radiusY: 5, rotation: 0, largeArc: true, sweep: true, end: Point(x: 10, y: 10)),
-            .arc(radiusX: 5, radiusY: 5, rotation: 0, largeArc: false, sweep: false, end: .zero),
-        ])
-        XCTAssertNil(HostPath(svg: "M0 0a1 1 0 211 1"), "a flag is 0 or 1")
-    }
-
-    func testMalformedOrNonFinitePathIsRejectedAsAWhole() {
-        XCTAssertNil(HostPath(svg: "M 0 0 L 10"))
-        XCTAssertNil(HostPath(svg: "M 0 0 A 10 10 0 2 0 20 20"))
-        XCTAssertNil(HostPath(svg: "M 1e999 0"))
-        XCTAssertNil(HostPath(svg: "M 0 0 X 1 1"))
-    }
-
-    /// A path that ends on a command before its numbers, or inside a command's group, is rejected as a whole.
-    func testACommandWithoutItsNumbersRejectsThePath() {
-        for command in "MmLlHhVvCcSsQqTtAa" {
-            XCTAssertNil(HostPath(svg: "\(command)"), "\(command)")
-            XCTAssertNil(HostPath(svg: "M0 0 \(command)"), "\(command)")
-            XCTAssertNil(HostPath(svg: "M0 0 z \(command)"), "\(command)")
-        }
-        for incomplete in ["M0", "M0 0 L1", "M0 0 H1 V", "M0 0 C1 1 2 2 3", "M0 0 S1 1 2", "M0 0 Q1 1",
-                           "M0 0 T1", "M0 0 A1 1 0 0 1 2", "M0 0 L1 1 2"] {
-            XCTAssertNil(HostPath(svg: incomplete), incomplete)
-        }
-    }
-
+final class PathArcTests: XCTestCase {
     /// Radii of any size draw an arc of numbers ending where the arc does: radii too small to reach are scaled up
     /// as any are - a millionth or a 1e-300 draws the same half circle - and radii vastly past the chord draw it.
     func testArcsOfAnyRadiiDrawNumbers() throws {
@@ -96,7 +20,7 @@ final class HostPathTests: XCTestCase {
         }
         func drawn(_ radius: Double, to end: Point, rotation: Double = 0, large: Bool = false, sweep: Bool = true)
             -> [HostArclessCommand] {
-            HostPath.arc(from: .zero, to: end, radiusX: radius, radiusY: radius / 2, rotation: rotation,
+            PathGeometry.arc(from: .zero, to: end, radiusX: radius, radiusY: radius / 2, rotation: rotation,
                          largeArc: large, sweep: sweep)
         }
         var wrong: [String] = []
@@ -119,7 +43,7 @@ final class HostPathTests: XCTestCase {
         XCTAssertEqual(tiny.count, small.count)
         for (one, other) in zip(tiny, small) { XCTAssertEqual(one, other, accuracy: 1e-9, "scaled up to just reach") }
         XCTAssertEqual(drawn(1e300, to: Point(x: 2, y: 0)), [.line(Point(x: 2, y: 0))], "flatter than any display shows")
-        XCTAssertNotNil(HostPath(svg: "M0 0 A1e-200 1e-200 0 0 1 2 2")?.arcsAsCubics)
+        XCTAssertFalse(drawn(1e-200, to: Point(x: 2, y: 2)).isEmpty)
     }
 
     /// An arc whose radii stand far past its chord is the chord the short way round and the whole ellipse less the
@@ -149,7 +73,7 @@ final class HostPathTests: XCTestCase {
                 for sweep in [false, true] {
                     let named = "r \(radius) chord \(chord) squash \(squash) rotation \(rotation) sweep \(sweep)"
                     func drawn(large: Bool) -> [Point] {
-                        sampled(HostPath.arc(from: .zero, to: Point(x: chord, y: 0), radiusX: radius, radiusY: radius * squash,
+                        sampled(PathGeometry.arc(from: .zero, to: Point(x: chord, y: 0), radiusX: radius, radiusY: radius * squash,
                                              rotation: rotation, largeArc: large, sweep: sweep))
                     }
                     let short = drawn(large: false)
@@ -173,7 +97,10 @@ final class HostPathTests: XCTestCase {
     /// A half turn of a circle is two quarter-turn curves that end exactly where the arc does, the first at
     /// the circle's side; every other command passes as it is.
     func testAnArcIsDrawnAsQuarterTurnCurves() throws {
-        let path = try XCTUnwrap(HostPath(svg: "M 0 0 A 1 1 0 0 1 2 0 L 3 0"))
+        let path = PathGeometry(from: .zero) { p in
+            p.arc(to: Point(x: 2, y: 0), radii: Size(width: 1, height: 1), size: .small, sweep: .clockwise)
+            p.line(to: Point(x: 3, y: 0))
+        }
         let drawn = path.arcsAsCubics
 
         XCTAssertEqual(drawn.count, 4)

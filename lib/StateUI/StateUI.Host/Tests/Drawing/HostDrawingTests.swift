@@ -70,12 +70,17 @@ final class HostDrawingTests: XCTestCase {
         XCTAssertEqual(drawing.strings, [])
     }
 
-    /// A path crosses as the count of its curves, and each curve as its kind and points - an arc as cubics; words
-    /// that are no path are left out, as every record that does not read whole.
     func testAPathCrossesAsItsCurves() throws {
-        let data = "M 0 0 L 10 0 A 10 10 0 0 1 20 10 Z"
-        let curves = try XCTUnwrap(HostPath(svg: data)).arcsAsCubics
-        let drawing = HostDrawing([Draw.fillPath(data), Draw.strokePath("not a path")], wordsSize: nil)
+        let data = PathGeometry(from: .zero) { path in
+            path.line(to: Point(x: 10, y: 0))
+            path.arc(to: Point(x: 20, y: 10), radii: Size(width: 10, height: 10), size: .small, sweep: .clockwise)
+            path.close()
+        }
+        let curves = data.arcsAsCubics
+        let malformed = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(11), .values([])])))
+        let drawing = HostDrawing([Draw.fillPath(data), malformed], wordsSize: nil)
+        XCTAssertTrue(drawing.strings.isEmpty)
+        XCTAssertNil(CanvasInstruction(.values([.enumeration(11), data.memberValue, .nothing])))
 
         XCTAssertEqual(drawing.ints, [16, Int32(curves.count)])
         XCTAssertEqual(Array(drawing.numbers.prefix(6)), [0, 0, 0, 1, 10, 0])

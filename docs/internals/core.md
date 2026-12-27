@@ -647,8 +647,9 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
 - **Realization.** `setRealization(_:)` says what the host realizes, which
   `realizes(_:)` answers; the registrations stand in
   [`Core/Realization/`](#realization).
-- **Drawing.** `HostPath` is a path's SVG text parsed once for every host -
-  with `HostArclessCommand` for a toolkit with no arc - `HostDrawingTransform`
+- **Drawing.** `PathGeometry` holds the contours a shape and a canvas share.
+  Its `arcsAsCubics` gives each host the same `HostArclessCommand` sequence.
+  `HostDrawingTransform`
   and `HostMatrix` how a view is drawn over its place, and `MemberValue.argb` a
   color as one number for a relay.
   ([canvas and path](../design/views/controls.md#canvas-and-path))
@@ -678,7 +679,7 @@ hold](development.md#what-the-tests-hold)).
 
 | Folder | What it proves |
 | --- | --- |
-| `Rendering/` | builders and paths, builds and carried views, the diff, an element's release, determinism, the patch's shape, the typed render, drawings and SVG paths, the inspector, complaints (`ComplaintsTests`), who a view is (`IdentityTests`) |
+| `Rendering/` | builders and paths, builds and carried views, the diff, an element's release, determinism, the patch's shape, the typed render, drawings and path geometry, the inspector, complaints (`ComplaintsTests`), who a view is (`IdentityTests`) |
 | `State/` | `@State`, readers and invalidation, what a state costs (`StateCostTests`), carried state and its cost, a material on it (`MaterialChannelTests`), carried views (`CarriedViewTests`), numbers no type holds (`NumberDecodingTests`), conversions, channels and motion, the cycle and engines, the ticker, kept and model state, the environment, `.onChanged` and lifetime handlers, placed runs, driven patches |
 | `Contracts/` | the contracts and the library's list, closed vocabularies, payloads, the whole contract against every name the library uses, the registry, declarations, realizations, the register and its verdicts, and the rendered dictionary (`ControlDictionaryTests`) |
 | `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the sidebar view, sheets, the environment a host writes, a window's value as text (`JSONTextTests`) |

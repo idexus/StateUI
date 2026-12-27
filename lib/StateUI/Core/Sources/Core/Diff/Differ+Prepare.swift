@@ -405,7 +405,8 @@ extension Differ {
             for (property, value) in patch.properties.map({ ($0.key, $0.value) }) + taken
             where value.moves && property.facts.travels
                 && patch.describedMotions[property] == nil {
-                let moves = travel(value.kind.union(property.facts.moves))
+                let groups = property.facts.moves
+                let moves = travel(groups.isEmpty ? value.kind : groups)
 
                 if moves.kind == .none { continue }
 

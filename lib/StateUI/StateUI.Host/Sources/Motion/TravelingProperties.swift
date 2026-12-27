@@ -81,6 +81,9 @@
         case .line:
             return lineProperties.contains(property)
 
+        case .path:
+            return property == .geometry
+
         case .canvas:
             return property == .drawing
 

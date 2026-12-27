@@ -80,8 +80,8 @@ in its snapshot, for the room its layout gives it, again whenever that room
 changes. A rectangle and an ellipse fill the room, drawn half their outline in
 from its edges so the outline stays inside; a rectangle's corners are each
 its own radius, an ellipse a rounded rectangle whose corners meet. A line, a
-path, a polygon and a polyline draw a geometry of their own - a path's data
-read by the core's parser, its arcs as curves - placed in the room by the host
+path, a polygon and a polyline draw their own geometry, with arcs expanded
+by `PathGeometry.arcsAsCubics` and placed in the room by the host
 layer's rule ([a shape's own geometry](../../host/layout.md#a-shapes-own-geometry))
 from the bounds GSK measures. The fill and the outline are the shape's
 brushes painted through the path - a gradient runs across the shape's room,

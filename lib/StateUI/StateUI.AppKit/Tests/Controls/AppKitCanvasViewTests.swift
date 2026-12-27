@@ -108,14 +108,20 @@ final class AppKitCanvasViewTests: XCTestCase {
             Draw.strokeArc(
                 x: 0, y: 0, width: 10, height: 10,
                 startAngle: 0, endAngle: 90, clockwise: true, closed: false)
-            Draw.strokePath("M0 0 L10 10")
+            Draw.strokePath(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 10, y: 10))
+            })
             Draw.fillRectangle(x: 0, y: 0, width: 10, height: 10)
             Draw.fillRoundedRectangle(x: 0, y: 0, width: 10, height: 10, cornerRadius: 2)
             Draw.fillEllipse(x: 0, y: 0, width: 10, height: 10)
             Draw.fillArc(
                 x: 0, y: 0, width: 10, height: 10,
                 startAngle: 0, endAngle: 90, clockwise: true)
-            Draw.fillPath("M0 0 L10 0 L10 10 Z")
+            Draw.fillPath(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 10, y: 0))
+                path.line(to: Point(x: 10, y: 10))
+                path.close()
+            })
             Draw.text("text", x: 0, y: 0, width: 20, height: 10)
             Draw.translate(2, 3)
             Draw.rotate(30)

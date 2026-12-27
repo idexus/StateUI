@@ -1,6 +1,6 @@
 import StateUI
 
-/// A canvas drawn from state, and one drawn from a finger.
+/// Draws a chart, traces a finger and reshapes a curve.
 struct CanvasSample: SampleContent {
     static let id = "canvas"
     static let title = "Canvas"
@@ -11,7 +11,7 @@ struct CanvasSample: SampleContent {
     static let scrolls = false
 
     var examples: [Example] {
-        [Example(FollowsState()), Example(FollowsAFinger())]
+        [Example(FollowsState()), Example(FollowsAFinger()), Example(CurvedChart())]
     }
 }
 
@@ -104,6 +104,59 @@ private struct FollowsAFinger: ExampleContent {
     var notes: (any View)? {
         Text("Every point the finger reports is a write: the trail changes, the "
             + "drawing is described again, and the new instructions travel.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
+    }
+}
+
+private struct CurvedChart: ExampleContent {
+    // listing: CurvedChart
+    @State private var rising = true
+
+    var body: some View {
+        VStack {
+            DebugInfoLabel()
+
+            Canvas {
+                let left = Point(x: 6, y: rising ? 88 : 18)
+                let right = Point(x: 238, y: rising ? 18 : 88)
+                let curve = PathGeometry(from: left) { path in
+                    path.cubic(to: right, control1: Point(x: 122, y: left.y), control2: Point(x: 122, y: right.y))
+                }
+
+                // Fill a closed copy so the stroke follows only the top edge.
+                Draw.fillColor(Palette.accent.opacity(0.18))
+                Draw.fillPath(filledArea(under: curve))
+                Draw.strokeColor(Palette.accent)
+                Draw.lineWidth(4)
+                Draw.strokePath(curve)
+                Draw.fillColor(Palette.accent)
+                for point in [left, right] {
+                    Draw.fillEllipse(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
+                }
+            }
+            .width(244)
+            .height(112)
+            .alignment(horizontal: .center)
+            .motionLaw(.eased(.milliseconds(560), curve: .sineInOut))
+
+            Button("Reverse slope") { rising.toggle() }
+                .alignment(horizontal: .center)
+        }
+        .spacing(12)
+    }
+
+    private func filledArea(under curve: PathGeometry) -> PathGeometry {
+        var area = curve
+        area.line(to: Point(x: 238, y: 108))
+        area.line(to: Point(x: 6, y: 108))
+        area.close()
+        return area
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("Reverse the slope while the curve moves. The dots and the fill follow the same points.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

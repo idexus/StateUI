@@ -15,6 +15,33 @@ Canvas {
 .onPointerPressed { point in dot = point }
 ```
 
+## Filling and stroking one curve
+
+Canvas coordinates are local points. Give the canvas room for the endpoints and the stroke. Fill a copy
+closed against the baseline, then stroke the open curve. Stroking the copy would also outline the baseline.
+
+```swift
+let curve = PathGeometry(from: Point(x: 4, y: 44)) { path in
+    path.cubic(to: Point(x: 116, y: 12), control1: Point(x: 60, y: 44), control2: Point(x: 60, y: 12))
+}
+let area: PathGeometry = {
+    var area = curve
+    area.line(to: Point(x: 116, y: 56))
+    area.line(to: Point(x: 4, y: 56))
+    area.close()
+    return area
+}()
+Canvas {
+    Draw.fillColor(.gold)
+    Draw.fillPath(area)
+    Draw.strokeColor(.steelBlue)
+    Draw.lineWidth(3)
+    Draw.strokePath(curve)
+}
+.width(120)
+.height(60)
+```
+
 ## A drawing
 
 A canvas runs a list of commands in order. Its closure is ordinary code: a loop, an `if`, a function of yours returning
