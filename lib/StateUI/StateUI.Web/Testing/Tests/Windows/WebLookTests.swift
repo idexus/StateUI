@@ -385,11 +385,45 @@ final class WebLookTests: XCTestCase {
         let bar = try XCTUnwrap(WebBrowser.number(
             "parseFloat(getComputedStyle(document.querySelector('.stateui-window > .stateui-bar')).paddingTop)", on: 0))
         XCTAssertEqual(bar, 47, "the bar's words clear of the notch")
+        XCTAssertEqual(try WebBrowser.number("e.getBoundingClientRect().top", on: node), 47, "only the notch above a bare page")
         XCTAssertEqual(try XCTUnwrap(bottom()), window - 34, accuracy: 0.5, "clear of the home indicator")
 
         under.wrappedValue = true
         host.settle { (try? bottom()) == window }
         XCTAssertEqual(try XCTUnwrap(bottom()), window, accuracy: 0.5, "under it")
+    }
+
+    func testAnEmptyWindowBarReservesNoSpaceAboveAScroller() throws {
+        let title = State(wrappedValue: "")
+        let save = State(wrappedValue: false)
+        let host = WebRuntime.running {
+            Grid { ScrollView { Text("Rows").height(2000) }.id("rows") }
+                .pageTitle(title.projectedValue)
+                .toolbar { if save.wrappedValue { Button("Save") {} } }
+        }
+        let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
+        host.settle { rows() != nil }
+        let node = try XCTUnwrap(rows())
+        let bar = "document.querySelector('.stateui-window > .stateui-bar')"
+        let top = { try WebBrowser.number("e.getBoundingClientRect().top", on: node) }
+        let height = { try WebBrowser.number("\(bar).getBoundingClientRect().height", on: 0) }
+        XCTAssertEqual(try height(), 0)
+        XCTAssertEqual(try top(), 0)
+        try WebBrowser.run("e.scrollTop = 90", on: node)
+        title.wrappedValue = "Notes"
+        host.settle { ((try? height()) ?? 0) > 0 }
+        XCTAssertGreaterThan(try XCTUnwrap(height()), 0)
+        XCTAssertEqual(try top(), try height())
+        save.wrappedValue = true
+        title.wrappedValue = ""
+        let hasAction = { try WebBrowser.truth("!!\(bar).querySelector('.stateui-bar-group button')", on: 0) }
+        host.settle { (try? hasAction()) == true }
+        XCTAssertTrue(try hasAction())
+        XCTAssertGreaterThan(try XCTUnwrap(height()), 0)
+        save.wrappedValue = false
+        host.settle { (try? height()) == 0 }
+        XCTAssertEqual(try top(), 0)
+        XCTAssertEqual(try WebBrowser.number("e.scrollTop", on: node), 90)
     }
 
     /// The window's bar is a material over the top of its room: a page's content stands below it, and a page's rows
@@ -398,6 +432,7 @@ final class WebLookTests: XCTestCase {
         let under = State(wrappedValue: false)
         let host = WebRuntime.running {
             Grid { ScrollView { Text("rows").height(2000) }.id("rows") }
+                .pageTitle("Reading")
                 .ignoresSafeArea(under.wrappedValue ? .all : [])
         }
         let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
@@ -427,7 +462,8 @@ final class WebLookTests: XCTestCase {
         WebBrowser.ask([("safeTop", .number(0)), ("safeBottom", .number(34))])
         defer { WebBrowser.ask([("safeTop", .number(0)), ("safeBottom", .number(0))]) }
         let host = WebRuntime.running {
-            Grid { ScrollView { Text("rows").height(2000) }.padding(20).id("rows") }.ignoresSafeArea(.all)
+            Grid { ScrollView { Text("rows").height(2000) }.padding(20).id("rows") }
+                .pageTitle("Reading").ignoresSafeArea(.all)
         }
         let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
         host.settle { rows() != nil }

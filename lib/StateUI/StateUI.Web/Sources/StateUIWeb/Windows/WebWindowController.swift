@@ -187,9 +187,10 @@ final class WebWindowController {
         var title = chrome.title ?? ""
         let split = chrome.sidebarView?.web.view as? WebSidebarView
         window.bar.show(chrome, title: title, sidebar: split?.isPresented, split: split)
-        window.bar.follow(page: shownWindow.arrangement?.visiblePage, sidebar: shownWindow.arrangement?.sidebarPage)
-        // The page the user sees may stand with no bar over it.
-        window.bar.setShown(shownWindow.arrangement?.visiblePage?.value(.showsNavigationBar)?.bool != false)
+        let page = shownWindow.arrangement?.visiblePage
+        window.bar.follow(page: page, sidebar: shownWindow.arrangement?.sidebarPage)
+        let needsBar = page?.standsUnderABar == true || (chrome.showsTitle && !title.isEmpty) || !chrome.actions.holdsNothing
+        window.bar.setShown(page?.value(.showsNavigationBar)?.bool ?? needsBar)
         for tabs in shownWindow.arrangement?.tabViewsShown ?? [] { tabs.web.showBarColors() }
         for (page, sheet) in sheets {
             for tabs in page.tabViewsShown { tabs.web.showBarColors() }

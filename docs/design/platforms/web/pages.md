@@ -7,10 +7,11 @@ beneath it. What the bar shows is the host layer's `WindowChrome`
 
 ## The window's bar
 
-The bar is a `<header>` with the role of a toolbar, over the window's room -
-none where the page the user sees stands with no bar (`showsNavigationBar`),
-the room then the window's whole height. It
-leads with the sidebar view's toggle where the window shows a sidebar view that
+The window shows a `<header>` with the role of a toolbar above a stack
+or sidebar. A standalone page gets the header for
+a visible title, a top action or a search. An explicit `showsNavigationBar`
+overrides that choice. Without the header only the device's safe area
+remains above the page. The bar leads with the sidebar view's toggle where the window shows a sidebar view that
 offers it (`showsSidebarToggle`), the
 way back where the visible stack offers it, and the leading actions the
 visible page's path declares. The title stands in the middle, with the

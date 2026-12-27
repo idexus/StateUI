@@ -163,7 +163,7 @@ Whether the page has a bar follows from where it is:
 | --- | --- | --- |
 | in a `NavigationStack` | the stack's, with the title and the way back | with `.toolbar(.bottom)` |
 | in a sidebar view's half | that half's | with `.toolbar(.bottom)` |
-| alone in a window, or in a tab of tabs alone in a window | on an iPhone, an iPad and Android its own, while it has an action or a search for it; on a desktop and the Web the window's | with `.toolbar(.bottom)` |
+| alone in a window, or in a tab of tabs alone in a window | On an iPhone, iPad or Android device, the page has its own bar for an action or a search. On the Web, the window shows a bar for a visible title, action or search. On a desktop, the page uses the window's bar. | with `.toolbar(.bottom)` |
 | alone in a sheet, or in a tab of tabs alone in a sheet | none | with `.toolbar(.bottom)` |
 
 A page or tabs alone in a sheet have no bar at the top: a stack brings one.
