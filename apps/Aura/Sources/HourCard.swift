@@ -21,7 +21,7 @@ struct HourCard: View {
         Button(step > 0 ? "Next hours" : "Previous hours") {
             model.move(step, count: band.hours)
         } content: {
-            Glyph(step > 0 ? .right : .left, 18, Ink.light)
+            Glyph(mark: step > 0 ? .right : .left, size: 18, color: Ink.light)
         }
         .width(35).height(34)
         .accessibilityIdentifier(step > 0 ? "hours.next" : "hours.prev")
@@ -65,7 +65,7 @@ struct HourCard: View {
     var body: some View {
         VStack {
             HStack {
-                Glyph(.clock, 21).alignment(vertical: .center)
+                Glyph(mark: .clock, size: 21, color: Ink.lilac).alignment(vertical: .center)
                 Text(title).maximumLines(1).font(.size(band.small ? 15 : 18).weight(.semibold)).alignment(
                     vertical: .center)
                 Spacer()
@@ -105,7 +105,7 @@ struct HoursPlot: View {
                         Text(point.title).font(.size(small ? 11 : 13))
                             .textColor(point.title == "Now" ? Ink.lilac : Ink.subtle)
                             .textAlignment(horizontal: .center)
-                        WeatherIcon(point.conditions.symbol, small ? 27 : 31).alignment(horizontal: .center)
+                        WeatherIcon(kind: point.conditions.symbol, size: small ? 27 : 31).alignment(horizontal: .center)
                         Text(degrees(point.temperature, fahrenheit)).font(.size(small ? 16 : 18).weight(.semibold))
                             .textAlignment(horizontal: .center)
                     }.spacing(9).gridColumn(i)
@@ -116,7 +116,7 @@ struct HoursPlot: View {
             Grid {
                 ForEach(Array(values.indices)) { i in
                     HStack {
-                        Glyph(.drop, small ? 10 : 12, Ink.blue).alignment(vertical: .center)
+                        Glyph(mark: .drop, size: small ? 10 : 12, color: Ink.blue).alignment(vertical: .center)
                         Text(values[i].rain.map { "\($0)%" } ?? "–")
                             .font(.size(small ? 10 : 12)).textColor(Ink.blue)
                     }

@@ -136,7 +136,7 @@ struct ToolbarView: View {
         let small = band.small
         Grid {
             HStack {
-                Glyph(.logo, 40, Ink.light)
+                Glyph(mark: .logo, size: 40, color: Ink.light)
                 Text("Aura").font(.size(28).weight(.bold)).alignment(vertical: .center)
             }.spacing(8).alignment(vertical: .center)
             SearchField(model.$query).placeholder("Search for a city")
@@ -169,7 +169,7 @@ struct ToolbarView: View {
                 Button("Refresh forecast") {
                     model.request(model.city)
                 } content: {
-                    ZStack { Glyph(.refresh, 21, Ink.light) }
+                    ZStack { Glyph(mark: .refresh, size: 21, color: Ink.light) }
                         .width(22).height(22)
                         .rotation(model.$dial)
                         .motionLaw(.eased(.milliseconds(650), curve: .cubicOut), for: model.$dial)
@@ -228,7 +228,7 @@ struct Places: View {
                 Button("Close search") {
                     model.closeSearch()
                 } content: {
-                    Glyph(.close, 18, Ink.light)
+                    Glyph(mark: .close, size: 18, color: Ink.light)
                 }.width(34).height(34)
             }.padding(horizontal: 10, vertical: 2)
             ForEach(Array(model.results.indices)) { i in
@@ -237,7 +237,7 @@ struct Places: View {
                     model.selectCity(city)
                 } content: {
                     Grid {
-                        Glyph(.location, 17).alignment(vertical: .center)
+                        Glyph(mark: .location, size: 17, color: Ink.lilac).alignment(vertical: .center)
                         Text(city.name).maximumLines(1).font(.size(16).weight(.semibold)).gridColumn(1)
                         Text(city.region).maximumLines(1).font(.size(13)).textColor(Ink.subtle)
                             .textAlignment(horizontal: .end).gridColumn(2).alignment(vertical: .center)

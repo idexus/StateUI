@@ -19,7 +19,7 @@ let package = Package(
                 .product(name: "StateUIStatic", package: "StateUIRoot"),
                 .product(name: "StateUIHead", package: "StateUIHead"),
             ],
-            path: ".", exclude: ["Package.swift"],
+            path: ".", exclude: ["Package.swift", "Page"],
             swiftSettings: [
                 .enableUpcomingFeature("NonisolatedNonsendingByDefault"), .enableUpcomingFeature("MemberImportVisibility"),
             ]

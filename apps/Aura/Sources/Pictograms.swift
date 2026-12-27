@@ -177,11 +177,7 @@ struct Glyph: View {
     let mark: Mark
     let size: Double
     let color: Color
-    init(_ mark: Mark, _ size: Double = 20, _ color: Color = Ink.lilac) {
-        self.mark = mark
-        self.size = size
-        self.color = color
-    }
+
     var body: some View {
         Canvas {
             let outline = mark.outline
@@ -208,10 +204,7 @@ struct Glyph: View {
 struct WeatherIcon: View {
     let kind: SkyKind
     let size: Double
-    init(_ kind: SkyKind, _ size: Double = 29) {
-        self.kind = kind
-        self.size = size
-    }
+
     var body: some View {
         Canvas {
             Draw.scale(size / 48)

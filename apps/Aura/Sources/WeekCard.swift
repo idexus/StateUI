@@ -11,7 +11,7 @@ struct WeekCard: View {
     var body: some View {
         VStack {
             HStack {
-                Glyph(.calendar, 21).alignment(vertical: .center)
+                Glyph(mark: .calendar, size: 21, color: Ink.lilac).alignment(vertical: .center)
                 Text("7-day forecast").font(.size(18).weight(.semibold))
             }.spacing(9).padding(horizontal: 8, vertical: 6)
             VStack {
@@ -39,7 +39,7 @@ struct WeekCard: View {
             Grid {
                 Text(days.name(i)).font(.size(band.small ? 13 : 14).weight(.semibold))
                     .textColor(active ? Ink.lilac : Ink.light).maximumLines(1).alignment(vertical: .center)
-                WeatherIcon(condition.symbol, 25).gridColumn(1)
+                WeatherIcon(kind: condition.symbol, size: 25).gridColumn(1)
                 Text(minT).font(.size(14)).textColor(Ink.subtle).textAlignment(horizontal: .end).alignment(
                     vertical: .center
                 ).gridColumn(2)

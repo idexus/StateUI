@@ -15,7 +15,7 @@ struct NowPanel: View {
             Landscape(light: current.is_day == 1, sky: current.style.symbol)
             VStack {
                 HStack {
-                    Glyph(.location, small ? 20 : 24, Ink.light).alignment(vertical: .center)
+                    Glyph(mark: .location, size: small ? 20 : 24, color: Ink.light).alignment(vertical: .center)
                     Text(model.city.name).accessibilityIdentifier("weather.city").font(
                         .size(small ? 24 : 30).weight(.bold)
                     ).maximumLines(1)
@@ -40,9 +40,9 @@ struct NowPanel: View {
                     Text("↓ \(temp(report.daily.temperature_2m_min[0]))")
                         .font(.size(16).weight(.semibold))
                     if !small {
-                        Glyph(.sunrise, 20, Ink.glow).alignment(vertical: .center)
+                        Glyph(mark: .sunrise, size: 20, color: Ink.glow).alignment(vertical: .center)
                         Text(String(report.daily.sunrise[0].suffix(5))).font(.size(15))
-                        Glyph(.sunset, 20, Ink.glow).alignment(vertical: .center)
+                        Glyph(mark: .sunset, size: 20, color: Ink.glow).alignment(vertical: .center)
                         Text(String(report.daily.sunset[0].suffix(5))).font(.size(15))
                     }
                 }.spacing(13)
@@ -63,7 +63,7 @@ struct Metrics: View {
     {
         VStack {
             HStack {
-                Glyph(symbol, small ? 16 : 21, color).alignment(vertical: .center)
+                Glyph(mark: symbol, size: small ? 16 : 21, color: color).alignment(vertical: .center)
                 Text(label).font(.size(small ? 11 : 14)).textColor(Ink.subtle).alignment(vertical: .center)
             }.spacing(small ? 4 : 7)
             HStack {
