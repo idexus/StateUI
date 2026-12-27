@@ -30,7 +30,7 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         XCTAssertTrue(realization.members.contains(
             HostRealizedMember(element: "Line", owner: "Line", member: "from")))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "Path", owner: "Path", member: "data")))
+            HostRealizedMember(element: PathContract.name, owner: PathContract.name, member: PathContract.geometry.name)))
         XCTAssertTrue(realization.members.contains(
             HostRealizedMember(element: "Polygon", owner: "PointsShape", member: "fillRule")))
     }
