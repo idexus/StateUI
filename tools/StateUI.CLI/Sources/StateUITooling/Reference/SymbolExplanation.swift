@@ -27,6 +27,7 @@ public struct SymbolExplanation: Codable, Sendable {
     let evidence: [String]
     let limits: [String]
     let related: [String]
+    let hints: [String]?
     let verification: ReferenceIndex.Manifest
 
     /// A short reference or the complete page, with the same evidence as the JSON response.
@@ -42,6 +43,7 @@ public struct SymbolExplanation: Codable, Sendable {
         let summary = doc.first?.components(separatedBy: "\n\n").first?.replacingOccurrences(of: "\n", with: " ")
             .components(separatedBy: ". ").first
         section("NAME", [symbol + (summary.map { " — " + $0 } ?? "")])
+        if let hints { section("HINT", hints) }
         section("WRITTEN", written.map { "\($0.signature)  - stands for \(receiver)" })
         if !members.isEmpty {
             for owner in members.keys.sorted(by: { ($0 == receiver ? 0 : 1, $0) < ($1 == receiver ? 0 : 1, $1) }) {
@@ -182,12 +184,17 @@ extension ReferenceIndex {
             other != key && other.hasPrefix(receiver + ".") && contract != nil && evidence.contracts[other]?.layer == contract?.layer
         }.sorted()
         let related = siblings.sorted { ($0.hasPrefix(key) ? 0 : 1, $0) < ($1.hasPrefix(key) ? 0 : 1, $1) }
+        let pathHint = ["Path", "PathGeometry", "Draw.strokePath", "Draw.fillPath"].contains(key)
+            && types.contains("PathGeometry")
+            && declarations.contains { $0.name == "Path.init(_:)" && $0.signature.contains("PathGeometry") }
         return SymbolExplanation(
             schema: Self.schema, revision: revision, version: manifest.version, fingerprint: manifest.fingerprint,
             receiver: receiver, symbol: asked, written: standing?.by ?? [], arguments: signatures, members: requested.isEmpty ? available.mapValues { $0.sorted() } : [:],
             context: context, direction: directions, host: hosts, support: proof.filter { hosts.contains($0.key) },
             example: example, test: recipe?.test, testSource: recipe?.code, run: recipe?.run, evidence: Array(Set(links)).sorted(), limits: limits,
-            related: Array(related.prefix(8)), verification: manifest)
+            related: Array(related.prefix(8)),
+            hints: pathHint ? ["Build a PathGeometry from points. To convert SVG path data, run stateui path import --file mark.d."] : nil,
+            verification: manifest)
     }
 
     /// The type `written` stands for where it is no type itself: an alias's target, with the arguments it fixes by

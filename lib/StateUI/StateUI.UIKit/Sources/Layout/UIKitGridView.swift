@@ -9,11 +9,11 @@ import UIKit
 /// A Grid: its children in rows and columns (`GridArithmetic`).
 @MainActor
 final class UIKitGridView: UIKitLayoutView {
-    var rows: [GridLength] = [] {
+    var rows: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if rows != oldValue { invalidate() } }
     }
 
-    var columns: [GridLength] = [] {
+    var columns: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if columns != oldValue { invalidate() } }
     }
 

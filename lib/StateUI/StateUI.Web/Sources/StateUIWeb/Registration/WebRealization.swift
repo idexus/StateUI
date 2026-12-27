@@ -234,7 +234,7 @@ enum WebRealization {
             missing: "A page's fetch refuses the methods CONNECT, TRACE and TRACK: a request with one fails with that reason."),
         .notPlanned(ColorPickerContract.choosesOpacity,
             reason: "The browser's color input chooses no opacity: every color it gives is opaque."),
-    ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+    ] + pickerOpening + dayFields + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge() + HostRecord.barItemStyling
         + HostRecord.toggleButtonsOwn(notPlanned: "The page's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

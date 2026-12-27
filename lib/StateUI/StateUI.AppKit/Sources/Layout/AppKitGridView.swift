@@ -11,10 +11,10 @@ import AppKit
 final class AppKitGridView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching {
     let measurements = MeasurementCache()
-    var rows: [GridLength] = [] {
+    var rows: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if rows != oldValue { invalidateMeasurements() } }
     }
-    var columns: [GridLength] = [] {
+    var columns: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if columns != oldValue { invalidateMeasurements() } }
     }
     var rowSpacing: CGFloat = 0 {

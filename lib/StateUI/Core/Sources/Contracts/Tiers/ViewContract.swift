@@ -66,17 +66,17 @@ public enum ViewContract: Tier {
     public static let presentationFrame = ElementProperty<Self, [Double]>("presentationFrame", layer: .native)
 
     /// Which column of a Grid the view sits in.
-    public static let gridColumn = ElementProperty<Self, Int>("gridColumn", layer: .stateUI, travels: false)
+    public static let gridColumn = ElementProperty<Self, ByWidth<Int>>("gridColumn", layer: .stateUI, travels: false)
 
     /// How many columns of a Grid the view spans.
-    public static let gridColumnSpan = ElementProperty<Self, Int>(
+    public static let gridColumnSpan = ElementProperty<Self, ByWidth<Int>>(
         "gridColumnSpan", layer: .stateUI, travels: false)
 
     /// Which row of a Grid the view sits in.
-    public static let gridRow = ElementProperty<Self, Int>("gridRow", layer: .stateUI, travels: false)
+    public static let gridRow = ElementProperty<Self, ByWidth<Int>>("gridRow", layer: .stateUI, travels: false)
 
     /// How many rows of a Grid the view spans.
-    public static let gridRowSpan = ElementProperty<Self, Int>("gridRowSpan", layer: .stateUI, travels: false)
+    public static let gridRowSpan = ElementProperty<Self, ByWidth<Int>>("gridRowSpan", layer: .stateUI, travels: false)
 
     /// A long press: the user held the view down - pressed and kept still - as long as the view waits for one.
     public static let longPressed = ElementEvent<Self, Void>("longPressed", layer: .native)

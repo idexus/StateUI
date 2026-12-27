@@ -477,8 +477,8 @@ final class AppKitMeasurementTests: XCTestCase {
     func testAGridMeasuredAgainAsksItsChildrenNothing() {
         let child = CountingView()
         let grid = AppKitGridView()
-        grid.rows = [.automatic]
-        grid.columns = [.automatic]
+        grid.rows = ByWidth([.automatic])
+        grid.columns = ByWidth([.automatic])
         grid.setItems([AppKitLayoutChild(view: child)])
 
         let first = AppKitLayoutChild(view: grid).fittingSize()

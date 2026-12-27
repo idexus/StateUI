@@ -337,6 +337,10 @@ extension State {
         /// Design: docs/design/core/runs.md#a-superseded-run
         @usableFromInline
         func admitsWrite(_ value: Value) -> Bool {
+            if FrameArithmetic.running == .canvas {
+                complain("A canvas drawing cannot write state. Change the state in an event handler.")
+                return false
+            }
             // A conversion's arithmetic writes nothing: it is worked out, and may be worked out again.
             // Design: docs/design/core/channels.md#conversions
             guard !ConversionScope.running else {

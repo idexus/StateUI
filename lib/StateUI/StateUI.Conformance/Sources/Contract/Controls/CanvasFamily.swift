@@ -54,6 +54,51 @@
                 s.expect(try s.color(of: canvas, at: Point(x: 40, y: 38)), shows: .red, "fill leaves the baseline unstroked")
                 s.expect(try s.color(of: canvas, at: Point(x: 40, y: 8)), nil, "outside the curve")
             },
+            ConformanceCase("theDrawingFollowsItsSizeAndSamples", proves: [
+                VerdictSubject(CanvasContract.program), VerdictSubject(CanvasContract.drawing),
+                VerdictSubject(CanvasContract.input),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let share = State(wrappedValue: 0.25)
+                let amount = State(wrappedValue: 0.25)
+                let wide = State(wrappedValue: false)
+                s.start {
+                    VStack {
+                        Canvas(sampling: share.projectedValue) { size, sample in
+                            if sample.value > 0 {
+                                Draw.fillColor(.red)
+                                Draw.fillRectangle(x: 0, y: 0, width: sample.value * size.width, height: size.height)
+                            }
+                        }.width(wide.wrappedValue ? 100 : 60).height(30).id("samples")
+                        Canvas(value: amount.wrappedValue) { size, value in
+                            Draw.fillColor(.blue)
+                            Draw.fillRectangle(x: 0, y: 0, width: size.width * value, height: size.height)
+                        }.width(100).height(30).id("value")
+                        Button("Change") {
+                            share.wrappedValue = 0.75
+                            amount.wrappedValue = 0.75
+                        }
+                        .id("change")
+                        Button("Widen") { wide.wrappedValue = true }.id("widen")
+                        Button("Clear") { share.wrappedValue = 0 }.id("clear")
+                    }
+                }
+                let samples = try s.element("samples"), value = try s.element("value")
+                // This point is inside both surfaces and only the wider fill reaches it.
+                let middle = Point(x: 35, y: 15), edge = Point(x: 52, y: 15)
+                try s.settle { try s.shows(.red, on: samples, at: Point(x: 5, y: 15)) }
+                s.expect(try s.color(of: samples, at: middle), nil, "outside the initial portion")
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.shows(.red, on: samples, at: middle) }
+                try s.settle { try s.shows(.blue, on: value, at: edge) }
+                s.expect(try s.color(of: samples, at: edge), nil, "the narrow fill stops at 45")
+                try s.perform(.activate, on: s.element("widen"))
+                try s.settle { try s.shows(.red, on: samples, at: edge) }
+                s.expect(try s.color(of: samples, at: edge), shows: .red, "the current sample in the wider room")
+                try s.perform(.activate, on: s.element("clear"))
+                try s.settle { try s.color(of: samples, at: middle) == nil }
+                s.expect(try s.color(of: samples, at: edge), nil, "an empty program clears the previous frame")
+                s.expect(try s.color(of: value, at: edge), shows: .blue, "the other canvas was unchanged")
+            },
             ConformanceCase("aWholeTurnFillsTheWholeOval", proves: [VerdictSubject(CanvasContract.drawing)]) { s in
                 s.start {
                     VStack {

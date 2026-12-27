@@ -45,7 +45,7 @@ final class APISurfaceTests: XCTestCase {
         "NodeType",
         "CarriedForm", "CarriedValue", "ChannelValue", "MemberValue", "StateChoice", "StatePassage",
         // Values only a contract's member, a host or a kept value's store takes.
-        "ButtonKind", "KeyboardShortcut", "LayoutProgram", "PersistentKind", "SelectionMode",
+        "ButtonKind", "CanvasProgram", "KeyboardShortcut", "LayoutProgram", "PersistentKind", "SelectionMode",
         "WebViewSource",
     ]
 
@@ -306,10 +306,10 @@ final class APISurfaceTests: XCTestCase {
         var unmet: [String] = []
         for type in fields where ["swift.struct", "swift.enum", "swift.class"].contains(type.kind) {
             let own = { (path: String) in path == type.path || path.hasPrefix(type.path + ".") }
-            let isEditableValue = type.kind == "swift.struct" && constructions.contains(type.path)
-                && fields.contains { $0.kind == "swift.method" && own($0.path) && $0.text.contains("mutating func ") }
+            // The handbook constructs both mutable outlines and immutable channel values.
+            let isConstructedValue = type.kind == "swift.struct" && constructions.contains(type.path)
                 && fields.contains { $0.kind == "swift.init" && own($0.path) }
-            let isWritten = type.text.contains("class ") || isEditableValue || isContract(type.path)
+            let isWritten = type.text.contains("class ") || isConstructedValue || isContract(type.path)
                 || fields.contains { $0.kind == "swift.conformance" && $0.path == type.path && written.contains($0.text) }
                 || (type.kind == "swift.enum" && !fields.contains { $0.kind == "swift.enum.case" && own($0.path) })
             let isNamed = (naming[type.path.split(separator: ".").last!] ?? []).contains { !own(fields[$0].path) }

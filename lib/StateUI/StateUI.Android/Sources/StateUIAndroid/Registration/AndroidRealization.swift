@@ -259,7 +259,7 @@ enum AndroidRealization {
         .complete(LayoutContract.itemDismissed),
         .complete(LayoutContract.itemDragUpdated),
         .complete(LayoutContract.settled),
-    ] + windowRoom + wordsInTheirLanguage + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+    ] + windowRoom + wordsInTheirLanguage + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge()
         + HostRecord.barItemStyling(notPlanned: "A toolbar's actions stand in Android's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "Android's switch and check box draw their own control: neither "

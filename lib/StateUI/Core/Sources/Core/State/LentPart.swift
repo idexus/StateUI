@@ -96,6 +96,10 @@ struct LentPart<Value> {
                     + "and writes nothing; the write is refused.")
                 return false
             }
+            if FrameArithmetic.running == .canvas {
+                complain("A canvas drawing cannot write state. Change the state in an event handler.")
+                return false
+            }
             guard HandlerRun.admitsWrite(of: name) else { return false }
         }
 

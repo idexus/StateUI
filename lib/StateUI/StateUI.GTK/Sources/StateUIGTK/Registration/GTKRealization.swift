@@ -293,7 +293,7 @@ enum GTKRealization {
         .complete(WindowContract.windowValue),
         .notPlanned(WindowContract.x, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
         .notPlanned(WindowContract.y, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
-    ] + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+    ] + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge(missing: "No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.")
         + HostRecord.barItemStyling(notPlanned: "A bar's buttons stand in libadwaita's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "GTK's switch and check button draw their own control: neither "

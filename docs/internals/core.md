@@ -649,6 +649,8 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   [`Core/Realization/`](#realization).
 - **Drawing.** `PathGeometry` holds the contours a shape and a canvas share.
   Its `arcsAsCubics` gives each host the same `HostArclessCommand` sequence.
+  A `CanvasProgram` describes drawing at a local size, optionally driven by
+  one value or by several simultaneous channel samples.
   `HostDrawingTransform`
   and `HostMatrix` how a view is drawn over its place, and `MemberValue.argb` a
   color as one number for a relay.

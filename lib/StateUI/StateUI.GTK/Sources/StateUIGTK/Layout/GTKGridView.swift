@@ -7,11 +7,11 @@
 /// A Grid: the host layer's grid arithmetic over a panel.
 @MainActor
 final class GTKGridView: GTKTravelingLayout {
-    var rows: [GridLength] = [] {
+    var rows: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if rows != oldValue { invalidateMeasurements() } }
     }
 
-    var columns: [GridLength] = [] {
+    var columns: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if columns != oldValue { invalidateMeasurements() } }
     }
 

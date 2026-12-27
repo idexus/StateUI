@@ -55,8 +55,8 @@ extension WinUIRegistrations {
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
-                view.rows = values[GridContract.rows] ?? []
-                view.columns = values[GridContract.columns] ?? []
+                view.rows = values[GridContract.rows] ?? ByWidth([])
+                view.columns = values[GridContract.columns] ?? ByWidth([])
                 view.rowSpacing = values[GridContract.rowSpacing] ?? 0
                 view.columnSpacing = values[GridContract.columnSpacing] ?? 0
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)

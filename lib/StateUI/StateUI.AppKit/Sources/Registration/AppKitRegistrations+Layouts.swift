@@ -81,20 +81,13 @@ extension AppKitRegistrations {
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
-                view.rows = Self.gridLengths(values[GridContract.rows])
-                view.columns = Self.gridLengths(values[GridContract.columns])
+                view.rows = values[GridContract.rows] ?? ByWidth([])
+                view.columns = values[GridContract.columns] ?? ByWidth([])
                 view.rowSpacing = CGFloat(values[GridContract.rowSpacing] ?? 0)
                 view.columnSpacing = CGFloat(values[GridContract.columnSpacing] ?? 0)
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)
             }
         }
-    }
-
-
-    /// A row or a column is a kind and an amount, and travels as the two of
-    /// them - a LIST OF VALUES, as a render transform does.
-    private static func gridLengths(_ value: [GridLength]?) -> [GridLength] {
-        value ?? []
     }
 }
 

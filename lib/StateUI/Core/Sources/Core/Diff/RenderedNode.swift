@@ -141,6 +141,7 @@ final class RenderedNode {
 
     /// The layout program the host was told it runs, by its slot and revision; nil for none.
     var layout: (slot: UInt64, revision: UInt64)?
+    var canvas: CanvasProgram.Stamp?
 
     /// What the host was told the hand moves on it; nil for nothing.
     var interaction: HostInteraction?

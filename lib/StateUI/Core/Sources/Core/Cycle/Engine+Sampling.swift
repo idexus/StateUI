@@ -10,6 +10,8 @@ struct SampledState<Value: ChannelValue> {
 
     /// The state's channel, which the engine is a consumer of while its view stands.
     let consumed: ConsumedChannel
+    private let lane: Int?
+    var input: (ConsumedChannel, Int?) { (consumed, lane) }
 
     /// The host's last word of the channel; nil with none.
     private let said: () -> ChannelSample?
@@ -25,6 +27,7 @@ struct SampledState<Value: ChannelValue> {
         if let axis = (binding as? Binding<Double>)?.ownedAxis(), let lane = axis.lane {
             let lanes = axis.owner.laneWatch(lane)
             watch = lanes
+            self.lane = lane
             consumed = axis.consumed
             said = { lanes.sample }
             awaited = { [weak owner = axis.owner] in
@@ -33,6 +36,7 @@ struct SampledState<Value: ChannelValue> {
             return
         }
 
+        lane = nil
         let storage = binding.storage
         watch = storage.presentation
         consumed = ConsumedChannel(of: binding)

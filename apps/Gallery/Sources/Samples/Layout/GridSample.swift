@@ -7,7 +7,7 @@ struct GridSample: SampleContent {
     static let summary = "Rows and columns, with each child's place written on the child."
 
     var examples: [Example] {
-        [Example(GridPlacement()), Example(ButtonRow()), Example(ColumnsFromData())]
+        [Example(GridPlacement()), Example(ButtonRow()), Example(ColumnsFromData()), Example(ResponsiveForm())]
     }
 }
 
@@ -173,6 +173,43 @@ private struct ColumnsFromData: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn the email column on: the list of fields grows by one, and so do the columns.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
+    }
+}
+
+private struct ResponsiveForm: ExampleContent {
+    // listing: ResponsiveForm
+    @State private var width = 240.0
+    @State private var name = ""
+    @State private var city = ""
+
+    var body: some View {
+        let row = ByWidth(false).from(220, true)
+        VStack {
+            Slider($width).minimum(160).maximum(260)
+            Adaptive(by: row) { across in
+                Text(across ? "Two columns" : "One column")
+            }
+            .height(28)
+            .width($width)
+            Grid {
+                TextField($name).placeholder("Name")
+                TextField($city).placeholder("City")
+                    .gridRow(row.map { $0 ? 0 : 1 })
+                    .gridColumn(row.map { $0 ? 1 : 0 })
+            }
+            .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
+            .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
+            .columnSpacing(8).rowSpacing(8)
+            .width($width)
+        }
+        .spacing(8)
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("Type in both fields and narrow the form. The fields keep their text as they move.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

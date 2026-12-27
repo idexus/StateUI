@@ -88,6 +88,9 @@
     /// Design: docs/design/core/layout-program.md#the-program
     public var layout: HostLayoutUpdate?
 
+    /// A canvas program to install or clear. An omitted change keeps the current program in a sparse patch.
+    public var canvas: HostCanvasUpdate?
+
     /// What the user's hand moves on the element, sent when it changed, and `.clear` when the hand moves nothing
     /// any more. Nil means unchanged - nothing, in a complete message.
     /// Design: docs/design/views/interaction.md#what-the-host-is-handed

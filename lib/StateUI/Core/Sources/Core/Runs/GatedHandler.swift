@@ -42,11 +42,13 @@ struct FoundHandler {
     let run: EventHandler
     let policy: GatePolicy
     let owner: RunOwner?
+    let debounce: Duration
 
-    init(run: @escaping EventHandler, policy: GatePolicy, owner: RunOwner?) {
+    init(run: @escaping EventHandler, policy: GatePolicy, owner: RunOwner?, debounce: Duration = .zero) {
         self.run = run
         self.policy = policy
         self.owner = owner
+        self.debounce = debounce
     }
 
     /// A run that passes no gate: an element's arrival or farewell, which comes once.

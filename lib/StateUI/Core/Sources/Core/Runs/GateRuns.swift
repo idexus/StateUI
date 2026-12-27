@@ -179,6 +179,25 @@ final class RunOwner {
 
     /// The runs of a handler whose gate is a policy alone, each handler its own.
     private(set) lazy var ownRuns = GateRuns()
+    private var quiet: GateRuns?
+
+    /// A pending change belongs to this watch alone. Only its last event reaches a shared gate.
+    func start(_ found: FoundHandler) {
+        let runs = found.policy.runs(for: self)
+        guard found.debounce > .zero else {
+            quiet?.orphan(self)
+            runs.start(found.run, found.policy, payload: nil, owner: self)
+            return
+        }
+        if found.policy.kind == .cancelPrevious { runs.orphan(self) }
+        let waiting = quiet ?? GateRuns()
+        quiet = waiting
+        waiting.start({
+            try await Task.sleep(for: found.debounce)
+            try Task.checkCancellation()
+            runs.start(found.run, found.policy, payload: nil, owner: self)
+        }, .cancelPrevious, payload: nil, owner: self)
+    }
 
     /// A run of this owner started in `gateRuns`.
     func started(in gateRuns: GateRuns) {

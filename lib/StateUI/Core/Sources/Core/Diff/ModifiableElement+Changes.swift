@@ -44,14 +44,16 @@ extension ModifiableElement {
     ///
     /// - Parameters:
     ///   - value: What to watch. Anything `Equatable`.
+    ///   - interval: wait for this long without another change before entering the gate. Zero runs immediately.
     ///   - policy: what the handler passes through: what a change does while a run is under way.
     ///   - handler: What to run once the value has moved.
     public func onChanged<Value: Equatable>(
         _ value: Value,
+        debounce interval: Duration = .zero,
         policy: GatePolicy,
         _ handler: @escaping EventHandler
     ) -> Modified {
-        modified { $0.watches.append(ChangeWatch(value, policy: policy) { _, _ in try await handler() }) }
+        modified { $0.watches.append(ChangeWatch(value, policy: policy, debounce: interval) { _, _ in try await handler() }) }
     }
 
     /// The same, handed the value it was and the value it now is.
@@ -88,15 +90,17 @@ extension ModifiableElement {
     ///
     /// - Parameters:
     ///   - value: What to watch. Anything `Equatable`.
+    ///   - interval: wait for this long without another change before entering the gate. Zero runs immediately.
     ///   - policy: what the handler passes through: what a change does while a run is under way.
     ///   - handler: What to run, given the old value and the new one.
     public func onChanged<Value: Equatable>(
         _ value: Value,
+        debounce interval: Duration = .zero,
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<Value, Value>
     ) -> Modified {
         modified {
-            $0.watches.append(ChangeWatch(value, policy: policy) { old, new in
+            $0.watches.append(ChangeWatch(value, policy: policy, debounce: interval) { old, new in
                 // Both casts hold by construction: a slot is written by one modifier.
                 guard let old = old as? Value, let new = new as? Value else { return }
 

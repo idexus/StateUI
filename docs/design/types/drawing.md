@@ -101,6 +101,29 @@ instruction, so every toolkit draws the same corners.
 `ViewBuilder`, has `buildArray`, so a plain `for` loop inside a drawing
 compiles: a chart draws a bar per value that way.
 
+## Drawing a frame
+
+The input is either the complete drawing or a `CanvasProgram`. Its build
+revision and theme decide when to replace the host closure. Only the
+numeric input of a value drawing travels under a described motion.
+A sampled drawing consumes the same channels as an engine and keeps a
+presenter for each state. The ordered arguments retain duplicates and
+select a single axis where appropriate. A drawing reads their settled
+positions in one display instant, after placement and before readings.
+The native element replays its last complete drawing. The program and its
+channel attachments leave when the view is deactivated.
+
+## Trimming by length
+
+Expand arcs as for drawing, then measure each contour independently.
+Subdivide curves until their controls are within 0.001 points of evenly
+spaced points on the chord or the depth reaches 12. Testing the positions
+along the chord matters for a straight curve whose parameter runs unevenly.
+The table maps distance to parameter. De Casteljau subdivision cuts out
+the requested part without changing its degree. A move consumes no length.
+A partial closing edge becomes a line, so it cannot close against the start
+of a cut contour. One cached table serves successive samples of a reveal.
+
 ## Text in a box
 
 `Draw.text` places text in a box rather than at a point. The box is what the

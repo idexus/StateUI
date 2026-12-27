@@ -262,7 +262,7 @@ enum UIKitRealization {
         .notPlanned(WindowContract.width, reason: Self.sizedBySystem),
         .notPlanned(WindowContract.x, reason: Self.placedBySystem),
         .notPlanned(WindowContract.y, reason: Self.placedBySystem),
-    ] + pickerWords + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+    ] + pickerWords + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge()
         + HostRecord.barItemStyling(notPlanned: "A bar's items stand in the system's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "UIKit's switch and check box draw their own control: neither "

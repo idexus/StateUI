@@ -250,6 +250,10 @@ extension ControlDictionary {
                 .height(60)
             ```
 
+            To reveal an outline, stroke `wave.trimmed(from: 0, to: progress)` as progress goes from 0 to 1.
+            The fractions refer to length along the entire outline. The jump between contours takes no distance.
+            A closing edge counts. Empty or reversed ranges draw nothing.
+
             An arc takes the two radii and an optional rotation in degrees. Its size selects the shorter or longer arc.
             With y increasing down the page, the clockwise arc from left to right bends up.
 
@@ -272,6 +276,44 @@ extension ControlDictionary {
             """#),
 
         (CanvasContract.self, #"""
+            ## Drawing a frame
+
+            Use `Canvas { size in … }` for a drawing that fits its room. Give the canvas a height in a column.
+            The size is in local points before drawing transforms. A canvas with no room draws nothing.
+
+            ```swift
+            struct Gauge: View {
+                @State private var share = 0.25
+                @State private var tint = Color.steelBlue
+
+                var body: some View {
+                    VStack {
+                        Canvas(sampling: $share, $tint) { size, amount, color in
+                            Draw.fillColor(color.value)
+                            Draw.fillRectangle(x: 0, y: 0,
+                                               width: size.width * amount.value, height: size.height)
+                        }
+                        .height(16)
+                        Slider($share).maximum(1)
+                        Button("Fill") {
+                            share = 1
+                            tint = .orange
+                        }
+                    }
+                    .motionLaw(.eased(.milliseconds(500)), for: $share)
+                }
+            }
+            ```
+
+            Each argument is a `MotionSample` of the same instant, in binding order. A changed position,
+            destination or speed redraws the canvas. Time alone does not. A late subscriber sees the current
+            presentation. The drawing receives its size again when the layout changes.
+
+            Capture any other values in `body` before the drawing closure. Reading state inside an
+            after-layout drawing cannot subscribe the view to it and may leave the picture stale.
+            Writes and movement commands in a drawing are refused. For an independent input use
+            `Canvas(value:)` and put the motion law on the canvas. See [a series of temperatures](../interface/styles-and-drawing.md#figures-and-drawings).
+
             ## Filling and stroking one curve
 
             Canvas coordinates are local points. Give the canvas room for the endpoints and the stroke. Fill a copy

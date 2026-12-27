@@ -63,6 +63,9 @@
     /// Design: docs/design/host/layout.md#a-layout-program
     public private(set) var layoutProgram: HostLayoutProgram?
 
+    var canvas: CanvasPresentation?
+    var canvasDrawing: MemberValue?
+
     /// What the user's hand moves on the element: the numbers of states it holds, moves and lets go.
     /// Design: docs/design/host/interaction.md#the-hold
     public private(set) var interaction: HostInteraction?
@@ -593,6 +596,7 @@
         if patch.driven == nil, !driven.isEmpty { whole.driven = .replace([:]) }
         if patch.consumed == nil, !consumed.isEmpty { whole.consumed = .replace([]) }
         if patch.layout == nil, layoutProgram != nil { whole.layout = .clear }
+        if patch.canvas == nil, canvas != nil { whole.canvas = .clear }
         if patch.interaction == nil, interaction != nil { whole.interaction = .clear }
         if patch.wrapsContent == nil, wrapsContent { whole.wrapsContent = false }
         return whole
@@ -709,7 +713,21 @@
         if case .replace(let driven, _) = patch.driven {
             self.driven = driven
             drivenValues = drivenValues.filter { driven[$0.key] != nil }
-            let presented = driven.values.filter { $0.direction != .in }.map(\.state).sorted()
+        }
+        if let change = patch.canvas {
+            switch change {
+            case .replace(let program):
+                canvas = CanvasPresentation(program)
+                tree.dirtyCanvases.insert(mount)
+            case .clear:
+                canvas = nil
+                canvasDrawing = nil
+                tree.dirtyCanvases.remove(mount)
+            }
+        }
+        if patch.driven != nil || patch.canvas != nil {
+            let inputs = canvas?.program.inputs.map(\.state) ?? []
+            let presented = (driven.values.filter { $0.direction != .in }.map(\.state) + inputs).sorted()
             if presented != presentedStates {
                 tree.presents(self, presented, before: presentedStates)
                 presentedStates = presented
@@ -779,7 +797,7 @@
         // which the native half takes as it is applied.
         let untouched = described && changed.isEmpty && !eventsReplaced && patch.layoutMotion == nil && !childrenChanged
             && patch.wrapsContent == nil
-            && patch.interaction == nil
+            && patch.interaction == nil && patch.canvas == nil
         return Applying(
             sceneBegan: sceneBegan, previouslyShown: previouslyShown, changed: changed, received: received,
             standing: standing, untouched: untouched)
@@ -1126,6 +1144,8 @@
         }
         lowerEntry()
         layoutProgram = nil
+        canvas = nil
+        tree?.dirtyCanvases.remove(mount)
         interaction = nil
         flight = nil
         wornStates = []
@@ -1302,6 +1322,11 @@
                 element.tree?.frameVisits += 1
 
                 var changed = propertiesByMount[mount] ?? []
+                if let canvas = element.canvas,
+                   changed.contains(.input) || canvas.program.inputs.contains(where: { valuesByState[$0.state] != nil }) {
+                    element.tree?.dirtyCanvases.insert(mount)
+                    changed.remove(.input)
+                }
                 for (property, attachment) in element.driven where attachment.direction != .in {
                     guard let value = valuesByState[attachment.state] else { continue }
                     element.drivenValues[property] = value
@@ -1386,6 +1411,7 @@
     /// number that is none.
     /// Design: docs/design/core/contracts.md#a-number-that-is-none
     public func value(_ property: PropertyKey) -> MemberValue? {
+        if property == .drawing, let canvasDrawing { return canvasDrawing }
         let shown = presentationValue(property) ?? plainValue(property)
         guard let value = GeometryArithmetic.value(shown, for: property), !value.holdsNonFiniteNumber else { return nil }
         return value
@@ -1469,10 +1495,17 @@
         values.maximumHeight = stated(VisualElementContract.maximumHeight.token)
         values.preferredWidth = stated(SpacerContract.preferredWidth.token)
         values.preferredHeight = stated(SpacerContract.preferredHeight.token)
-        values.row = whole(.gridRow) ?? 0
-        values.column = whole(.gridColumn) ?? 0
-        values.rowSpan = max(whole(.gridRowSpan) ?? 1, 1)
-        values.columnSpan = max(whole(.gridColumnSpan) ?? 1, 1)
+        func cell(_ key: PropertyKey) -> Int? {
+            guard let raw = value(key) else { return nil }
+            if case .number = raw { return raw.int }
+            guard let rule = ByWidth<Int>(memberValue: raw) else { return nil }
+            values.gridRules[key] = rule
+            return rule.value(at: .infinity)
+        }
+        values.row = cell(.gridRow) ?? 0
+        values.column = cell(.gridColumn) ?? 0
+        values.rowSpan = max(cell(.gridRowSpan) ?? 1, 1)
+        values.columnSpan = max(cell(.gridColumnSpan) ?? 1, 1)
         values.area = value(.area).flatMap(Area.init(memberValue:))
         values.grows = type == .spacer
         // A control standing content in place of its words lays out none: its place travels as its content asks.

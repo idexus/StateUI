@@ -54,7 +54,7 @@ final class WebLayoutViewTests: XCTestCase {
         var beforeCell = LayoutValues()
         beforeCell.column = -3
 
-        grid.setTracks(rows: [], columns: [.proportional(.infinity), .fixed(.nan)])
+        grid.setTracks(rows: ByWidth([]), columns: ByWidth([.proportional(.infinity), .fixed(.nan)]))
         grid.setItems([(far, { farCell }), (before, { beforeCell })])
 
         XCTAssertEqual(WebPage.style(of: far.node, "grid-row"), "1000 / span 1")

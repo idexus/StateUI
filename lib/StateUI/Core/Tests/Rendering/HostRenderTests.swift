@@ -113,6 +113,7 @@ final class HostRenderTests: XCTestCase {
             "clearedProperties": { $0.clearedProperties = [.text] },
             "driven": { $0.driven = .replace([:]) },
             "consumed": { $0.consumed = .replace([]) },
+            "canvas": { $0.canvas = .clear },
             "layout": { $0.layout = .clear },
             "interaction": { $0.interaction = .clear },
             "events": { $0.events = .replace([:]) },

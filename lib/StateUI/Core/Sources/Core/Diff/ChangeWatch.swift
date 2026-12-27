@@ -14,12 +14,14 @@ struct ChangeWatch {
 
     /// What a change does while a run is under way.
     let policy: GatePolicy
+    let debounce: Duration
 
     /// A watch on one value. Written by `.onChanged`, never by hand.
-    init<Value: Equatable>(_ value: Value, policy: GatePolicy, run: @escaping ErasedChangeHandler) {
+    init<Value: Equatable>(_ value: Value, policy: GatePolicy, debounce: Duration = .zero, run: @escaping ErasedChangeHandler) {
         self.value = value
         self.matches = { stored in (stored as? Value).map { $0 == value } }
         self.policy = policy
+        self.debounce = debounce
         self.run = run
     }
 

@@ -85,7 +85,7 @@
             return property == .geometry
 
         case .canvas:
-            return property == .drawing
+            return property == .drawing || property == .input
 
         case .window:
             return windowProperties.contains(property)

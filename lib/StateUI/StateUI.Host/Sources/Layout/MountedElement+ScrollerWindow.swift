@@ -75,7 +75,7 @@ extension MountedElement {
             case .grid:
                 let values = ElementValues<GridContract>(changed: [], reading: { holder.value($0) })
                 return GridArithmetic.places(
-                    of: [item], rows: values[GridContract.rows] ?? [], columns: values[GridContract.columns] ?? [],
+                    of: [item], rows: values[GridContract.rows] ?? ByWidth([]), columns: values[GridContract.columns] ?? ByWidth([]),
                     rowSpacing: values[GridContract.rowSpacing] ?? 0,
                     columnSpacing: values[GridContract.columnSpacing] ?? 0,
                     padding: padding, in: frame, direction: direction

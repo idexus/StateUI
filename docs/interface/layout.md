@@ -130,30 +130,27 @@ up: children taller than its room run past the bottom, so put it in a
 
 ## As the room changes
 
-A window is resized, a phone is turned, a sidebar opens. Read the width of a
-view that fills the page, and let one state say which arrangement holds:
+A window is resized, a phone is turned, a sidebar opens. When the same
+children need different places, describe the options once on a grid.
+The cells and tracks all use its inner width. The threshold is inclusive.
 
 ```swift
 struct NameForm: View {
-    @State private var narrow = false
     @State private var first = ""
     @State private var last = ""
 
     var body: some View {
+        let row = ByWidth(false).from(480, true)
         Grid {
             TextField($first).placeholder("First name")
             TextField($last).placeholder("Last name")
-                .gridRow(narrow ? 1 : 0)
-                .gridColumn(narrow ? 0 : 1)
+                .gridRow(row.map { $0 ? 0 : 1 })
+                .gridColumn(row.map { $0 ? 1 : 0 })
         }
-        .rows(.automatic(count: narrow ? 2 : 1))
-        .columns(.fill(count: narrow ? 1 : 2))
+        .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
+        .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
         .rowSpacing(8)
         .columnSpacing(8)
-        .samples(\.layoutFrame.width) { width in
-            let next = width < 480
-            if narrow != next { narrow = next }
-        }
     }
 }
 ```
@@ -186,7 +183,27 @@ struct Broken: View {
 | a rule worked out from what the views measure | [a `Layout` that measures](custom-layout.md#a-layout-that-measures) |
 | the parent a view is in | [an identity scope](#identity-across-layouts) |
 
-Read the room, not the device: a tablet's window can be as narrow as a phone's.
+When the content itself changes, use `Adaptive` in a container whose
+width comes from its parent. The first positive layout width selects the
+content. Resizing within a range does not by itself rebuild the content.
+A switch between different branches inside the builder still gives each
+branch its own identity.
+
+```swift
+struct ForecastHeading: View {
+    var body: some View {
+        let hours = ByWidth(6).from(640, 8).from(1100, 12)
+        Adaptive(by: hours) { count in
+            Text("Forecast for the next \(count) hours")
+        }
+        .height(32)
+    }
+}
+```
+
+Resize one panel independently of another and watch the heading change.
+Use a grid rule for a change that must take effect during measurement.
+A tablet's window can be as narrow as a phone's.
 Read it from a view whose width does not depend on the answer, or the two
 arrangements take turns. [Frame readings](frame-readings.md) says the rest.
 

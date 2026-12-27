@@ -66,7 +66,7 @@ enum ControlContentRules {
     /// selects, a view with a menu of its own.
     @MainActor
     static func takesInput(_ node: Node) -> Bool {
-        if !passive.contains(node.type) || !node.programs.isEmpty { return true }
+        if !passive.contains(node.type) || node.program(ViewContract.interaction) != nil { return true }
         if node.events.keys.contains(where: hand.contains) { return true }
         if node.properties[TextContract.isSelectable.token]?.bool == true { return true }
         return node.children.contains { $0.type == .contextMenu }

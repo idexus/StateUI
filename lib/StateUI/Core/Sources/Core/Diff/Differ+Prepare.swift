@@ -135,6 +135,13 @@ extension Differ {
         }
         prepareContent(work, &node, rendered: rendered)
 
+        let canvas = node.type == .canvas ? node.program(CanvasContract.program) : nil
+        if let canvas {
+            let stamp = ReadScope.collect(into: &work.reads) { canvas.stamp() }
+            work.canvas = stamp
+            if let values = canvas.input?(stamp.theme) { node.write(CanvasContract.input, values) }
+        }
+
         // Themed values are picked here, which makes this element the theme's reader.
         // Design: docs/design/core/identity-and-diffing.md#themes
         if node.properties.values.contains(where: \.isThemed) {
@@ -152,9 +159,10 @@ extension Differ {
         // conversion once, in property order: the graph keeps them up to date while it stands.
         // Design: docs/design/core/channels.md#the-graph-of-destinations
         // A derived state an engine alone consumes or follows is worn too: nothing else would work its destination out.
+        let consumers = node.engines.flatMap(\.consumes) + (canvas?.inputs.map(\.channel) ?? [])
         var convertedOnce = Set<ObjectIdentifier>()
         let converting = (node.driven.keys.sorted().compactMap { node.driven[$0]!.conversion }
-            + node.engines.flatMap(\.consumes).compactMap { $0.conversion() }
+            + consumers.compactMap { $0.conversion() }
             + node.engines.flatMap(\.converting))
             .flatMap(\.chain)
             .filter { convertedOnce.insert(ObjectIdentifier($0)).inserted }
@@ -271,7 +279,7 @@ extension Differ {
             complain("An engine was handed a state that has no channel: the host writes it itself, as a feed. "
                 + "No sample of it ever comes.")
         }
-        for consumer in node.engines.flatMap(\.consumes) + held {
+        for consumer in consumers + held {
             guard let state = consumer.image() else { continue }
 
             if state.door == nil { state.door = .animated }
@@ -360,7 +368,7 @@ extension Differ {
                 let new = watch.value
                 found.append(FoundHandler(
                     run: { try await watch.run(old, new) }, policy: watch.policy,
-                    owner: kept.owner(.watch(index, ObjectIdentifier(type(of: watch.value))))))
+                    owner: kept.owner(.watch(index, ObjectIdentifier(type(of: watch.value)))), debounce: watch.debounce))
             }
         }
 
@@ -405,6 +413,7 @@ extension Differ {
             for (property, value) in patch.properties.map({ ($0.key, $0.value) }) + taken
             where value.moves && property.facts.travels
                 && patch.describedMotions[property] == nil {
+                if property == .rows || property == .columns, value.values?.first == .nothing { continue }
                 let groups = property.facts.moves
                 let moves = travel(groups.isEmpty ? value.kind : groups)
 
@@ -504,6 +513,15 @@ extension Differ {
         }
         if describeAll || previous == nil ? !followed.isEmpty : followed != previous!.consumed {
             patch.consumed = .replace(followed)
+        }
+        if let canvas {
+            if describeAll || previous?.canvas != work.canvas { patch.canvas = .replace(canvas.host()) }
+            if previous?.canvas?.valueType != canvas.valueType {
+                patch.properties[.input] = node.properties[.input]
+                patch.describedMotions[.input] = nil
+            }
+        } else if previous?.canvas != nil, !describeAll {
+            patch.canvas = .clear
         }
         // A program is told again where its description made another; one no longer written is cleared.
         if let program = node.program(LayoutContract.layout)?.host {

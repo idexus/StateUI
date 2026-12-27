@@ -10,22 +10,42 @@ extension ViewProperties {
     ///     Text("Name").gridRow(0).gridColumn(0)
     ///     TextField($name).gridRow(0).gridColumn(1)
     public func gridRow(_ value: Int) -> Modified {
-        setValue(ViewContract.gridRow, gridIndex(value, "gridRow", "rows"))
+        setValue(ViewContract.gridRow, ByWidth(gridIndex(value, "gridRow", "rows")))
+    }
+
+    /// Selects the grid row from the enclosing grid's width inside its padding.
+    public func gridRow(_ rule: ByWidth<Int>) -> Modified {
+        setValue(ViewContract.gridRow, rule.map { gridIndex($0, "gridRow", "rows") })
     }
 
     /// Which column of the enclosing Grid the view sits in, counting from 0.
     public func gridColumn(_ value: Int) -> Modified {
-        setValue(ViewContract.gridColumn, gridIndex(value, "gridColumn", "columns"))
+        setValue(ViewContract.gridColumn, ByWidth(gridIndex(value, "gridColumn", "columns")))
+    }
+
+    /// Selects the grid column from the enclosing grid's width inside its padding.
+    public func gridColumn(_ rule: ByWidth<Int>) -> Modified {
+        setValue(ViewContract.gridColumn, rule.map { gridIndex($0, "gridColumn", "columns") })
     }
 
     /// How many rows the view covers, starting at its own.
     public func gridRowSpan(_ value: Int) -> Modified {
-        setValue(ViewContract.gridRowSpan, gridSpan(value, "gridRowSpan", "row"))
+        setValue(ViewContract.gridRowSpan, ByWidth(gridSpan(value, "gridRowSpan", "row")))
+    }
+
+    /// Selects the grid row span from the enclosing grid's width inside its padding.
+    public func gridRowSpan(_ rule: ByWidth<Int>) -> Modified {
+        setValue(ViewContract.gridRowSpan, rule.map { gridSpan($0, "gridRowSpan", "row") })
     }
 
     /// How many columns the view covers, starting at its own.
     public func gridColumnSpan(_ value: Int) -> Modified {
-        setValue(ViewContract.gridColumnSpan, gridSpan(value, "gridColumnSpan", "column"))
+        setValue(ViewContract.gridColumnSpan, ByWidth(gridSpan(value, "gridColumnSpan", "column")))
+    }
+
+    /// Selects the grid column span from the enclosing grid's width inside its padding.
+    public func gridColumnSpan(_ rule: ByWidth<Int>) -> Modified {
+        setValue(ViewContract.gridColumnSpan, rule.map { gridSpan($0, "gridColumnSpan", "column") })
     }
 }
 
@@ -59,24 +79,24 @@ extension View {
     /// `gridColumn` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func gridColumn(_ state: Binding<Int>) -> Modified {
-        twin(ViewContract.gridColumn, by: state)
+        twin(ViewContract.gridColumn, carrying: state)
     }
 
     /// `gridColumnSpan` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func gridColumnSpan(_ state: Binding<Int>) -> Modified {
-        twin(ViewContract.gridColumnSpan, by: state)
+        twin(ViewContract.gridColumnSpan, carrying: state)
     }
 
     /// `gridRow` from a state, `$x`: the host sets each new value as it stands,
     /// and no view is rebuilt for it.
     public func gridRow(_ state: Binding<Int>) -> Modified {
-        twin(ViewContract.gridRow, by: state)
+        twin(ViewContract.gridRow, carrying: state)
     }
 
     /// `gridRowSpan` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func gridRowSpan(_ state: Binding<Int>) -> Modified {
-        twin(ViewContract.gridRowSpan, by: state)
+        twin(ViewContract.gridRowSpan, carrying: state)
     }
 }

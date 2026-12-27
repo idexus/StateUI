@@ -80,6 +80,7 @@ final class ElementWork {
     var driven: [PropertyKey: HostStateAttachment] = [:]
     var consumed: [HostStateAttachment] = []
     var layout: (slot: UInt64, revision: UInt64)?
+    var canvas: CanvasProgram.Stamp?
     var interaction: HostInteraction?
     var pressEffect: HostPressEffect?
 

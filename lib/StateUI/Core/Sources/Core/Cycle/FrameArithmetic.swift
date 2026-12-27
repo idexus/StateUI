@@ -8,12 +8,13 @@
 enum FrameArithmetic {
     /// What works a frame out.
     enum Worker {
-        case engine, layout
+        case engine, layout, canvas
 
         /// How a complaint names it.
         var said: String {
             switch self {
             case .engine: "an engine"
+            case .canvas: "a canvas drawing"
             case .layout: "a layout's arithmetic"
             }
         }

@@ -477,6 +477,8 @@ final class ControlTests: XCTestCase {
 
             // A canvas, and the instructions it draws - every one of them, since
             // the format they travel in is read in one place by a host.
+            ControlCase("Canvas", source: "Canvas+Drawing.swift",
+                Canvas(value: 2.0) { _, value in Draw.lineWidth(value) }),
             ControlCase("Canvas", source: "Canvas.swift",
                 Canvas {
                     Draw.fillColor(.cornflowerBlue)

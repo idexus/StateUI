@@ -59,6 +59,9 @@ swift.conformance AccessibilitySettings: Swift.Sendable
 swift.conformance ActionElementContract: StateUI.Tier
 swift.conformance ActionElementContract: StateUI.WornContract
 swift.conformance ActionElementContract: Swift.Sendable
+swift.conformance Adaptive: StateUI.View
+swift.conformance Adaptive: StateUI.Views
+swift.conformance Adaptive: Swift.Sendable
 swift.conformance AnchorContract: StateUI.WornContract
 swift.conformance AnchorContract: Swift.Sendable
 swift.conformance AnyStyle: Swift.Sendable
@@ -133,6 +136,8 @@ swift.conformance ButtonRole: Swift.Equatable
 swift.conformance ButtonRole: Swift.Hashable
 swift.conformance ButtonRole: Swift.RawRepresentable
 swift.conformance ButtonRole: Swift.Sendable
+swift.conformance ByWidth: Swift.Equatable
+swift.conformance ByWidth: Swift.Sendable
 swift.conformance Cadence: Swift.Equatable
 swift.conformance Cadence: Swift.Sendable
 swift.conformance Canvas: StateUI.View
@@ -596,6 +601,8 @@ swift.conformance MotionValues: Swift.OptionSet
 swift.conformance MotionValues: Swift.RawRepresentable
 swift.conformance MotionValues: Swift.Sendable
 swift.conformance MotionValues: Swift.SetAlgebra
+swift.conformance MotionVector: Swift.Equatable
+swift.conformance MotionVector: Swift.Sendable
 swift.conformance NavigationStack: StateUI.Arrangement
 swift.conformance NavigationStack: StateUI.View
 swift.conformance NavigationStack: StateUI.Views
@@ -1739,6 +1746,7 @@ swift.func VStack(content:): @MainActor func VStack<Content>(@ViewBuilder conten
 swift.func.op GatePolicy.==(_:_:): static func == (one: GatePolicy, other: GatePolicy) -> Bool
 swift.init @_ConcurrencyTask.init(gate:operation:): @discardableResult @MainActor init(gate: Gate, operation: @escaping EventHandler) in extension where Failure == Never, Success == ()
 swift.init AccessibilitySettings.init(reducesMotion:prefersHigherContrast:isScreenReaderOn:textScale:): @MainActor init(reducesMotion: Bool = false, prefersHigherContrast: Bool = false, isScreenReaderOn: Bool = false, textScale: Double = 1)
+swift.init Adaptive.init(by:content:): @MainActor init<Content>(by rule: ByWidth<Variant>, @ViewBuilder content: @escaping (Variant) -> Content) where Content : Views
 swift.init AnyView.init(_:): @MainActor init<Held>(_ view: Held) where Held : View
 swift.init Application.init(): @MainActor init()
 swift.init ApplicationInfo.init(name:packageName:version:build:theme:accentColor:): @MainActor init(name: String = "", packageName: String = "", version: String = "", build: String = "", theme: Theme = .light, accentColor: Color? = nil)
@@ -1759,7 +1767,11 @@ swift.init Button.init(action:label:): @MainActor init(action: @escaping @MainAc
 swift.init Button.init(action:label:content:): @MainActor init<Content>(action: @escaping @MainActor @Sendable () throws -> Void, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Button.init(policy:action:label:): @MainActor init(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label)
 swift.init Button.init(policy:action:label:content:): @MainActor init<Content>(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init ByWidth.init(_:): init(_ base: Value)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
+swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: @escaping @MainActor @Sendable (Size) -> [DrawCommand])
+swift.init Canvas.init(sampling:_:drawing:): @MainActor init<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, @DrawingBuilder drawing: @escaping @MainActor @Sendable (Size, MotionSample<First>, repeat MotionSample<each More>) -> [DrawCommand]) where First : ChannelValue, repeat each More : ChannelValue
+swift.init Canvas.init(value:drawing:): @MainActor init<Value>(value: Value, @DrawingBuilder drawing: @escaping @MainActor @Sendable (Size, Value) -> [DrawCommand]) where Value : ChannelValue
 swift.init Capsule.init(): @MainActor init()
 swift.init CarouselView.init(_:content:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Content : View
 swift.init CarouselView.init(_:id:content:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Content : View
@@ -1849,6 +1861,7 @@ swift.init Menu.init(_:items:): @MainActor init(_ text: Binding<String>, @MenuBu
 swift.init Menu.init(_:items:): @MainActor init(_ text: String, @MenuBuilder items: () -> MenuEntries)
 swift.init Menu.init(items:label:): @MainActor init(@MenuBuilder items: () -> MenuEntries, label: () -> Label)
 swift.init Message.init(_:): init(_ say: @escaping @MainActor @Sendable (Arguments, MessageContext) -> String)
+swift.init MotionVector.init(_:): init?(_ values: [Double])
 swift.init NavigationStack.init(_:root:destination:): @MainActor init<Route, Root, Destination>(_ path: Binding<[Route]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Route) -> Destination) where Route : Hashable, Root : View, Destination : View
 swift.init NoLayoutParameters.init(): init()
 swift.init Path.init(_:): @MainActor init(_ geometry: PathGeometry)
@@ -2004,6 +2017,9 @@ swift.method BottomBarElement.barItemLook(_:at:): @MainActor func barItemLook(_ 
 swift.method Button.role(_:): @MainActor func role(_ role: ButtonRole) -> Button.Modified
 swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
+swift.method ByWidth.from(_:_:): func from(_ minimum: Double, _ value: Value) -> ByWidth<Value>
+swift.method ByWidth.map(_:): func map<Result>(_ transform: (Value) -> Result) -> ByWidth<Result> where Result : Equatable, Result : Sendable
+swift.method ByWidth.value(at:): func value(at width: Double) -> Value
 swift.method CarouselView.emptyView(_:): @MainActor func emptyView<Content>(@ViewBuilder _ content: () -> Content) -> CarouselView<Items, ID> where Content : View
 swift.method CarouselView.fade(_:): @MainActor func fade(_ amount: Double) -> CarouselView<Items, ID>
 swift.method CarouselView.isSwipeEnabled(_:): @MainActor func isSwipeEnabled(_ value: Bool) -> CarouselView<Items, ID>
@@ -2093,9 +2109,11 @@ swift.method Glass.tint(_:): func tint(_ color: Color) -> Glass
 swift.method Grid.columnSpacing(_:): @MainActor func columnSpacing(_ state: Binding<Double>) -> Grid.Modified
 swift.method Grid.rowSpacing(_:): @MainActor func rowSpacing(_ state: Binding<Double>) -> Grid.Modified
 swift.method GridProperties.columnSpacing(_:): @MainActor func columnSpacing(_ value: Double) -> Self.Modified
+swift.method GridProperties.columns(_:): @MainActor func columns(_ rule: ByWidth<[GridTracks]>) -> Self.Modified
 swift.method GridProperties.columns(_:): @MainActor func columns(_ runs: GridTracks...) -> Self.Modified
 swift.method GridProperties.columns(_:): @MainActor func columns(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method GridProperties.rowSpacing(_:): @MainActor func rowSpacing(_ value: Double) -> Self.Modified
+swift.method GridProperties.rows(_:): @MainActor func rows(_ rule: ByWidth<[GridTracks]>) -> Self.Modified
 swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Self.Modified
 swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method HTTPResponse.header(_:): func header(_ name: String) -> String?
@@ -2235,8 +2253,8 @@ swift.method ModifiableElement.engine(sampling:_:priority:_:): @MainActor func e
 swift.method ModifiableElement.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ModifiableElement.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
 swift.method ModifiableElement.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
-swift.method ModifiableElement.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
-swift.method ModifiableElement.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method ModifiableElement.onChanged(_:debounce:policy:_:): @MainActor func onChanged<Value>(_ value: Value, debounce interval: Duration = .zero, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method ModifiableElement.onChanged(_:debounce:policy:_:): @MainActor func onChanged<Value>(_ value: Value, debounce interval: Duration = .zero, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
 swift.method ModifiableElement.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
 swift.method ModifiableElement.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
 swift.method MotionChannel.move(to:): @discardableResult @MainActor func move(to target: Value) throws -> MotionRun
@@ -2254,6 +2272,7 @@ swift.method PathGeometry.cubic(to:control1:control2:): mutating func cubic(to e
 swift.method PathGeometry.line(to:): mutating func line(to end: Point)
 swift.method PathGeometry.move(to:): mutating func move(to point: Point)
 swift.method PathGeometry.quadratic(to:control:): mutating func quadratic(to end: Point, control: Point)
+swift.method PathGeometry.trimmed(from:to:): func trimmed(from start: Double = 0, to end: Double) -> PathGeometry
 swift.method Picker.kind(_:): @MainActor func kind(_ value: PickerKind) -> Picker.Modified
 swift.method Picker.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Picker.Modified
 swift.method Picker.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Picker.Modified
@@ -2574,9 +2593,13 @@ swift.method ViewProperties.alignment(horizontal:): @MainActor func alignment(ho
 swift.method ViewProperties.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
 swift.method ViewProperties.alignment(vertical:): @MainActor func alignment(vertical: VerticalAlignment) -> Self.Modified
 swift.method ViewProperties.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method ViewProperties.gridColumn(_:): @MainActor func gridColumn(_ rule: ByWidth<Int>) -> Self.Modified
 swift.method ViewProperties.gridColumn(_:): @MainActor func gridColumn(_ value: Int) -> Self.Modified
+swift.method ViewProperties.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ rule: ByWidth<Int>) -> Self.Modified
 swift.method ViewProperties.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ value: Int) -> Self.Modified
+swift.method ViewProperties.gridRow(_:): @MainActor func gridRow(_ rule: ByWidth<Int>) -> Self.Modified
 swift.method ViewProperties.gridRow(_:): @MainActor func gridRow(_ value: Int) -> Self.Modified
+swift.method ViewProperties.gridRowSpan(_:): @MainActor func gridRowSpan(_ rule: ByWidth<Int>) -> Self.Modified
 swift.method ViewProperties.gridRowSpan(_:): @MainActor func gridRowSpan(_ value: Int) -> Self.Modified
 swift.method ViewProperties.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method ViewProperties.margin(_:): @MainActor func margin(_ value: Insets) -> Self.Modified
@@ -2705,6 +2728,7 @@ swift.property AccessibilitySettings.isScreenReaderOn: @MainActor var isScreenRe
 swift.property AccessibilitySettings.prefersHigherContrast: @MainActor var prefersHigherContrast: Bool { get }
 swift.property AccessibilitySettings.reducesMotion: @MainActor var reducesMotion: Bool { get }
 swift.property AccessibilitySettings.textScale: @MainActor var textScale: Double { get }
+swift.property Adaptive.body: @MainActor var body: some View { get }
 swift.property Application.body: @ApplicationBuilder @MainActor var body: Self.Body { get }
 swift.property ApplicationInfo.accentColor: @MainActor var accentColor: Color { get }
 swift.property ApplicationInfo.build: @MainActor var build: String { get }
@@ -2871,6 +2895,7 @@ swift.property MotionSample.destination: let destination: Value
 swift.property MotionSample.time: let time: Duration
 swift.property MotionSample.value: let value: Value
 swift.property MotionSample.velocity: let velocity: Value.Velocity
+swift.property MotionVector.values: let values: [Double]
 swift.property PanUpdate.at: var at: Point
 swift.property PanUpdate.phase: var phase: GesturePhase
 swift.property PanUpdate.total: var total: Point
@@ -3062,6 +3087,7 @@ swift.protocol ToolbarItem: @MainActor protocol ToolbarItem : Element
 swift.protocol View: @MainActor protocol View : ViewProperties, Views, VisualElement where Self.Modified : View
 swift.protocol Views: @MainActor protocol Views
 swift.protocol WornContract: protocol WornContract : Contract
+swift.struct Adaptive: @MainActor struct Adaptive<Variant> where Variant : Equatable, Variant : Sendable
 swift.struct AnyStyle: @MainActor struct AnyStyle
 swift.struct AnyView: @MainActor struct AnyView
 swift.struct ApplicationBuilder.Declared: struct Declared
@@ -3070,6 +3096,7 @@ swift.struct Binding: @MainActor @propertyWrapper @dynamicMemberLookup struct Bi
 swift.struct Blur: struct Blur
 swift.struct Brush: struct Brush
 swift.struct Button: @MainActor struct Button
+swift.struct ByWidth: struct ByWidth<Value> where Value : Equatable, Value : Sendable
 swift.struct Canvas: @MainActor struct Canvas
 swift.struct Capsule: @MainActor struct Capsule
 swift.struct CarouselView: @MainActor struct CarouselView<Items, ID> where Items : RandomAccessCollection, ID : Hashable
@@ -3142,6 +3169,7 @@ swift.struct MotionChannel: @MainActor struct MotionChannel<Value> where Value :
 swift.struct MotionLaw: struct MotionLaw
 swift.struct MotionSample: struct MotionSample<Value> where Value : ChannelValue
 swift.struct MotionValues: struct MotionValues
+swift.struct MotionVector: struct MotionVector<let Count : Int>
 swift.struct NavigationStack: @MainActor struct NavigationStack
 swift.struct NoLayoutParameters: struct NoLayoutParameters
 swift.struct Orientations: struct Orientations
@@ -3423,6 +3451,8 @@ swift.type.property ButtonContract.role: static let role: ElementProperty<Button
 swift.type.property ButtonMenuElementContract.name: static let name: String
 swift.type.property ButtonMenuElementContract.showsMenuArrow: static let showsMenuArrow: ElementProperty<ButtonMenuElementContract, Bool>
 swift.type.property CanvasContract.drawing: static let drawing: ElementProperty<CanvasContract, [DrawCommand]>
+swift.type.property CanvasContract.input: static let input: ElementProperty<CanvasContract, [Double]>
+swift.type.property CanvasContract.program: static let program: ElementProgram<CanvasContract, CanvasProgram>
 swift.type.property ChoiceElementContract.icons: static let icons: ElementProperty<ChoiceElementContract, [ImageSource?]>
 swift.type.property ChoiceElementContract.name: static let name: String
 swift.type.property ChoiceElementContract.options: static let options: ElementProperty<ChoiceElementContract, [String]>
@@ -3537,9 +3567,9 @@ swift.type.property GatePolicy.waitForPrevious: static var waitForPrevious: Gate
 swift.type.property Glass.clear: static let clear: Glass
 swift.type.property Glass.regular: static let regular: Glass
 swift.type.property GridContract.columnSpacing: static let columnSpacing: ElementProperty<GridContract, Double>
-swift.type.property GridContract.columns: static let columns: ElementProperty<GridContract, [GridLength]>
+swift.type.property GridContract.columns: static let columns: ElementProperty<GridContract, ByWidth<[GridLength]>>
 swift.type.property GridContract.rowSpacing: static let rowSpacing: ElementProperty<GridContract, Double>
-swift.type.property GridContract.rows: static let rows: ElementProperty<GridContract, [GridLength]>
+swift.type.property GridContract.rows: static let rows: ElementProperty<GridContract, ByWidth<[GridLength]>>
 swift.type.property GridLength.fill: static var fill: GridLength { get }
 swift.type.property GridTracks.automatic: static var automatic: GridTracks { get }
 swift.type.property GridTracks.fill: static var fill: GridTracks { get }
@@ -3895,10 +3925,10 @@ swift.type.property ViewContract.dragStarting: static let dragStarting: ElementE
 swift.type.property ViewContract.dragText: static let dragText: ElementProperty<ViewContract, String>
 swift.type.property ViewContract.droppedFileTypes: static let droppedFileTypes: ElementProperty<ViewContract, [FileType]>
 swift.type.property ViewContract.filesDropped: static let filesDropped: ElementEvent<ViewContract, [ChosenFile]>
-swift.type.property ViewContract.gridColumn: static let gridColumn: ElementProperty<ViewContract, Int>
-swift.type.property ViewContract.gridColumnSpan: static let gridColumnSpan: ElementProperty<ViewContract, Int>
-swift.type.property ViewContract.gridRow: static let gridRow: ElementProperty<ViewContract, Int>
-swift.type.property ViewContract.gridRowSpan: static let gridRowSpan: ElementProperty<ViewContract, Int>
+swift.type.property ViewContract.gridColumn: static let gridColumn: ElementProperty<ViewContract, ByWidth<Int>>
+swift.type.property ViewContract.gridColumnSpan: static let gridColumnSpan: ElementProperty<ViewContract, ByWidth<Int>>
+swift.type.property ViewContract.gridRow: static let gridRow: ElementProperty<ViewContract, ByWidth<Int>>
+swift.type.property ViewContract.gridRowSpan: static let gridRowSpan: ElementProperty<ViewContract, ByWidth<Int>>
 swift.type.property ViewContract.heldChanged: static let heldChanged: ElementEvent<ViewContract, Bool>
 swift.type.property ViewContract.horizontalAlignment: static let horizontalAlignment: ElementProperty<ViewContract, HorizontalAlignment>
 swift.type.property ViewContract.interaction: static let interaction: ElementProgram<ViewContract, Interaction>

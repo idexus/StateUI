@@ -46,6 +46,13 @@ swift.conformance ActionElement: StateUI.AutomationElement
 swift.conformance ActionElement: StateUI.ClickElement
 swift.conformance ActionElement: StateUI.PropertyContainer
 swift.conformance ActionElementContract: StateUI.Contract
+swift.conformance Adaptive: StateUI.AutomationElement
+swift.conformance Adaptive: StateUI.Element
+swift.conformance Adaptive: StateUI.ModifiableElement
+swift.conformance Adaptive: StateUI.PropertyContainer
+swift.conformance Adaptive: StateUI.ViewProperties
+swift.conformance Adaptive: StateUI.VisualElement
+swift.conformance Adaptive: StateUI.VisualElementProperties
 swift.conformance AnchorContract: StateUI.Contract
 swift.conformance AnchorContract: StateUI.ElementContract
 swift.conformance AnyView: StateUI.AutomationElement
@@ -131,6 +138,7 @@ swift.conformance ButtonMenuElement: StateUI.PropertyContainer
 swift.conformance ButtonMenuElementContract: StateUI.Contract
 swift.conformance ButtonProperties: StateUI.PropertyContainer
 swift.conformance ButtonRole: StateUI.HostRepresentable
+swift.conformance ByWidth: StateUI.HostRepresentable where Value : Equatable, Value : HostRepresentable, Value : Sendable
 swift.conformance Canvas: StateUI.AutomationElement
 swift.conformance Canvas: StateUI.Element
 swift.conformance Canvas: StateUI.ElementView
@@ -142,6 +150,7 @@ swift.conformance Canvas: StateUI.VisualElement
 swift.conformance Canvas: StateUI.VisualElementProperties
 swift.conformance CanvasContract: StateUI.Contract
 swift.conformance CanvasContract: StateUI.ElementContract
+swift.conformance CanvasProgram: Swift.Sendable
 swift.conformance Capsule: StateUI.AutomationElement
 swift.conformance Capsule: StateUI.ContentModeElement
 swift.conformance Capsule: StateUI.Element
@@ -636,6 +645,9 @@ swift.conformance ModifiedContent: StateUI.PropertyContainer
 swift.conformance ModifiedContent: StateUI.ViewProperties
 swift.conformance ModifiedContent: StateUI.VisualElement
 swift.conformance ModifiedContent: StateUI.VisualElementProperties
+swift.conformance MotionVector: StateUI.CarriedValue
+swift.conformance MotionVector: StateUI.ChannelValue
+swift.conformance MotionVector: StateUI.LaneValue
 swift.conformance Name: StateUI.HostRepresentable
 swift.conformance Name: Swift.CustomStringConvertible
 swift.conformance Name: Swift.Equatable
@@ -1657,6 +1669,7 @@ swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ButtonKind.init(rawValue:): init?(rawValue: Int32)
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
+swift.init ByWidth.init(memberValue:): init?(memberValue: MemberValue) in extension where Value : HostRepresentable
 swift.init CarriedValue.init(carried:): init?(carried: CarriedForm)
 swift.init ChosenFile.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Color.init(carried:): init?(carried: CarriedForm)
@@ -1714,6 +1727,7 @@ swift.init Material.init(carried:): init?(carried: CarriedForm)
 swift.init Material.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MemberValue.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MotionValues.init(rawValue:): init(rawValue: Int)
+swift.init MotionVector.init(carried:): init?(carried: CarriedForm)
 swift.init Name.init(_:): init(_ text: String)
 swift.init Name.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Name.init(stringLiteral:): init(stringLiteral text: String)
@@ -1844,6 +1858,7 @@ swift.property Area.memberValue: var memberValue: MemberValue { get }
 swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
+swift.property ByWidth.memberValue: var memberValue: MemberValue { get } in extension where Value : HostRepresentable
 swift.property Canvas.node: @MainActor var node: Node
 swift.property Capsule.node: @MainActor var node: Node
 swift.property CarouselView.node: @MainActor var node: Node { get set }
@@ -1923,6 +1938,7 @@ swift.property MemberValue.values: var values: [MemberValue]? { get }
 swift.property Menu.node: @MainActor var node: Node
 swift.property ModifiedContent.node: @MainActor var node: Node
 swift.property MotionValues.rawValue: let rawValue: Int
+swift.property MotionVector.carried: var carried: CarriedForm { get }
 swift.property Name.description: var description: String { get }
 swift.property Name.memberValue: var memberValue: MemberValue { get }
 swift.property Name.text: let text: String
@@ -2069,6 +2085,7 @@ swift.protocol ViewProperties: @MainActor protocol ViewProperties : VisualElemen
 swift.protocol VisualElement: @MainActor protocol VisualElement : AutomationElement, ModifiableElement, VisualElementProperties
 swift.protocol VisualElementProperties: @MainActor protocol VisualElementProperties : PropertyContainer
 swift.protocol WebViewProperties: @MainActor protocol WebViewProperties : PropertyContainer
+swift.struct CanvasProgram: @MainActor struct CanvasProgram
 swift.struct ControlChild: struct ControlChild<Child> where Child : ElementContract
 swift.struct ControlReports: @MainActor struct ControlReports<Realized> where Realized : ElementContract
 swift.struct ControlValues: struct ControlValues<Realized> where Realized : ElementContract
@@ -2273,6 +2290,7 @@ swift.type.property MenuToggleContract.layer: static let layer: ElementLayer
 swift.type.property MenuToggleContract.members: static let members: [any ContractMember]
 swift.type.property MenuToggleContract.nodeType: static let nodeType: NodeType
 swift.type.property MenuToggleContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property MotionVector.lanes: static var lanes: Int { get }
 swift.type.property NavigationStackContract.layer: static let layer: ElementLayer
 swift.type.property NavigationStackContract.members: static let members: [any ContractMember]
 swift.type.property NavigationStackContract.nodeType: static let nodeType: NodeType

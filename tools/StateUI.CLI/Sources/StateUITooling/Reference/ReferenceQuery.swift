@@ -54,6 +54,11 @@ extension ToolingService {
                         break
                     }
                 }
+                if symbol == "Rectangle.shape",
+                   let corners = try? index.answer("Rectangle.cornerRadius", hosts: [], revision: library?.revision),
+                   corners.arguments.contains(where: { $0.signature.contains(": Double)") }) {
+                    error.message += "\nTo round the corners, use Rectangle().cornerRadius(12)."
+                }
                 throw error
             }
         } catch let error as ToolingError { throw error }

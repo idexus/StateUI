@@ -163,6 +163,17 @@ extension ControlDictionary {
             children and no `.rows` halve the grid's height, so write `.rows(.automatic(count: 2))` for rows as tall as their content. A list
             worked out as the program runs is taken too, `.columns(widths.map { .fixed($0) })`; each entry is a `GridTracks`.
 
+            ## Choosing cells and tracks by width
+
+            To change a grid at a threshold, pass a `ByWidth` rule to `rows`, `columns` and the affected
+            children's `gridRow`, `gridColumn`, `gridRowSpan` or `gridColumnSpan`. See [the two fields](../interface/layout.md#as-the-room-changes).
+            The width is the grid's own width in points, less its horizontal padding. A rule uses its base value
+            when the measurement offers no width. `.from(480, value)` takes effect at 480, and `map` computes
+            values for the same thresholds when the rule is created.
+
+            Moving the cell matters. A child left in column 1 still asks the grid for a second column,
+            even when the new track list names only one.
+
             ## A page: a bar, content, a footer
 
             The most used grid is one column where the middle fills:

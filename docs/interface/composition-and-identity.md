@@ -394,6 +394,32 @@ awaits names a [policy](concurrency.md#when-the-event-comes-again),
 `.onChanged(query, policy: .cancelPrevious)`. A handler that writes the value it
 watches must stop somewhere, or it runs for ever.
 
+### Waiting for a pause
+
+Show local matches immediately. Delay an expensive lookup until changes stop.
+A new edit restarts the delay. Removing the view cancels the pending work.
+The gate policy controls the handler once the interval ends. With
+`.cancelPrevious`, the next edit also cancels this watch's active work.
+
+```swift
+struct SearchAfterTyping: View {
+    @State private var query = ""
+    @State private var submitted = ""
+
+    var body: some View {
+        VStack {
+            SearchField($query)
+                .onChanged(query, debounce: .milliseconds(300), policy: .cancelPrevious) { _, text in
+                    submitted = text
+                }
+            Text(submitted)
+        }
+    }
+}
+```
+
+Type several letters together. Only the last text appears below the search field.
+
 ### What outlives a branch
 
 What is written on a view inside an `if` lasts as long as that branch. To watch

@@ -15,6 +15,12 @@ public enum CanvasContract: ElementContract {
     /// What the canvas draws: its instructions, in order.
     public static let drawing = ElementProperty<Self, [DrawCommand]>("drawing", layer: .structure)
 
+    /// The drawing function evaluated at the allocated size with the current samples.
+    public static let program = ElementProgram<Self, CanvasProgram>("program", layer: .stateUI)
+
+    /// The numeric components of the value supplied to the drawing function.
+    public static let input = ElementProperty<Self, [Double]>("input", layer: .stateUI)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = [drawing]
+    public static let members: [any ContractMember] = [drawing, program, input]
 }

@@ -55,8 +55,10 @@ class WebLayoutView: WebDOMView {
     weak var placing: WebPlacements?
 
     /// A grid's tracks as the element defines them.
-    private var rows: [GridLength] = []
-    private var columns: [GridLength] = []
+    private var rows = ByWidth<[GridLength]>([])
+    private var columns = ByWidth<[GridLength]>([])
+    private var gridWidth = Double.infinity
+    private var gridFollower: Int?
 
     /// The room inside the layout's edge, which a ZStack's areas stand in.
     private(set) var padding = Insets(0)
@@ -203,15 +205,17 @@ class WebLayoutView: WebDOMView {
     }
 
     /// A grid's tracks, written with its children's cells.
-    func setTracks(rows: [GridLength], columns: [GridLength]) {
+    func setTracks(rows: ByWidth<[GridLength]>, columns: ByWidth<[GridLength]>) {
         self.rows = rows
         self.columns = columns
+        followGridWidth()
         writeTracks()
     }
 
     override func setPadding(_ padding: Insets?) {
         self.padding = padding ?? Insets(0)
         super.setPadding(padding)
+        if gridFollower != nil { updateGridWidth() }
     }
 
     /// A ZStack's areas stand from its start side, so its children stand again as it turns.
@@ -287,7 +291,7 @@ class WebLayoutView: WebDOMView {
             }
             (view.placingLayout, view.stoodInALayout) = (self, true)
         }
-        if arrangement == .grid { writeTracks() }
+        if arrangement == .grid { followGridWidth(); writeTracks() }
         placeAll()
         if placesByChain { placing?.layOutAgain(self) }
     }
@@ -351,6 +355,31 @@ class WebLayoutView: WebDOMView {
 
     /// What the child at `index` states of its own place, read once since the children were set.
     private func values(at index: Int) -> LayoutValues {
+        let value = rawValues(at: index)
+        return arrangement == .grid ? value.inGrid(width: gridWidth) : value
+    }
+
+    private func followGridWidth() {
+        let varies = rows.varies || columns.varies || readValues.indices.contains { rawValues(at: $0).variesByWidth }
+        if varies, gridFollower == nil {
+            gridFollower = followSize { [weak self] in self?.updateGridWidth() }
+            gridWidth = GridArithmetic.innerWidth(laidOutSize.width, padding: padding)
+        } else if !varies, let follower = gridFollower {
+            stopFollowingSize(follower)
+            gridFollower = nil
+            gridWidth = .infinity
+        }
+    }
+
+    private func updateGridWidth() {
+        let width = GridArithmetic.innerWidth(laidOutSize.width, padding: padding)
+        guard width != gridWidth else { return }
+        gridWidth = width
+        writeTracks()
+        placeAll()
+    }
+
+    private func rawValues(at index: Int) -> LayoutValues {
         if let read = valuesRead[index] { return read }
         let read = readValues[index]()
         valuesRead[index] = read
@@ -559,7 +588,8 @@ class WebLayoutView: WebDOMView {
     /// The grid's tracks as the host layer gives them (`GridArithmetic.tracks`): those it defines, then one share for
     /// each further one its children reach.
     private func writeTracks() {
-        let tracks = GridArithmetic.tracks(reaching: readValues.indices.map(values(at:)), rows: rows, columns: columns)
+        let tracks = GridArithmetic.tracks(
+            reaching: readValues.indices.map(values(at:)), rows: rows.value(at: gridWidth), columns: columns.value(at: gridWidth))
         style("grid-template-rows", WebCSS.tracks(tracks.rows))
         style("grid-template-columns", WebCSS.tracks(tracks.columns))
     }

@@ -356,6 +356,42 @@ attribute in a UTF-8 file and run `stateui path import --file mark.d`.
 Paste the resulting Swift expression into your code. It keeps the points
 and curves. Apply the fill, stroke and transforms separately.
 
+Choose the source of a drawing by what changes. With fixed coordinates
+use `Canvas { … }`. With a changing size use `Canvas { size in … }`.
+For a series that belongs to the drawing alone, give the canvas its
+value and the motion law. A `MotionVector` holds a fixed number of finite
+coordinates. Keep their order meaningful across updates.
+
+```swift
+struct Temperatures: View {
+    @State private var warm = false
+
+    var body: some View {
+        VStack {
+            if let series = MotionVector<3>(warm ? [7, 8, 6] : [2, 4, 5]) {
+                Canvas(value: series) { size, shown in
+                    let step = size.width / 3
+                    for (i, c) in shown.values.enumerated() {
+                        let height = size.height * c / 10
+                        Draw.fillColor(.steelBlue)
+                        Draw.fillRectangle(x: Double(i) * step, y: size.height - height,
+                                           width: step * 0.9, height: height)
+                    }
+                }
+                .height(100)
+                .motionLaw(.eased(.milliseconds(560), curve: .sineInOut))
+            }
+            Button("Other day") { warm.toggle() }
+        }
+    }
+}
+```
+
+A new size projects the current temperatures into the new room immediately.
+Use [channel samples](../controls/Canvas.md#drawing-a-frame) when a gesture
+or a second view shares the animation. A change in the number of hours
+needs a new series and a decision about which hours to show.
+
 A canvas can animate the coordinates of a new drawing with the same
 sequence of commands and segments. If an engine already produces each
 frame, put `.motionLaw(.none)` on the canvas itself. Otherwise the drawing

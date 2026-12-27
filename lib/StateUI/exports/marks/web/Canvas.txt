@@ -1,3 +1,5 @@
-# revision 7.1
+# revision 10.1
 Canvas: ✅
 Canvas.drawing: ✅
+Canvas.input: ✅
+Canvas.program: ✅

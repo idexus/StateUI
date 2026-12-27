@@ -19,7 +19,7 @@ final class ReferenceIndexTests: XCTestCase {
         return root
     }
 
-    private func write(_ version: String, to root: URL) throws {
+    private func write(_ version: String, to root: URL, adding extra: [(String, String, String)] = []) throws {
         let base = root.appendingPathComponent(ReferenceIndex.location)
         let symbols = [
             ("swift.struct", "Field", "struct Field"),
@@ -35,7 +35,7 @@ final class ReferenceIndexTests: XCTestCase {
             ("swift.typealias", "Whole", "typealias Whole<Target> = Scoped<Target, Scopes.Whole> where Target : Words"),
             ("swift.func", "Row()", "func Row() -> Field"),
             ("swift.func", "Row(content:)", "func Row<Content>(content: () -> Content) -> Field where Content : Words"),
-        ]
+        ] + extra
         let encoder = JSONEncoder()
         var lines = Data()
         for (kind, name, signature) in symbols {
@@ -56,6 +56,33 @@ final class ReferenceIndexTests: XCTestCase {
         try lines.write(to: base.appendingPathComponent(ReferenceIndex.symbols))
         try content.write(to: base.appendingPathComponent("evidence.json"))
         try encoder.encode(manifest).write(to: base.appendingPathComponent("manifest.json"))
+    }
+
+    func testDrawingHintsUseTheSelectedCheckoutsDeclarations() async throws {
+        let root = try fixture()
+        let figures = [
+            ("swift.struct", "Rectangle", "struct Rectangle"),
+            ("swift.struct", "Path", "struct Path"),
+        ]
+        let tool = ToolingService()
+        for typed in [false, true] {
+            let extra = typed ? [
+                ("swift.method", "Rectangle.cornerRadius(_:)", "func cornerRadius(_ value: Double) -> Rectangle"),
+                ("swift.struct", "PathGeometry", "struct PathGeometry"),
+                ("swift.init", "Path.init(_:)", "init(_ geometry: PathGeometry)"),
+            ] : []
+            try write(typed ? "new" : "old", to: root, adding: figures + extra)
+            let path = try await tool.explain("Path", in: root, checkout: root, host: nil)
+            XCTAssertEqual(path.text(full: false).contains("stateui path import"), typed)
+            let json = String(decoding: try JSONEncoder().encode(path), as: UTF8.self)
+            XCTAssertEqual(json.contains("stateui path import"), typed)
+            do {
+                _ = try await tool.explain("Rectangle.shape", in: root, checkout: root, host: nil)
+                XCTFail("An unavailable modifier must remain an error")
+            } catch let failure as ToolingError {
+                XCTAssertEqual(failure.message.contains(".cornerRadius(12)"), typed)
+            }
+        }
     }
 
     /// AN ANSWER NAMES NO REVISION BUT THE ONE ITS CHECKOUT STANDS AT: the records are committed after the change

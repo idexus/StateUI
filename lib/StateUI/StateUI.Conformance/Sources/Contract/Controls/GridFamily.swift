@@ -13,6 +13,33 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Grid"),
+            ConformanceCase("aGridChoosesItsTracksAndCellsAtTheSameWidth", proves: [
+                VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let wide = State(wrappedValue: false)
+                let second = Received<[Double]>()
+                let row = ByWidth(false).from(160, true)
+                s.start {
+                    VStack {
+                        Grid {
+                            Rectangle().fill(.red)
+                            Rectangle().fill(.blue)
+                                .gridRow(row.map { $0 ? 0 : 1 })
+                                .gridColumn(row.map { $0 ? 1 : 0 })
+                                .hearsLayoutFrame { second.values.append($0) }
+                        }
+                        .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
+                        .rows(row.map { [.fill(count: $0 ? 1 : 2)] })
+                        .padding(10).width(wide.wrappedValue ? 180 : 160).height(100)
+                        .motionLaw(.none)
+                        Button("Widen") { wide.wrappedValue = true }.id("widen")
+                    }
+                }
+                s.settle { second.values.last.map(ViewFrameReport.place) == [10, 50, 140, 40] }
+                try s.perform(.activate, on: s.element("widen"))
+                s.settle { second.values.last.map(ViewFrameReport.place) == [90, 10, 80, 80] }
+                s.expect(second.values.last.map(ViewFrameReport.place), [90, 10, 80, 80], "the second column at the threshold")
+            },
             ConformanceCase("eachChildStandsInItsCell", proves: [
                 VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
                 VerdictSubject(GridContract.columnSpacing), VerdictSubject(GridContract.rowSpacing),

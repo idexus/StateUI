@@ -15,6 +15,44 @@ Canvas {
 .onPointerPressed { point in dot = point }
 ```
 
+## Drawing a frame
+
+Use `Canvas { size in … }` for a drawing that fits its room. Give the canvas a height in a column.
+The size is in local points before drawing transforms. A canvas with no room draws nothing.
+
+```swift
+struct Gauge: View {
+    @State private var share = 0.25
+    @State private var tint = Color.steelBlue
+
+    var body: some View {
+        VStack {
+            Canvas(sampling: $share, $tint) { size, amount, color in
+                Draw.fillColor(color.value)
+                Draw.fillRectangle(x: 0, y: 0,
+                                   width: size.width * amount.value, height: size.height)
+            }
+            .height(16)
+            Slider($share).maximum(1)
+            Button("Fill") {
+                share = 1
+                tint = .orange
+            }
+        }
+        .motionLaw(.eased(.milliseconds(500)), for: $share)
+    }
+}
+```
+
+Each argument is a `MotionSample` of the same instant, in binding order. A changed position,
+destination or speed redraws the canvas. Time alone does not. A late subscriber sees the current
+presentation. The drawing receives its size again when the layout changes.
+
+Capture any other values in `body` before the drawing closure. Reading state inside an
+after-layout drawing cannot subscribe the view to it and may leave the picture stale.
+Writes and movement commands in a drawing are refused. For an independent input use
+`Canvas(value:)` and put the motion law on the canvas. See [a series of temperatures](../interface/styles-and-drawing.md#figures-and-drawings).
+
 ## Filling and stroking one curve
 
 Canvas coordinates are local points. Give the canvas room for the endpoints and the stroke. Fill a copy
@@ -150,13 +188,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (84)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>41 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>custom <code>NSView</code> drawing</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>41 ✅ · 3 ☑️ · 38 ✓ · 2 –</td><td>custom <code>UIView</code> <code>draw(_:)</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>63 ✅ · 5 ☑️ · 11 ✓ · 4 –</td><td>custom <code>View</code> <code>onDraw(Canvas)</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 31 ✓ · 6 –</td><td>custom <code>Panel</code> painting a Direct2D <code>SurfaceImageSource</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>51 ✅ · 3 ☑️ · 23 ✓ · 7 –</td><td>custom <code>GtkWidget</code> snapshot</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>57 ✅ · 2 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;canvas&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (86)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>custom <code>NSView</code> drawing</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 38 ✓ · 2 –</td><td>custom <code>UIView</code> <code>draw(_:)</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>65 ✅ · 5 ☑️ · 11 ✓ · 4 –</td><td>custom <code>View</code> <code>onDraw(Canvas)</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>45 ✅ · 3 ☑️ · 31 ✓ · 6 –</td><td>custom <code>Panel</code> painting a Direct2D <code>SurfaceImageSource</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>53 ✅ · 3 ☑️ · 23 ✓ · 7 –</td><td>custom <code>GtkWidget</code> snapshot</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>59 ✅ · 2 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;canvas&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/CanvasContract.swift`.
@@ -166,6 +204,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/CanvasContract.s
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `drawing` | in the initializer | `[DrawCommand]` | What the canvas draws: its instructions, in order. |
+| `program` |  |  | The drawing function evaluated at the allocated size with the current samples. |
+| `input` | in the initializer | `[Double]` | The numeric components of the value supplied to the drawing function. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
@@ -174,6 +214,8 @@ How far each platform takes them:
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>drawing</code></td><td>property</td><td><code>[DrawCommand]</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>program</code></td><td>program</td><td></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>input</code></td><td>property</td><td><code>[Double]</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
@@ -274,10 +316,10 @@ What every view a layout positions has: where it sits in its layout, the space k
 <tr><td colspan="9">AppKit: only through the host's own: dropFiles on Canvas: the window's drop routing told the driver's files, no dragging session<br>UIKit: only through the host's own: dropFiles on Canvas: the drop interaction's handler told the driver's files, no drag session<br>Android Views: only through the host's own: dropFiles on Canvas: the view's drag listener's report told the driver's documents, no drag started<br>WinUI 3: only through the host's own: dropFiles on Canvas: the relay's drop report told the driver's files, no drag WinUI began<br>GTK 4: only through the host's own: dropFiles on Canvas: the drop target's signal told the driver's files, no drag GTK began<br>Web: only through the host's own: dropFiles on Canvas: the DOM's drag events dispatched by the driver with its files, no drag the browser began</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>heldChanged</code></td><td>event</td><td><code>Bool</code></td><td>stateUI</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridColumn</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridColumnSpan</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridRow</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridRowSpan</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridColumn</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridColumnSpan</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridRow</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridRowSpan</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onLongPressed</code> (<code>longPressed</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: longPress on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: longPress on Canvas: the view's listening handed the recognizer's states, no touch sent<br>Android Views: The control takes its own press - a drawing, a scroll, a thumb, its buttons: Android tells no long click of it.<br>WinUI 3: WinUI tells a long press of a finger or a pen: a mouse button held is no long press.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>longPressDuration</code></td><td>property</td><td><code>Double</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">☑️</td><td align="center">✓</td></tr>

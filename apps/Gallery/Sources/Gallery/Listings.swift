@@ -1437,10 +1437,9 @@ enum Listings {
                 // No await: the action runs whole inside the press and names no policy.
                 Button("+1 - \(count)") { count += 1 }
 
-                // Every letter cancels the search under way: only the last one finishes.
+                // Search only after typing pauses.
                 SearchField($query)
-                    .onTextChanged(policy: .cancelPrevious) { text in
-                        try await Task.sleep(for: .milliseconds(600))
+                    .onChanged(query, debounce: .milliseconds(600), policy: .cancelPrevious) { _, text in
                         found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."
                     }
                 Text(found)
@@ -13714,6 +13713,35 @@ enum Listings {
             }
         }
         """#,
+        "ResponsiveForm": #"""
+        // Sources/Samples/Layout/GridSample.swift
+        @State private var width = 240.0
+        @State private var name = ""
+        @State private var city = ""
+
+        var body: some View {
+            let row = ByWidth(false).from(220, true)
+            VStack {
+                Slider($width).minimum(160).maximum(260)
+                Adaptive(by: row) { across in
+                    Text(across ? "Two columns" : "One column")
+                }
+                .height(28)
+                .width($width)
+                Grid {
+                    TextField($name).placeholder("Name")
+                    TextField($city).placeholder("City")
+                        .gridRow(row.map { $0 ? 0 : 1 })
+                        .gridColumn(row.map { $0 ? 1 : 0 })
+                }
+                .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
+                .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
+                .columnSpacing(8).rowSpacing(8)
+                .width($width)
+            }
+            .spacing(8)
+        }
+        """#,
         "RestStrips": #"""
         // Sources/Samples/Layout/ScrollViewSample.swift
         /// A strip of tiles a fixed distance apart - the shape both strips of the rest
@@ -13790,6 +13818,42 @@ enum Listings {
             // The bands are as tall as they need to be, so the pair sits in the
             // middle of whatever height the window gave the cell.
             .alignment(vertical: .center)
+        }
+        """#,
+        "RevealCurve": #"""
+        // Sources/Samples/Shapes/CanvasSample.swift
+        @State private var progress = 0.6
+        @State private var color = Color.steelBlue
+
+        var body: some View {
+            VStack {
+                ZStack {
+                    Canvas { size in
+                        Draw.strokeColor(Palette.outline)
+                        Draw.strokeLine(x1: 0, y1: size.height - 2, x2: size.width, y2: size.height - 2)
+                    }
+                    Canvas(sampling: $progress, $color) { size, position, tint in
+                        let curve = PathGeometry(from: Point(x: 4, y: size.height - 12)) { path in
+                            path.cubic(
+                                to: Point(x: size.width - 4, y: 8),
+                                control1: Point(x: size.width * 0.45, y: 0),
+                                control2: Point(x: size.width * 0.6, y: size.height))
+                        }
+                        Draw.strokeColor(tint.value)
+                        Draw.lineWidth(5)
+                        Draw.strokePath(curve.trimmed(to: position.value))
+                    }
+                }
+                .height(112)
+                Slider($progress).maximum(1)
+                Button("Reverse") {
+                    progress = progress < 0.5 ? 1 : 0
+                    color = progress == 1 ? .steelBlue : .orange
+                }
+            }
+            .spacing(12)
+            .motionLaw(.eased(.milliseconds(900)), for: $progress)
+            .motionLaw(.eased(.milliseconds(400)), for: $color)
         }
         """#,
         "RowEditingSample": #"""
@@ -16484,6 +16548,42 @@ enum Listings {
             }
             .spacing(12)
             .onDestroying { running = false }
+        }
+        """#,
+        "TemperatureReading": #"""
+        // Sources/Samples/Shapes/CanvasSample.swift
+        @State private var warm = false
+
+        var body: some View {
+            let target = warm ? 24.0 : 6.0
+            VStack {
+                Canvas(value: target) { size, degrees in
+                    Draw.textColor(Palette.text)
+                    Draw.fontSize(42)
+                    Draw.text("\(Int(degrees.rounded()))°", x: 0, y: 0, width: size.width, height: size.height,
+                              horizontalAlignment: .center, verticalAlignment: .center)
+                }
+                .height(72)
+                .accessibilityLabel("Temperature")
+                .accessibilityValue("\(Int(target)) degrees")
+                .motionLaw(.eased(.milliseconds(650), curve: .sineInOut))
+
+                if let series = MotionVector<3>(warm ? [14, 24, 18] : [2, 6, 4]) {
+                    Canvas(value: series) { size, shown in
+                        let step = size.width / 3
+                        Draw.fillColor(Palette.accent)
+                        for (i, value) in shown.values.enumerated() {
+                            let height = size.height * value / 24
+                            Draw.fillRectangle(x: (Double(i) + 0.05) * step, y: size.height - height,
+                                               width: 0.9 * step, height: height)
+                        }
+                    }
+                    .height(80)
+                    .motionLaw(.eased(.milliseconds(650), curve: .sineInOut))
+                }
+                Button("Other day") { warm.toggle() }
+            }
+            .spacing(8)
         }
         """#,
         "TextEditorSample": #"""

@@ -351,6 +351,9 @@ extension FramePresenter {
     /// is presented, and as the toolkit's layout pass ends (`FrameFollowers.reportLaidOut`).
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
     func tellReadings() {
+        if let tree = runtime?.tree, !tree.dirtyCanvases.isEmpty, phase != .hearing {
+            tree.drawCanvases(at: time.isFinite ? time : presentationTime())
+        }
         if let reads = runtime?.tree.shownReads, !reads.isEmpty {
             reads.tell(core, places: runtime?.frames.placesOwed != true)
         }

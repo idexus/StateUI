@@ -309,6 +309,16 @@
     /// The element of `mount`, while the tree holds it.
     func element(mount: UInt64) -> MountedElement? { byMount[mount]?.object }
     private var presenters: [Int32: Set<UInt64>] = [:]
+    var dirtyCanvases: Set<UInt64> = []
+
+    func drawCanvases(at time: Double) {
+        guard !dirtyCanvases.isEmpty else { return }
+        let mounts = dirtyCanvases.sorted()
+        dirtyCanvases.removeAll(keepingCapacity: true)
+        ProgramWrite.perform {
+            for mount in mounts { byMount[mount]?.object?.drawCanvas(at: time) }
+        }
+    }
 
     /// The elements running a layout program, by the program's slot: what a cycle's worked-out slots name.
     /// Design: docs/design/host/layout.md#a-layout-program
@@ -750,6 +760,10 @@
         var shown: Lanes = []
         for presenter in (presenters[state] ?? []).sorted() {
             guard let view = byMount[presenter]?.object, view.stands(under: mount) else { continue }
+            for input in view.canvas?.program.inputs ?? [] where input.state == state {
+                guard let lane = input.lane else { return .all }
+                shown.formUnion(Lanes([lane]))
+            }
             for worn in view.driven.values where worn.state == state && worn.direction != .in {
                 guard let lane = worn.lane else { return .all }
                 shown.formUnion(Lanes([lane]))

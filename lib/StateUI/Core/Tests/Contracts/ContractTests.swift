@@ -209,6 +209,7 @@ final class ContractTests: XCTestCase {
             BoxShape.rectangle, BoxShape.roundedRectangle(12), BoxShape.ellipse,
             BoxShape.capsule,
             [GridLength.automatic, .proportional(2), .fixed(100)] as [GridLength],
+            ByWidth(0).from(460, 1), ByWidth([GridLength.fill]).from(460, [.automatic, .fill]),
             GridLength.fixed(112), ElementID.named("editor"), ElementID.numbered(7), adjustedAxes,
             PathGeometry(from: .zero) { path in
                 path.move(to: Point(x: 2, y: 1))

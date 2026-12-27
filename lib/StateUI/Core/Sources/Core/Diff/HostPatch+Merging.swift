@@ -14,6 +14,7 @@ extension HostPatch {
             && properties.isEmpty
             && clearedProperties.isEmpty
             && layout == nil
+            && canvas == nil
             && events == nil
             && frames == nil
             && driven == nil
@@ -59,6 +60,7 @@ extension HostPatch {
         merged.driven = HostDrivenUpdate.merging(driven, with: later.driven)
         merged.consumed = later.consumed ?? consumed
         merged.layout = later.layout ?? layout
+        merged.canvas = later.canvas ?? canvas
         merged.interaction = later.interaction ?? interaction
         merged.frames = later.frames ?? frames
         merged.events = later.events ?? events

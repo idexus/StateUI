@@ -253,6 +253,10 @@ public final class Renderer {
     @discardableResult
     func stateRead(_ state: AnyObject) -> Bool {
         #if DEBUG
+        if FrameArithmetic.running == .canvas {
+            complain("A canvas drawing read state directly. Capture the value in body or pass its binding to Canvas(sampling:).")
+            return false
+        }
         HandlerRun.noteRead(of: state)
         // A conversion is handed its sources' values: a state it reads besides is one it will not follow.
         // Design: docs/design/core/channels.md#conversions

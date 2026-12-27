@@ -52,7 +52,7 @@ enum WinUIRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = tierRecords + entryRecords + pageRecords
-        + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+        + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge()
         + HostRecord.barItemStyling(notPlanned: "A bar's commands stand in WinUI's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "WinUI's switch and check box draw their own control: neither "

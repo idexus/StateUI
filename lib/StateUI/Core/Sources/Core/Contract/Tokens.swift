@@ -155,6 +155,7 @@ extension NodeType {
     static let localDropRefused = ZStackContract.localDropRefused.token
     static let dragText = ViewContract.dragText.token
     static let droppedFileTypes = ViewContract.droppedFileTypes.token
+    static let input = CanvasContract.input.token
     static let drawing = CanvasContract.drawing.token
     static let fill = FilledShapeContract.fill.token
     static let fillRule = PointsShapeContract.fillRule.token

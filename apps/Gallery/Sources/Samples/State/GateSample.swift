@@ -241,10 +241,9 @@ private struct AwaitingEvents: ExampleContent {
             // No await: the action runs whole inside the press and names no policy.
             Button("+1 - \(count)") { count += 1 }
 
-            // Every letter cancels the search under way: only the last one finishes.
+            // Search only after typing pauses.
             SearchField($query)
-                .onTextChanged(policy: .cancelPrevious) { text in
-                    try await Task.sleep(for: .milliseconds(600))
+                .onChanged(query, debounce: .milliseconds(600), policy: .cancelPrevious) { _, text in
                     found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."
                 }
             Text(found)

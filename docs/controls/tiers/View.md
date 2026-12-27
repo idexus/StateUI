@@ -208,10 +208,10 @@ How each of them realizes these members is on its own page.
 | `dismissed` | `.onDismissed` | `(ScreenDirection, Point)` | The user threw the view away and it has left the room that holds it: the way it went, and how fast the hand let it go, in points a second. |
 | `filesDropped` | `.onDropped` | `[ChosenFile]` | Files the user dropped on the view, those of the kinds it takes. |
 | `heldChanged` |  | `Bool` | The hand took the view by its own drag - `true` - or let it go: lifted, taken away, thrown, or the drag gone from the view - `false`. What `ControlState.dragging` follows. |
-| `gridColumn` | `.gridColumn(_:)` | `Int` | Which column of a Grid the view sits in. |
-| `gridColumnSpan` | `.gridColumnSpan(_:)` | `Int` | How many columns of a Grid the view spans. |
-| `gridRow` | `.gridRow(_:)` | `Int` | Which row of a Grid the view sits in. |
-| `gridRowSpan` | `.gridRowSpan(_:)` | `Int` | How many rows of a Grid the view spans. |
+| `gridColumn` | `.gridColumn(_:)` | `ByWidth<Int>` | Which column of a Grid the view sits in. |
+| `gridColumnSpan` | `.gridColumnSpan(_:)` | `ByWidth<Int>` | How many columns of a Grid the view spans. |
+| `gridRow` | `.gridRow(_:)` | `ByWidth<Int>` | Which row of a Grid the view sits in. |
+| `gridRowSpan` | `.gridRowSpan(_:)` | `ByWidth<Int>` | How many rows of a Grid the view spans. |
 | `longPressed` | `.onLongPressed` |  | A long press: the user held the view down - pressed and kept still - as long as the view waits for one. |
 | `longPressDuration` | `.onLongPressed(minimum:_:)` | `Double` | How long a press stands still before it is a long press, in milliseconds; unwritten, the platform's own. |
 | `horizontalAlignment` | `.alignment(horizontal:)` `.alignment(horizontal:vertical:)` | `HorizontalAlignment`: `.center`, `.end`, `.fill`, `.start` | How the view uses the width its layout offers. |

@@ -45,7 +45,7 @@ extension MountedElement {
     /// hand's unit worked out of its room, or - a sidebar view - the state its sidebar's place drives
     /// (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
-        hasFrameCollector || viewFrameReads.any || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
+        hasFrameCollector || viewFrameReads.any || driven[.sidebarOverlays] != nil || layoutProgram != nil || canvas != nil || movesByItsLength
             || holdsDismissing || interaction?.drag?.dismissal != nil
     }
 
@@ -84,6 +84,9 @@ extension MountedElement {
         // Design: docs/design/host/layout.md#a-layout-program
         if numbers.count >= 4 {
             laidOutCorner = Point(x: numbers[0], y: numbers[1])
+            if canvas != nil, laidOutRoom?.width != numbers[2] || laidOutRoom?.height != numbers[3] {
+                tree?.dirtyCanvases.insert(mount)
+            }
             laidOutRoom = (numbers[2], numbers[3])
             layoutProgram?.layOut(numbers[2], numbers[3])
         }

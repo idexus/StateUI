@@ -348,7 +348,7 @@ enum AppKitRealization {
                     reason: "AppKit draws the switch in the accent color the user chooses; the check box takes a tint."),
         .notPlanned(IconPlacementElementContract.iconSpacing,
             reason: "AppKit's button stands its picture at its own gap from the words: it takes no other."),
-    ] + dayPickers + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+    ] + dayPickers + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.scrollEdge(missing: "No edge under a sidebar's bar: macOS keeps its own over what scrolls under it.")
         // A Mac's button takes no gap either: the tier's record speaks for every form, in one reason.
         + HostRecord.toggleButtonsOwn(notPlanned: "A Mac's switch and check box draw their own control: neither "

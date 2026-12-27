@@ -32,6 +32,7 @@ extension Differ {
         result.valueNumbers = work.valueNumbers
         result.consumed = work.consumed
         result.layout = work.layout
+        result.canvas = work.canvas
         result.interaction = work.interaction
         result.pressEffect = work.pressEffect
         result.shown = ShownReading.settled(

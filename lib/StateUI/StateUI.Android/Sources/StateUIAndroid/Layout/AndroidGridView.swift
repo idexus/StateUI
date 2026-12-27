@@ -7,11 +7,11 @@
 /// A Grid: the host layer's grid arithmetic over a `StateUIViewGroup`.
 @MainActor
 final class AndroidGridView: AndroidTravelingLayout {
-    var rows: [GridLength] = [] {
+    var rows: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if rows != oldValue { invalidateMeasurements() } }
     }
 
-    var columns: [GridLength] = [] {
+    var columns: ByWidth<[GridLength]> = ByWidth([]) {
         didSet { if columns != oldValue { invalidateMeasurements() } }
     }
 
