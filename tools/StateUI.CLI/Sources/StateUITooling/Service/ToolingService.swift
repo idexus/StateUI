@@ -42,6 +42,28 @@ public struct ToolingService: Sendable {
         return NameVerdict(problem: rule ?? parent.flatMap { Folders.taken(RealPath.of($0).appendingPathComponent(name)) })
     }
 
+    /// Creates a reusable library and its tests without adding an application to the workspace.
+    public func createComponent(_ name: String, in parent: URL, from checkout: URL?) throws -> String {
+        let library = try Self.library(for: parent, requested: checkout, workspace: Workspace.nearest(from: parent))
+        return try ComponentMaker.make(name, in: parent, from: library).path
+    }
+
+    private static func library(for parent: URL, requested checkout: URL?, workspace: Workspace?) throws -> URL {
+        // A workspace has one library: an application listed in it builds with that, never with a checkout of its own.
+        if let checkout, let workspace, let library = workspace.library, RealPath.of(checkout).path != RealPath.of(library).path {
+            throw ToolingError(
+                .invalidConfiguration,
+                "\(workspace.folder.path) builds with \(library.path): a package made in it does too. Change the"
+                    + " workspace's library (`stateui project library`), or make the package outside the workspace.")
+        }
+        guard let checkout = checkout ?? workspace?.library ?? Checkout.holding(parent)?.root else {
+            throw ToolingError(
+                .projectNotFound, "No StateUI checkout is named for \(parent.path): name one with --checkout, or in a"
+                    + " stateui-workspace.json's library.")
+        }
+        return checkout
+    }
+
     /// Makes application `name` in `parent` from a checkout's HelloWorld - `checkout`, else the workspace's library,
     /// else the checkout `parent` stands in - named `identifier`, and lists it in the workspace, else gives it the
     /// `.gitignore` a workspace has - `project/create`.
@@ -49,18 +71,7 @@ public struct ToolingService: Sendable {
         _ name: String, identifier: String? = nil, platforms: [HostFamily]? = nil, in parent: URL, from checkout: URL?
     ) async throws -> ProjectCreation {
         var workspace = try Workspace.nearest(from: parent)
-        // A workspace has one library: an application listed in it builds with that, never with a checkout of its own.
-        if let checkout, let workspace, let library = workspace.library, RealPath.of(checkout).path != RealPath.of(library).path {
-            throw ToolingError(
-                .invalidConfiguration,
-                "\(workspace.folder.path) builds with \(library.path): an application made in it does too. Change the"
-                    + " workspace's library (`stateui project library`), or make the application outside the workspace.")
-        }
-        guard let checkout = checkout ?? workspace?.library ?? Checkout.holding(parent)?.root else {
-            throw ToolingError(
-                .projectNotFound, "No StateUI checkout is named for \(parent.path): name one with --checkout, or in a"
-                    + " stateui-workspace.json's library.")
-        }
+        let checkout = try Self.library(for: parent, requested: checkout, workspace: workspace)
         let made = try ApplicationMaker().make(name, identifier: identifier, platforms: platforms, in: parent, from: checkout)
         var created = [FileURI.string(made)]
         if workspace == nil {

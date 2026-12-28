@@ -111,3 +111,11 @@ jobs:
           $stateui = Join-Path (swift build --package-path tools/StateUI.CLI --show-bin-path).Trim() 'stateui.exe'
           & $stateui repo test --suite host:winui --filter WinUIConformanceTests
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Build Aura and PackLight with CapacityKit
+        run: |
+          $stateui = Join-Path (swift build --package-path tools/StateUI.CLI --show-bin-path).Trim() 'stateui.exe'
+          foreach ($app in 'Aura', 'PackLight') {
+            & $stateui build --project "apps/$app" --host winui
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

@@ -25,7 +25,7 @@ enum TestDiscovery {
                 .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
         }
         let owned = applications.map(\.standardizedFileURL.path).sorted()
-        let grouped = [root.appendingPathComponent("lib"), root.appendingPathComponent("lib/StateUI")].flatMap(children)
+        let grouped = ["lib", "lib/StateUI", "lib/Extensions"].flatMap { children(root.appendingPathComponent($0)) }
         var seen = Set<String>()
         let packages = ([root] + grouped.flatMap { [$0, $0.appendingPathComponent("Testing")] } + owned.map { URL(fileURLWithPath: $0) })
             .filter { seen.insert($0.standardizedFileURL.path).inserted }

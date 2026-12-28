@@ -105,6 +105,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/android-tests"
           cp "$folder/StateUIAndroidTests.apk" "$folder/suite.json" "$RUNNER_TEMP/android-tests/"
 
+      - name: Build Aura and PackLight with CapacityKit
+        run: |
+          set -eu
+          for app in Aura PackLight; do
+            swift run --quiet --package-path tools/StateUI.CLI stateui build --project "apps/$app" --host android --architecture x86_64
+          done
+
       - uses: actions/upload-artifact@v5
         with:
           name: android-tests

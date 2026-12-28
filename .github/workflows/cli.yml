@@ -36,6 +36,13 @@ jobs:
       - name: Test the stateui tool
         # Keep the running CLI separate from the executable built by its tests.
         run: swift run --quiet --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap stateui repo test --suite tool
+      - name: Test a generated component outside the checkout
+        run: |
+          set -eu
+          cli="$(swift build --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap --show-bin-path)/stateui"
+          "$cli" new TrailKit --kind component --directory "$RUNNER_TEMP" --checkout "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP/TrailKit"
+          "$cli" test run --suite TrailKit
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
@@ -70,6 +77,13 @@ jobs:
       - name: Test the stateui tool
         # Keep the running CLI separate from the executable built by its tests.
         run: swift run --quiet --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap stateui repo test --suite tool
+      - name: Test a generated component outside the checkout
+        run: |
+          set -eu
+          cli="$(swift build --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap --show-bin-path)/stateui"
+          "$cli" new TrailKit --kind component --directory "$RUNNER_TEMP" --checkout "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP/TrailKit"
+          "$cli" test run --suite TrailKit
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
@@ -123,6 +137,14 @@ jobs:
       - name: Test the stateui tool
         # Keep the running CLI separate from the executable built by its tests.
         run: swift run --quiet --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap stateui repo test --suite tool
+      - name: Test a generated component outside the checkout
+        run: |
+          $cli = Join-Path (swift build --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap --show-bin-path).Trim() 'stateui.exe'
+          & $cli new TrailKit --kind component --directory $env:RUNNER_TEMP --checkout $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location "$env:RUNNER_TEMP/TrailKit"
+          & $cli test run --suite TrailKit
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22

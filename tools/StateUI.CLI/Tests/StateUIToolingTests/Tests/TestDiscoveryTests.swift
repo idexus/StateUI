@@ -52,6 +52,17 @@ final class TestDiscoveryTests: XCTestCase {
         XCTAssertTrue(found.allSatisfy { $0.kind == .package && $0.host == nil && !$0.onDevice })
     }
 
+    func testComponentsAreDiscoveredAsPortablePackages() throws {
+        try write(".testTarget(", to: "lib/Extensions/TrailKit/Package.swift")
+        try write(".target(", to: "lib/Extensions/Plain/Package.swift")
+        for host in [nil, HostFamily.appkit, .android] {
+            let components = suites(host).filter { $0.id.hasPrefix("lib/Extensions/") }
+            XCTAssertEqual(components.map(\.id), ["lib/Extensions/TrailKit"])
+            XCTAssertEqual(components.first?.kind, .package)
+            XCTAssertNil(components.first?.host)
+        }
+    }
+
     func testAnApplicationHeadWithNativeTestsRunsAlongsideItsAppKitApplication() throws {
         try write(".testTarget(", to: "apps/Notes/Platforms/AppKit/Package.swift")
         let found = suites(.appkit)

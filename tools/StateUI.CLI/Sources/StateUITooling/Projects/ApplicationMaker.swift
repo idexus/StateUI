@@ -36,13 +36,8 @@ public struct ApplicationMaker: Sendable {
         guard let checkout = Checkout.library(at: RealPath.lexical(checkout)) else {
             throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(checkout.path).")
         }
-        let files = FileManager.default
-        try? files.createDirectory(at: parent, withIntermediateDirectories: true)
-        let destination = RealPath.of(parent).appendingPathComponent(name)
-        if let taken = Folders.taken(destination) { throw ToolingError(.alreadyExists, taken) }
-        let staging = destination.deletingLastPathComponent()
-            .appendingPathComponent(".\(name).stateui-new-\(UUID().uuidString.lowercased())")
-        do {
+        return try Self.stage(name, in: parent) { staging in
+            let files = FileManager.default
             try copy(checkout.root.appendingPathComponent("apps/HelloWorld"), to: staging, naming: name)
             for (manifest, text) in try ApplicationManifest.naming(checkout.root, in: staging) {
                 try Data(text.utf8).write(to: manifest)
@@ -51,6 +46,19 @@ public struct ApplicationMaker: Sendable {
             for host in HostFamily.allCases where platforms.map({ !$0.contains(host) }) ?? false {
                 try? files.removeItem(at: staging.appendingPathComponent("Platforms").appendingPathComponent(host.folder))
             }
+        }
+    }
+
+    static func stage(_ name: String, in parent: URL, build: (URL) throws -> Void) throws(ToolingError) -> URL {
+        let files = FileManager.default
+        try? files.createDirectory(at: parent, withIntermediateDirectories: true)
+        let destination = RealPath.of(parent).appendingPathComponent(name)
+        if let taken = Folders.taken(destination) { throw ToolingError(.alreadyExists, taken) }
+        let staging = destination.deletingLastPathComponent()
+            .appendingPathComponent(".\(name).stateui-new-\(UUID().uuidString.lowercased())")
+        do {
+            try build(staging)
+            if let taken = Folders.taken(destination) { throw ToolingError(.alreadyExists, taken) }
             if files.fileExists(atPath: destination.path) { try files.removeItem(at: destination) }
             try files.moveItem(at: staging, to: destination)
         } catch {

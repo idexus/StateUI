@@ -9,7 +9,7 @@ let package = Package(
     products: [.library(name: "CapacityKit", targets: ["CapacityKit"])],
     dependencies: [
         .package(name: "StateUIRoot", path: "../../.."),
-        .package(name: "StateUITesting", path: "../../StateUI/StateUI.Testing"),
+        .package(name: "StateUITesting", path: "../../../lib/StateUI/StateUI.Testing"),
     ],
     targets: [
         .target(

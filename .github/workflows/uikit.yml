@@ -73,3 +73,10 @@ jobs:
 
       - name: UIKit host tests, every verdict held, then the API records
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host:uikit --device "${{ steps.simulator.outputs.udid }}"
+
+      - name: Build Aura and PackLight with CapacityKit
+        run: |
+          set -eu
+          for app in Aura PackLight; do
+            swift run --quiet --package-path tools/StateUI.CLI stateui build --project "apps/$app" --host uikit --device "${{ steps.simulator.outputs.udid }}"
+          done

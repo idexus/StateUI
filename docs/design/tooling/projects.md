@@ -191,6 +191,15 @@ short; real paths come from `realpath` (`RealPath`). On Windows a checkout on
 another drive than the application has no path from it: the manifest names it
 whole, `D:/a/StateUI`.
 
+## A new component
+
+`stateui new TrailKit --kind component` starts from the checkout's tested
+CapacityKit manifest. Its two package paths share the checkout prefix, so
+the same path rewrite covers both. The CLI writes a view, a client test
+and a README into a staging directory and publishes the package in one move.
+The package follows the workspace library and stays outside the applications
+list. Test discovery includes packages in `lib/Extensions`.
+
 ## A new workspace
 
 `stateui workspace create <name>` makes a workspace's folder - its name

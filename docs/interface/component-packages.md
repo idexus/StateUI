@@ -69,6 +69,19 @@ must all resolve the same StateUI checkout.
 
 ## Create a package
 
+Run this beside your application. In a workspace, omit `--checkout` to use its library.
+
+```sh
+stateui new TrailKit --kind component --checkout /path/to/StateUI
+cd TrailKit
+stateui test run --suite TrailKit
+```
+
+The package contains a public `Caption` view, a test that imports the product and
+a README showing the two connections to the app. A component has no platform
+heads or application identifier. It stays out of the workspace's application list.
+Use the same checkout for the app and its components.
+
 Choose a name for your package. Use the same name for its folder, library
 product and Swift module. The example uses these paths.
 
@@ -90,7 +103,7 @@ For the paths above the two package dependencies are
 
 ```swift quote
 .package(name: "StateUIRoot", path: "../../.."),
-.package(name: "StateUITesting", path: "../../StateUI/StateUI.Testing"),
+.package(name: "StateUITesting", path: "../../../lib/StateUI/StateUI.Testing"),
 ```
 
 The product publishes exactly the module the app imports.

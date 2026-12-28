@@ -58,3 +58,10 @@ jobs:
         run: |
           runuser -u tester -- swift build --package-path tools/StateUI.CLI --product stateui
           runuser -u tester -- dbus-run-session -- xvfb-run -a env GDK_BACKEND=x11 tools/StateUI.CLI/.build/debug/stateui repo test --suite host:gtk
+
+      - name: Build Aura and PackLight with CapacityKit
+        run: |
+          set -eu
+          for app in Aura PackLight; do
+            runuser -u tester -- tools/StateUI.CLI/.build/debug/stateui build --project "apps/$app" --host gtk
+          done

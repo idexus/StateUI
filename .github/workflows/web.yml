@@ -85,3 +85,10 @@ jobs:
       - name: Size budgets of the release modules
         if: ${{ !cancelled() && steps.tool.outcome == 'success' }}
         run: tools/StateUI.CLI/.build/debug/stateui repo web-size check
+
+      - name: Build Aura and PackLight with CapacityKit
+        run: |
+          set -eu
+          for app in Aura PackLight; do
+            tools/StateUI.CLI/.build/debug/stateui build --project "apps/$app" --host web
+          done

@@ -48,6 +48,30 @@ final class NewCommandTests: XCTestCase {
         return (try await ProcessRunner().run(request, output: output.add), output.lines(of: .standardOutput))
     }
 
+    func testComponentUsesTheWorkspaceLibraryAndKeepsApplicationsSeparate() async throws {
+        let parent = try folder()
+        let library = WorkspaceFile.LibraryReference(path: try relativePath(from: parent, to: Self.repository))
+        let workspace = parent.appendingPathComponent("stateui-workspace.json")
+        try WorkspaceFile(library: library, projects: []).write(to: workspace)
+        let before = try Data(contentsOf: workspace)
+        let args = ["new", "TrailKit", "--kind", "component"]
+        let (made, output) = try await run(args, in: parent)
+        XCTAssertTrue(made.succeeded, output.joined())
+        let kit = parent.appendingPathComponent("TrailKit")
+        let manifest = try String(contentsOf: kit.appendingPathComponent("Package.swift"), encoding: .utf8)
+        XCTAssertTrue(manifest.contains("TrailKitTests"))
+        XCTAssertTrue(manifest.contains(try relativePath(from: kit, to: Self.repository) + "/lib/StateUI/StateUI.Testing"))
+        XCTAssertEqual(try Data(contentsOf: workspace), before)
+        for file in ["Sources/TrailKit/Views/Caption.swift", "Tests/TrailKitTests/CaptionTests.swift", "README.md"] {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: kit.appendingPathComponent(file).path))
+        }
+        for invalid in [args, ["new", "My-App", "--kind", "component"],
+                        ["new", "Kit", "--kind", "component", "--platforms", "web"]] {
+            let (result, _) = try await run(invalid, in: parent)
+            XCTAssertFalse(result.succeeded)
+        }
+    }
+
     /// `new` makes the application - standing in no workspace, with a `.gitignore` keeping the tool's `.stateui/` out
     /// of git - answers with the project it stands as, and refuses a name or a folder taken.
     func testNewMakesAnApplicationAndRefusesWhatCannotBe() async throws {
