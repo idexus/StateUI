@@ -435,28 +435,42 @@ final class UIKitBarSearchTests: XCTestCase {
         defer { host.finish() }
         let sidebar = try XCTUnwrap(host.runtime.tree.root?.first(type: .sidebarView)?.native as? UIKitElement)
         let split = try XCTUnwrap(sidebar.controller as? UISplitViewController)
-        let holder = try XCTUnwrap(search(in: host)?.holder)
+        let bar = try XCTUnwrap(search(in: host))
+        let holder = try XCTUnwrap(bar.holder)
         func bars(_ controller: UIViewController) -> Int {
             let own = (controller.toolbarItems ?? []).filter { $0.customView === holder }
             return own.count + controller.children.reduce(0) { $0 + bars($1) }
         }
+        var previous: UIBarButtonItem?
         func check(_ column: UISplitViewController.Column, line: UInt = #line) throws {
             let owner = try XCTUnwrap(split.viewController(for: column))
             func ready() -> Bool {
                 split.transitionCoordinator == nil && (split.displayMode == .secondaryOnly) == (column == .secondary)
-                    && holder.window != nil && holder.isDescendant(of: owner.view) && holder.bounds.width > 0
+                    && holder.window != nil && holder.isDescendant(of: owner.view)
+                    && holder.bounds.width > 0 && holder.bounds.width <= owner.view.bounds.width
             }
             host.settle { ready() }
             XCTAssertTrue(ready(), "search at the foot of \(column), width \(holder.bounds.width)", line: line)
             XCTAssertEqual(bars(owner), 1, "the destination owns the item", line: line)
             XCTAssertEqual(bars(split), 1, "only one bar owns the item", line: line)
+            XCTAssertTrue(bar.isDescendant(of: holder), line: line)
+            XCTAssertLessThanOrEqual(holder.bounds.width, owner.view.bounds.width, line: line)
+            if let previous {
+                XCTAssertNil(previous.customView, "an old toolbar item cannot take the field back", line: line)
+            }
+            previous = try XCTUnwrap(holder.item)
+            XCTAssertTrue(previous?.customView === holder, line: line)
         }
         try check(.primary)
+        query.wrappedValue = "Notes"
+        host.settle { bar.text == "Notes" }
         for _ in 0..<2 {
             shows.wrappedValue = false
             try check(.secondary)
+            XCTAssertEqual(bar.text, "Notes")
             shows.wrappedValue = true
             try check(.primary)
+            XCTAssertEqual(bar.text, "Notes")
         }
     }
 

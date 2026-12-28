@@ -19,9 +19,7 @@ final class UIKitBarSearchHolder: UIView {
     private let button = UIButton(configuration: .plain())
     private var fold = BarSearchFold()
 
-    /// The toolbar's item it stands in, one for as long as it is a search: UIKit leaves the view of an item it already
-    /// holds where it is as the items beside it come and go, and the keyboard with it. Its element keeps the item, which
-    /// keeps this.
+    /// The current toolbar's item. Reusing the item as its neighbors change keeps the keyboard in place.
     /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
     weak var item: UIBarButtonItem? {
         didSet { dressItem() }

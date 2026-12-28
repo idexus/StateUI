@@ -53,7 +53,7 @@ struct UIKitToolbarAction {
     var search: (view: UIKitBarSearchView, collapses: Bool)?
 
     /// What stands the search on a toolbar the system stands none in; nil for another action.
-    var searchHolder: UIKitBarSearchHolder? { search.flatMap { search in element?.holder(of: search.view) } }
+    var searchHolder: UIKitBarSearchHolder? { search?.view.holder }
 
     /// The search of `element` a toolbar holds among its items, typed into `view`.
     static func search(_ view: UIKitBarSearchView, of element: UIKitElement, collapses: Bool) -> UIKitToolbarAction {

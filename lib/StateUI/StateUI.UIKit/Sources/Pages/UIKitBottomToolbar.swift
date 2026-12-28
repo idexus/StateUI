@@ -44,7 +44,7 @@ struct UIKitBottomToolbar {
     /// Puts it on `controller`'s toolbar items, made again only where they say something else than `owner` had them say.
     /// A search opening as it is given its room has the bar shown again from inside: what is said is noted first.
     func show(on controller: UIViewController, for owner: UIKitElement) {
-        readySearch()
+        readySearch(on: controller)
         guard itemsSaid != owner.toolbarItemsSaid else { return }
         owner.toolbarItemsSaid = itemsSaid
         controller.setToolbarItems(items(on: controller.navigationItem), animated: false)
@@ -53,8 +53,9 @@ struct UIKitBottomToolbar {
 
     /// Has the bar's own search take its bar in and fold as it is told to, before the bar's items are chosen by how it
     /// stands: told so by the bar that composes them, it has nothing shown again.
-    func readySearch() {
-        guard !systemStandsItsSearch, let search, let holder = searchAction?.searchHolder else { return }
+    func readySearch(on owner: UIResponder) {
+        guard !systemStandsItsSearch, let action = searchAction, let search = action.search,
+              let holder = action.element?.holder(of: search.view, on: owner) else { return }
         holder.onOpened = nil
         holder.collapses = search.collapses
         holder.take()

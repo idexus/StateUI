@@ -29,16 +29,17 @@ final class UIKitElement: NativeElement {
     /// What a scroller's edges hang on the insets over them, once it has shown one.
     var scrollEdges: UIKitScrollEdges?
 
-    /// What stands `bar`, this search's, on a toolbar the system stands no search in: made as one first asks for it and
-    /// kept here - the bar stands in it, so a bar keeping it would never be let go.
+    /// The field keeps its holder. Only the same page or inline toolbar can reuse its item.
     /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
-    func holder(of bar: UIKitBarSearchView) -> UIKitBarSearchHolder {
-        if let searchHolder { return searchHolder }
-        let made = UIKitBarSearchHolder(bar), item = UIBarButtonItem(customView: made)
-        (searchHolder, searchItem, bar.holder, made.item) = (made, item, made, item)
-        return made
+    func holder(of bar: UIKitBarSearchView, on owner: UIResponder) -> UIKitBarSearchHolder {
+        let holder = bar.holder ?? UIKitBarSearchHolder(bar)
+        if searchOwner === owner, searchItem?.customView === holder { return holder }
+        searchItem?.customView = nil
+        let item = UIBarButtonItem(customView: holder)
+        (searchOwner, searchItem, bar.holder, holder.item) = (owner, item, holder, item)
+        return holder
     }
-    private var searchHolder: UIKitBarSearchHolder?
+    private weak var searchOwner: UIResponder?
     private var searchItem: UIBarButtonItem?
 
     /// The search controller standing `bar`, this search's, on a page's bar: made as one first asks for it and kept here,

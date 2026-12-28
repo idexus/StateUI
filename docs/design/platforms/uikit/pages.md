@@ -157,7 +157,7 @@ element's view is the controller's search bar: a `UISearchController`
 subclass hands UIKit the element's own `UISearchBar` as its bar. UIKit keeps
 the bar with its controller, and a holder keeps the bar standing in it, so the
 bar knows both weakly and the element keeps them
-(`UIKitElement.searchController(of:)`, `holder(of:)`): the bar keeping either
+(`UIKitElement.searchController(of:)`, `holder(of:on:)`): the bar keeping either
 would never be let go. A page that stops declaring the search lets the
 controller go. A search moved to the page's other bar is another field there, whichever
 way it moves ([a page's actions](../../host/pages.md#a-pages-actions)). The trap is one field for
@@ -171,7 +171,7 @@ same way. One that always collapses stands as its field while it holds words nob
 editing - a query kept from the last visit, which the system's magnifier would hide -
 and folds once they go (`UIKitBarSearchView.onRested`); as it is edited it is left as it
 stands, a placement set anew taking the keyboard. A toolbar's search stands in one
-bar button item for as long as it is a search (`UIKitBarSearchHolder.item`): UIKit
+bar button item while it stays on that toolbar (`UIKitBarSearchHolder.item`). UIKit
 leaves the view of an item it already holds where it is as the items beside it are set
 anew, and the field keeps the keyboard. In a new item each time the field left the window
 for some passes, its keyboard with it, and nothing told when it stood there for good. The
@@ -187,7 +187,9 @@ delegate nothing of them.
 When an iPad sidebar hides, its search can move to the detail's toolbar.
 The column giving up the search updates first, so UIKit releases the
 bar button item before the other column takes it. Showing the sidebar
-reverses that order. Keeping the same holder preserves the field.
+reverses that order. A toolbar can finish laying out its previous items
+after the transfer. Clear the old item's `customView` and give the new
+toolbar its own item. Both moves preserve the field and its holder.
 
 A search controller takes keyboard focus again just after
 `didPresentSearchController` returns. If `unfocus()` arrives during

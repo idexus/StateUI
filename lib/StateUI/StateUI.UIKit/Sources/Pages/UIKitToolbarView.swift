@@ -33,7 +33,7 @@ final class UIKitToolbarView: UIToolbar {
 
     /// Shows `bar`'s items, made by the builder the foot's bar is made by.
     func show(_ bar: UIKitBottomToolbar) {
-        bar.readySearch()
+        bar.readySearch(on: self)
         guard bar.itemsSaid != said else { return }
         said = bar.itemsSaid
         let shown = styled(bar.items())
