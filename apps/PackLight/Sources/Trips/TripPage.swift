@@ -9,13 +9,13 @@ struct TripPage: View {
     private enum Layout: Sendable {
         case phone, medium, wide, compactLandscape
 
-        static let widths = ByWidth(Self.phone).from(540, .medium).from(768, .wide)
+        static let widths = Thresholds(Self.phone).from(540, .medium).from(768, .wide)
         var beside: Bool { self == .compactLandscape }
         var gap: Double { self == .phone ? 12 : 18 }
         var margin: Double { self == .phone || beside ? 12 : 22 }
-        var columns: ByWidth<[GridTracks]> {
-            guard beside else { return ByWidth([.fill]) }
-            return ByWidth([.proportional(32), .proportional(68)]).from(228 / 0.32, [.fixed(228), .fill])
+        var columns: Thresholds<[GridTracks]> {
+            guard beside else { return Thresholds([.fill]) }
+            return Thresholds([.proportional(32), .proportional(68)]).from(228 / 0.32, [.fixed(228), .fill])
         }
     }
 
@@ -60,15 +60,18 @@ struct TripPage: View {
             .samples(\.layoutFrame[in: .global]) { model.viewport = $0 }
             .gridColumn(column).gridRow(1).accessibilityIdentifier("packing.scroll")
         }
-        .columns(layout.columns)
+        .columns(byWidth: layout.columns)
         .rows(.automatic, .fill)
     }
 
+    private static let covers = Thresholds(TripCover.Layout.compact).from(260, .summary)
+
     private func summaryColumn(height: Double) -> some View {
-        let compact = height < 260
+        let cover = Self.covers.value(at: height)
+        let compact = cover == .compact
         return ScrollView {
             Grid {
-                TripCover(trip: model.trip, layout: compact ? .compact : .summary)
+                TripCover(trip: model.trip, layout: cover)
                 WeightCard(model: model, layout: .short).gridRow(1)
             }
             .rows(.proportional(compact ? 29 : 36), .proportional(compact ? 71 : 64))

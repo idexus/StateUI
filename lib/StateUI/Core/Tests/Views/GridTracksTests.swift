@@ -8,11 +8,21 @@ import XCTest
 /// length a row or column.
 @MainActor
 final class GridTracksTests: XCTestCase {
+    func testCellCoordinatesAndSpansKeepTheirThresholds() {
+        let rule = Thresholds(1).from(320, 3)
+        let node = Rectangle()
+            .gridColumn(byWidth: rule).gridRow(byWidth: rule)
+            .gridColumnSpan(byWidth: rule).gridRowSpan(byWidth: rule).node
+        for key in [ViewContract.gridColumn, ViewContract.gridRow, ViewContract.gridColumnSpan, ViewContract.gridRowSpan] {
+            XCTAssertEqual(node.properties[key.token], rule.memberValue)
+        }
+    }
+
     func testAWidthTableChangesAsAUnitWhileConstantTracksCanTravel() {
         let renders = Renders()
         func grid(_ width: Double) -> Node {
             Grid {}
-                .columns(ByWidth([GridTracks.fill]).from(width, [.fill(count: 2)]))
+                .columns(byWidth: Thresholds([GridTracks.fill]).from(width, [.fill(count: 2)]))
                 .rows(.fixed(width))
                 .motionLaw(.eased(.milliseconds(300)))
                 .node

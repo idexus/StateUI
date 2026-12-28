@@ -19,8 +19,8 @@ final class WebSplitViewTests: XCTestCase {
             VStack {
                 Grid {
                     TextField(text.projectedValue)
-                        .gridColumn(ByWidth(0).from(220, 1))
-                        .gridRow(ByWidth(1).from(220, 0))
+                        .gridColumn(byWidth: Thresholds(0).from(220, 1))
+                        .gridRow(byWidth: Thresholds(1).from(220, 0))
                         .id("editor")
                 }
                 .columns(.fill, .fill).rows(.fill, .fill)

@@ -130,9 +130,54 @@ up: children taller than its room run past the bottom, so put it in a
 
 ## As the room changes
 
-A window is resized, a phone is turned, a sidebar opens. When the same
-children need different places, describe the options once on a grid.
-The cells and tracks all use its inner width. The threshold is inclusive.
+Choose the smallest part of the view that needs to change. Decide which
+dimensions its parent can give it before the content exists.
+
+| You want | Write | What must come from the parent |
+| --- | --- | --- |
+| Keep the same fields and move them between cells | `Grid` with `.columns(byWidth:)` and cell rules | The grid's inner width |
+| Choose content by width, including in an automatic row | `Adaptive(byWidth: rule)` | Width only |
+| Choose content by height, including in an automatic column | `Adaptive(byHeight: rule)` | Height only |
+| Choose a variant from both dimensions | `Adaptive { size in … } content: { … }` | Width and height |
+| Size a drawing or panel to an exact measurement, or read its position | [`GeometryReader`](frame-readings.md#content-built-from-its-own-size) | The space you read |
+| Select a value in ordinary Swift code | `rule.value(at: input)` | No view required |
+
+A local panel can be narrow in a wide window. Use the space given to the
+view itself. Changing a sidebar or showing the keyboard may change that space
+without any change in device orientation.
+
+### Move the same views in a grid
+
+The parent allocates space to the grid. The grid subtracts its own leading
+and trailing padding. It supplies **that inner width** to each `byWidth:`
+rule during layout. This includes `.rows(byWidth:)` and the cell modifiers.
+You provide the rule. The grid supplies the number, so there is no need to
+measure the window or keep a width in state.
+
+You define both possible answers in `let sideBySide = Thresholds(false).from(480, true)`.
+The constant holds the rule throughout the life of this layout. No event
+ever assigns a Boolean to it.
+
+The closure passed to `map` returns one `Int` each time it runs. It receives
+the base value `false` first and returns 1. Then it receives `true` for the
+threshold at 480 and returns 0. The whole `map` call returns a
+`Thresholds<Int>` containing both answers.
+
+```swift
+let sideBySide: Thresholds<Bool> = Thresholds(false).from(480, true)
+let secondRow: Thresholds<Int> = sideBySide.map { across in
+    across ? 0 : 1
+}
+let sameRule: Thresholds<Int> = Thresholds(1).from(480, 0)
+assert(secondRow == sameRule)
+assert(secondRow.value(at: 479) == 1)
+assert(secondRow.value(at: 480) == 0)
+```
+
+Each call to `value(at:)` returns a single `Int`. In a grid,
+`.gridRow(byWidth: secondRow)` lets the grid perform that lookup at its
+inner width. Resizing reuses the converted values.
+The form below derives all four settings from one decision.
 
 ```swift
 struct NameForm: View {
@@ -140,20 +185,33 @@ struct NameForm: View {
     @State private var last = ""
 
     var body: some View {
-        let row = ByWidth(false).from(480, true)
+        let sideBySide = Thresholds(false).from(480, true)
         Grid {
             TextField($first).placeholder("First name")
             TextField($last).placeholder("Last name")
-                .gridRow(row.map { $0 ? 0 : 1 })
-                .gridColumn(row.map { $0 ? 1 : 0 })
+                .gridRow(byWidth: sideBySide.map { across in across ? 0 : 1 })
+                .gridColumn(byWidth: sideBySide.map { across in across ? 1 : 0 })
         }
-        .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
-        .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
+        .rows(byWidth: sideBySide.map { across in [.automatic(count: across ? 1 : 2)] })
+        .columns(byWidth: sideBySide.map { across in [.fill(count: across ? 2 : 1)] })
         .rowSpacing(8)
         .columnSpacing(8)
+        .padding(10)
     }
 }
 ```
+
+Try changing the space you give `NameForm()` from `.width(499)` to
+`.width(500)`. The first field starts at row 0, column 0 in either case.
+
+| Grid width | Inner width | `across` | Second field | Tracks |
+| --- | --- | --- | --- | --- |
+| 499 | 479 | `false` | row 1, column 0 | two rows, one column |
+| 500 | 480 | `true` | row 0, column 1 | one row, two columns |
+
+The 8-point gap separates tracks after the choice. It does not change
+the 480-point threshold. Each form in Gallery's **Grid** example gets its
+width from its own slider through `.width(width)`.
 
 The two fields are the same views before and after, so the one being typed in
 keeps its words, its caret and the keyboard. Two branches would make new ones:
@@ -183,31 +241,61 @@ struct Broken: View {
 | a rule worked out from what the views measure | [a `Layout` that measures](custom-layout.md#a-layout-that-measures) |
 | the parent a view is in | [an identity scope](#identity-across-layouts) |
 
-When the content itself changes, use `Adaptive` in a container whose
-width comes from its parent. The first positive layout width selects the
-content. Resizing within a range does not by itself rebuild the content.
-A switch between different branches inside the builder still gives each
-branch its own identity.
+### Choose a value with Thresholds
 
-Use a width rule for the forecast heading. For the packing summary, choose
-from both dimensions and give the container a bounded height too. The first
-closure selects a variant and `content:` builds the view for it.
+`Thresholds` pairs numeric lower bounds with values of one type. It works
+independently of layout. The base applies below the first threshold.
+The greatest bound less than or equal to the input wins. Bounds can be
+negative. You can add them in any order. Repeating a bound replaces its
+value. A nonfinite bound is ignored and a nonfinite input selects the base.
+
+```swift
+let conditions = Thresholds("Freezing")
+    .from(-5, "Cold")
+    .from(15, "Mild")
+    .from(25, "Warm")
+
+let label = conditions.value(at: -5)  // "Cold"
+let lengths = conditions.map { $0.count }
+```
+
+`map` transforms the base and each result once, preserving the thresholds.
+For a grid, an unbounded width proposal uses the base. Placement uses the
+actual inner width.
+
+### Choose content with Adaptive
+
+Start with the dimension that decides. The width rule below can build a
+heading before its row has a height. The height rule can build a caption
+before its column has a width. The last example needs both dimensions.
+Keep its selector pure. Return an equatable, sendable variant and build
+the views in `content:`.
 
 ```swift
 struct ForecastHeading: View {
+    private static let hours = Thresholds(6).from(640, 8).from(1100, 12)
+
     var body: some View {
-        let hours = ByWidth(6).from(640, 8).from(1100, 12)
-        Adaptive(by: hours) { count in
+        Adaptive(byWidth: Self.hours) { count in
             Text("Forecast for the next \(count) hours")
         }
-        .height(32)
+    }
+}
+
+struct PreviewCaption: View {
+    private static let lines = Thresholds("One line").from(44, "Up to two lines")
+
+    var body: some View {
+        Adaptive(byHeight: Self.lines) { caption in
+            Text(caption)
+        }
     }
 }
 
 struct PackingSummary: View {
     private enum Layout: Sendable {
-        case phone, regular, wide, compactLandscape
-        static let widths = ByWidth(Self.phone).from(540, .regular).from(768, .wide)
+        case phone, medium, wide, compactLandscape
+        static let widths = Thresholds(Self.phone).from(540, .medium).from(768, .wide)
     }
 
     var body: some View {
@@ -223,15 +311,43 @@ struct PackingSummary: View {
 }
 ```
 
-Resize the forecast panel and watch the heading change. Give the packing
-summary a width of 600 and change its height from 480 to 460. The short count
-appears. Keep the selector free of side effects and return a small, equatable
-value. Use `GeometryReader` where every change in size matters.
+- At width 639 the heading says 6 hours. At 640 it says 8. At 800 the choice
+  is still 8, so resizing alone does not rebuild the content.
+- At height 43 the caption says “One line”. At 44 it says “Up to two lines”.
+  Changing only the width leaves that choice alone.
+- Give the summary a width of 600 and change its height from 480 to 460.
+  The short count appears. The explicit test runs before the width rule.
+  At exactly 580 × 470 the short count still wins.
 
-Use a grid rule for a change that must take effect during measurement.
-A tablet's window can be as narrow as a phone's.
-Read it from a view whose width does not depend on the answer, or the two
-arrangements take turns. [Frame readings](frame-readings.md) says the rest.
+### First measurement and state
+
+The first choice waits for a finite, positive value on each required axis.
+A width rule accepts a zero height. A height rule accepts a zero width.
+The two-dimensional selector receives a `Size` only when both dimensions
+are positive. Putting `if size.height > 0` inside it cannot start an empty
+automatic row. After the first choice, the last variant stays while a
+required dimension is unavailable.
+
+If a dimension depends on the very content being selected, the container
+can stay empty or alternate between two layouts. In a debug build,
+`EMPTY_VIEWPORT` names a missing dimension when one side has room and the
+first choice is still waiting. Give the missing side an independent size
+or use the single-axis rule for the available side. A collapsed 0 × 0
+container waits quietly. For a vertically scrolling form, choose by
+width inside the scroller or put a two-dimensional choice around the
+scroller, where the parent supplies its height.
+
+Changing a rule rechecks the local measurement. A resize within the same
+variant preserves the existing content. A different branch in the view
+builder has its own identity. Keep editors on one builder path and change
+their grid cells to retain text, focus and selection. Use `GeometryReader`
+for an exact dimension such as the height of a panel that fills its
+column. A threshold describes a range and cannot supply that measurement.
+
+In Gallery, open **Grid**, type a city and resize each form independently.
+The width controls the columns. The preview height controls the caption.
+The city preview requires both. Shrink the preview and expand it again.
+The field and the restored preview should still contain the same city.
 
 ## How children come onto their places
 

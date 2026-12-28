@@ -57,8 +57,9 @@ worked out as the program runs is taken too, `.columns(widths.map { .fixed($0) }
 
 ## Choosing cells and tracks by width
 
-To change a grid at a threshold, pass a `ByWidth` rule to `rows`, `columns` and the affected
-children's `gridRow`, `gridColumn`, `gridRowSpan` or `gridColumnSpan`. See [the two fields](../interface/layout.md#as-the-room-changes).
+Give `rows(byWidth:)` and `columns(byWidth:)` a `Thresholds` rule. The same label applies to
+`gridRow`, `gridColumn`, `gridRowSpan` and `gridColumnSpan` on each child. All six read
+the enclosing grid's width inside its padding. See [the two fields](../interface/layout.md#as-the-room-changes).
 The width is the grid's own width in points, less its horizontal padding. A rule uses its base value
 when the measurement offers no width. `.from(480, value)` takes effect at 480, and `map` computes
 values for the same thresholds when the rule is created.
@@ -158,9 +159,9 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/GridContract.sw
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
 | `columnSpacing` | `.columnSpacing(_:)` | `Double` | The gap between one column and the next, in device units. |
-| `columns` | `.columns(_:)` | `ByWidth<[GridLength]>` | How wide each column is, one length per column. |
+| `columns` | `.columns(_:)` `.columns(byWidth:)` | `Thresholds<[GridLength]>` | How wide each column is, one length per column. |
 | `rowSpacing` | `.rowSpacing(_:)` | `Double` | The gap between one row and the next, in device units. |
-| `rows` | `.rows(_:)` | `ByWidth<[GridLength]>` | How tall each row is, one length per row. |
+| `rows` | `.rows(_:)` `.rows(byWidth:)` | `Thresholds<[GridLength]>` | How tall each row is, one length per row. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
 
@@ -169,9 +170,9 @@ How far each platform takes them:
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>columnSpacing</code></td><td>property</td><td><code>Double</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>columns</code></td><td>property</td><td><code>ByWidth&lt;[GridLength]&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>columns</code></td><td>property</td><td><code>Thresholds&lt;[GridLength]&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>rowSpacing</code></td><td>property</td><td><code>Double</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>rows</code></td><td>property</td><td><code>ByWidth&lt;[GridLength]&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>rows</code></td><td>property</td><td><code>Thresholds&lt;[GridLength]&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
@@ -270,10 +271,10 @@ What every view a layout positions has: where it sits in its layout, the space k
 <tr><td colspan="9">AppKit: only through the host's own: dropFiles on Grid: the window's drop routing told the driver's files, no dragging session<br>UIKit: only through the host's own: dropFiles on Grid: the drop interaction's handler told the driver's files, no drag session<br>Android Views: only through the host's own: dropFiles on Grid: the view's drag listener's report told the driver's documents, no drag started<br>WinUI 3: only through the host's own: dropFiles on Grid: the relay's drop report told the driver's files, no drag WinUI began<br>GTK 4: only through the host's own: dropFiles on Grid: the drop target's signal told the driver's files, no drag GTK began<br>Web: only through the host's own: dropFiles on Grid: the DOM's drag events dispatched by the driver with its files, no drag the browser began</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>heldChanged</code></td><td>event</td><td><code>Bool</code></td><td>stateUI</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Grid: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pressDown on Grid: the relay's report of the press handed to the host, no pointer sent</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridColumn</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridColumnSpan</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridRow</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridRowSpan</code></td><td>property</td><td><code>ByWidth&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridColumn</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridColumnSpan</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridRow</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridRowSpan</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onLongPressed</code> (<code>longPressed</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: longPress on Grid: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: longPress on Grid: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: WinUI tells a long press of a finger or a pen: a mouse button held is no long press.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>longPressDuration</code></td><td>property</td><td><code>Double</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">☑️</td><td align="center">✓</td></tr>

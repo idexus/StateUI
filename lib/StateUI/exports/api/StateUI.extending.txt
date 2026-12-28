@@ -138,7 +138,6 @@ swift.conformance ButtonMenuElement: StateUI.PropertyContainer
 swift.conformance ButtonMenuElementContract: StateUI.Contract
 swift.conformance ButtonProperties: StateUI.PropertyContainer
 swift.conformance ButtonRole: StateUI.HostRepresentable
-swift.conformance ByWidth: StateUI.HostRepresentable where Value : Equatable, Value : HostRepresentable, Value : Sendable
 swift.conformance Canvas: StateUI.AutomationElement
 swift.conformance Canvas: StateUI.Element
 swift.conformance Canvas: StateUI.ElementView
@@ -1429,6 +1428,7 @@ swift.conformance TextualElement: StateUI.PropertyContainer
 swift.conformance TextualElement: StateUI.TextColorElement
 swift.conformance TextualElementContract: StateUI.Contract
 swift.conformance Theme: StateUI.HostRepresentable
+swift.conformance Thresholds: StateUI.HostRepresentable where Value : Equatable, Value : HostRepresentable, Value : Sendable
 swift.conformance Tier: StateUI.Contract
 swift.conformance TimeFormat: StateUI.CarriedValue
 swift.conformance TimeFormat: StateUI.HostRepresentable
@@ -1670,7 +1670,6 @@ swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ButtonKind.init(rawValue:): init?(rawValue: Int32)
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
-swift.init ByWidth.init(memberValue:): init?(memberValue: MemberValue) in extension where Value : HostRepresentable
 swift.init CarriedValue.init(carried:): init?(carried: CarriedForm)
 swift.init ChosenFile.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Color.init(carried:): init?(carried: CarriedForm)
@@ -1779,6 +1778,7 @@ swift.init TextRole.init(rawValue:): init?(rawValue: Int32)
 swift.init TextSelection.init(carried:): init?(carried: CarriedForm)
 swift.init TextSelection.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Theme.init(rawValue:): init?(rawValue: Int32)
+swift.init Thresholds.init(memberValue:): init?(memberValue: MemberValue) in extension where Value : HostRepresentable
 swift.init TimeFormat.init(rawValue:): init?(rawValue: Int32)
 swift.init TitlePosition.init(rawValue:): init?(rawValue: Int32)
 swift.init ToggleKind.init(rawValue:): init?(rawValue: Int32)
@@ -1860,7 +1860,6 @@ swift.property Area.memberValue: var memberValue: MemberValue { get }
 swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
-swift.property ByWidth.memberValue: var memberValue: MemberValue { get } in extension where Value : HostRepresentable
 swift.property Canvas.node: @MainActor var node: Node
 swift.property Capsule.node: @MainActor var node: Node
 swift.property CarouselView.node: @MainActor var node: Node { get set }
@@ -1997,6 +1996,7 @@ swift.property TextField.node: @MainActor var node: Node
 swift.property TextSelection.carried: var carried: CarriedForm { get }
 swift.property TextSelection.memberValue: var memberValue: MemberValue { get }
 swift.property TextSpan.node: @MainActor var node: Node
+swift.property Thresholds.memberValue: var memberValue: MemberValue { get } in extension where Value : HostRepresentable
 swift.property TimePicker.node: @MainActor var node: Node
 swift.property Toggle.node: @MainActor var node: Node
 swift.property Toolbar.node: @MainActor var node: Node

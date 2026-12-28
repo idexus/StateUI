@@ -18,7 +18,7 @@ extension Complaint {
         /// The code as a log, the handbook and the tool write it: `REPEATED_IDENTITY`.
         public var description: String { written }
 
-        /// A list with items stands with no room to show one once its page settles: its parent gave it none.
+        /// A list has no room for its items, or Adaptive is waiting for a required dimension in a debug build.
         public static let emptyViewport = Code("EMPTY_VIEWPORT")
         /// An uncaught handler error in a test window, including work begun by the page itself.
         public static let handlerFailed = Code("HANDLER_FAILED")

@@ -108,7 +108,7 @@ extension ToolkitlessDriver {
         } else if element.type == .grid {
             let grid = read(GridContract.self)
             size = GridArithmetic.size(
-                of: children, rows: grid[GridContract.rows] ?? ByWidth([]), columns: grid[GridContract.columns] ?? ByWidth([]),
+                of: children, rows: grid[GridContract.rows] ?? Thresholds([]), columns: grid[GridContract.columns] ?? Thresholds([]),
                 rowSpacing: grid[GridContract.rowSpacing] ?? 0, columnSpacing: grid[GridContract.columnSpacing] ?? 0,
                 padding: padding, width: w, height: h)
         } else if element.type == .zStack {
@@ -213,7 +213,7 @@ extension ToolkitlessDriver {
                 travels = true
                 let grid = read(GridContract.self)
                 places = GridArithmetic.places(
-                    of: items, rows: grid[GridContract.rows] ?? ByWidth([]), columns: grid[GridContract.columns] ?? ByWidth([]),
+                    of: items, rows: grid[GridContract.rows] ?? Thresholds([]), columns: grid[GridContract.columns] ?? Thresholds([]),
                     rowSpacing: grid[GridContract.rowSpacing] ?? 0, columnSpacing: grid[GridContract.columnSpacing] ?? 0,
                     padding: padding, in: bounds, direction: direction)
             case .zStack:

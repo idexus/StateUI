@@ -13732,7 +13732,11 @@ enum Listings {
         var body: some View {
             VStack {
                 HStack {
-                    Text("Preview height").alignment(vertical: .center)
+                    Adaptive(byHeight: Thresholds("One line").from(44, "Up to two lines")) { label in
+                        Text(label).font(.size(14)).alignment(vertical: .center)
+                            .accessibilityIdentifier("preview.lines")
+                    }
+                    .width(110).height($previewHeight)
                     Slider($previewHeight).minimum(28).maximum(60)
                         .accessibilityLabel("Preview height")
                         .accessibilityIdentifier("preview.height")
@@ -13753,7 +13757,7 @@ enum Listings {
             @State private var city = ""
 
             var body: some View {
-                let row = ByWidth(false).from(220, true)
+                let sideBySide = Thresholds(false).from(220, true)
                 VStack {
                     Grid {
                         Text(title).font(.size(16).weight(.semibold))
@@ -13768,8 +13772,8 @@ enum Listings {
                     .columnSpacing(12)
                     .maximumWidth(300)
 
-                    // Each form chooses its own columns, even in the same window.
-                    Adaptive(by: row) { across in
+                    // The slider gives this grid its width. Each map converts the same Boolean choice.
+                    Adaptive(byWidth: sideBySide) { across in
                         Text(across ? "Two columns" : "One column")
                     }
                     .height(24)
@@ -13778,11 +13782,11 @@ enum Listings {
                         TextField($name).placeholder("Name")
                         TextField($city).placeholder("City")
                             .accessibilityIdentifier(title + ".city")
-                            .gridRow(row.map { $0 ? 0 : 1 })
-                            .gridColumn(row.map { $0 ? 1 : 0 })
+                            .gridRow(byWidth: sideBySide.map { across in across ? 0 : 1 })
+                            .gridColumn(byWidth: sideBySide.map { across in across ? 1 : 0 })
                     }
-                    .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
-                    .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
+                    .columns(byWidth: sideBySide.map { across in [.fill(count: across ? 2 : 1)] })
+                    .rows(byWidth: sideBySide.map { across in [.automatic(count: across ? 1 : 2)] })
                     .columnSpacing(8).rowSpacing(8)
                     .width(width)
 

@@ -156,8 +156,8 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
 
         let native = try XCTUnwrap(host.viewForTesting(id: .named("grid")) as? AppKitGridView)
 
-        XCTAssertEqual(native.rows, ByWidth([.fixed(40), .automatic]))
-        XCTAssertEqual(native.columns, ByWidth([.proportional(1)]))
+        XCTAssertEqual(native.rows, Thresholds([.fixed(40), .automatic]))
+        XCTAssertEqual(native.columns, Thresholds([.proportional(1)]))
         XCTAssertEqual(native.rowSpacing, 6)
         XCTAssertEqual(native.columnSpacing, 9)
     }

@@ -13,6 +13,45 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Grid"),
+            ConformanceCase("aSingleAxisChoosesContentBeforeTheOtherAxisIsMeasured", proves: [
+                VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let full = State(wrappedValue: true)
+                let row = Received<[Double]>()
+                let column = Received<[Double]>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        Grid {
+                            Adaptive(byWidth: Thresholds(20.0).from(200, 36)) { height in
+                                Rectangle().height(height).hearsLayoutFrame { row.values.append($0) }
+                            }
+                            Rectangle().gridRow(1)
+                        }
+                        .columns(.fill).rows(.automatic, .fill)
+                        .width(full.wrappedValue ? 200 : 180).height(80)
+                        Grid {
+                            Adaptive(byHeight: Thresholds(40.0).from(100, 76)) { width in
+                                Rectangle().width(width).hearsLayoutFrame { column.values.append($0) }
+                            }
+                            Rectangle().gridColumn(1)
+                        }
+                        .columns(.automatic, .fill).rows(.fill)
+                        .width(200).height(full.wrappedValue ? 100 : 80)
+                        Button("Change size") { full.wrappedValue.toggle() }.id("toggle")
+                    }
+                }
+                @MainActor func check(_ rowSize: [Double], _ columnSize: [Double]) {
+                    s.settle { row.values.last.map(ViewFrameReport.size) == rowSize
+                        && column.values.last.map(ViewFrameReport.size) == columnSize }
+                    s.expect(row.values.last.map(ViewFrameReport.size), rowSize)
+                    s.expect(column.values.last.map(ViewFrameReport.size), columnSize)
+                }
+                check([200, 36], [76, 100])
+                try s.perform(.activate, on: s.element("toggle"))
+                check([180, 20], [40, 80])
+                try s.perform(.activate, on: s.element("toggle"))
+                check([200, 36], [76, 100])
+            },
             ConformanceCase("localHeightChoosesTheGridInsideAnAdaptiveView", proves: [
                 VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
@@ -20,7 +59,9 @@
                 let second = Received<[Double]>()
                 s.start(reducesMotion: true) {
                     VStack {
-                        Adaptive(select: { $0.width >= 160 && $0.height <= 90 }) { beside in
+                        Adaptive { size in
+                            size.width >= 160 && size.height <= 90
+                        } content: { beside in
                             Grid {
                                 Rectangle().fill(.red)
                                 Rectangle().fill(.blue)
@@ -49,18 +90,18 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let wide = State(wrappedValue: false)
                 let second = Received<[Double]>()
-                let row = ByWidth(false).from(160, true)
+                let row = Thresholds(false).from(160, true)
                 s.start {
                     VStack {
                         Grid {
                             Rectangle().fill(.red)
                             Rectangle().fill(.blue)
-                                .gridRow(row.map { $0 ? 0 : 1 })
-                                .gridColumn(row.map { $0 ? 1 : 0 })
+                                .gridRow(byWidth: row.map { $0 ? 0 : 1 })
+                                .gridColumn(byWidth: row.map { $0 ? 1 : 0 })
                                 .hearsLayoutFrame { second.values.append($0) }
                         }
-                        .columns(row.map { [.fill(count: $0 ? 2 : 1)] })
-                        .rows(row.map { [.fill(count: $0 ? 1 : 2)] })
+                        .columns(byWidth: row.map { [.fill(count: $0 ? 2 : 1)] })
+                        .rows(byWidth: row.map { [.fill(count: $0 ? 1 : 2)] })
                         .padding(10).width(wide.wrappedValue ? 180 : 160).height(100)
                         .motionLaw(.none)
                         Button("Widen") { wide.wrappedValue = true }.id("widen")

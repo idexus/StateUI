@@ -915,7 +915,7 @@
                 VStack {
                     Grid {
                         reporting(element, frames, [
-                            Write(ViewContract.gridColumn, ByWidth(1)), Write(ViewContract.gridRow, ByWidth(1)),
+                            Write(ViewContract.gridColumn, Thresholds(1)), Write(ViewContract.gridRow, Thresholds(1)),
                             Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill),
                         ])
                     }
@@ -942,7 +942,7 @@
                 VStack {
                     Grid {
                         reporting(element, frames, [
-                            Write(ViewContract.gridColumnSpan, ByWidth(2)), Write(ViewContract.gridRowSpan, ByWidth(2)),
+                            Write(ViewContract.gridColumnSpan, Thresholds(2)), Write(ViewContract.gridRowSpan, Thresholds(2)),
                             Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill),
                         ])
                     }

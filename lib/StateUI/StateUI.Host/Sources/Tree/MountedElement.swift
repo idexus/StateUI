@@ -1498,7 +1498,7 @@
         func cell(_ key: PropertyKey) -> Int? {
             guard let raw = value(key) else { return nil }
             if case .number = raw { return raw.int }
-            guard let rule = ByWidth<Int>(memberValue: raw) else { return nil }
+            guard let rule = Thresholds<Int>(memberValue: raw) else { return nil }
             values.gridRules[key] = rule
             return rule.value(at: .infinity)
         }

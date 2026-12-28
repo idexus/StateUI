@@ -81,8 +81,8 @@ extension AppKitRegistrations {
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
-                view.rows = values[GridContract.rows] ?? ByWidth([])
-                view.columns = values[GridContract.columns] ?? ByWidth([])
+                view.rows = values[GridContract.rows] ?? Thresholds([])
+                view.columns = values[GridContract.columns] ?? Thresholds([])
                 view.rowSpacing = CGFloat(values[GridContract.rowSpacing] ?? 0)
                 view.columnSpacing = CGFloat(values[GridContract.columnSpacing] ?? 0)
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)

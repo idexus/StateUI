@@ -55,8 +55,8 @@ class WebLayoutView: WebDOMView {
     weak var placing: WebPlacements?
 
     /// A grid's tracks as the element defines them.
-    private var rows = ByWidth<[GridLength]>([])
-    private var columns = ByWidth<[GridLength]>([])
+    private var rows = Thresholds<[GridLength]>([])
+    private var columns = Thresholds<[GridLength]>([])
     private var gridWidth = Double.infinity
     private var gridInterval = 0.0..<Double.infinity
     private var gridFollower: Int?
@@ -206,7 +206,7 @@ class WebLayoutView: WebDOMView {
     }
 
     /// A grid's tracks, written with its children's cells.
-    func setTracks(rows: ByWidth<[GridLength]>, columns: ByWidth<[GridLength]>) {
+    func setTracks(rows: Thresholds<[GridLength]>, columns: Thresholds<[GridLength]>) {
         self.rows = rows
         self.columns = columns
         followGridWidth()

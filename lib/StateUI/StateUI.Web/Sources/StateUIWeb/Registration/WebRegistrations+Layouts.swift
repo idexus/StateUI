@@ -52,7 +52,7 @@ extension WebRegistrations {
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
-                view.setTracks(rows: values[GridContract.rows] ?? ByWidth([]), columns: values[GridContract.columns] ?? ByWidth([]))
+                view.setTracks(rows: values[GridContract.rows] ?? Thresholds([]), columns: values[GridContract.columns] ?? Thresholds([]))
                 view.setGridSpacing(rows: values[GridContract.rowSpacing] ?? 0, columns: values[GridContract.columnSpacing] ?? 0)
                 view.setPadding(values[PaddingElementContract.padding])
             }

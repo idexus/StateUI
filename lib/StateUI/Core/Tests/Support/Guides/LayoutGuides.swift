@@ -165,8 +165,9 @@ extension ControlDictionary {
 
             ## Choosing cells and tracks by width
 
-            To change a grid at a threshold, pass a `ByWidth` rule to `rows`, `columns` and the affected
-            children's `gridRow`, `gridColumn`, `gridRowSpan` or `gridColumnSpan`. See [the two fields](../interface/layout.md#as-the-room-changes).
+            Give `rows(byWidth:)` and `columns(byWidth:)` a `Thresholds` rule. The same label applies to
+            `gridRow`, `gridColumn`, `gridRowSpan` and `gridColumnSpan` on each child. All six read
+            the enclosing grid's width inside its padding. See [the two fields](../interface/layout.md#as-the-room-changes).
             The width is the grid's own width in points, less its horizontal padding. A rule uses its base value
             when the measurement offers no width. `.from(480, value)` takes effect at 480, and `map` computes
             values for the same thresholds when the rule is created.

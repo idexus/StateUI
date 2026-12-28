@@ -6,7 +6,7 @@ import StateUI
 enum ForecastWidth: Sendable {
     case compact, regular, wide
 
-    static let rule = ByWidth(Self.compact).from(640, .regular).from(910, .wide)
+    static let rule = Thresholds(Self.compact).from(640, .regular).from(910, .wide)
     var small: Bool { self == .compact }
     var hours: Int { small ? 6 : 8 }
     var gap: Double { small ? 13 : 18 }
@@ -19,7 +19,7 @@ struct MainPage: View {
     @Environment(\.application) private var application
 
     var body: some View {
-        Adaptive(by: ForecastWidth.rule) { band in
+        Adaptive(byWidth: ForecastWidth.rule) { band in
             Grid {
                 ToolbarView(model: desk, band: band)
                 ScrollView { forecast(band) }

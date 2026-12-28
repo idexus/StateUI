@@ -40,8 +40,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   values distinct keys. An unreadable value reports `UNREADABLE_STATE`.
 - Custom elements now reject undeclared members before they reach a host.
   Use the member from its declaring contract and include it in `members`.
-- Grid track and cell contract members hold `ByWidth` rules. Wrap constants in
-  `ByWidth(value)` when writing those contracts directly. The ordinary modifiers
+- Use `Thresholds` to select a value by numeric lower bounds. For local content
+  use `Adaptive(byWidth:)`, `Adaptive(byHeight:)` or a selector taking `Size`.
+  See [choosing a layout](docs/interface/layout.md#as-the-room-changes).
+- Grid track and cell contract members hold `Thresholds` rules. Wrap constants in
+  `Thresholds(value)` when writing those contracts directly. The ordinary modifiers
   still accept the same values and bindings. See [layout](docs/interface/layout.md#as-the-room-changes).
 - `Path`, `Draw.fillPath` and `Draw.strokePath` take [PathGeometry](docs/controls/Path.md).
   Build it from points or convert SVG path data once with `stateui path import --file mark.d`.

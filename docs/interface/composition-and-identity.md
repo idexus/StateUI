@@ -529,7 +529,7 @@ stays the same from version to version, and the words may be mended.
 | Code | It says | Do |
 | --- | --- | --- |
 | `REPEATED_IDENTITY` | two views side by side have one identity | give each its own, with `id:` or `.id` |
-| `EMPTY_VIEWPORT` | a list with rows has no room to show one | give it a height, or put it in a `Grid` that fills its room ([ItemsView](../controls/ItemsView.md)) |
+| `EMPTY_VIEWPORT` | a list with rows has no room, or a debug build of `Adaptive` is waiting for a dimension | give the [list](../controls/ItemsView.md) room or [choose the available axis](layout.md#first-measurement-and-state) for `Adaptive` |
 | `UNSUPPORTED_CONTEXT` | something is written where it cannot be shown: a context menu on a `Menu`, `.collapses(_:)` on a search field off a bar, a view no bar shows in a `.toolbar` | the words name what was left out, and where it belongs |
 | `SUPERSEDED_RUN` | a write came from a [run no longer wanted](concurrency.md#a-run-no-longer-wanted) | give work that must outlive its view a task of its own |
 | `ELEMENT_GONE` | `$rows[3]` names a row the list no longer has | hand on the row's own state, or find it by its identity ([editing a record](../concepts/state-and-reactivity.md#editing-a-record-three-ways)) |

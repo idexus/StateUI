@@ -14,7 +14,7 @@ final class MainPageTests: XCTestCase {
         let report = try ForecastFixture.report()
         let room = TestLayout(size: Size(width: 909, height: 1100))
         let window = try await TestWindow(configuration: .init(layout: room), motionLaw: .none) {
-            Adaptive(by: ForecastWidth.rule) { band in
+            Adaptive(byWidth: ForecastWidth.rule) { band in
                 ScrollView {
                     VStack {
                         Text("Forecast").height(80)

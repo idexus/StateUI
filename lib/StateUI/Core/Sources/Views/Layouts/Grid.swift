@@ -14,7 +14,7 @@ extension GridProperties {
     /// share of what is left over, and `.fixed` is that many device units. A
     /// grid told nothing has one row and one column.
     public func rows(_ runs: GridTracks...) -> Modified {
-        setValue(GridContract.rows, ByWidth(GridTracks.lengths(runs)))
+        setValue(GridContract.rows, Thresholds(GridTracks.lengths(runs)))
     }
 
     /// The rows from a list worked out as the program runs, a row for each
@@ -22,7 +22,7 @@ extension GridProperties {
     ///
     ///     .rows(records.map { _ in .automatic })
     public func rows(_ runs: some Collection<GridTracks>) -> Modified {
-        setValue(GridContract.rows, ByWidth(GridTracks.lengths(Array(runs))))
+        setValue(GridContract.rows, Thresholds(GridTracks.lengths(Array(runs))))
     }
 
     /// How wide each column is - one length per column, or a run of columns
@@ -32,7 +32,7 @@ extension GridProperties {
     ///
     /// The same kinds of length as `rows`.
     public func columns(_ runs: GridTracks...) -> Modified {
-        setValue(GridContract.columns, ByWidth(GridTracks.lengths(runs)))
+        setValue(GridContract.columns, Thresholds(GridTracks.lengths(runs)))
     }
 
     /// The columns from a list worked out as the program runs, a width for
@@ -40,16 +40,16 @@ extension GridProperties {
     ///
     ///     .columns(widths.map { .fixed($0) })
     public func columns(_ runs: some Collection<GridTracks>) -> Modified {
-        setValue(GridContract.columns, ByWidth(GridTracks.lengths(Array(runs))))
+        setValue(GridContract.columns, Thresholds(GridTracks.lengths(Array(runs))))
     }
 
     /// Selects the rows from the width of this grid inside its padding.
-    public func rows(_ rule: ByWidth<[GridTracks]>) -> Modified {
+    public func rows(byWidth rule: Thresholds<[GridTracks]>) -> Modified {
         setValue(GridContract.rows, rule.map(GridTracks.lengths))
     }
 
     /// Selects the columns from the width of this grid inside its padding.
-    public func columns(_ rule: ByWidth<[GridTracks]>) -> Modified {
+    public func columns(byWidth rule: Thresholds<[GridTracks]>) -> Modified {
         setValue(GridContract.columns, rule.map(GridTracks.lengths))
     }
 

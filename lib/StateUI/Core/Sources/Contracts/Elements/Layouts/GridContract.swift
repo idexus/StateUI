@@ -18,14 +18,14 @@ public enum GridContract: ElementContract {
         "columnSpacing", layer: .stateUI, moves: .spacing)
 
     /// How wide each column is, one length per column.
-    public static let columns = ElementProperty<Self, ByWidth<[GridLength]>>("columns", layer: .stateUI)
+    public static let columns = ElementProperty<Self, Thresholds<[GridLength]>>("columns", layer: .stateUI)
 
     /// The gap between one row and the next, in device units.
     public static let rowSpacing = ElementProperty<Self, Double>(
         "rowSpacing", layer: .stateUI, moves: .spacing)
 
     /// How tall each row is, one length per row.
-    public static let rows = ElementProperty<Self, ByWidth<[GridLength]>>("rows", layer: .stateUI)
+    public static let rows = ElementProperty<Self, Thresholds<[GridLength]>>("rows", layer: .stateUI)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [columnSpacing, columns, rowSpacing, rows]

@@ -33,7 +33,7 @@ final class WebLayoutViewTests: XCTestCase {
             grid.setPadding(Insets(10))
         }
         resize(340)
-        grid.setTracks(rows: ByWidth([]), columns: ByWidth([.fill]).from(400, [.fill]).from(480, [.fill, .fill]))
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([.fill]).from(400, [.fill]).from(480, [.fill, .fill]))
         grid.setItems([(field, { LayoutValues() })])
         grid.placed = 0
         grid.tracks = 0
@@ -50,11 +50,11 @@ final class WebLayoutViewTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr)")
         resize(470)
         XCTAssertEqual(grid.tracks, 2)
-        grid.setTracks(rows: ByWidth([]), columns: ByWidth([.fill]).from(460, [.fill, .fill]))
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([.fill]).from(460, [.fill, .fill]))
         XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr)")
         resize(480)
         XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr) minmax(0, 1fr)")
-        grid.setTracks(rows: ByWidth([]), columns: ByWidth([]))
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([]))
         XCTAssertEqual(grid.sizeFollowerCount, 0)
     }
 
@@ -103,7 +103,7 @@ final class WebLayoutViewTests: XCTestCase {
         var beforeCell = LayoutValues()
         beforeCell.column = -3
 
-        grid.setTracks(rows: ByWidth([]), columns: ByWidth([.proportional(.infinity), .fixed(.nan)]))
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([.proportional(.infinity), .fixed(.nan)]))
         grid.setItems([(far, { farCell }), (before, { beforeCell })])
 
         XCTAssertEqual(WebPage.style(of: far.node, "grid-row"), "1000 / span 1")

@@ -43,7 +43,7 @@ extension GridArithmetic {
 
     /// Measures with one choice of tracks and cells before counting which tracks the children reach.
     @MainActor public static func size<Child: LayoutChild>(
-        of items: [Child], rows: ByWidth<[GridLength]>, columns: ByWidth<[GridLength]>,
+        of items: [Child], rows: Thresholds<[GridLength]>, columns: Thresholds<[GridLength]>,
         rowSpacing: Double, columnSpacing: Double, padding: Insets, width: Double? = nil, height: Double? = nil
     ) -> Size {
         let w = innerWidth(width, padding: padding)
@@ -59,7 +59,7 @@ extension GridArithmetic {
 
     /// Places at the actual width, even when it differs from the original measurement offer.
     @MainActor public static func places<Child: LayoutChild>(
-        of items: [Child], rows: ByWidth<[GridLength]>, columns: ByWidth<[GridLength]>,
+        of items: [Child], rows: Thresholds<[GridLength]>, columns: Thresholds<[GridLength]>,
         rowSpacing: Double, columnSpacing: Double, padding: Insets, in bounds: Rect, direction: LayoutDirection
     ) -> [Rect?] {
         let w = innerWidth(bounds.width, padding: padding)

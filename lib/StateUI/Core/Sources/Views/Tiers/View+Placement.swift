@@ -10,41 +10,41 @@ extension ViewProperties {
     ///     Text("Name").gridRow(0).gridColumn(0)
     ///     TextField($name).gridRow(0).gridColumn(1)
     public func gridRow(_ value: Int) -> Modified {
-        setValue(ViewContract.gridRow, ByWidth(gridIndex(value, "gridRow", "rows")))
+        setValue(ViewContract.gridRow, Thresholds(gridIndex(value, "gridRow", "rows")))
     }
 
     /// Selects the grid row from the enclosing grid's width inside its padding.
-    public func gridRow(_ rule: ByWidth<Int>) -> Modified {
+    public func gridRow(byWidth rule: Thresholds<Int>) -> Modified {
         setValue(ViewContract.gridRow, rule.map { gridIndex($0, "gridRow", "rows") })
     }
 
     /// Which column of the enclosing Grid the view sits in, counting from 0.
     public func gridColumn(_ value: Int) -> Modified {
-        setValue(ViewContract.gridColumn, ByWidth(gridIndex(value, "gridColumn", "columns")))
+        setValue(ViewContract.gridColumn, Thresholds(gridIndex(value, "gridColumn", "columns")))
     }
 
     /// Selects the grid column from the enclosing grid's width inside its padding.
-    public func gridColumn(_ rule: ByWidth<Int>) -> Modified {
+    public func gridColumn(byWidth rule: Thresholds<Int>) -> Modified {
         setValue(ViewContract.gridColumn, rule.map { gridIndex($0, "gridColumn", "columns") })
     }
 
     /// How many rows the view covers, starting at its own.
     public func gridRowSpan(_ value: Int) -> Modified {
-        setValue(ViewContract.gridRowSpan, ByWidth(gridSpan(value, "gridRowSpan", "row")))
+        setValue(ViewContract.gridRowSpan, Thresholds(gridSpan(value, "gridRowSpan", "row")))
     }
 
     /// Selects the grid row span from the enclosing grid's width inside its padding.
-    public func gridRowSpan(_ rule: ByWidth<Int>) -> Modified {
+    public func gridRowSpan(byWidth rule: Thresholds<Int>) -> Modified {
         setValue(ViewContract.gridRowSpan, rule.map { gridSpan($0, "gridRowSpan", "row") })
     }
 
     /// How many columns the view covers, starting at its own.
     public func gridColumnSpan(_ value: Int) -> Modified {
-        setValue(ViewContract.gridColumnSpan, ByWidth(gridSpan(value, "gridColumnSpan", "column")))
+        setValue(ViewContract.gridColumnSpan, Thresholds(gridSpan(value, "gridColumnSpan", "column")))
     }
 
     /// Selects the grid column span from the enclosing grid's width inside its padding.
-    public func gridColumnSpan(_ rule: ByWidth<Int>) -> Modified {
+    public func gridColumnSpan(byWidth rule: Thresholds<Int>) -> Modified {
         setValue(ViewContract.gridColumnSpan, rule.map { gridSpan($0, "gridColumnSpan", "column") })
     }
 }

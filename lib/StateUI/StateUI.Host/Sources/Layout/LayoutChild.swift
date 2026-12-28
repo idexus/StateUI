@@ -52,7 +52,7 @@
 
     /// The grid row the child starts in.
     public var row = 0
-    var gridRules: [PropertyKey: ByWidth<Int>] = [:]
+    var gridRules: [PropertyKey: Thresholds<Int>] = [:]
 
     /// The grid column the child starts in.
     public var column = 0
