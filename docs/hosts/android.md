@@ -18,7 +18,9 @@ same on every host](README.md#the-commands-on-every-host).
 
 ## Requirements
 
-The host builds on macOS. The application runs on Android 9 (API 28) or newer.
+The application runs on Android 9 (API 28) or newer. These instructions
+cover development on macOS. [CI](../internals/development.md#continuous-integration)
+also builds the x86_64 APK on Linux and tests it in an emulator.
 
 - swift.org's Swift 6.4.2 toolchain, `swift-6.4.2-RELEASE`, beside Xcode: its
   own Swift is another build, which cannot read the SDK's modules. The tool

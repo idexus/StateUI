@@ -137,8 +137,9 @@ the host declares (`files/android.txt`) and every family's verdicts
 verdict, whatever revision each stood at - and the facade the build made is
 held to its API record for the ABI's triple and the Swift SDK.
 
-A Mac builds the Android test APK - the machine with the Android SDK here - while a Linux machine runs emulators
-well:
+CI builds the Android test APK on an x86_64 Ubuntu runner with the Android
+SDK, NDK, JDK and the matching Swift SDK. A second Ubuntu runner starts the
+emulator with KVM and runs that same APK.
 `--build-only --architecture x86_64` builds the test APK alone into a folder
 with its identity (`suite.json`: the suite, the architecture, the checkout's
 commit, the Swift SDK) and says the folder; `--artifact <folder>` runs that

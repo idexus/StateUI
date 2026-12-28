@@ -132,8 +132,8 @@ Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`:
 - the editor extension's suite, with the WebAssembly DWARF Debugging extension;
 - F5 on HelloWorld, and the tool's distribution run with no Swift on the
   search path (2026-11-14);
-- the Web's suite, in Node (2026-12-16) and in headless Chromium
-  (2026-12-18). The Web's marks are the Mac's.
+- the Web's suite in Node and headless Chromium and its API record
+  (2026-12-28). The same conformance marks apply on Linux and macOS.
 
 | | |
 | --- | --- |

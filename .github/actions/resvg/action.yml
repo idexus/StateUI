@@ -1,10 +1,10 @@
 # resvg of the release the stateui tool pins (`Resvg.release`), which draws a
-# head's pictures: its macOS release archive for the runner's architecture,
+# head's pictures: the release archive for the runner's architecture,
 # checked by its SHA-256, on the search path. PicturesTests holds the release
 # here equal to the tool's.
 
 name: resvg
-description: Puts resvg 0.50.0 on a macOS runner's search path.
+description: Puts resvg 0.50.0 on the runner's search path.
 
 runs:
   using: composite
@@ -13,15 +13,19 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        case "$(uname -m)" in
-          arm64) asset=resvg-macos-aarch64.zip digest=8155b569f2b93723ba3645b53536eead3b591c8faf62bdaafd3033ba37838837 ;;
-          x86_64) asset=resvg-macos-x86_64.zip digest=f47150b41b41842c629ea9c397ce0f3373451549f47ea1c44f950866a992363f ;;
-          *) echo "::error::no resvg archive for $(uname -m)"; exit 1 ;;
+        case "$(uname -s)-$(uname -m)" in
+          Darwin-arm64) asset=resvg-macos-aarch64.zip digest=8155b569f2b93723ba3645b53536eead3b591c8faf62bdaafd3033ba37838837 ;;
+          Darwin-x86_64) asset=resvg-macos-x86_64.zip digest=f47150b41b41842c629ea9c397ce0f3373451549f47ea1c44f950866a992363f ;;
+          Linux-x86_64) asset=resvg-linux-x86_64.tar.gz digest=5d1c9ffd43c82fb802d92cef8100055c612cd3e248d5a787c20079293a456e21 ;;
+          *) echo "::error::no resvg archive for $(uname -s)-$(uname -m)"; exit 1 ;;
         esac
         curl -fsSL --retry 3 -o "$RUNNER_TEMP/$asset" "https://github.com/linebender/resvg/releases/download/v0.50.0/$asset"
         echo "$digest  $RUNNER_TEMP/$asset" | shasum -a 256 -c -
         mkdir -p "$RUNNER_TEMP/resvg"
-        unzip -q -o "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/resvg"
+        case "$asset" in
+          *.zip) unzip -q -o "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/resvg" ;;
+          *.tar.gz) tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/resvg" resvg ;;
+        esac
         chmod +x "$RUNNER_TEMP/resvg/resvg"
         "$RUNNER_TEMP/resvg/resvg" --version
         echo "$RUNNER_TEMP/resvg" >> "$GITHUB_PATH"

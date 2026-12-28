@@ -28,7 +28,8 @@ release build, and only a release build's is a measure:
 stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks
 ```
 
-CI runs that once on macOS, beside the suites.
+CI runs the release benchmarks on Linux. Compare times on the same
+runner architecture and operating system. The counts apply on every host.
 
 ## What is counted
 

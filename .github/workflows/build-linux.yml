@@ -72,6 +72,9 @@ jobs:
       - name: Gallery tests
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
+      - name: Check the offline symbol reference
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo explain check
       - name: CapacityKit tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite capacitykit
@@ -88,3 +91,16 @@ jobs:
       - name: Test Studio
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio
+
+  # Gesture counts are checked in every debug suite. Release timings are a Linux series.
+  benchmarks:
+    name: Benchmarks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: swift:6.4.2-noble
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Report the toolchain
+        run: swift --version
+      - name: Benchmark StateUI.Host, release
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks

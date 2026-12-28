@@ -1,19 +1,6 @@
-# The Android Views host's suite, in the test APK's own process on an emulator:
-# its own tests, then every conformance family on Android, each verdict held to
-# the marks under lib/StateUI/exports/marks/android. CI never writes the marks, so a family
-# whose verdicts changed fails here and its marks are written again on a Mac,
-# on purpose.
-#
-# TWO MACHINES. The APK is built on macOS, where the build draws the pictures;
-# an emulator runs only where the runner can virtualize - GitHub's Linux
-# runners with KVM, not its Apple silicon ones - so the stateui tool builds the
-# test APK for x86_64 with its identity (--build-only), and the Linux job runs
-# it (--artifact), which refuses one built for another ABI or commit.
-#
-# THE TOOLCHAIN IS swift.org's, not Xcode's: the Swift SDK for Android ships
-# its Foundation as binary modules only the compiler that wrote them reads
-# (platform-traps.md). The tool finds the toolchain whose build matches the
-# SDK's and names the SDK by its id.
+# Both jobs use Linux x86_64. The build publishes the APK and its identity.
+# Only the emulator job needs KVM. It checks the artifact against the checkout
+# and holds every Android conformance verdict to its record.
 
 name: Android
 
@@ -31,40 +18,18 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  # One release, named once; `swift sdk install` verifies the bundle against the
-  # checksum swift.org publishes beside it, so a stale pair fails loudly.
-  SWIFT_TAG: swift-6.4.2-RELEASE
-  SWIFT_CHANNEL: swift-6.4.2-release
   ANDROID_SDK_CHECKSUM: 4d6ad63ea74becd58e123ff58b1b48c3be5ec0db0dff0ea5abe37ac007dd3233
   ANDROID_NDK_VERSION: 30.0.16248370
 
 jobs:
   build:
     name: Build the test APK
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - name: Install the swift.org toolchain
-        run: |
-          set -euo pipefail
-          curl -fL --retry 3 -o "$RUNNER_TEMP/swift.pkg" \
-            "https://download.swift.org/$SWIFT_CHANNEL/xcode/$SWIFT_TAG/$SWIFT_TAG-osx.pkg"
-          installer -pkg "$RUNNER_TEMP/swift.pkg" -target CurrentUserHomeDirectory
-          echo "$HOME/Library/Developer/Toolchains/$SWIFT_TAG.xctoolchain/usr/bin" >> "$GITHUB_PATH"
-
-      # The build in the parentheses, not the version, tells swift.org's
-      # toolchain from Xcode's.
-      - name: Check which Swift is first on PATH
-        run: |
-          set -euo pipefail
-          swift --version
-          release="${SWIFT_TAG#swift-}"; release="${release%-RELEASE}"; release="${release%.0}"
-          swift --version 2>&1 | grep -q "(swift-$release-RELEASE" || {
-            echo "::error::PATH resolves to Xcode's Swift, not swift.org's $SWIFT_TAG."
-            exit 1
-          }
+      - uses: ./.github/actions/swift-linux
 
       - name: Install the Swift SDK for Android
         run: |
@@ -131,20 +96,10 @@ jobs:
           name: android-tests
           path: ${{ runner.temp }}/android-tests
 
-      # The emulator needs KVM, which the runner has but does not open to its user.
-      # The stateui tool runs the suite; it is built before the emulator starts.
-      - name: Install the swift.org toolchain
-        run: |
-          set -euo pipefail
-          curl -fL --retry 3 -o "$RUNNER_TEMP/swift.tar.gz" \
-            "https://download.swift.org/$SWIFT_CHANNEL/ubuntu2404/$SWIFT_TAG/$SWIFT_TAG-ubuntu24.04.tar.gz"
-          mkdir -p "$RUNNER_TEMP/swift"
-          tar -xzf "$RUNNER_TEMP/swift.tar.gz" -C "$RUNNER_TEMP/swift" --strip-components=1
-          echo "$RUNNER_TEMP/swift/usr/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/swift-linux
 
       - name: Build the stateui tool
         run: |
-          swift --version
           swift build --package-path tools/StateUI.CLI --product stateui
 
       - name: Open KVM to the runner

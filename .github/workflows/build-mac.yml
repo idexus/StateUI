@@ -1,8 +1,6 @@
-# The core's suites on macOS - the library, the host layer, the conformance
-# runner and the application-testing package - the host layer's benchmarks
-# built for release, and the tests of the applications and CapacityKit. Each host's
-# own suite runs in a workflow of its own, the stateui tool's in cli.yml. A
-# package's suite runs whatever the one before it said: a red one hides none.
+# Share one Apple runner across the library and application suites. A failed
+# suite leaves the remaining checks running. The CLI and the native hosts
+# each have their own workflow.
 
 name: Core macOS
 
@@ -21,9 +19,9 @@ concurrency:
 
 jobs:
   stateui:
-    name: StateUI
+    name: StateUI and applications
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Use Xcode 27.0
@@ -44,8 +42,30 @@ jobs:
       - name: Test StateUI.Testing
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing
+      - name: Test Gallery
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
+      - name: Test CapacityKit
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite capacitykit
+      - name: Test Aura
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
+      - name: Test PackLight
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite packlight
+      - name: Test HelloWorld
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
 
-  # The same suites under Thread Sanitizer: a race it sees fails the run. On
+      - name: Test Studio
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio
+      - name: Test Studio's AppKit head
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui test run --host appkit --suite apps/Studio/Platforms/AppKit
+
+  # The four library suites under Thread Sanitizer. On
   # macOS, whose locks it understands; on Linux a `Mutex` is a futex it cannot
   # see through, and every guarded access reads as a race.
   thread-sanitizer:
@@ -70,53 +90,3 @@ jobs:
       - name: Test StateUI.Testing
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing --thread-sanitizer
-
-  # The benchmarks built for release: the debug runs above gate their counts, and this run writes each gesture's
-  # times, a trend read across runs (docs/design/host/benchmarks.md).
-  benchmarks:
-    name: Benchmarks
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Use Xcode 27.0
-        run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
-      - name: Report the toolchain
-        run: swift --version
-      - name: Benchmark StateUI.Host, release
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks
-
-  gallery:
-    name: Gallery
-    runs-on: xcode-27
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Use Xcode 27.0
-        id: xcode
-        run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
-      - name: Report the toolchain
-        run: swift --version
-      - name: Test Gallery
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
-      - name: Check the offline symbol reference
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo explain check
-      - name: Test CapacityKit
-        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite capacitykit
-      - name: Test Aura
-        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
-      - name: Test PackLight
-        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite packlight
-      - name: Test HelloWorld
-        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
-
-      - name: Test Studio
-        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio
-      - name: Test Studio's AppKit head
-        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift run --quiet --package-path tools/StateUI.CLI stateui test run --host appkit --suite apps/Studio/Platforms/AppKit

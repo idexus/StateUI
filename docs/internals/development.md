@@ -417,13 +417,13 @@ agreement's check runs on pull requests and their comments alone.
 
 | Workflow | Runs |
 | --- | --- |
-| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, CapacityKit and all five applications; on macOS the libraries once more under Thread Sanitizer, the benchmarks in release, and the offline reference's check |
+| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, CapacityKit and all five applications. Linux also checks the offline reference and runs the release benchmarks. macOS also runs the libraries under Thread Sanitizer and tests Studio's AppKit head. |
 | **AppKit** | the host's suite |
 | **UIKit** | the host's suite, on an iPhone and an iPad simulator |
-| **Android** | the test APK built on macOS and run on a Linux emulator |
+| **Android** | the test APK, Aura and PackLight built on Linux x86_64, then the test APK run on a Linux emulator |
 | **WinUI** | the host's suite on Windows |
 | **GTK** | the host's suite on Linux |
-| **Web** | the host's suite on macOS, in Node and in a headless browser |
+| **Web** | the host's suite in Node and headless Chrome on Linux, release size budgets and the Aura and PackLight builds |
 | **stateui tool** | the tool's suite on macOS, Linux and Windows, the extension's client of it, and the tool's distribution |
 
 A workflow holds every verdict to its mark and writes none. A family whose
