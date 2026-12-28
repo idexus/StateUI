@@ -1482,10 +1482,18 @@ Every host keeps a value as its words, by one rule (`KeptValueWord`): a save
 carries no kind, so a value is written as the words of its own kind - true or
 false, a number (a whole one whole), words - and read back as the kind of the
 key that reads it, which the core asks for by name and kind through the
-reader the host gives it as it starts (`CoreLink.readsKept`). Words of no
-such kind - a number an older version kept under a key now a boolean, text,
-a case the kind is never written in - read as none, so the key's declared
-value stands. The words stand in the platform's own store where it has one -
+reader the host gives it as it starts (`CoreLink.readsKept`). An absent entry
+returns nil. Words the reader cannot decode return `.nothing`, so the state
+can report an unreadable entry without exposing its contents or saving a
+replacement.
+
+An integer crosses as a number through 2^53 in magnitude and as decimal
+digits beyond it. The store holds the digits in either case. An enum over
+`Int` uses the same path. The reader also accepts an integral decimal or
+exponent form, moving the point on the digits before checking the local
+`Int` range. A fraction that would round to an integer is still a fraction.
+Values already rounded by a previous writer have lost that precision.
+The rule for numbers on motion channels is independent. The words stand in the platform's own store where it has one -
 the preferences on a Mac, on iOS and on Android, read through the
 application's context, which outlives every activity.
 

@@ -759,6 +759,28 @@
                 try s.settle { try s.kept("conformance.name") == "Ada" }
                 s.expect(try s.kept("conformance.name"), "Ada")
             },
+            ConformanceCase("integerSettingsKeepEveryDigit", proves: [
+                VerdictSubject(ApplicationContract.persistValue),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let low = State(wrappedValue: 0, persistentKey: PersistentKey<Int>("conformance.low"))
+                let high = State(wrappedValue: 0, persistentKey: PersistentKey<Int>("conformance.high"))
+                s.start {
+                    VStack {
+                        Button("Save") {
+                            low.wrappedValue = Int.min
+                            high.wrappedValue = Int.max
+                        }.id("save")
+                    }
+                }
+                s.expect(try s.kept("conformance.low"), nil)
+                s.expect(try s.kept("conformance.high"), nil)
+                try s.perform(.activate, on: s.element("save"))
+                try s.settle {
+                    try s.kept("conformance.low") == String(Int.min) && s.kept("conformance.high") == String(Int.max)
+                }
+                s.expect(try s.kept("conformance.low"), String(Int.min))
+                s.expect(try s.kept("conformance.high"), String(Int.max))
+            },
             ConformanceCase("aScenesValueIsKeptForItsNextLaunch", proves: [
                 VerdictSubject(ApplicationContract.persistSceneValue),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

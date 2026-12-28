@@ -78,7 +78,13 @@ and a host outside the selected project have separate error codes.
 
 Members are grouped by owner. Conditional signatures retain their constraints.
 A binding argument is taken from the signature. A member mark comes from
-the contract and its evidence. A partial member does not prove a specific
+the contract and its evidence. When two events share a modifier name, the
+recorder matches the callback payload to its dictionary row and files each
+variant under its full argument labels. A collision stops recording. A
+request covering different events lists the signatures and leaves support
+empty. A checkout with only an ambiguous drop record also gives no single
+verdict. The reader offers short choices for common overload groups only
+where the checkout declares the forms. A partial member does not prove a specific
 value. The index copies the recorded host verdicts without rerunning
 native cases or checking each mark against the family's current revision.
 Check freshness with `stateui repo conformance status`. A missing mark or

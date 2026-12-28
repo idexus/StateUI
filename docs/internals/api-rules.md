@@ -23,8 +23,12 @@ operation guarantees, and how a saved value is read.
 
 From 0.9 onward, prefer additions that leave existing calls and behavior
 intact. An added overload that changes an existing call or a case that
-breaks an exhaustive switch counts as a breaking change. Keep growing
-vocabularies such as diagnostic codes open. A correction that must change
+breaks an exhaustive switch counts as a breaking change. Treat the cases of public
+enums, including `StateUIError`, `WindowError`, `DocumentWriteError`,
+`MotionResult` and `PresentationResult`, as a closed set for source
+compatibility from 0.9. A growing vocabulary uses comparable codes such as
+`Complaint.Code` and `TestFailure.Code`. Keep the payload of each existing
+case stable and check a client's exhaustive switches. A correction that must change
 observable behavior needs a failing example, a migration in the changelog
 and explicit release review. Defer elective incompatible changes. In 1.x,
 deprecate before removal and reserve removal for a major release.
@@ -335,8 +339,9 @@ Where only running can tell, the library carries on with what it can use and
 says so once, naming what and where - a repeated identity, a whole number past
 2^53, and in a debug build a write
 built on a value another wrote while the handler waited. What no value can
-mend stops the application instead: one persistent key's name given two
-types, since the store holds one value under a name. An application routes
+mend stops the application. When two types claim the same persistent or
+scene key in one scope, the first keeps the key. The other state stays
+local and reports `CONFLICTING_STATE_KEY`. An application routes
 what the library says to its own log
 ([Complaints](../interface/composition-and-identity.md#complaints)).
 

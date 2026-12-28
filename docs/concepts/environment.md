@@ -268,6 +268,9 @@ asked alike - `device.honors(MapContract.moveToRegion)`. A tier's member may
 work on one element and not another - a picker's list opens where a date's
 does not - so it is asked of the element, `on: PickerContract.self`; asked
 alone, it is honored where any element wearing the tier honors it.
+Use the property, event or act from its declaring contract. An undeclared
+member, a different payload type or a receiver that lacks the tier answers
+false. Asking for support alone issues no complaint.
 
 Where a platform honors some choices of a property and not others, ask for the
 one: `device.honors(member, on: element, value: .choice)`.

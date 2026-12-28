@@ -13,7 +13,7 @@ extension AppKitRuntime {
     func readKeptFromPreferences() {
         let preferences = preferences
         runtime.core.readsKept { name, kind in
-            preferences.string(forKey: name).flatMap { KeptValueWord.restored($0, as: kind) }
+            KeptValueWord.restored(preferences.string(forKey: name), as: kind)
         }
     }
 

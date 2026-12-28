@@ -16,6 +16,18 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   coded complaints, including teardown. For an intentional refusal, replace
   a history-only check with `try window.expectComplaint(.unsupportedContext)`
   or the corresponding code. A `TestClock` also advances `onChanged` debounce.
+- Integer preferences preserve the full range of the local `Int`. Custom
+  `PersistentValue` implementations using `.integer` should delegate both
+  directions to `Int.persistentValue` and `Int(persistentValue:)`. Large
+  integers can cross the store boundary as decimal digits. Restore rejects
+  fractional and out-of-range values. Previously rounded digits cannot be recovered.
+- A canvas drawing cannot enqueue a write with either `Binding.post` overload.
+  Move it to the handler that changes the model. A refused write through
+  a conversion without `back:` also reports `STATE_WRITE_REFUSED`.
+  Share work by passing `policy: .through(existing)` directly to handlers.
+  `Gate(.through(existing))` creates a separate gate and reports `UNSHARED_GATE`.
+- Sample keys and platform support queries check the declared member's owner,
+  kind and payload. Use the original declaration, including its value type.
 - A name shared by two different state types in one scene or persistent store
   now leaves the later state local (`CONFLICTING_STATE_KEY`). Give distinct
   values distinct keys. An unreadable value reports `UNREADABLE_STATE`.
@@ -473,7 +485,14 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `VStack { … }` return the same type. Change generic constraints on
   the former `Stack` protocol to `StackElement`. Target `Style<Stack>`
   and `StyleKey<Stack>`; use `Style<Stack>(orientation: .horizontal)`
-  for a style that applies only to rows.
+  for a style that applies only to rows. For extensions, `HStackContract`
+  and `VStackContract` become `StackContract`. The former tier named
+  `StackContract` becomes `StackElementContract`. Use `StackProperties`
+  for `HStackProperties`. The former `LayoutContract` tier becomes
+  `LayoutElementContract` with safe area members on `SafeAreaElementContract`.
+  `MotionLayoutContract` becomes the element's `LayoutContract`.
+  Replace `MotionLayout.Modified` and `GalleryView.Modified` with
+  `Layout.Modified` and `CarouselView.Modified` for the corresponding types.
 - **A wrapped stack inherits its spacing between lines.** Replace stack
   `.rowSpacing(x)` with `.lineSpacing(x)`. To keep adjacent lines touching
   when children have a gap, write `.lineSpacing(0)`. Grid row and column
@@ -720,7 +739,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `WinUIWebViewBackend`, where they were `WebViewGTK` and `WebViewWinUI`. The names alone change.
 - **A test's act says what it is.** What a test does to a view is a `UserAction`, where it was a `UserAct`. The name
   alone changes.
-- **Public types say what they are.** `Icon` is `PlatformIcon`, `Section` (an ItemsView's) `ItemsSection`, `Location`
+- **Public types say what they are.** For `Icon` use `ImageSource`, for example `Image(.share)`. `Section` (an ItemsView's) `ItemsSection`, `Location`
   `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeLook`, `GalleryArrangement` `CarouselLayout`,
   `ContainerShape` `BoxShape`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile` `NetworkTransport`,
   `EnergySaverStatus` `EnergySaver` and `WebNavigated` `WebNavigationEnd`; a host reads how a button's menu opens as
@@ -731,7 +750,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `.letterSpacing(_:)` and the tier `LetterSpacingElement`, where they were `.tracking(_:)` and `TrackingElement`, and
   its sample key is `\.letterSpacing`. A text's decorations are the tier `TextDecorationsElement`, where it was
   `DecorableTextElement`. A map's marker is a `MapMarker`, built by `MapMarkerBuilder`, where they were `Marker` and
-  `MarkerBuilder`. Which picker a `Picker` is - a menu, segments or radio
+  `MarkerBuilder`. Rename `MarkerContract` to `MapMarkerContract`,
+  `DecorableTextElementContract` to `TextDecorationsElementContract` and
+  `TrackingElementContract` to `LetterSpacingElementContract`. For the other
+  renamed elements, `FillContract` becomes `SurfaceContract` and `SpaceContract`
+  becomes `SpacerContract`. Which picker a `Picker` is - a menu, segments or radio
   buttons - is its `PickerKind`, set by `.kind(_:)` and styled by `Style<Picker>(kind:)`, where it was its
   `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow, and with
   them the dictionary's pages and every host's marks.
@@ -2302,6 +2325,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - Web release builds optimize for size and keep function names for trap diagnostics.
   See [packaging a Web application](docs/hosts/web.md#packaging).
+
+- `stateui explain` distinguishes text and file drop handlers by signature.
+  Ask for `Button.onDropped` to see the choices or `Button.onDropped(_:)`
+  to check platform support for the synchronous text handler.
 
 - **A test window places a grid and a wrapping stack.** Given a `TestLayout`, `frame()` answers for a grid's cell and for a
   card on the second line as on a platform. [Test a measured page](docs/interface/testing.md#test-a-measured-page)

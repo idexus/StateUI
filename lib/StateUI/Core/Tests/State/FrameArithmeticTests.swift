@@ -9,6 +9,20 @@ import XCTest
 /// Design: docs/design/core/channels.md#a-bindings-channel
 @MainActor
 final class FrameArithmeticTests: XCTestCase {
+    func testAHandlerRunsOutsideTheDrawingEvenWhenRaisedByIt() async {
+        let heard = WindowDiagnostics()
+        let posted = State(wrappedValue: 0)
+        heard.observing {
+            FrameArithmetic.run(as: .canvas) {
+                FrameArithmetic.outside { posted.projectedValue.post(5) }
+                posted.projectedValue.post { $0 + 1 }
+            }
+        }
+        _ = await settle()
+        XCTAssertEqual(posted.wrappedValue, 5)
+        XCTAssertEqual(heard.complaints.map(\.code), [.stateWriteRefused])
+    }
+
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()

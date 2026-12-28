@@ -93,13 +93,10 @@ struct LentPart<Value> {
 
             guard !ConversionScope.running else {
                 complain("`\(name)` was written inside a conversion's arithmetic, which reads its sources "
-                    + "and writes nothing; the write is refused.")
+                    + "and writes nothing; the write is refused.", code: .stateWriteRefused)
                 return false
             }
-            if FrameArithmetic.running == .canvas {
-                complain("A canvas drawing cannot write state. Change the state in an event handler.", code: .stateWriteRefused)
-                return false
-            }
+            guard FrameArithmetic.admitsWrite() else { return false }
             guard HandlerRun.admitsWrite(of: name) else { return false }
         }
 

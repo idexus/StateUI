@@ -190,7 +190,10 @@ struct DocumentActions: View {
 }
 ```
 
-A view that leaves ends its own runs; the others' through the same gate go on.
+A view that leaves ends its own runs. The other handlers sharing the gate
+continue. Pass `policy: .through(busy)` directly. Creating a second gate
+with `Gate(.through(busy))` copies the policy and starts an independent
+group of runs, reported as `UNSHARED_GATE`.
 
 ### Work started from code
 

@@ -93,13 +93,12 @@ enum HostRealizations {
     /// Design: docs/design/core/contracts.md#what-a-platform-honors
     static func honors(_ member: String, of tier: String, on element: String) -> Bool {
         guard let register else {
-            return realized.contains(Owned(owner: InternedName(tier), member: InternedName("\(tier).\(member)")))
+            return current.members.contains(HostRealizedMember(element: element, owner: tier, member: member))
         }
         switch register.judgment(of: member, on: element, from: tier) {
         case .complete?, .partial?: return true
         case .byApplication?:
-            let (kind, named) = (NodeType(element), InternedName("\(tier).\(member)"))
-            return current.members.contains { $0.element == kind && $0.member == named }
+            return current.members.contains(HostRealizedMember(element: element, owner: tier, member: member))
         default: return false
         }
     }

@@ -65,7 +65,7 @@ final class ReferenceBuilderTests: XCTestCase {
                            ("editor", "TextEditor($words)\n    // a comment\n    .height(96).isEnabled(false)")] {
             try Data("static let id = \"\(id)\"\n\(body)".utf8).write(to: samples.appendingPathComponent(id + ".swift"))
         }
-        let proof = try ReferenceBuilder(root: root).evidence(examples: [])
+        let proof = try ReferenceBuilder(root: root).evidence(examples: [], declarations: [])
         XCTAssertEqual(proof.gallery["TextEditor.isEnabled"], ["editor"])
     }
 

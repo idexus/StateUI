@@ -3509,6 +3509,7 @@ swift.type.property Complaint.Code.stateWriteRefused: static let stateWriteRefus
 swift.type.property Complaint.Code.supersededRun: static let supersededRun: Complaint.Code
 swift.type.property Complaint.Code.undeclaredMember: static let undeclaredMember: Complaint.Code
 swift.type.property Complaint.Code.unreadableState: static let unreadableState: Complaint.Code
+swift.type.property Complaint.Code.unsharedGate: static let unsharedGate: Complaint.Code
 swift.type.property Complaint.Code.unsupportedContext: static let unsupportedContext: Complaint.Code
 swift.type.property ContentModeElementContract.contentMode: static let contentMode: ElementProperty<ContentModeElementContract, ContentMode>
 swift.type.property ContentModeElementContract.name: static let name: String

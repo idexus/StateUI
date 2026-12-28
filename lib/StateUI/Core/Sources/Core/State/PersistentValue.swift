@@ -18,12 +18,13 @@ public protocol PersistentValue {
     /// Which of the four this is - what the host reads the store with.
     static var persistentKind: PersistentKind { get }
 
-    /// The value, as a host is handed it.
+    /// The value handed to the host. For integers use `Int.persistentValue` to keep every digit.
     var persistentValue: MemberValue { get }
 
     /// The value back from the host, or nil when the store held something
     /// else - an entry written by an older version of the application under
     /// the same name. The state then keeps its declared value.
+    /// Delegate integer decoding to `Int(persistentValue:)`. It accepts both supported representations.
     /// - Parameter persistentValue: what the host read out of the store.
     init?(persistentValue: MemberValue)
 }

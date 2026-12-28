@@ -16,7 +16,7 @@ enum AndroidKeptValues {
         guard let local = Java.callObject(context, JavaAPI.getApplicationContext) else { return }
         let application = JavaObject(local)
         core.readsKept { name, kind in
-            word(name, context: application.reference).flatMap { KeptValueWord.restored($0, as: kind) }
+            KeptValueWord.restored(word(name, context: application.reference), as: kind)
         }
     }
 

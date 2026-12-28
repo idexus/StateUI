@@ -10,7 +10,7 @@
 ///         said = reason
 ///     }
 ///
-/// A `switch` over it keeps a `default`: a later version may name another reason.
+/// A switch can handle every case explicitly. The set of cases is part of the source contract.
 public enum StateUIError: Error, CustomStringConvertible, Equatable {
     /// The host could not perform `act`, for the `reason` it gave - a view that has gone, no window to ask the user
     /// in, a page that is not there.

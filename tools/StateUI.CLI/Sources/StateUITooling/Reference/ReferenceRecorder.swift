@@ -112,7 +112,7 @@ struct ReferenceRecorder: Sendable {
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         let builder = ReferenceBuilder(root: root)
         let symbols = try builder.symbols(graphs: scratch)
-        let evidence = try builder.evidence(examples: data.examples)
+        let evidence = try builder.evidence(examples: data.examples, declarations: symbols)
         var lines = Data()
         for symbol in symbols { lines.append(try encoder.encode(symbol)); lines.append(10) }
         let records = [ReferenceIndex.symbols: lines, "evidence.json": try encoder.encode(evidence)]

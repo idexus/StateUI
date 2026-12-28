@@ -28,8 +28,10 @@ public final class Gate {
     @State private var _isBusy = false
 
     /// A gate of `policy`, shared by every handler and task written with it.
+    /// Pass `.through(existing)` directly to a handler. Wrapping it in a new gate creates independent
+    /// work and reports `UNSHARED_GATE`.
     public init(_ policy: GatePolicy) {
-        if policy.gate != nil { complain(Self.throughAnother) }
+        if policy.gate != nil { complain(Self.throughAnother, code: .unsharedGate) }
         self.policy = policy.ownWord
         runs.busyChanged = { [weak self] busy in
             HandlerRun.$current.withValue(nil) { self?.isBusy = busy }

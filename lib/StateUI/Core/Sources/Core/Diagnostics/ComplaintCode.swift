@@ -35,6 +35,9 @@ extension Complaint {
         /// A state write was refused in a read-only context.
         public static let stateWriteRefused = Code("STATE_WRITE_REFUSED")
 
+        /// A new gate was given a shared gate's policy. It keeps the rule but cannot share the running work.
+        public static let unsharedGate = Code("UNSHARED_GATE")
+
         /// A container cannot show an element in the context in which it was declared.
         public static let unsupportedContext = Code("UNSUPPORTED_CONTEXT")
 

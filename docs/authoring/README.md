@@ -64,6 +64,8 @@ stateui explain Toggle
 stateui explain Toggle.onToggled
 stateui explain TextEditor.selection --full
 stateui explain Picker.kind --host uikit
+stateui explain 'Button.onDropped(_:)' --host web
+stateui explain 'Button.onDropped(files:_:)' --host web
 ```
 
 | Written | It prints |
@@ -74,6 +76,11 @@ stateui explain Picker.kind --host uikit
 | `--host uikit` | what that platform does with it |
 | `--format json` | the same, for a program |
 | `--project`, `--checkout` | the same from another folder: an application's, or a StateUI checkout's |
+
+Use the full argument labels when the same name handles different events.
+For example, `Button.onDropped(_:)` receives text and `Button.onDropped(files:_:)`
+receives files. Asking about `Button.onDropped` lists the choices. Each
+specific event has its own support record.
 
 What it refuses is worth as much:
 

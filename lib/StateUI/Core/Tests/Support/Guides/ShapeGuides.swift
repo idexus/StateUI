@@ -311,7 +311,8 @@ extension ControlDictionary {
 
             Capture any other values in `body` before the drawing closure. Reading state inside an
             after-layout drawing cannot subscribe the view to it and may leave the picture stale.
-            Writes and movement commands in a drawing are refused. For an independent input use
+            A drawing cannot write state, post a value or a transform with `Binding.post`, or command
+            a movement. Move the change to an event handler. For an independent input use
             `Canvas(value:)` and put the motion law on the canvas. See [a series of temperatures](../interface/styles-and-drawing.md#figures-and-drawings).
 
             ## Filling and stroking one curve

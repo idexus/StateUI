@@ -1087,9 +1087,12 @@ final class GateTests: XCTestCase {
         XCTAssertNotEqual(GatePolicy.through(saving), .ignoreWhileRunning, "a gate of the handler's own")
         XCTAssertEqual(saving.policy, .ignoreWhileRunning)
 
-        XCTAssertFalse(hasComplained(Gate.throughAnother))
-        XCTAssertEqual(Gate(.through(saving)).policy, .ignoreWhileRunning)
-        XCTAssertTrue(hasComplained(Gate.throughAnother))
+        let diagnostics = WindowDiagnostics()
+        let separate = diagnostics.observing { Gate(.through(saving)) }
+        XCTAssertEqual(separate.policy, .ignoreWhileRunning)
+        XCTAssertFalse(separate === saving)
+        XCTAssertEqual(diagnostics.complaints.first?.message, Gate.throughAnother)
+        XCTAssertEqual(diagnostics.complaints.map(\.code), [.unsharedGate])
     }
 
     /// A button whose click runs `handler` under its `policy`, rendered, and its click's id.

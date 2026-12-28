@@ -29,8 +29,8 @@
     /// Whether the element of node type `type` takes `member`, one of `owner`'s: its contract is known, wears
     /// `owner`, and `owner` lists the member. It says nothing - a handle asks before it sends an act, and throws.
     static func element(_ type: NodeType, takes member: any KeyedMember, of owner: any Contract.Type) -> Bool {
-        guard let element = contracts[type], element.wears(owner) else { return false }
-        return lists(owner, member)
+        guard let element = contracts[type] else { return false }
+        return takes(element, member, of: owner, reporting: false)
     }
 
     /// Whether this property belongs to the mounted element with its declared value type.
@@ -62,21 +62,31 @@
         takes(element, member, of: Member.Owner.self)
     }
 
+    /// Questions about support return false without reporting an attempted use.
+    static func declares<Member: KeyedMember>(
+        _ member: Member, on element: (any ElementContract.Type)? = nil
+    ) -> Bool {
+        takes(element, member, of: Member.Owner.self, reporting: false)
+    }
+
     /// The judgment, one body for every member's type.
     /// Design: docs/design/platforms/web/runtime.md#the-modules-size
     private static func takes(
-        _ element: (any ElementContract.Type)?, _ member: any KeyedMember, of owner: any Contract.Type
+        _ element: (any ElementContract.Type)?, _ member: any KeyedMember, of owner: any Contract.Type,
+        reporting: Bool = true
     ) -> Bool {
         let key = Judged(
             element: element.map(ObjectIdentifier.init), kind: ObjectIdentifier(type(of: member)), member: member.memberKey)
         if accepted.contains(key) { return true }
 
         if let element, !element.wears(owner) {
+            guard reporting else { return false }
             complain("\(element.name) was handed `\(owner.name).\(member.name)`, and \(element.name) wears no "
                 + "\(owner.name): no host shows it there.", code: .undeclaredMember)
             return false
         }
         guard lists(owner, member) else {
+            guard reporting else { return false }
             complain("`\(owner.name).\(member.name)` is not among \(owner.name)'s members with this kind and type.",
                 code: .undeclaredMember)
             return false

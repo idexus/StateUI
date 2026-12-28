@@ -151,6 +151,22 @@ final class WearingTests: XCTestCase {
         withExtendedLifetime(renders) {}
     }
 
+    func testAnInvalidSampleNeverSubscribesOrTakesItsTarget() {
+        let heard = WindowDiagnostics()
+        let wrong = State(wrappedValue: 4)
+        let node = heard.observing {
+            Beacon().samples(\.glow) { _ in }
+                .samples(\.integerGlow) { _ in XCTFail("An invalid sample was delivered.") }
+                .samples(\.integerGlow, into: wrong.projectedValue)
+                .samples(\.otherTier) { _ in }
+                .samples(\.missing) { _ in }
+                .node
+        }
+        XCTAssertEqual(node.shownReadings.map(\.property), [BeaconContract.glow.token])
+        XCTAssertEqual(heard.complaints.map(\.code), Array(repeating: .undeclaredMember, count: 4))
+        XCTAssertEqual(wrong.wrappedValue, 4)
+    }
+
     func testATestReadsWhetherAnElementWearsAContract() {
         _ = Beacon()
 
@@ -176,4 +192,11 @@ private enum BeaconContract: ElementContract {
 private struct Beacon: ElementView, FontElement, StyleTarget {
     static var nodeType: NodeType { BeaconContract.nodeType }
     var node = Node(contract: BeaconContract.self)
+}
+
+private extension SampleKeys where Target == Beacon {
+    var glow: SampleKey<Double> { SampleKey(BeaconContract.glow) }
+    var integerGlow: SampleKey<Int> { SampleKey(ElementProperty<BeaconContract, Int>("glow")) }
+    var otherTier: SampleKey<Double> { SampleKey(RangeElementContract.maximum) }
+    var missing: SampleKey<Double> { SampleKey(BeaconContract.unlisted) }
 }

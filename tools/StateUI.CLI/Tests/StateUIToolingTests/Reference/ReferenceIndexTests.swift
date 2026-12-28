@@ -213,4 +213,70 @@ final class ReferenceIndexTests: XCTestCase {
         let answer = try index.answer("TextEditor.onKeyPressed", hosts: ["appkit"], revision: nil)
         XCTAssertEqual(answer.support["appkit"], expected)
     }
+
+    func testDropEvidenceFollowsTheOverloadAndAnUnqualifiedQueryClaimsNeither() throws {
+        let index = try ReferenceIndex.load(ProjectReaderTests.repository)
+        for receiver in ["Button", "Text", "Grid"] {
+            for (labels, event) in [("(_:)", "textDropped"), ("(policy:_:)", "textDropped"),
+                                    ("(files:_:)", "filesDropped"), ("(files:policy:_:)", "filesDropped")] {
+                let name = receiver + ".onDropped" + labels
+                let key = receiver + "." + event
+                let expected = try XCTUnwrap(index.evidence.marks[key])
+                let answer = try index.answer(name, hosts: ["web", "winui"], revision: nil)
+                XCTAssertEqual(answer.arguments.count, 1)
+                XCTAssertTrue(answer.context.hasSuffix(key), name)
+                XCTAssertEqual(answer.support, expected.filter { ["web", "winui"].contains($0.key) })
+                XCTAssertEqual(answer.direction, ["Event handler"])
+            }
+            let mixed = try index.answer(receiver + ".onDropped", hosts: ["web"], revision: nil)
+            XCTAssertTrue(mixed.support.isEmpty)
+            XCTAssertFalse(mixed.limits.isEmpty)
+            let short = try index.answer(receiver + ".onDropped", hosts: ["web", "gtk"], revision: nil).text(full: false)
+            XCTAssertTrue(short.contains("LIMITS"))
+            XCTAssertFalse(short.contains("onDropped —"), "the first handler cannot describe the entire group")
+            XCTAssertEqual(mixed.arguments.count, 4)
+            XCTAssertEqual(mixed.direction, ["Event handler"])
+        }
+    }
+
+    func testEachMemberMarkCanBeReachedFromTheDictionary() throws {
+        let index = try ReferenceIndex.load(ProjectReaderTests.repository)
+        let members = Set(index.evidence.marks.keys.filter { $0.contains(".") })
+        XCTAssertEqual(members.subtracting(index.evidence.contracts.values.map(\.key)).sorted(), [])
+    }
+
+    func testChoicesRequireTheActualSignaturesAndPreserveFunctionReferences() throws {
+        let index = try ReferenceIndex.load(ProjectReaderTests.repository)
+        for (name, count) in [("Button.init", 12), ("Canvas.init", 4), ("TestWindow.init", 2), ("MotionChannel.move", 2)] {
+            let item = try index.answer(name, hosts: ["web"], revision: nil)
+            XCTAssertFalse(item.hints?.isEmpty ?? true, name)
+            XCTAssertEqual(item.arguments.count, count, name)
+        }
+        XCTAssertTrue(ReferenceIndex.choices(for: "Canvas", requested: "init",
+                                             available: ["Canvas": ["init(drawing:)"]]).isEmpty)
+    }
+
+    func testAnAmbiguousEventCannotSilentlyOverwriteAnotherRow() {
+        let a = ReferenceIndex.Contract(key: "Box.left", kind: "event", layer: "native", document: "Box.md", line: 4)
+        let b = ReferenceIndex.Contract(key: "Box.right", kind: "event", layer: "native", document: "Box.md", line: 7)
+        let event = ReferenceIndex.Symbol(module: "StateUI", kind: "swift.method", name: "Box.onChange(_:)",
+                                          signature: "func onChange(_ handler: (String) throws -> Void)",
+                                          documentation: nil, source: nil, line: nil)
+        let rows = [ContractRow(contract: a, payload: "String"), ContractRow(contract: b, payload: "String")]
+        XCTAssertThrowsError(try ReferenceBuilder.index(["Box.onChange": rows], declarations: [event]))
+        XCTAssertThrowsError(try ReferenceBuilder.index(["Box.onChange": rows], declarations: []))
+    }
+
+    func testAnOlderIndexWithOneEntryForTwoEventsClaimsNoSingleVerdict() throws {
+        let index = try ReferenceIndex.load(ProjectReaderTests.repository)
+        var legacy = index.evidence
+        let single = try XCTUnwrap(legacy.contracts["Button.onDropped(files:_:)"])
+        legacy.contracts = legacy.contracts.filter { !$0.key.hasPrefix("Button.onDropped(") }
+        legacy.contracts["Button.onDropped"] = single
+        let old = ReferenceIndex(manifest: index.manifest, declarations: index.declarations, evidence: legacy)
+        let answer = try old.answer("Button.onDropped(_:)", hosts: ["web"], revision: nil)
+        XCTAssertTrue(answer.support.isEmpty)
+        XCTAssertFalse(answer.limits.isEmpty)
+        XCTAssertFalse(answer.context.contains("filesDropped"))
+    }
 }

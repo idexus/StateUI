@@ -102,6 +102,40 @@ final class PersistenceTests: XCTestCase {
         _ = drainedActs()
     }
 
+    func testTheIntegerRepresentationKeepsEveryBitIncludingRawValues() {
+        enum Limit: Int, PersistentValue { case high = 2147483647 }
+        XCTAssertEqual(Limit(persistentValue: Limit.high.persistentValue), .high)
+        #if !arch(wasm32) && !arch(i386) && !arch(arm)
+        enum Large: Int, PersistentValue { case id = 9_007_199_254_740_993 }
+        XCTAssertEqual(Large(persistentValue: Large.id.persistentValue), .id)
+        #endif
+        XCTAssertEqual(Int(persistentValue: Int.max.persistentValue), .max)
+        XCTAssertEqual(Int(persistentValue: Int.min.persistentValue), .min)
+        XCTAssertNil(Int(persistentValue: .number(1.75)))
+        XCTAssertNil(Int(persistentValue: .number(-0.25)))
+        if let edge = Int(exactly: Int64(9_007_199_254_740_992)) {
+            XCTAssertNotEqual(edge.persistentValue, (edge + 1).persistentValue)
+            let value = State(wrappedValue: 0, persistentKey: .count)
+            value.wrappedValue = edge + 1
+            XCTAssertEqual(PersistentStore.shared.takeWaiting().map(\.value), [(edge + 1).persistentValue])
+        }
+    }
+
+    func testBadStoredValueDoesNotRewriteItselfAndReportsOncePerKey() {
+        let heard = WindowDiagnostics()
+        let first = State(wrappedValue: 4, persistentKey: .count)
+        heard.observing {
+            Store(["test.count": .nothing]).read()
+            _ = State(wrappedValue: 0, persistentKey: .count)
+            _ = State(wrappedValue: "", persistentKey: .name)
+        }
+        XCTAssertEqual(heard.complaints.map(\.code), [.unreadableState])
+        XCTAssertEqual(first.wrappedValue, 4)
+        XCTAssertTrue(PersistentStore.shared.takeWaiting().isEmpty)
+        first.wrappedValue = 8
+        XCTAssertEqual(PersistentStore.shared.takeWaiting().map(\.value), [8.persistentValue])
+    }
+
     // MARK: - Coming back
 
     func testAKeyWithASecondTypeCannotOverwriteTheFirst() {

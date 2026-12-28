@@ -9,6 +9,20 @@ import XCTest
 /// does - each act's work done before the test reads what it changed.
 @MainActor
 final class TestWindowTests: XCTestCase {
+    func testAWindowAndAMovementCanBePassedAsFunctions() async throws {
+        func open(_ make: (MotionLaw, TestClock?, @escaping @MainActor @Sendable () -> Text) async throws -> TestWindow,
+                  _ opacity: Binding<Double>) async throws -> TestWindow {
+            try await make(.none, nil, { Text("Label").opacity(opacity) })
+        }
+        let opacity = State(wrappedValue: 1.0)
+        let window = try await open(TestWindow.init(motionLaw:clock:_:), opacity.projectedValue)
+        let channel = try XCTUnwrap(opacity.projectedValue.motionChannel)
+        let move: (Double) throws -> MotionRun = channel.move(to:)
+        _ = try move(0.5)
+        XCTAssertEqual(opacity.wrappedValue, 0.5)
+        try await window.close()
+    }
+
     func testReadingAMemberTheViewDoesNotWearFails() async throws {
         let window = try await TestWindow(motionLaw: .none) { Text("words").accessibilityIdentifier("words") }
 

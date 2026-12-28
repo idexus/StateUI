@@ -42,7 +42,7 @@ public struct SymbolExplanation: Codable, Sendable {
         let doc = arguments.compactMap(\.documentation)
         let summary = doc.first?.components(separatedBy: "\n\n").first?.replacingOccurrences(of: "\n", with: " ")
             .components(separatedBy: ". ").first
-        section("NAME", [symbol + (summary.map { " — " + $0 } ?? "")])
+        section("NAME", [arguments.count == 1 ? symbol + (summary.map { " — " + $0 } ?? "") : symbol])
         if let hints { section("HINT", hints) }
         section("WRITTEN", written.map { "\($0.signature)  - stands for \(receiver)" })
         if !members.isEmpty {
@@ -63,8 +63,8 @@ public struct SymbolExplanation: Codable, Sendable {
         section("EXAMPLE", [example.map { full ? $0.compiled : $0.source } ?? "No verified handbook example for this symbol."])
         if full || host.count == 1 {
             section("PLATFORMS", host.map { "\($0)  \(support[$0] ?? "No recorded result.")" })
-            section("LIMITS", limits)
         }
+        section("LIMITS", limits)
         if arguments.contains(where: { $0.member == "isEnabled" && ["VisualElement", "VisualElementProperties"].contains($0.receiver) }) {
             section("READ IN A TEST", ["try element.value(EnabledElementContract.isEnabled)"])
         }
@@ -143,10 +143,17 @@ extension ReferenceIndex {
         }
         signatures.sort { order($0) < order($1) }
         let key = name.components(separatedBy: "(")[0]
-        let contract = evidence.contracts[key]
-        let proof = evidence.marks[contract?.key ?? key] ?? [:]
-        let recipe = evidence.recipes[key]
-        let example = evidence.exampleFor[key].flatMap { evidence.examples[$0] }
+        let labels: Set<String> = requested.isEmpty ? [] : Set(signatures.map { receiver + $0.spelling.dropFirst($0.receiver.count) })
+        let variants = labels.sorted().compactMap { evidence.contracts[$0] }
+        let mixed = Set(variants.map(\.key)).count > 1
+        // A checkout recorded before overload indexing may retain only the last drop event.
+        let legacy = requested.hasPrefix("onDropped") && evidence.contracts[key]?.kind == "event"
+            && evidence.marks[receiver + ".textDropped"] != nil && evidence.marks[receiver + ".filesDropped"] != nil
+        let contract = mixed || legacy ? nil : (variants.first ?? evidence.contracts[key])
+        let proof = mixed || legacy ? [:] : evidence.marks[contract?.key ?? key] ?? [:]
+        let lookup = variants.isEmpty && !legacy ? key : name
+        let recipe = evidence.recipes[lookup]
+        let example = mixed || legacy ? nil : evidence.exampleFor[lookup].flatMap { evidence.examples[$0] }
         var links = signatures.compactMap { symbol -> String? in
             guard let file = symbol.source, let line = symbol.line else { return nil }
             return "\(file):\(line)"
@@ -154,12 +161,23 @@ extension ReferenceIndex {
         if let contract { links.append("\(contract.document):\(contract.line)") }
         if let example { links.append("\(example.document):\(example.line)") }
         if let recipe { links.append(recipe.guide) }
-        links += (evidence.gallery[key] ?? []).prefix(3).map { "stateui-gallery://sample/\($0)" }
+        links += (evidence.gallery[lookup] ?? []).prefix(3).map { "stateui-gallery://sample/\($0)" }
         var limits: [String] = []
+        if mixed {
+            limits.append("These overloads handle different events. Choose a full signature for platform support.")
+        } else if legacy {
+            limits.append("This checkout does not distinguish the drop events. No overload-specific support is shown.")
+        }
+        if example != nil, !requested.isEmpty, lookup == key,
+           signatures.count > 1 || available.values.joined().contains(where: {
+               $0 != requested && $0.hasPrefix(signatures[0].member + "(")
+           }) {
+            limits.append("The example illustrates this member. It may use another overload.")
+        }
         if hosts.contains(where: { proof[$0]?.hasPrefix("☑️") == true }) {
             limits.append("Partial support is for the member. No separate verdict for an individual value.")
         }
-        let context = contract.map { "\($0.kind) · \($0.layer) · \($0.key)" } ?? "Public \(signatures[0].kind)"
+        let context = mixed || legacy ? "Event overloads" : contract.map { "\($0.kind) · \($0.layer) · \($0.key)" } ?? "Public \(signatures[0].kind)"
         let directions = Set(signatures.map { item in
             if item.member == "onChanged" && item.receiver == "ModifiableElement" {
                 return "State observation (including application writes)"
@@ -170,7 +188,7 @@ extension ReferenceIndex {
             if item.member == "isEnabled" {
                 return item.signature.contains("Binding<") ? "Read from state" : "Set a value"
             }
-            if contract?.kind == "event" { return "Event handler" }
+            if mixed || legacy || contract?.kind == "event" { return "Event handler" }
             if item.signature.contains("Binding<") {
                 return item.documentation?.contains("both ways") == true ? "Two-way binding" : "Binding"
             }
@@ -187,13 +205,18 @@ extension ReferenceIndex {
         let pathHint = ["Path", "PathGeometry", "Draw.strokePath", "Draw.fillPath"].contains(key)
             && types.contains("PathGeometry")
             && declarations.contains { $0.name == "Path.init(_:)" && $0.signature.contains("PathGeometry") }
+        var hints = Self.choices(for: receiver, requested: requested, available: available)
+        if pathHint {
+            hints.append("Build a PathGeometry from points. To convert SVG path data, run stateui path import --file mark.d.")
+        }
+        if mixed { hints += labels.sorted() }
         return SymbolExplanation(
             schema: Self.schema, revision: revision, version: manifest.version, fingerprint: manifest.fingerprint,
             receiver: receiver, symbol: asked, written: standing?.by ?? [], arguments: signatures, members: requested.isEmpty ? available.mapValues { $0.sorted() } : [:],
             context: context, direction: directions, host: hosts, support: proof.filter { hosts.contains($0.key) },
             example: example, test: recipe?.test, testSource: recipe?.code, run: recipe?.run, evidence: Array(Set(links)).sorted(), limits: limits,
-            related: Array(related.prefix(8)),
-            hints: pathHint ? ["Build a PathGeometry from points. To convert SVG path data, run stateui path import --file mark.d."] : nil,
+            related: mixed ? labels.sorted() : Array(related.prefix(8)),
+            hints: hints.isEmpty ? nil : hints,
             verification: manifest)
     }
 

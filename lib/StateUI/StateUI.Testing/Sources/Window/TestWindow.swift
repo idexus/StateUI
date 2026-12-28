@@ -142,7 +142,7 @@ public final class TestWindow {
         }
         if driver.layout == nil { driver.layout = TestLayout(size: size) }
         driver.layout?.size = size
-        driver.arrange()
+        diagnostics.observing { driver.arrange() }
         try await flush()
     }
 

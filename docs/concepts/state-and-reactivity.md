@@ -606,7 +606,11 @@ leaves the saved value intact. A subsequent write replaces it. Use a new key
 for an incompatible format and migrate the old value explicitly.
 
 `Bool`, `Int`, `Double`, and `String` conform to `PersistentValue`. An enum
-whose raw value conforms gains the same representation. Larger records belong
+whose raw value conforms gains the same representation. Integer settings
+keep every digit of an `Int`, including an enum's integer raw value. A
+fraction or a value outside the receiving platform's `Int` range reports
+`UNREADABLE_STATE`. A read leaves the existing entry untouched.
+Larger records belong
 in an application-owned, explicitly versioned model rather than being hidden
 inside an unversioned settings string.
 
@@ -714,7 +718,10 @@ through the derived binding - and never for a frame of animation or a result
 published from its sources. The sources take what a value goes back to whole
 or not at all, and the control then shows what its sources make of it.
 The program's write must be exactly that - `forward(back(value)) == value` -
-or it is refused. Without `back` the result is read-only.
+or it is refused. Without `back` the result is read-only. Showing it is safe.
+If an editor tries to change it, its text returns to the value supplied by
+the source. That edit or a refused program write reports `STATE_WRITE_REFUSED`.
+Supply `back:` for editing, or keep the control read-only.
 
 Use `.multi` for a conversion of two or more states. Two states take a way back
 as one does, answering both; three or more have none, and the result is

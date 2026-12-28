@@ -447,6 +447,20 @@ final class AppKitSessionTests: XCTestCase {
             arguments: [.name(key.name), .string("graphite")],
             completion: nil))
         XCTAssertEqual(preferences.string(forKey: key.name), "graphite")
+
+        let number = PersistentKey<Int>("large")
+        host.savePersistent(HostActCall(act: .persistValue, arguments: [.name(number.name), Int.max.persistentValue],
+                                         completion: nil))
+        XCTAssertEqual(preferences.string(forKey: number.name), String(Int.max))
+        XCTAssertEqual(State(wrappedValue: 0, persistentKey: number).wrappedValue, Int.max)
+
+        let broken = PersistentKey<Int>("invalid")
+        preferences.set("1.75", forKey: broken.name)
+        let diagnostics = WindowDiagnostics()
+        let count = diagnostics.observing { State(wrappedValue: 7, persistentKey: broken) }
+        XCTAssertEqual(count.wrappedValue, 7)
+        XCTAssertEqual(preferences.string(forKey: broken.name), "1.75")
+        XCTAssertEqual(diagnostics.complaints.map(\.code), [.unreadableState])
     }
 
     @MainActor

@@ -359,6 +359,37 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertEqual(StandardEnvironment.application.phase, .inactive)
     }
 
+    func testSupportIsForTheDeclaredTypeKindAndReceiver() {
+        let device = Device()
+        HostBoundary.setRealization(HostRealization(
+            elements: ["Text", "Slider", "Button"],
+            members: [
+                HostRealizedMember(element: "Text", owner: "Text", member: "maximumLines"),
+                HostRealizedMember(element: "Text", owner: "TextElement", member: "text"),
+            ]))
+        defer {
+            HostBoundary.setRegister(nil)
+            HostBoundary.setRealization(HostRealization())
+        }
+        let heard = WindowDiagnostics()
+        heard.observing {
+            XCTAssertTrue(device.honors(TextContract.maximumLines))
+            XCTAssertTrue(device.honors(TextElementContract.text, on: TextContract.self))
+            XCTAssertFalse(device.honors(TextElementContract.text, on: ButtonContract.self))
+            XCTAssertFalse(device.honors(TextElementContract.text, on: SliderContract.self))
+            XCTAssertFalse(device.honors(ElementProperty<TextContract, String>("maximumLines")))
+            XCTAssertFalse(device.honors(ElementEvent<TextContract, Void>("maximumLines")))
+            XCTAssertFalse(device.honors(ElementAct<TextContract, Void, Void>("maximumLines")))
+            HostBoundary.setRegister(HostRegister(records: [
+                .complete(TextElementContract.text, on: TextContract.self),
+            ]))
+            XCTAssertTrue(device.honors(TextElementContract.text, on: TextContract.self))
+            XCTAssertFalse(device.honors(ElementProperty<TextElementContract, Int>("text"), on: TextContract.self))
+            XCTAssertFalse(device.honors(ElementEvent<TextElementContract, String>("text"), on: TextContract.self))
+        }
+        XCTAssertTrue(heard.complaints.isEmpty)
+    }
+
     /// The device says whether the platform honors a member - a property, an event, an act: what its host
     /// realizes, and nothing it leaves out.
     func testTheDeviceSaysWhatThePlatformHonors() {

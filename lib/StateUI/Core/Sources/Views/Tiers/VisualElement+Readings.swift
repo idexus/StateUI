@@ -27,6 +27,7 @@ extension VisualElement {
         _ take: @escaping @MainActor (Value) -> Void
     ) -> Modified {
         let key = SampleKeys<Self>()[keyPath: key]
+        guard WornMembers.takes(node.writtenContract, key.member) else { return modified { _ in } }
         return modified {
             $0.shownReadings.append(ShownReadingDeclaration(property: key.property, cadence: cadence, part: key.part) { shown in
                 if let value = key.reading(shown) { take(value) }
@@ -57,6 +58,7 @@ extension VisualElement {
         _ cadence: Cadence = .always
     ) -> Modified {
         let key = SampleKeys<Self>()[keyPath: key]
+        guard WornMembers.takes(node.writtenContract, key.member) else { return modified { _ in } }
         let into = ShownReadingTarget(
             storage: target.storage, derived: target.storage.conversion != nil, field: { target.field })
         return modified {

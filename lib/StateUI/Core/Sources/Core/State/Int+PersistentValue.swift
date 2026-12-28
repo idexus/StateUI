@@ -5,15 +5,18 @@ extension Int: PersistentValue {
     /// A whole number.
     public static var persistentKind: PersistentKind { .integer }
 
-    /// The value, as a host is handed it - a Double, as everything numeric
-    /// here does.
-    public var persistentValue: MemberValue { .number(Double(self)) }
+    /// Small integers keep the numeric representation. Beyond the range where every integer
+    /// fits a Double, the value crosses to the store as decimal digits.
+    public var persistentValue: MemberValue {
+        isPastExactNumbers ? .string(String(self)) : .number(Double(self))
+    }
 
-    /// The value back from the host, or nil for anything that is not a number an `Int` holds.
-    /// - Parameter persistentValue: what the host read out of the store.
+    /// Reads an integer without rounding. A fraction or a value outside this platform's range fails.
     public init?(persistentValue: MemberValue) {
-        guard case .number(let value) = persistentValue, let whole = Int(nearest: value) else { return nil }
-
-        self = whole
+        switch persistentValue {
+        case .number(let value): self.init(exactly: value)
+        case .string(let digits): self.init(digits)
+        default: return nil
+        }
     }
 }

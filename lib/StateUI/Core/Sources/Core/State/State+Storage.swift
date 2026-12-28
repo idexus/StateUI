@@ -337,15 +337,12 @@ extension State {
         /// Design: docs/design/core/runs.md#a-superseded-run
         @usableFromInline
         func admitsWrite(_ value: Value) -> Bool {
-            if FrameArithmetic.running == .canvas {
-                complain("A canvas drawing cannot write state. Change the state in an event handler.", code: .stateWriteRefused)
-                return false
-            }
+            guard FrameArithmetic.admitsWrite() else { return false }
             // A conversion's arithmetic writes nothing: it is worked out, and may be worked out again.
             // Design: docs/design/core/channels.md#conversions
             guard !ConversionScope.running else {
                 complain("`\(authorName ?? "a state")` was written inside a conversion's arithmetic, which reads its "
-                    + "sources and writes nothing; the write is refused.")
+                    + "sources and writes nothing; the write is refused.", code: .stateWriteRefused)
                 return false
             }
             #if DEBUG
@@ -361,7 +358,7 @@ extension State {
         func admits(_ value: Value) -> Bool {
             guard let why = refuses?(value) else { return true }
 
-            complain(why)
+            complain(why, code: .stateWriteRefused)
             return false
         }
 
@@ -397,10 +394,10 @@ extension State {
             case .landed:
                 return true
             case .refused(let why):
-                complain(why)
+                complain(why, code: .stateWriteRefused)
             case .readOnly:
                 complain("`\(authorName ?? "a converted state")` is derived with no way back and was written: it is "
-                    + "read-only. Write its source, or give the conversion `back:`.")
+                    + "read-only. Write its source, or give the conversion `back:`.", code: .stateWriteRefused)
             }
             return false
         }
@@ -812,15 +809,8 @@ extension State.Storage where Value: CarriedValue {
 
         var landed = !origin.isTheUsers
         if origin.isTheUsers {
-            switch conversion.writeBack(value, origin: origin) {
-            case .landed:
-                keep?(value)
-                landed = true
-            case .refused(let why):
-                image.refusals += 1
-                complain(why)
-            case .readOnly: image.refusals += 1
-            }
+            landed = writtenBack(value, by: conversion, origin: origin)
+            if landed { keep?(value) } else { image.refusals += 1 }
         }
         // What the sources make of it, the round trip's value where the way back is no exact inverse.
         if !conversion.land(), !landed {

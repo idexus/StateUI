@@ -79,7 +79,9 @@ struct ReferenceBuilder {
         try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
     }
 
-    func evidence(examples: [[String: String]]) throws -> ReferenceIndex.Evidence {
+    func evidence(
+        examples: [[String: String]], declarations: [ReferenceIndex.Symbol]
+    ) throws -> ReferenceIndex.Evidence {
         var proof = ReferenceIndex.Evidence()
         for row in examples {
             guard let source = row["source"], let compiled = row["compiled"],
@@ -105,6 +107,7 @@ struct ReferenceBuilder {
                 proof.marks[key, default: [:]][host] = String(line[split.upperBound...])
             }
         }
+        var rows: [String: [ContractRow]] = [:]
         for path in files("docs/controls", suffix: ".md") where !path.contains("/tiers/") {
             let receiver = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
             for (offset, line) in try read(path).components(separatedBy: "\n").enumerated() where line.contains("<tbody><tr></tr><tr><td") {
@@ -117,10 +120,13 @@ struct ReferenceBuilder {
                 let key = receiver + "." + member
                 let kind = cells[1].replacingOccurrences(of: "<td>", with: "")
                 let layer = cells[3].replacingOccurrences(of: "<td>", with: "")
-                proof.contracts[receiver + "." + external] = .init(
-                    key: key, kind: kind, layer: layer, document: path, line: offset + 1)
+                let contract = ReferenceIndex.Contract(key: key, kind: kind, layer: layer, document: path, line: offset + 1)
+                let payload = cells[2].replacingOccurrences(of: "<td><code>", with: "")
+                    .replacingOccurrences(of: "</code>", with: "")
+                rows[receiver + "." + external, default: []].append(ContractRow(contract: contract, payload: payload))
             }
         }
+        proof.contracts = try Self.index(rows, declarations: declarations)
         for path in files("apps/Gallery/Sources/Samples", suffix: ".swift") {
             let content = try read(path)
             guard let start = content.range(of: "static let id = \"") else { continue }

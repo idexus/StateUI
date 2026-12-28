@@ -8,7 +8,8 @@
 ///     SampleKey(RatingBarContract.rating)
 public struct SampleKey<Value> {
     /// The property it names.
-    let property: PropertyKey
+    let member: any RegisteredProperty
+    var property: PropertyKey { member.key }
 
     /// What the key reads of a frame - its coordinates, its width; nil for a property that is no frame.
     let part: FramePart?
@@ -16,11 +17,12 @@ public struct SampleKey<Value> {
     /// The value read back from what the property holds, as a host shows it; nil where it is no such value.
     let reading: (MemberValue) -> Value?
 
-    /// The key of `member`.
+    /// The key of `member`. The receiver must declare the property with this owner and value type.
+    /// A mismatch reports `UNDECLARED_MEMBER` without subscribing.
     ///
     /// - Parameter member: a property, written with its contract.
     public init<Owner: WornContract>(_ member: ElementProperty<Owner, Value>) where Value: HostRepresentable {
-        property = member.token
+        self.member = member
         part = nil
         reading = { Value(memberValue: $0) }
     }
@@ -30,21 +32,15 @@ public struct SampleKey<Value> {
     init<Owner: WornContract, Held: HostRepresentable>(
         _ member: ElementProperty<Owner, Held>, shown: @escaping (Held) -> Value?
     ) {
-        property = member.token
+        self.member = member
         part = nil
         reading = { Held(memberValue: $0).flatMap(shown) }
     }
 
-    /// The key of `property`, its value made of what it holds by `reading`.
-    fileprivate init(_ property: PropertyKey, reading: @escaping (MemberValue) -> Value?) {
-        self.property = property
-        part = nil
-        self.reading = reading
-    }
-
-    /// The key of `part` of the frame `property` reports.
-    fileprivate init(_ property: PropertyKey, part: FramePart, reading: @escaping (MemberValue) -> Value?) {
-        self.property = property
+    fileprivate init(
+        _ member: any RegisteredProperty, part: FramePart?, reading: @escaping (MemberValue) -> Value?
+    ) {
+        self.member = member
         self.part = part
         self.reading = reading
     }
@@ -58,14 +54,14 @@ public struct SampleKey<Value> {
 extension SampleKey where Value == Rect {
     /// The key of the frame `member` reports.
     init<Owner: WornContract>(frame member: ElementProperty<Owner, [Double]>, in space: CoordinateSpace = .parent) {
-        self.init(member.token, part: FramePart(space: space)) { FrameReport(memberValue: $0)?.frame(in: space) }
+        self.init(member, part: FramePart(space: space)) { FrameReport(memberValue: $0)?.frame(in: space) }
     }
 
     /// The same frame in the coordinates of `space`: the window's, or from where content can safely sit. A rectangle
     /// that is no frame has one place, and its key stays as it is.
     public subscript(in space: CoordinateSpace) -> SampleKey<Rect> {
         guard part != nil else { return self }
-        return SampleKey(property, part: FramePart(space: space)) { FrameReport(memberValue: $0)?.frame(in: space) }
+        return SampleKey(member, part: FramePart(space: space)) { FrameReport(memberValue: $0)?.frame(in: space) }
     }
 
     /// How far its left edge stands from the origin.
@@ -82,10 +78,7 @@ extension SampleKey where Value == Rect {
 
     private func number(_ number: FramePart.Number) -> SampleKey<Double> {
         let whole = reading
-        guard let part else {
-            // A rectangle that is no frame is told whole: its number is worked out as it is read.
-            return SampleKey<Double>(property) { whole($0).map(number.of) }
-        }
-        return SampleKey<Double>(property, part: FramePart(space: part.space, number: number)) { whole($0).map(number.of) }
+        let axis = part.map { FramePart(space: $0.space, number: number) }
+        return SampleKey<Double>(member, part: axis) { whole($0).map(number.of) }
     }
 }

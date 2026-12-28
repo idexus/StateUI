@@ -7,6 +7,39 @@ import XCTest
 
 @MainActor
 final class CanvasProgramTests: XCTestCase {
+    func testDrawingCannotPostValuesOrTransformsToAnOwnerFieldOrIndex() async throws {
+        struct Record: Sendable { var count = 0 }
+        let count = State(wrappedValue: 0)
+        let model = State(wrappedValue: Record())
+        let list = State(wrappedValue: [0])
+        let sinks = [count.projectedValue, model.projectedValue.count, list.projectedValue[0]]
+        let width = State(wrappedValue: 2.0)
+        func paint(_ value: Double) -> DrawCommand {
+            for target in sinks {
+                target.post(17)
+                target.post { $0 + 1 }
+            }
+            return Draw.lineWidth(value)
+        }
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 80, height: 80))),
+                                          motionLaw: .none) {
+            Canvas(sampling: width.projectedValue) { _, sample in paint(sample.value) }.accessibilityIdentifier("plot")
+        }
+        try window.element("plot").expect(CanvasContract.drawing, [Draw.lineWidth(2)])
+        try await window.flush()
+        XCTAssertEqual(sinks.map(\.wrappedValue), [0, 0, 0])
+        XCTAssertEqual(window.complaints.count, 6)
+        for _ in 0..<6 { try window.expectComplaint(.stateWriteRefused) }
+        try await window.resize(to: Size(width: 120, height: 80))
+        XCTAssertEqual(window.complaints.count, 12)
+        XCTAssertEqual(sinks.map(\.wrappedValue), [0, 0, 0])
+        for _ in 0..<6 { try window.expectComplaint(.stateWriteRefused) }
+        for target in sinks { target.post(4) }
+        try await window.flush()
+        XCTAssertEqual(sinks.map(\.wrappedValue), [4, 4, 4])
+        try await window.close()
+    }
+
     func testSizeComesFromTheCanvasAndRedrawingNeverMovesTheView() async throws {
         let room = TestLayout(size: Size(width: 200, height: 100))
         let window = try await TestWindow(configuration: .init(layout: room)) {

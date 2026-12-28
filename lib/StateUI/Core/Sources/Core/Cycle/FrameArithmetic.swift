@@ -20,6 +20,15 @@ enum FrameArithmetic {
         }
     }
 
+    // A nonisolated post must check where it was requested, before the next turn loses that context.
+    @TaskLocal nonisolated private static var drawing = false
+
+    nonisolated static func admitsWrite() -> Bool {
+        guard drawing else { return true }
+        complain("A canvas drawing cannot write state. Change the state in an event handler.", code: .stateWriteRefused)
+        return false
+    }
+
     /// What runs now; nil outside any.
     private(set) static var running: Worker?
 
@@ -46,6 +55,8 @@ enum FrameArithmetic {
         let outer = (running, engine)
         (running, engine) = (place, id)
         defer { (running, engine) = outer }
+        if place == .canvas { return $drawing.withValue(true, operation: body) }
+        if place == nil && drawing { return $drawing.withValue(false, operation: body) }
         return body()
     }
 }

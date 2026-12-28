@@ -19,11 +19,11 @@ extension Binding where Value: Sendable {
     ///         results.post(found)
     ///     }
     ///
-    /// On `MainActor`, write the state: `results = found`.
+    /// On `MainActor`, write the state: `results = found`. A canvas drawing cannot post a change.
     ///
     /// - Parameter value: what the state holds once the job runs.
     public nonisolated func post(_ value: Value) {
-        guard HandlerRun.admits("a post") else { return }
+        guard FrameArithmetic.admitsWrite(), HandlerRun.admits("a post") else { return }
 
         mailroom.post(value, through: self)
     }
@@ -40,11 +40,11 @@ extension Binding where Value: Sendable {
     ///         }
     ///     }
     ///
-    /// A value posted afterwards replaces the changes waiting before it.
+    /// A value posted afterwards replaces the changes waiting before it. A canvas drawing cannot post a change.
     ///
     /// - Parameter transform: given the value as it stands, answers the next.
     public nonisolated func post(_ transform: @escaping @Sendable (Value) -> Value) {
-        guard HandlerRun.admits("a post") else { return }
+        guard FrameArithmetic.admitsWrite(), HandlerRun.admits("a post") else { return }
 
         mailroom.post(transform, through: self)
     }

@@ -149,7 +149,7 @@ extension State where Value: PersistentValue {
             key,
             orAdopt: own,
             landing: { held in
-                if let value = Value(persistentValue: held) {
+                if held != .nothing, let value = Value(persistentValue: held) {
                     own.land(kept: value)
                 } else {
                     complain("Could not read persistent key '\(key.name)' as \(Value.self).", code: .unreadableState)

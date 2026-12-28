@@ -63,8 +63,12 @@ declaration before it knows the receiver. `Node.keepingDeclared` checks the
 merged style and each state's setters, including those on application
 elements. The renderer then attaches the internal events needed to follow
 the control states. Those events belong to the renderer.
-A test reads the same judgment: `TestElement.value` fails for a member of a
-contract its view does not wear.
+The same judgment guards reads. A `SampleKey` keeps the declaring property
+through coordinate changes and projections. Both `samples` forms check it
+before subscribing. An invalid key reports `UNDECLARED_MEMBER`. A test's
+`TestElement.value` throws. A support query through `Device.honors` answers
+false silently. In the absence of a register, an element-specific query
+matches the realized element as well as its tier and member.
 
 ## A program
 
