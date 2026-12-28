@@ -21,6 +21,28 @@ extension AndroidElement {
         }
         view.setTapped(hearing.contains(.taps) && !counts ? { _ = heard(.tap(run: 0)) } : nil)
         view.hear(hearing, countsTaps: counts, heard)
+        let changed = view.carriesPart != carried
         view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
+        if let button = view as? AndroidButtonView {
+            button.enclosingDrag = { [weak self] in self?.enclosingDrag }
+            button.longPressChanged()
+        }
+        if changed { updateChildDrags() }
+    }
+
+    private var enclosingDrag: AndroidView? {
+        var ancestor = parent
+        while let current = ancestor {
+            if current.element.carriesLocalValue { return current.view }
+            ancestor = current.parent
+        }
+        return nil
+    }
+
+    private func updateChildDrags() {
+        for child in children where !child.element.carriesLocalValue {
+            if let button = child.view as? AndroidButtonView { button.longPressChanged() }
+            else { child.updateChildDrags() }
+        }
     }
 }

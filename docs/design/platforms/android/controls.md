@@ -71,6 +71,13 @@ their depth.
 
 ## A long press
 
+Android sends the long click to a button inside a draggable row. If the
+button has no menu, drag or long press of its own, forward that hold to
+the nearest ancestor carrying a local value. The row supplies the drag
+shadow and the button supplies the finger's screen coordinates. Refresh
+the long-click listener when the row gains or loses its drag.
+
+
 A long press is decided in one place, the host's (`AndroidView.longClicked`),
 through the view's one long-press listener: a button's own menu - a split
 button's or one a long press opens, the road TalkBack offers - unless the

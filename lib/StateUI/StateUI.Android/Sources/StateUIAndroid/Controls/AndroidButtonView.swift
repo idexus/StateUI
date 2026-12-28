@@ -171,13 +171,20 @@ final class AndroidButtonView: AndroidTextualView {
     /// A long press opens a split button's menu, and a held one's - before a drag of it - unless the button's context
     /// menu takes it: then it goes on as any view's, to its drag or Android's context menu.
     override func longClicked() -> Bool {
-        guard opening == .arrow || opening == .longPress, !opensContextMenuHeld() else { return super.longClicked() }
-        showMenu()
-        return true
+        if opening == .arrow || opening == .longPress, !opensContextMenuHeld() {
+            showMenu()
+            return true
+        }
+        if super.takesLongPress { return super.longClicked() }
+        guard opening == .none, onMenuOpening == nil else { return false }
+        return enclosingDrag()?.startDrag(heldBy: self) ?? false
     }
 
+    // Android delivers the hold to the clickable child, even when its row supplies the drag.
+    var enclosingDrag: () -> AndroidView? = { nil }
+
     override var takesLongPress: Bool {
-        opening == .arrow || opening == .longPress || super.takesLongPress
+        opening == .arrow || opening == .longPress || super.takesLongPress || enclosingDrag() != nil
     }
 
     /// Shows the button's menu (`popUpMenu`); a test replaces it to see a menu asked for without one popping up.

@@ -153,11 +153,12 @@ extension AndroidView {
     }
 
     /// Starts the view's drag, where it can be dragged: whether it started.
-    func startDrag() -> Bool {
+    func startDrag(heldBy pressed: AndroidView? = nil) -> Bool {
         if carriesPart {
+            let contact = (pressed ?? self).listener
             return Java.callStaticBool(
                 JavaAPI.drags, JavaAPI.startPart, .object(reference), .long(number),
-                .float(Java.callFloat(listener.reference, JavaAPI.heldX)), .float(Java.callFloat(listener.reference, JavaAPI.heldY)))
+                .float(Java.callFloat(contact.reference, JavaAPI.heldX)), .float(Java.callFloat(contact.reference, JavaAPI.heldY)))
         }
         guard let words = offered.words else { return false }
         let started = Java.frame {

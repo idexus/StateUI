@@ -17,6 +17,8 @@ final class AndroidGestureTests: XCTestCase {
             ("testAPlainTextDocumentIsNoEmptyText", testAPlainTextDocumentIsNoEmptyText),
             ("testAPrivateCardIsLiftedWhereTheFingerPressed", testAPrivateCardIsLiftedWhereTheFingerPressed),
             ("testADragEndsThoughItsPageWasCovered", testADragEndsThoughItsPageWasCovered),
+            ("testOnlyAnUnclaimedHoldCanLiftItsCurrentRow", testOnlyAnUnclaimedHoldCanLiftItsCurrentRow),
+            ("testHoldingAnOrdinaryButtonLiftsTheRowThatCarriesIt", testHoldingAnOrdinaryButtonLiftsTheRowThatCarriesIt),
             ("testACardMovedInItsSurfaceIsDraggedToItsEnd", testACardMovedInItsSurfaceIsDraggedToItsEnd),
             ("testARefusedDragLeavesTheOneUnderWayItsEnd", testARefusedDragLeavesTheOneUnderWayItsEnd),
             ("testACardThatGivesIsDroppedUnderTheFinger", testACardThatGivesIsDroppedUnderTheFinger),
@@ -584,6 +586,70 @@ final class AndroidGestureTests: XCTestCase {
             draggable.wrappedValue = false
             host.runtime.pump.turn()
             XCTAssertNil(finger.view.offered.words, "turned off, it is dragged still")
+        }
+    }
+
+    func testOnlyAnUnclaimedHoldCanLiftItsCurrentRow() throws {
+        try onMainActor {
+            let area = LocalDrag<Int>()
+            let enabled = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {
+                    let row = HStack {
+                        Button("Edit") {}.id("edit")
+                        Button("Actions") {}.contextMenu { Button("Keep") {} }.id("options")
+                    }.id("row")
+                    if enabled.wrappedValue {
+                        row.dragValue(1, in: area)
+                    } else {
+                        row
+                    }
+                }
+                .onLocalDropUpdated(in: area) { _ in }
+            }
+            defer { host.finish() }
+            for active in [false, true, false] {
+                enabled.wrappedValue = active
+                host.runtime.pump.turn()
+                host.layOut()
+                let button = try XCTUnwrap(host.view(id: .named("edit")) as? AndroidButtonView)
+                XCTAssertEqual(button.takesLongPress, active)
+                if active {
+                    let row = try XCTUnwrap(host.view(id: .named("row")))
+                    XCTAssertTrue(button.enclosingDrag() === row)
+                    let options = try XCTUnwrap(host.view(id: .named("options")) as? AndroidButtonView)
+                    XCTAssertFalse(options.longClicked(), "the context menu owns this hold")
+                }
+            }
+        }
+    }
+
+    func testHoldingAnOrdinaryButtonLiftsTheRowThatCarriesIt() throws {
+        try onMainActor {
+            let area = LocalDrag<Int>()
+            var phases: [GesturePhase] = []
+            var taps = 0
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {
+                    ZStack {
+                        Button("Edit") { taps += 1 }.width(140).height(60).id("edit")
+                    }
+                    .width(260).height(80).dragValue(7, in: area).id("row")
+                }
+                .onLocalDropUpdated(in: area) { drop in
+                    XCTAssertEqual(drop.value, 7)
+                    phases.append(drop.phase)
+                }
+            }
+            defer { host.finish() }
+            let finger = try Finger(host, on: "edit")
+            finger.down { phases.contains(.began) }
+            finger.moves { phases.contains(.changed) }
+            finger.up { phases.contains(.ended) || taps > 0 }
+            XCTAssertEqual(phases.first, .began)
+            XCTAssertTrue(phases.contains(.changed))
+            XCTAssertEqual(phases.last, .ended)
+            XCTAssertEqual(taps, 0)
         }
     }
 
