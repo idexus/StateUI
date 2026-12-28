@@ -195,6 +195,19 @@ final class UIKitImageViewTests: XCTestCase {
         return result == KERN_SUCCESS ? Int(info.phys_footprint) : 0
     }
 
+    func testBarsKeepSystemSymbolsAtTheirNativeProportions() throws {
+        for picture in [HostPicture.icon(.more), .icon(.add)] {
+            let symbol = try XCTUnwrap(UIKitRuntime.image(picture))
+            XCTAssertTrue(symbol.isSymbolImage)
+            for height in [UIKitToolbarAction.glyphHeight, UIKitToolbarAction.lowGlyphHeight, UITabBarItem.glyphHeight] {
+                let glyph = try XCTUnwrap(UIKitRuntime.glyph(picture, height: height))
+                XCTAssertTrue(glyph.isSymbolImage, "\(picture), \(height): \(symbol.size) became \(glyph.size)")
+                XCTAssertEqual(glyph.size, symbol.size, "\(picture), \(height)")
+                XCTAssertEqual(glyph.accessibilityIdentifier, picture.identity)
+            }
+        }
+    }
+
     /// A picture is made once, and its glyph once at each height: a bar or a tab handed the same picture again
     /// reads no file and finds its button's picture unchanged.
     @MainActor

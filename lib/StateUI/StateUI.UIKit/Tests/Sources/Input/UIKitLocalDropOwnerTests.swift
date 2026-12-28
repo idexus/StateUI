@@ -9,6 +9,37 @@ import XCTest
 
 @MainActor
 final class UIKitLocalDropOwnerTests: XCTestCase {
+    func testDraggingACompositeRowLiftsTheWholeRowIncludingItsButtons() throws {
+        let area = LocalDrag<Int>()
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ZStack {
+                ZStack {
+                    HStack {
+                        Button("Check") {}.width(64).id("check")
+                        Button("Edit") {}.width(120).id("edit")
+                        Text("2").id("count")
+                    }
+                }
+                .width(300).height(64).dragValue(1, in: area).id("row")
+            }
+            .onLocalDropUpdated(in: area) { _ in }
+        }
+        defer { host.finish() }
+        host.layOut()
+        func element(_ name: String) throws -> UIKitElement {
+            try XCTUnwrap(host.runtime.tree.root?.first(id: .named(name))?.native as? UIKitElement)
+        }
+        let row = try element("row")
+        let preview = try XCTUnwrap(row.dragAndDrop?.liftedPreview())
+        XCTAssertTrue(preview.view === row.view)
+        XCTAssertEqual(preview.view.bounds.size, CGSize(width: 300, height: 64))
+        for name in ["check", "edit", "count"] {
+            let content = try XCTUnwrap(try element(name).view)
+            XCTAssertTrue(content.isDescendant(of: preview.view))
+            XCTAssertGreaterThan(content.bounds.width, 0)
+        }
+    }
+
     func testAnInnerDragIsForbiddenOnTheOuterSurface() throws {
         let outer = LocalDrag<Int>(), inner = LocalDrag<Int>()
         let host = UIKitRuntime.running(reducesMotion: true) {

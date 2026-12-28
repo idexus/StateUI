@@ -514,6 +514,7 @@ final class UIKitRuntime {
     /// Design: docs/design/platforms/uikit/pages.md#pictures-on-the-bars
     static func glyph(_ asked: HostPicture, height: Double) -> UIImage? {
         let picture = standing(asked)
+        if case .icon = picture { return image(picture) }
         return pictures.image(picture, height: height) {
             guard let image = image(picture) else { return nil }
             guard let pixels = image.cgImage, image.size.height > 0 else { return image }

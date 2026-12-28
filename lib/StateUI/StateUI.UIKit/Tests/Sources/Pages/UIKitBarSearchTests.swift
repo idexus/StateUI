@@ -15,6 +15,57 @@ final class UIKitBarSearchTests: XCTestCase {
     private let query = State(wrappedValue: "")
     private let wide = State(wrappedValue: 340.0)
 
+    func testAddingAndRemovingASearchMovesTheContentWithTheBar() throws {
+        guard isPhone else { return }
+        for reduced in [false, true] {
+            let shown = State(wrappedValue: true)
+            let query = self.query
+            let host = UIKitRuntime.running(reducesMotion: reduced) {
+                SidebarView {
+                    Text("Trips").pageTitle("Pack")
+                } detail: {
+                    ScrollView { Text("Equipment").height(1200) }
+                        .id("list").pageTitle("Trip")
+                }
+                .toolbar {
+                    if shown.wrappedValue {
+                        SearchField(query.projectedValue).id("search")
+                        Button("Add") {}
+                    } else {
+                        Button("Done") {}
+                    }
+                }
+            }
+            defer { host.finish() }
+            host.settle { self.search(in: host)?.window != nil }
+            let list = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("list"))?.native as? UIKitElement)?.view)
+            let window = try XCTUnwrap(list.window)
+            func presentedTop() -> CGFloat? {
+                guard let layer = list.layer.presentation(), let parent = window.layer.presentation() else { return nil }
+                return layer.convert(layer.bounds, to: parent).minY
+            }
+            host.settle { presentedTop() != nil && (self.search(in: host)?.bounds.height ?? 0) > 20 }
+            for visible in [false, true] {
+                let from = list.convert(list.bounds, to: window).minY
+                shown.wrappedValue = visible
+                host.runtime.pump.turn()
+                host.layOut()
+                var steps: [CGFloat] = []
+                host.settle {
+                    guard let frame = presentedTop() else { return false }
+                    steps.append(frame)
+                    return abs(frame - from) > 20 && abs(frame - list.convert(list.bounds, to: window).minY) < 0.1
+                }
+                let end = list.convert(list.bounds, to: window).minY
+                XCTAssertGreaterThan((visible ? 1 : -1) * (end - from), 20, "\(from) -> \(end)")
+                let last = try XCTUnwrap(steps.last)
+                XCTAssertEqual(last, end, accuracy: 0.1)
+                let intermediate = steps.contains { $0 > min(from, end) + 1 && $0 < max(from, end) - 1 }
+                XCTAssertEqual(intermediate, !reduced, "search=\(visible), reduced=\(reduced), \(from) -> \(end) in \(steps.prefix(20))")
+            }
+        }
+    }
+
     /// A page whose bar at `edge` holds a search between two actions.
     private func page(_ edge: ToolbarEdge, _ collapse: SearchCollapse = .automatic) -> UIKitRuntime {
         let query = query

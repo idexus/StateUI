@@ -184,6 +184,12 @@ results, so the controller covers nothing. What the user types reaches the bar's
 lands on the state; the program's words are set on the bar, which tells its
 delegate nothing of them.
 
+Adding or removing a search under a visible title changes the page's safe
+area. Commit both the navigation item and the navigation controller's
+layout in UIKit's bar animation. Reversing it starts at the displayed
+position. The initial layout, a navigation transition, a search integrated
+into the bottom bar and a reduced-motion update need no additional motion.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) are its
@@ -248,7 +254,11 @@ UIKit's own tab icon size, each as wide as its shape makes it
 lower, both stand 18 points tall (`landscapeImagePhone`). The picture keeps
 its pixels and is drawn smaller: at its file's size it stands far taller
 than the system's own pictures beside it. An icon is its SF Symbol
-(`PlatformIcon.sfSymbol`), a template image the bar colors as it does its own.
+(`PlatformIcon.sfSymbol`), a template image the bar colors and sizes as it
+does its own. A symbol can expose a `cgImage` even though its visible ink
+occupies only part of the typeface. Scaling that bitmap by its height
+enlarges short symbols such as the ellipsis. Keep the original symbol
+for the regular and compact bars, tabs and pickers.
 
 ## A page's background
 

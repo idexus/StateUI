@@ -205,11 +205,31 @@ extension UIKitElement {
            (stack.uiKit.controller as? UIKitNavigationController)?.standsOnAMoreList(under: popped.uiKit.controller) != true {
             chrome.popsAround = (popped.backWords, { [weak self] in self?.element.placingParent?.uiKit.popAround() })
         }
-        chrome.show(
-            on: controller.navigationItem, in: controller.navigationController?.navigationBar,
-            barSize: UIKitNavigationController.barBackground(of: controller),
-            buttons: &barButtonsSaid)
-        toolbar.show(on: controller, for: self)
+        let item = controller.navigationItem
+        let navigation = controller.navigationController
+        func apply() {
+            chrome.show(
+                on: item, in: navigation?.navigationBar,
+                barSize: UIKitNavigationController.barBackground(of: controller),
+                buttons: &barButtonsSaid)
+            toolbar.show(on: controller, for: self)
+        }
+
+        // A search under a visible title changes the page's safe area.
+        // Design: docs/design/platforms/uikit/pages.md#the-bars-search
+        guard let navigation, barButtonsSaid != nil,
+              (item.searchController == nil) != (chrome.search == nil),
+              !chrome.searchStandsAtTheFoot, !item.searchBarPlacementAllowsToolbarIntegration,
+              navigation.navigationBar.topItem === item, navigation.navigationBar.window != nil,
+              navigation.transitionCoordinator == nil, host?.reducesMotion() == false else {
+            apply()
+            return
+        }
+        UIView.animate(withDuration: TimeInterval(UINavigationController.hideShowBarDuration),
+                       delay: 0, options: [.allowUserInteraction, .beginFromCurrentState]) {
+            apply()
+            navigation.view.layoutIfNeeded()
+        }
     }
 
     // MARK: - The arrangement

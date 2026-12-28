@@ -47,7 +47,7 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
         if let shown = write.options {
             removeAllSegments()
             for (place, option) in shown.enumerated() {
-                if let picture = option.image(height: UIKitPickerView.pictureHeight, onABar: true) {
+                if let picture = option.image(height: UIKitPickerView.pictureHeight) {
                     insertSegment(with: picture, at: place, animated: false)
                 } else {
                     insertSegment(withTitle: option.words, at: place, animated: false)

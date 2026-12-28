@@ -113,7 +113,7 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
 
     /// What a button says beside its circle: its option's picture, standing among its words, then the words that show.
     private func face(of option: ShownChoice) -> NSAttributedString {
-        option.face(option.image(height: UIKitPickerView.pictureHeight, onABar: false).map { picture in
+        option.face(option.image(height: UIKitPickerView.pictureHeight).map { picture in
             let drawn = NSTextAttachment(image: picture)
             // A symbol stands on the words' line by itself; a picture is stood on it.
             if !picture.isSymbolImage { drawn.bounds = CGRect(origin: CGPoint(x: 0, y: -4), size: picture.size) }

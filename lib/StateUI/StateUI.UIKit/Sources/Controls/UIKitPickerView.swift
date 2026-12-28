@@ -103,7 +103,7 @@ final class UIKitPickerView: UIButton {
 
     private func showCaption() {
         let selected = selectedIndex.map { written.options[$0] }
-        let picture = selected?.image(height: Self.pictureHeight, onABar: false)
+        let picture = selected?.image(height: Self.pictureHeight)
         configuration?.title = selected?.words(beside: picture != nil) ?? title ?? ""
         configuration?.image = picture
         configuration?.imagePlacement = UIKitButtonView.placement(of: selected?.side() ?? .start)
