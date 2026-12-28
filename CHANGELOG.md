@@ -7,6 +7,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- All three [`window.share` overloads](docs/interface/asking-the-platform.md#sharing)
+  now return `ShareResult` instead of `Bool`. If you showed a success message
+  with `if try await window.share(text: text) { … }`, use
+  `if try await window.share(text: text) == .completed { … }`.
+  `.targetSelected` confirms only the choice of a target. Handle `.cancelled`
+  separately from `.unconfirmed`, when the platform gave no result. Service
+  failures throw. Calls that discard the result need no changes.
 - Give each row a unique ID across all sections. An ambiguous row cannot
   receive selection or activation. `scroll(to:)` throws `StateUIError.ambiguousItem`
   for repeated IDs. Add that case to exhaustive error switches.
