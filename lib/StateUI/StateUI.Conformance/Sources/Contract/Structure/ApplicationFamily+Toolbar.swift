@@ -75,7 +75,7 @@ private struct MenuWindow: View {
         .toolbar {
             Menu {
                 Button("Share list", policy: .ignoreWhileRunning) {
-                    if try await window.share(text: "Backpack") == false { answers.values.append("share") }
+                    if try await window.share(text: "Backpack") == .cancelled { answers.values.append("share") }
                 }.id("share")
                 Button("Save list", policy: .ignoreWhileRunning) {
                     if try await window.saveFile([1], name: "items.txt") == nil { answers.values.append("save") }

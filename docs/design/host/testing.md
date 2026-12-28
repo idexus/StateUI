@@ -195,7 +195,10 @@ already reported by an action is never reported by close as well.
 
 ## A clock wound by hand
 
-A window given a `TestClock` runs no frame of its own. The clock is the
+A window given a `TestClock` runs no frame of its own. Debounced handlers
+and tickers started under its diagnostics share the ordered delay queue.
+Closing the window cancels pending delays before another window can reuse
+the clock. The clock is the
 application's face of the one time source a driver's frames already read -
 the host layer's clock a conformance case winds (`HostDriver.start(clock:)`)
 - so there is no second clock: `advance(by:step:)` moves that source and runs

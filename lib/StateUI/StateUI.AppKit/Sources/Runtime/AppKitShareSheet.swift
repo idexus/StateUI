@@ -15,7 +15,7 @@ final class AppKitShareSheet: NSObject, @MainActor NSSharingServicePickerDelegat
     /// What is offered, as the host layer reads it.
     let shared: HostShare
 
-    private var answer: ((Result<Bool, ActFailure>) -> Void)?
+    private var answer: ((Result<ShareResult, ActFailure>) -> Void)?
 
     init(_ shared: HostShare) {
         self.shared = shared
@@ -23,7 +23,7 @@ final class AppKitShareSheet: NSObject, @MainActor NSSharingServicePickerDelegat
 
     /// Shows the picker over `view` where `presents`, else holds it unshown; `answer` hears once whether the user
     /// shared.
-    func offer(over view: NSView, presenting presents: Bool, answer: @escaping (Result<Bool, ActFailure>) -> Void) {
+    func offer(over view: NSView, presenting presents: Bool, answer: @escaping (Result<ShareResult, ActFailure>) -> Void) {
         self.answer = answer
         guard presents else { return }
         let picker = NSSharingServicePicker(items: shared.items)
@@ -34,11 +34,11 @@ final class AppKitShareSheet: NSObject, @MainActor NSSharingServicePickerDelegat
 
     /// A test's answer for the user: shared, or cancelled.
     func answerForTesting(shared: Bool) {
-        finish(shared)
+        finish(.success(shared ? .completed : .cancelled))
     }
 
     func sharingServicePicker(_ picker: NSSharingServicePicker, didChoose service: NSSharingService?) {
-        if service == nil { finish(false) }
+        if service == nil { finish(.success(.cancelled)) }
     }
 
     func sharingServicePicker(
@@ -48,17 +48,18 @@ final class AppKitShareSheet: NSObject, @MainActor NSSharingServicePickerDelegat
     }
 
     func sharingService(_ sharingService: NSSharingService, didShareItems items: [Any]) {
-        finish(true)
+        finish(.success(.completed))
     }
 
     func sharingService(_ sharingService: NSSharingService, didFailToShareItems items: [Any], error: any Error) {
-        finish(false)
+        finish(HostShare.failure(error))
     }
 
     /// Tells whether the user shared, once.
-    private func finish(_ shared: Bool) {
-        answer?(.success(shared))
-        answer = nil
+    private func finish(_ result: Result<ShareResult, ActFailure>) {
+        guard let answer else { return }
+        self.answer = nil
+        answer(result)
     }
 }
 #endif

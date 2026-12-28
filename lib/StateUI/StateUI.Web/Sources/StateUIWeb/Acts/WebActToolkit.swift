@@ -59,19 +59,22 @@ final class WebActToolkit: ActToolkit {
     /// The browser's share sheet where it has one: shared where the user sends it on, cancelled where they take it
     /// away; a browser with none fails the act with that reason.
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard let window = runtime.window(asked: window) else { return nil }
         let listener = WebRelay.once {
             let words = WebRelay.fileWords
-            answered(WebRelay.fileKept ? .success(words == "1") : .failure(ActFailure(words)))
+            answered(WebRelay.fileKept ? .success(words == "1" ? .completed : .cancelled) : .failure(ActFailure(words)))
         }
         WebRelay.share(text: shared.text, address: shared.address, listener)
         return window
     }
 
-    func writeClipboard(_ words: String) {
-        WebRelay.writeClipboard(words)
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        let listener = WebRelay.once {
+            answered(WebRelay.fileKept ? .success(()) : .failure(ActFailure(WebRelay.fileWords)))
+        }
+        WebRelay.writeClipboard(words, listener)
     }
 
     /// The browser asks the user before a page reads the clipboard; refused, the read fails with its reason.

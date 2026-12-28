@@ -16,6 +16,14 @@
         public let choices: [String]
     }
 
+    /// The words and address offered to a share sheet.
+    public struct ShareRequest {
+        /// The words, or nil for an address alone.
+        public let text: String?
+        /// The address, or nil for words alone.
+        public let address: String?
+    }
+
     /// The requested file operation.
     public struct FileRequest {
         /// Suggested filename.
@@ -36,6 +44,24 @@
     /// A file token for use in simulated dialogs. It grants no filesystem access.
     public static func file(named name: String) -> ChosenFile {
         ChosenFile(address: "test://\(name)", name: name)
+    }
+
+    fileprivate var contents: [ChosenFile: [UInt8]] = [:]
+
+    /// Registers a readable file in this script. Files with the same name remain distinct.
+    public mutating func file(named name: String, contents bytes: [UInt8]) -> ChosenFile {
+        let file = ChosenFile(address: "memory://\(contents.count)", name: name)
+        contents[file] = bytes
+        return file
+    }
+
+    /// Answers one share sheet. Throw to simulate a service failure.
+    public mutating func share(_ reply: @escaping @MainActor (ShareRequest) async throws -> ShareResult) {
+        replies.append((.share, { call in
+            guard let offered = HostShare(call) else { throw InvalidRequest() }
+            let result = try await reply(ShareRequest(text: offered.text, address: offered.address))
+            return [result.memberValue]
+        }))
     }
 
     /// Answers one confirmation.
@@ -95,8 +121,17 @@
 
 extension ToolkitlessDriver {
     func respond(_ call: HostActCall) -> Bool {
-        guard responses != nil, let runtime,
-              [ActKey.confirm, .chooseAction, .openFiles, .saveFile, .sendRequest].contains(call.act) else { return false }
+        guard responses != nil, let runtime else { return false }
+        if call.act == .readFile {
+            guard let file = call.arguments.first.flatMap(ChosenFile.init(memberValue:)),
+                  let bytes = responses?.contents[file] else { return false }
+            let limit = call.arguments.dropFirst().first.flatMap(Int.init(memberValue:)) ?? bytes.count
+            runtime.core.reply(call, [.bytes(Array(bytes.prefix(max(0, limit))))])
+            return true
+        }
+        guard [ActKey.confirm, .chooseAction, .openFiles, .saveFile, .sendRequest, .share].contains(call.act) else {
+            return false
+        }
         guard let (kind, reply) = responses?.replies.first, kind == call.act else {
             let expected = responses?.replies.first?.0.name ?? "no further requests"
             let message = "Expected \(expected), received \(call.act.name)"

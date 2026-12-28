@@ -59,7 +59,7 @@ final class UIKitActToolkit: ActToolkit {
     private(set) var sharing: UIKitShareSheet?
 
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard let root = runtime.root(asked: window), let window = root.view.window.flatMap(runtime.element(of:))
         else { return nil }
@@ -76,8 +76,9 @@ final class UIKitActToolkit: ActToolkit {
     /// name, where it gives one.
     var pasteboard = UIPasteboard.general
 
-    func writeClipboard(_ words: String) {
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
         pasteboard.string = words
+        answered(.success(()))
     }
 
     /// iOS asks the user before an application reads what another put on the pasteboard; refused, it reads none.

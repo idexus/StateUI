@@ -4,6 +4,7 @@
 @_spi(Host) import StateUI
 
 struct CollectedFrames: Equatable {
+    var viewport: HostScrollViewport?
     var revision: UInt64 = 0
     var frames: [AnyHashable: Rect] = [:]
     var visible: [AnyHashable: Rect] = [:]
@@ -48,12 +49,20 @@ extension MountedElement {
         }
         if standsInSight {
             let room = Rect(x: 0, y: 0, width: origin[2], height: origin[3])
+            if type == .scrollView {
+                let scroller = native.insetScroller
+                let clear = scroller?.scrollClearances.combined ?? .none
+                let usable = Rect(x: clear.left, y: clear.top, width: max(0, room.width - clear.left - clear.right),
+                                  height: max(0, room.height - clear.top - clear.bottom))
+                let ways = value(.orientations).flatMap(Orientations.init(memberValue:)) ?? .vertical
+                result.viewport = HostScrollViewport(room: usable, offset: scroller?.standing.offset ?? .zero, orientations: ways)
+            }
             for child in children { visit(child, clip: room) }
         }
         guard result != collectedFrames else { return }
         result.revision &+= 1
         collectedFrames = result
         if !result.repeated.isEmpty { CoreLink().complain("Duplicate frame keys were omitted from the layout snapshot.") }
-        deliver(result.revision, result.frames, result.visible)
+        deliver(result.revision, result.frames, result.visible, result.viewport)
     }
 }

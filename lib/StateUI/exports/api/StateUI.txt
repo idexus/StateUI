@@ -850,6 +850,10 @@ swift.conformance Shape: StateUI.Views
 swift.conformance ShapeContract: StateUI.Tier
 swift.conformance ShapeContract: StateUI.WornContract
 swift.conformance ShapeContract: Swift.Sendable
+swift.conformance ShareResult: Swift.Equatable
+swift.conformance ShareResult: Swift.Hashable
+swift.conformance ShareResult: Swift.RawRepresentable
+swift.conformance ShareResult: Swift.Sendable
 swift.conformance SheetContract: StateUI.WornContract
 swift.conformance SheetContract: Swift.Sendable
 swift.conformance ShortcutElementContract: StateUI.Tier
@@ -1333,6 +1337,7 @@ swift.enum SeparatorContract: enum SeparatorContract
 swift.enum SessionElementContract: enum SessionElementContract
 swift.enum SessionPhase: enum SessionPhase
 swift.enum ShapeContract: enum ShapeContract
+swift.enum ShareResult: enum ShareResult
 swift.enum SheetContract: enum SheetContract
 swift.enum ShortcutElementContract: enum ShortcutElementContract
 swift.enum SidebarViewContract: enum SidebarViewContract
@@ -1648,6 +1653,10 @@ swift.enum.case SearchCollapse.automatic: case automatic
 swift.enum.case SessionPhase.active: case active
 swift.enum.case SessionPhase.background: case background
 swift.enum.case SessionPhase.inactive: case inactive
+swift.enum.case ShareResult.cancelled: case cancelled
+swift.enum.case ShareResult.completed: case completed
+swift.enum.case ShareResult.targetSelected: case targetSelected
+swift.enum.case ShareResult.unconfirmed: case unconfirmed
 swift.enum.case SidebarViewPane.detail: case detail
 swift.enum.case SidebarViewPane.sidebar: case sidebar
 swift.enum.case SplitDividerLook.capsule: case capsule
@@ -1748,6 +1757,7 @@ swift.func.op GatePolicy.==(_:_:): static func == (one: GatePolicy, other: GateP
 swift.init @_ConcurrencyTask.init(gate:operation:): @discardableResult @MainActor init(gate: Gate, operation: @escaping EventHandler) in extension where Failure == Never, Success == ()
 swift.init AccessibilitySettings.init(reducesMotion:prefersHigherContrast:isScreenReaderOn:textScale:): @MainActor init(reducesMotion: Bool = false, prefersHigherContrast: Bool = false, isScreenReaderOn: Bool = false, textScale: Double = 1)
 swift.init Adaptive.init(by:content:): @MainActor init<Content>(by rule: ByWidth<Variant>, @ViewBuilder content: @escaping (Variant) -> Content) where Content : Views
+swift.init Adaptive.init(select:content:): @MainActor init<Content>(select: @escaping (Size) -> Variant, @ViewBuilder content: @escaping (Variant) -> Content) where Content : Views
 swift.init AnyView.init(_:): @MainActor init<Held>(_ view: Held) where Held : View
 swift.init Application.init(): @MainActor init()
 swift.init ApplicationInfo.init(name:packageName:version:build:theme:accentColor:): @MainActor init(name: String = "", packageName: String = "", version: String = "", build: String = "", theme: Theme = .light, accentColor: Color? = nil)
@@ -2104,6 +2114,7 @@ swift.method FontElement.font(weight:): @MainActor func font(weight state: Bindi
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
 swift.method FrameSet.contains(_:in:): func contains(_ point: Point, in key: Key) -> Bool
+swift.method FrameSet.scrollOffset(for:alignment:inset:): func scrollOffset(for key: Key, alignment: ScrollAlignment = .nearest, inset: Double = 0) -> Point?
 swift.method FrameSet.visible(_:): func visible(_ key: Key) -> Rect?
 swift.method Glass.isInteractive(_:): func isInteractive(_ value: Bool) -> Glass
 swift.method Glass.tint(_:): func tint(_ color: Color) -> Glass
@@ -2718,9 +2729,9 @@ swift.method WindowSession.openFile(types:): @MainActor func openFile(types: [Fi
 swift.method WindowSession.openFiles(types:): @MainActor func openFiles(types: [FileType] = []) async throws -> [ChosenFile]
 swift.method WindowSession.prompt(_:message:accept:cancel:placeholder:initialValue:maximumLength:inputPurpose:): @MainActor func prompt(_ title: String, message: String = "", accept: String? = nil, cancel: String? = nil, placeholder: String? = nil, initialValue: String = "", maximumLength: Int? = nil, inputPurpose: InputPurpose = .automatic) async throws -> String?
 swift.method WindowSession.saveFile(_:name:types:): @discardableResult @MainActor func saveFile(_ contents: [UInt8], name: String, types: [FileType] = []) async throws -> ChosenFile?
-swift.method WindowSession.share(address:): @discardableResult @MainActor func share(address: String) async throws -> Bool
-swift.method WindowSession.share(text:): @discardableResult @MainActor func share(text: String) async throws -> Bool
-swift.method WindowSession.share(text:address:): @discardableResult @MainActor func share(text: String, address: String) async throws -> Bool
+swift.method WindowSession.share(address:): @discardableResult @MainActor func share(address: String) async throws -> ShareResult
+swift.method WindowSession.share(text:): @discardableResult @MainActor func share(text: String) async throws -> ShareResult
+swift.method WindowSession.share(text:address:): @discardableResult @MainActor func share(text: String, address: String) async throws -> ShareResult
 swift.method WindowSession.toggleDebugInspector(): @MainActor func toggleDebugInspector()
 swift.method ZStack.onLocalDrop(in:proposing:preview:perform:): @MainActor func onLocalDrop<Value, Operation>(in area: LocalDrag<Value>, proposing proposal: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) -> Operation?, preview: Binding<Operation?>, perform: @escaping @MainActor @Sendable (Operation) throws -> Void) -> ZStack where Operation : Equatable
 swift.method ZStack.onLocalDropUpdated(in:_:): @MainActor func onLocalDropUpdated<Value>(in area: LocalDrag<Value>, _ handler: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) throws -> Void) -> ZStack

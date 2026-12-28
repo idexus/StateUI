@@ -64,15 +64,16 @@ final class GTKActToolkit: ActToolkit {
 
     /// GNOME offers an application no share sheet: the act fails with that reason.
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         let element = runtime.window(asked: window).flatMap(runtime.element(of:))
         answered(.failure(ActFailure("GNOME offers an application no share sheet")))
         return element
     }
 
-    func writeClipboard(_ words: String) {
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
         GTKClipboard.write(words)
+        answered(.success(()))
     }
 
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) {

@@ -13,6 +13,37 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Grid"),
+            ConformanceCase("localHeightChoosesTheGridInsideAnAdaptiveView", proves: [
+                VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let low = State(wrappedValue: false)
+                let second = Received<[Double]>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        Adaptive(select: { $0.width >= 160 && $0.height <= 90 }) { beside in
+                            Grid {
+                                Rectangle().fill(.red)
+                                Rectangle().fill(.blue)
+                                    .gridRow(beside ? 0 : 1)
+                                    .gridColumn(beside ? 1 : 0)
+                                    .hearsLayoutFrame { second.values.append($0) }
+                            }
+                            .columns(.fill(count: beside ? 2 : 1))
+                            .rows(.fill(count: beside ? 1 : 2))
+                        }
+                        .width(180).height(low.wrappedValue ? 80 : 120)
+                        Button("Change height") { low.wrappedValue.toggle() }.id("resize")
+                    }
+                }
+                s.settle { second.values.last.map(ViewFrameReport.place) == [0, 60, 180, 60] }
+                s.expect(second.values.last.map(ViewFrameReport.place), [0, 60, 180, 60])
+                try s.perform(.activate, on: s.element("resize"))
+                s.settle { second.values.last.map(ViewFrameReport.place) == [90, 0, 90, 80] }
+                s.expect(second.values.last.map(ViewFrameReport.place), [90, 0, 90, 80])
+                try s.perform(.activate, on: s.element("resize"))
+                s.settle { second.values.last.map(ViewFrameReport.place) == [0, 60, 180, 60] }
+                s.expect(second.values.last.map(ViewFrameReport.place), [0, 60, 180, 60])
+            },
             ConformanceCase("aGridChoosesItsTracksAndCellsAtTheSameWidth", proves: [
                 VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

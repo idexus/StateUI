@@ -7,6 +7,36 @@ import XCTest
 
 @MainActor
 final class AdaptiveTests: XCTestCase {
+    func testBothDimensionsSelectOnlyOnCrossing() async throws {
+        enum Form { case short, normal }
+        var builds = 0
+        func content(_ form: Form) -> some View {
+            builds += 1
+            return Text(form == .short ? "short" : "normal").accessibilityIdentifier("choice")
+        }
+        let room = TestLayout(size: Size(width: 580, height: 470))
+        let window = try await TestWindow(configuration: .init(layout: room)) {
+            Adaptive { size in
+                if size.width >= 580 && size.height <= 470 { return Form.short }
+                return Form.normal
+            } content: { form in
+                content(form)
+            }
+        }
+        let choice = try window.element("choice")
+        let generation = try choice.presentation().generation
+        try choice.expect(TextElementContract.text, "short")
+        let initial = builds
+        try await window.resize(to: Size(width: 710, height: 365))
+        XCTAssertEqual(builds, initial)
+        try await window.resize(to: Size(width: 710, height: 471))
+        try choice.expect(TextElementContract.text, "normal")
+        try await window.resize(to: Size(width: 579, height: 260))
+        try choice.expect(TextElementContract.text, "normal")
+        XCTAssertEqual(try choice.presentation().generation, generation)
+        try await window.close()
+    }
+
     func testTracksAndCellsSeeTheSameInnerWidthWithoutRebuilding() async throws {
         let row = ByWidth(false).from(480, true)
         let room = TestLayout(size: Size(width: 499, height: 100))

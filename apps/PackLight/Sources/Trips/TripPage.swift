@@ -6,39 +6,62 @@ import StateUI
 struct TripPage: View {
     let model: Planner
 
+    private enum Layout: Sendable {
+        case phone, medium, wide, compactLandscape
+
+        static let widths = ByWidth(Self.phone).from(540, .medium).from(768, .wide)
+        var beside: Bool { self == .compactLandscape }
+        var gap: Double { self == .phone ? 12 : 18 }
+        var margin: Double { self == .phone || beside ? 12 : 22 }
+        var columns: ByWidth<[GridTracks]> {
+            guard beside else { return ByWidth([.fill]) }
+            return ByWidth([.proportional(32), .proportional(68)]).from(228 / 0.32, [.fixed(228), .fill])
+        }
+    }
+
     var body: some View {
-        GeometryReader { room in
-            let beside = room.size.width >= 580 && room.size.height <= 470
-            let width = Room.widths.value(at: room.size.width)
-            let column = beside ? 1 : 0
-            let summary = min(228.0, room.size.width * 0.32)
-            Grid {
-                if model.editor == .trip || model.editor == .rename {
-                    NameField(model: model).gridColumnSpan(column + 1)
-                } else if let notice = model.notice {
-                    HStack {
-                        Text(notice).font(.size(14)).alignment(vertical: .center)
-                            .accessibilityIdentifier("notice")
-                        Spacer()
-                        Button("Dismiss") { model.notice = nil }.width(74).height(34)
-                    }.padding(10).background(Paint.tint).gridColumnSpan(column + 1)
-                }
-                if beside {
-                    summaryColumn(height: room.size.height).gridRow(1)
-                }
-                ScrollView {
-                    content(width, beside: beside, height: room.size.height)
-                }
-                .scrollOffset(model.$offset)
-                .samples(\.layoutFrame[in: .global]) { model.viewport = $0 }
-                .gridColumn(column).gridRow(1).accessibilityIdentifier("packing.scroll")
+        Adaptive { size in
+            if size.width >= 580 && size.height <= 470 {
+                return Layout.compactLandscape
             }
-            .columns(beside ? [.fixed(summary), .fill] : [.fill])
-            .rows(.automatic, .fill)
+            return Layout.widths.value(at: size.width)
+        } content: { layout in
+            page(layout)
         }
         .onChanged(model.searching, policy: .cancelPrevious) { try await model.followSearch() }
         .pageBackground(Paint.page)
         .pageTitle(model.trip.name)
+    }
+
+    private func page(_ layout: Layout) -> some View {
+        let column = layout.beside ? 1 : 0
+        return Grid {
+            if model.editor == .trip || model.editor == .rename {
+                NameField(model: model).gridColumnSpan(column + 1)
+            } else if let notice = model.notice {
+                HStack {
+                    Text(notice).font(.size(14)).alignment(vertical: .center)
+                        .accessibilityIdentifier("notice")
+                    Spacer()
+                    Button("Dismiss") { model.notice = nil }.width(74).height(34)
+                }.padding(10).background(Paint.tint).gridColumnSpan(column + 1)
+            }
+            if layout.beside {
+                GeometryReader { room in
+                    summaryColumn(height: room.size.height)
+                }
+                .gridRow(1)
+            }
+            ScrollView {
+                content(layout)
+            }
+            .scrollOffset(model.$offset)
+            .onFramesChanged(for: Planner.Section.self) { model.sections = $0 }
+            .samples(\.layoutFrame[in: .global]) { model.viewport = $0 }
+            .gridColumn(column).gridRow(1).accessibilityIdentifier("packing.scroll")
+        }
+        .columns(layout.columns)
+        .rows(.automatic, .fill)
     }
 
     private func summaryColumn(height: Double) -> some View {
@@ -55,26 +78,27 @@ struct TripPage: View {
         }
     }
 
-    private func content(_ width: Room, beside: Bool, height: Double) -> some View {
-        let wide = !beside && width.wide
+    private func content(_ layout: Layout) -> some View {
+        let wide = layout == .wide
+        let beside = layout.beside
         return Grid {
             if !beside {
-                TripCover(trip: model.trip, layout: width.small ? .narrow : .banner)
+                TripCover(trip: model.trip, layout: layout == .phone ? .narrow : .banner)
                     .gridColumnSpan(wide ? 2 : 1)
                 WeightCard(model: model, layout: wide ? .tall : .wide)
                     .gridRow(1).alignment(vertical: .top)
             }
-            PackingTable(model: model, small: beside || width.small)
+            PackingTable(model: model, small: beside || layout == .phone)
                 .gridColumn(wide ? 1 : 0).gridRow(beside ? 0 : wide ? 1 : 2)
-                .minimumHeight(model.reservedHeight > 0 ? max(height, model.reservedHeight) : 0)
+                .minimumHeight(model.reservedHeight)
                 .accessibilityIdentifier("items.panel")
                 .alignment(vertical: .top)
-                .samples(\.layoutFrame.y) { model.listTop = $0 }
+                .frameKey(Planner.Section.items)
         }
         .columns(wide ? [.fixed(256), .fill] : [.fill])
         .rows(.automatic(count: beside ? 1 : wide ? 2 : 3))
-        .rowSpacing(width.gap).columnSpacing(width.gap)
-        .padding(horizontal: beside ? 12 : width.margin, vertical: beside ? 10 : width.gap)
+        .rowSpacing(layout.gap).columnSpacing(layout.gap)
+        .padding(horizontal: layout.margin, vertical: beside ? 10 : layout.gap)
         .maximumWidth(1100)
     }
 }

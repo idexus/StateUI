@@ -256,6 +256,44 @@ struct Words: View {
 application](gestures.md#a-value-dragged-within-the-application) finds its target
 so.
 
+## Scroll to a keyed view
+
+Collect the frames on the `ScrollView`. Use its latest snapshot to calculate a
+destination on the same offset binding that reports hand scrolling.
+
+```swift
+struct StopsPage: View {
+    @State private var offset = Point.zero
+    @State private var stops: FrameSet<Int>?
+
+    var body: some View {
+        VStack {
+            Button("Stop 9") {
+                if let target = stops?.scrollOffset(for: 9, alignment: .start, inset: 8) {
+                    offset = target
+                }
+            }
+            ScrollView {
+                VStack {
+                    ForEach(1...40) { index in
+                        Text("Stop \(index)").height(44).frameKey(index)
+                    }
+                }
+            }
+            .scrollOffset($offset)
+            .onFramesChanged(for: Int.self) { stops = $0 }
+            .height(240)
+        }
+    }
+}
+```
+
+Scroll by hand and press the button again. The same row starts eight units
+inside the viewport. For the least movement use the default `.nearest`.
+A missing or repeated key gives `nil`. Collecting on the stack gives `nil` too.
+Use the binding's motion channel for a timed move. A destination is a point
+in the current layout. Resolve it again if a resize changes the target.
+
 ## A measurement that feeds itself
 
 The one mistake to look for is a view whose size depends on its own

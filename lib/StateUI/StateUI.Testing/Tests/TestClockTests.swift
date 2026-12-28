@@ -9,6 +9,47 @@ import XCTest
 /// movement travels only as far as the test advances the clock.
 @MainActor
 final class TestClockTests: XCTestCase {
+    func testTicksDoNotDriftApart() async throws {
+        let clock = TestClock()
+        var times: [Duration] = []
+        let ticker = Ticker(every: .milliseconds(25), limit: 12) {
+            times.append(clock.now)
+            try? await clock.sleep(for: .milliseconds(5))
+        }
+        let window = try await TestWindow(clock: clock) {
+            Button("Start") { ticker.start() }.accessibilityIdentifier("start")
+        }
+        try window.element("start").send(.activate)
+        try await clock.advance(by: .milliseconds(299), step: .milliseconds(200))
+        XCTAssertEqual(times, (1...11).map { Duration.milliseconds(25 * $0) })
+        try await clock.advance(by: .milliseconds(1))
+        XCTAssertEqual(times.last, .milliseconds(300))
+        XCTAssertTrue(ticker.isFinished)
+        try await window.close()
+    }
+
+    func testRestartLeavesOnlyTheNewDeadlineAndCloseCancelsIt() async throws {
+        let clock = TestClock()
+        let ticker = Ticker(every: .milliseconds(50))
+        let window = try await TestWindow(clock: clock) {
+            Button("Restart") { ticker.reset(); ticker.start() }.accessibilityIdentifier("restart")
+        }
+        let restart = try window.element("restart")
+        try restart.send(.activate)
+        try await clock.advance(by: .milliseconds(30))
+        try restart.send(.activate)
+        try await clock.advance(by: .milliseconds(49))
+        XCTAssertEqual(ticker.ticks, 0)
+        try await clock.advance(by: .milliseconds(1))
+        XCTAssertEqual(ticker.ticks, 1)
+        try await window.close()
+        let next = try await TestWindow(clock: clock) { Text("Next") }
+        try await clock.advance(by: .milliseconds(100))
+        XCTAssertEqual(ticker.ticks, 1)
+        XCTAssertFalse(ticker.isRunning)
+        try await next.close()
+    }
+
     func testDebounceUsesTheClockAndNewInputWinsBeforeTheDeadline() async throws {
         let clock = TestClock()
         var queries: [String] = []

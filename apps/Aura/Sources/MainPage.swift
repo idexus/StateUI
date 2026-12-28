@@ -24,6 +24,7 @@ struct MainPage: View {
                 ToolbarView(model: desk, band: band)
                 ScrollView { forecast(band) }
                     .scrollOffset(desk.$offset)
+                    .onFramesChanged(for: WeatherDesk.Section.self) { desk.sections = $0 }
                     .accessibilityIdentifier("forecast.scroll")
                     .gridRow(1)
             }
@@ -32,12 +33,12 @@ struct MainPage: View {
         .pageBackground(Ink.page)
         .onCreated { desk.request(desk.city) }
         .onChanged(application.phase) {
-            if application.phase == .active { desk.updateIfNeeded() } else { desk.playing = false }
+            if application.phase == .active { desk.updateIfNeeded() } else { desk.pause() }
         }
-        .onChanged(desk.playing, policy: .cancelPrevious) { await desk.playWeek() }
+        .onDestroying { desk.pause() }
         .onChanged(desk.active) {
             if desk.active {
-                desk.playing = false
+                desk.pause()
                 desk.offset = .zero
             }
         }
@@ -123,7 +124,7 @@ struct ForecastCards: View {
         .rowSpacing(gap)
         .columnSpacing(gap)
         .layoutBodies(.none)
-        .samples(\.layoutFrame.y) { model.chartTop = $0 }
+        .frameKey(WeatherDesk.Section.chart)
     }
 }
 

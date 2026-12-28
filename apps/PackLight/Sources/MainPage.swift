@@ -3,15 +3,6 @@
 
 import StateUI
 
-enum Room: Sendable {
-    case phone, medium, wide
-    static let widths = ByWidth(Self.phone).from(540, .medium).from(768, .wide)
-    var wide: Bool { self == .wide }
-    var small: Bool { self == .phone }
-    var margin: Double { small ? 12 : 22 }
-    var gap: Double { small ? 12 : 18 }
-}
-
 /// The public page is also the entry point for portable application tests.
 public struct MainPage: View {
     @State private var model = Planner()

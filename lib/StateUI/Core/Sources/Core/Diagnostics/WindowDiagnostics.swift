@@ -10,8 +10,11 @@ import Synchronization
     private let messages = Mutex<[Complaint]>([])
     @MainActor private var failures: [(origin: Int?, message: String)] = []
 
-    /// The test window's clock for StateUI debounce. Tasks inherit it with the window's record.
-    @MainActor public var debounce: (@MainActor @Sendable (Duration) async throws -> Void)?
+    /// The time used by StateUI timers in this window.
+    @MainActor public var now: (@MainActor @Sendable () -> ContinuousClock.Instant)?
+
+    /// Waits on the same clock for ticks and debounced handlers.
+    @MainActor public var sleep: (@MainActor @Sendable (Duration) async throws -> Void)?
 
     /// A separate record for a new window.
     public init() {}

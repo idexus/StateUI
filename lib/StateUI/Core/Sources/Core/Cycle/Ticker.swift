@@ -142,14 +142,26 @@ public final class Ticker {
 
         let mine = run
 
-        // The loop holds the ticker only through a tick, so a ticker nobody holds ends.
+        let clock = WindowDiagnostics.current
+        let first = (clock?.now?() ?? .now) + Ticker.usable(interval)
         libraryTask { [weak self] in
-            var deadline = ContinuousClock.now
-
-            while let interval = self?.interval {
-                deadline += Ticker.usable(interval)
-                try? await Task.sleep(until: deadline)
-                guard await self?.lap(mine, after: &deadline) == true else { return }
+            var deadline = first
+            while self?.run == mine, self?.isRunning == true {
+                do {
+                    if let sleep = clock?.sleep, let now = clock?.now {
+                        try await sleep(now().duration(to: deadline))
+                    } else {
+                        try await Task.sleep(until: deadline)
+                    }
+                } catch {
+                    if self?.run == mine { self?.stop() }
+                    return
+                }
+                guard await self?.lap(mine) == true, let interval = self?.interval else { return }
+                let length = Ticker.usable(interval)
+                let now = clock?.now?() ?? .now
+                deadline += length
+                if deadline < now { deadline = now + length }
             }
         }
     }
@@ -171,7 +183,7 @@ public final class Ticker {
     }
 
     /// One tick of run `mine`, on the UI thread; answers whether its loop goes on.
-    private func lap(_ mine: Int, after deadline: inout ContinuousClock.Instant) async -> Bool {
+    private func lap(_ mine: Int) async -> Bool {
         // A stop and a replaced run both end the loop. The last tick stops the ticker
         // before it runs, so the tick itself can start the next round.
         // Design: docs/design/core/cycle.md#the-ticker
@@ -195,10 +207,6 @@ public final class Ticker {
         // The tick may have stopped the ticker, or started a new run.
         guard !last, isRunning, run == mine else { return false }
 
-        // A lap longer than a whole interval restarts the deadline from now, so missed
-        // laps do not all come due at once.
-        // Design: docs/design/core/cycle.md#the-ticker
-        if deadline + Ticker.usable(interval) < .now { deadline = .now }
         return true
     }
 

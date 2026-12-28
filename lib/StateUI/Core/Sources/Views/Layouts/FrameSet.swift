@@ -8,6 +8,17 @@ public struct FrameSet<Key: Hashable>: Equatable {
     let frames: [Key: Rect]
     let clipped: [Key: Rect]
 
+    let viewport: HostScrollViewport?
+
+    /// The requested content offset for a descendant marked with `frameKey`. Collect on the ScrollView.
+    /// The default moves as little as possible. An inset leaves space inside the usable edges.
+    /// Returns nil for a missing or duplicate key, an unusable inset or a different kind of owner.
+    /// The scroller limits a write to its current reach. Use the latest snapshot after a resize.
+    public func scrollOffset(for key: Key, alignment: ScrollAlignment = .nearest, inset: Double = 0) -> Point? {
+        guard let frame = frames[key] else { return nil }
+        return viewport?.destination(for: frame, alignment: alignment, inset: inset)
+    }
+
     /// The complete layout rectangle, even when clipped.
     public subscript(_ key: Key) -> Rect? { frames[key] }
 
@@ -43,7 +54,7 @@ extension View {
         modified { node in
             var request = node.frameRequest ?? HostFrameRequest()
             request.collects = ObjectIdentifier(type)
-            request.deliver = { revision, frames, clipped in
+            request.deliver = { revision, frames, clipped, viewport in
                 var all: [Key: Rect] = [:]
                 var visible: [Key: Rect] = [:]
                 for (id, rect) in frames {
@@ -51,7 +62,7 @@ extension View {
                     all[key] = rect
                     visible[key] = clipped[id]
                 }
-                handler(FrameSet(revision: revision, frames: all, clipped: visible))
+                handler(FrameSet(revision: revision, frames: all, clipped: visible, viewport: viewport))
             }
             node.frameRequest = request
         }

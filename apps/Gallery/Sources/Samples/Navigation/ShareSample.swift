@@ -21,7 +21,7 @@ struct ShareSample: SampleContent, ExampleContent {
             TextField($address)
                 .accessibilityLabel("Address to share")
 
-            // False is a cancel; a platform with no share sheet throws why.
+            // A platform may confirm only the choice of a target.
             Button("Share", policy: .ignoreWhileRunning, action: share)
                 .accessibilityIdentifier("share.share")
 
@@ -34,8 +34,12 @@ struct ShareSample: SampleContent, ExampleContent {
 
     private func share() async throws {
         do {
-            let shared = try await window.share(text: words, address: address)
-            answer = shared ? "shared" : "cancelled"
+            answer = switch try await window.share(text: words, address: address) {
+            case .completed: "completed"
+            case .targetSelected: "target selected"
+            case .cancelled: "cancelled"
+            case .unconfirmed: "no confirmation"
+            }
         } catch {
             answer = "\(error)"
         }

@@ -353,8 +353,9 @@ platform has them.
 
 What the user shares - words, an address, or both - is offered from a window, as a
 dialog is, and awaited: the platform's share sheet over it, the user choosing
-where it goes. The answer is whether the user shared it, false where they
-cancelled; a platform with no share sheet fails the act with that reason.
+where it goes. The answer is a `ShareResult`. A host distinguishes a completed activity,
+a target choice, a reported cancellation and an unconfirmed dismissal. A
+missing share sheet or a failed service fails the act.
 Three overloads take the words, the address or both, so nothing is ever
 offered empty - the compiler refuses a share of nothing. The words and the
 address cross apart, as a platform carrying both - a message and its address -

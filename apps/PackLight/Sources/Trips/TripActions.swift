@@ -39,9 +39,11 @@ import StateUI
 
     private func share() async {
         do {
-            try await window.share(text: PackingFile(trip: model.trip).text)
+            let trip = model.trip
+            let result = try await window.share(text: PackingFile(trip: trip).text)
+            if result == .completed { model.notice = "Shared \(trip.name)." }
         } catch {
-            model.notice = "Sharing is unavailable. Try Copy list or Save list."
+            model.notice = "Could not share this list. Try Copy list or Save list."
         }
     }
 

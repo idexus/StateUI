@@ -14,7 +14,7 @@
 ///     try await clock.advance(by: .milliseconds(150))
 ///     // Half-way through a movement of 300 milliseconds.
 ///
-/// The same clock advances StateUI debounce intervals. An application's own sleeps use their original clock.
+/// The same clock advances StateUI debounce intervals and tickers started by the window. An application's own sleeps use their original clock.
 /// One clock winds one window at a time.
 @MainActor
 public final class TestClock {
@@ -35,6 +35,7 @@ public final class TestClock {
     private var delays: [Delay] = []
 
     func sleep(for duration: Duration) async throws {
+        if duration <= .zero { return }
         nextID += 1
         let id = nextID
         try await withTaskCancellationHandler {
@@ -51,6 +52,12 @@ public final class TestClock {
                 }
             }
         }
+    }
+
+    func cancelDelays() {
+        let pending = delays
+        delays.removeAll()
+        for delay in pending { delay.continuation.resume(throwing: CancellationError()) }
     }
 
     /// A clock at nought, winding no window yet.

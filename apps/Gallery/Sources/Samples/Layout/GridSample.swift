@@ -180,14 +180,22 @@ private struct ColumnsFromData: ExampleContent {
 
 private struct ResponsiveForm: ExampleContent {
     // listing: ResponsiveForm
+    @State private var previewHeight = 48.0
     @State private var homeWidth = 240.0
     @State private var workWidth = 180.0
 
     var body: some View {
         VStack {
-            Contact(title: "Home", width: $homeWidth)
+            HStack {
+                Text("Preview height").alignment(vertical: .center)
+                Slider($previewHeight).minimum(28).maximum(60)
+                    .accessibilityLabel("Preview height")
+                    .accessibilityIdentifier("preview.height")
+                    .width(140)
+            }
+            Contact(title: "Home", width: $homeWidth, height: $previewHeight)
             Separator()
-            Contact(title: "Work", width: $workWidth)
+            Contact(title: "Work", width: $workWidth, height: $previewHeight)
         }
         .spacing(16)
     }
@@ -195,6 +203,7 @@ private struct ResponsiveForm: ExampleContent {
     private struct Contact: View {
         let title: String
         let width: Binding<Double>
+        let height: Binding<Double>
         @State private var name = ""
         @State private var city = ""
 
@@ -231,6 +240,22 @@ private struct ResponsiveForm: ExampleContent {
                 .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
                 .columnSpacing(8).rowSpacing(8)
                 .width(width)
+
+                Adaptive { size in
+                    size.width >= 220 && size.height >= 44
+                } content: { expanded in
+                    VStack {
+                        Text(name.isEmpty ? "Name" : name).maximumLines(1)
+                        if expanded {
+                            Text(city.isEmpty ? "City" : city).font(.size(13))
+                                .maximumLines(1).textColor(Palette.subtle)
+                                .accessibilityIdentifier(title + ".preview.city")
+                        }
+                    }
+                    .spacing(2)
+                    .alignment(vertical: .center)
+                }
+                .width(width).height(height).background(Palette.well)
             }
             .spacing(8)
         }
@@ -238,7 +263,7 @@ private struct ResponsiveForm: ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Type in both forms. Move either slider and watch only that form change its columns.")
+        Text("Type in both forms. The preview shows the city when it has room in both directions.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

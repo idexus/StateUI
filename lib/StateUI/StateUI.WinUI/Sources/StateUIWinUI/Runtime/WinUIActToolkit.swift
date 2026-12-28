@@ -127,13 +127,13 @@ final class WinUIActToolkit: ActToolkit {
     }
 
     /// What the user is offered to share now, where a test holds the sheet unshown.
-    private(set) var sharing: (shared: HostShare, answered: (Result<Bool, ActFailure>) -> Void)?
+    private(set) var sharing: (shared: HostShare, answered: (Result<ShareResult, ActFailure>) -> Void)?
 
     /// Whether a test holds the share sheet unshown and answers it itself (`answerShareForTesting`).
     var holdsShareForTesting = false
 
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard let shown = runtime.window(asked: window), let element = runtime.element(of: shown) else { return nil }
         if holdsShareForTesting {
@@ -144,7 +144,7 @@ final class WinUIActToolkit: ActToolkit {
         stateui_winui_share(shown.handle, shared.text, shared.address, waiting) { context, shared in
             let waiting = Unmanaged<WinUIShareWaiting>.fromOpaque(context!).takeRetainedValue()
             MainActor.assumeIsolated {
-                waiting.answered(shared < 0 ? .failure(ActFailure("Windows offered no share sheet")) : .success(shared == 1))
+                waiting.answered(shared < 0 ? .failure(ActFailure("Windows offered no share sheet")) : .success(shared == 1 ? .completed : .cancelled))
             }
         }
         return element
@@ -154,11 +154,12 @@ final class WinUIActToolkit: ActToolkit {
     func answerShareForTesting(shared: Bool) {
         guard let waiting = sharing else { return }
         sharing = nil
-        waiting.answered(.success(shared))
+        waiting.answered(.success(shared ? .completed : .cancelled))
     }
 
-    func writeClipboard(_ words: String) {
-        WinUIClipboard.write(words)
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        answered(WinUIClipboard.write(words)
+            ? .success(()) : .failure(ActFailure("Windows could not write the clipboard")))
     }
 
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) {
@@ -232,9 +233,9 @@ final class WinUIActToolkit: ActToolkit {
 
 /// What waits for the share sheet's answer, carried through the relay's context.
 private final class WinUIShareWaiting {
-    let answered: (Result<Bool, ActFailure>) -> Void
+    let answered: (Result<ShareResult, ActFailure>) -> Void
 
-    init(_ answered: @escaping (Result<Bool, ActFailure>) -> Void) {
+    init(_ answered: @escaping (Result<ShareResult, ActFailure>) -> Void) {
         self.answered = answered
     }
 }

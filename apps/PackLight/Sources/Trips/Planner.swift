@@ -23,7 +23,8 @@ import StateUI
     @State var search = ""
     @State var searching = false
     @State private(set) var reservedHeight = 0.0
-    var listTop = 0.0
+    enum Section { case items }
+    var sections: FrameSet<Section>?
     @State var editor: Editor?
     @State var draft = ItemDraft()
     @State var showingTrips = false
@@ -140,7 +141,13 @@ import StateUI
 
     func followSearch() async throws {
         guard editor == nil else { return }
-        let target = Point(x: 0, y: searching ? max(0, listTop - 10) : 0)
+        let target: Point
+        if searching {
+            guard let items = sections?.scrollOffset(for: .items, alignment: .start, inset: 10) else { return }
+            target = items
+        } else {
+            target = .zero
+        }
         // Keep the list tall enough for the returning keyboard space until the reverse scroll finishes.
         if searching { reservedHeight = max(restingHeight, viewport?.height ?? 0) }
         if let channel = $offset.motionChannel {

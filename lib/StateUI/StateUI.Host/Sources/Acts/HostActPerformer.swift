@@ -90,8 +90,9 @@
             toolkit.announce(call.arguments.first?.string ?? "")
             reply(call, [])
         case .writeClipboard:
-            toolkit.writeClipboard(call.arguments.first?.string ?? "")
-            reply(call, [])
+            toolkit.writeClipboard(call.arguments.first?.string ?? "") { [weak self] result in
+                self?.deliver(call, result.map { [] })
+            }
         case .readClipboard:
             toolkit.readClipboard { [weak self] read in
                 switch read {
@@ -173,7 +174,7 @@
                 answer(ticket, chosen.map(dialog.answer))
             }
         case .share(let shared):
-            toolkit.share(shared, over: over) { [weak self] done in self?.answer(ticket, done.map { [.bool($0)] }) }
+            toolkit.share(shared, over: over) { [weak self] done in self?.answer(ticket, done.map { [$0.memberValue] }) }
         }
         if let window {
             if showing?.ticket == ticket { askedIn = window }
@@ -226,7 +227,7 @@
         switch asked {
         case .question(let question): deliver(call, .success(question.answer(.dismissed)))
         case .files(let dialog): deliver(call, .success(dialog.answer([])))
-        case .share: deliver(call, .success([.bool(false)]))
+        case .share: deliver(call, .success([ShareResult.unconfirmed.memberValue]))
         }
     }
 

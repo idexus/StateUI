@@ -20,7 +20,9 @@ private final class Toolkit: ActToolkit {
     var keyboards: [MountedElement?] = []
     var announced: [String] = []
     var clipboard: String?
-    var shares: [(shared: HostShare, answered: (Result<Bool, ActFailure>) -> Void)] = []
+    var pendingWrite: ((Result<Void, ActFailure>) -> Void)?
+    var holdWrite = false
+    var shares: [(shared: HostShare, answered: (Result<ShareResult, ActFailure>) -> Void)] = []
     var themes: [Theme?] = []
     var accents: [Color?] = []
     var takesAccent = true
@@ -47,10 +49,13 @@ private final class Toolkit: ActToolkit {
     }
 
     func announce(_ words: String) { announced.append(words) }
-    func writeClipboard(_ words: String) { clipboard = words }
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        if holdWrite { pendingWrite = answered }
+        else { clipboard = words; answered(.success(())) }
+    }
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) { answered(.success(clipboard)) }
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard windowToAsk else { return nil }
         shares.append((shared, answered))
@@ -434,6 +439,17 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertEqual(answers.replies[5], [])
     }
 
+    func testClipboardWaitsForTheWriteAndReportsDenial() {
+        let (toolkit, answers) = (Toolkit(), Answers())
+        let acts = performer(toolkit, answers)
+        toolkit.holdWrite = true
+        acts.perform(HostActCall(act: .writeClipboard, arguments: [.string("List")], completion: 2))
+        XCTAssertNil(answers.replies[2])
+        toolkit.pendingWrite?(.failure(ActFailure("denied")))
+        XCTAssertEqual(answers.failures[2], "denied")
+        XCTAssertNil(answers.replies[2])
+    }
+
     /// The clipboard is the toolkit's: words written are read back, and an empty clipboard reads as nothing.
     func testTheClipboardIsTheToolkits() {
         let (toolkit, answers) = (Toolkit(), Answers())
@@ -602,12 +618,12 @@ final class HostActPerformerTests: XCTestCase {
         toolkit.shown[0].answered(.success(.init(accepted: true)))
         XCTAssertEqual(toolkit.shares.map(\.shared), [HostShare(text: "Notes", address: "https://example.com")])
         XCTAssertEqual(toolkit.shares[0].shared.together, "Notes\nhttps://example.com")
-        toolkit.shares[0].answered(.success(true))
-        XCTAssertEqual(answers.replies[2], [.bool(true)])
+        toolkit.shares[0].answered(.success(.targetSelected))
+        XCTAssertEqual(answers.replies[2], [ShareResult.targetSelected.memberValue])
 
         acts.perform(HostActCall(act: .share, arguments: HostActCall.usersWindow + [.nothing, .string("https://swift.org")], completion: 4))
         acts.dismissAll()
-        XCTAssertEqual(answers.replies[4], [.bool(false)], "a sheet whose window went: not shared")
+        XCTAssertEqual(answers.replies[4], [ShareResult.unconfirmed.memberValue], "a vanished window confirms no choice")
     }
 
     /// A question whose dialog went with its window is asked again in the next: answered there, its caller hears

@@ -577,7 +577,7 @@
             },
             ConformanceCase("wordsAndAnAddressAreOfferedToShare", proves: [VerdictSubject(ApplicationContract.share)],
                             needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let said = Received<Bool>()
+                let said = Received<ShareResult>()
                 s.start {
                     WithSessions { window, _ in
                         VStack {
@@ -598,7 +598,7 @@
                 try s.settle { try s.shared() != nil }
                 try s.perform(.answerShare(shared: false), on: s.element(ofType: WindowContract.nodeType))
                 s.settle { said.values.count == 2 }
-                s.expect(said.values, [true, false], "shared, then cancelled")
+                s.expect(said.values, [.completed, .cancelled], "completed, then cancelled")
             },
             ConformanceCase("theApplicationShowsInTheThemeItHolds", proves: [
                 VerdictSubject(ApplicationContract.useTheme),

@@ -266,6 +266,7 @@ struct LinkRow: View {
 }
 ```
 
+Await the write before showing a success message. A refused write throws.
 A platform may ask the user before the application reads what another
 application put there - iOS and a browser do. A browser's read throws where
 the user refuses, and a page served over plain http has no clipboard. Android
@@ -275,7 +276,12 @@ lets only the window in focus read it: a read from elsewhere throws.
 
 A window offers what the user shares to the platform's share sheet:
 `share(text:)`, `share(address:)`, or both together with `share(text:address:)`. The
-call answers whether the user shared it, `false` where they cancelled.
+call returns a `ShareResult`. Use `.completed` for a completed activity and
+`.targetSelected` when only the choice of a target is known. A reported
+cancellation is `.cancelled`. A window that closes without a result gives
+`.unconfirmed`. None of these confirms delivery to a recipient. An error
+from the service throws. Try choosing a target and dismissing the sheet in
+Gallery's Share example to see what your platform confirms.
 
 ```swift
 struct TalkPage: View {

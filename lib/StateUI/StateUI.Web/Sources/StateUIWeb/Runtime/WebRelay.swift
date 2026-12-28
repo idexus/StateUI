@@ -659,8 +659,8 @@ enum WebRelay {
     }
 
     /// Puts `words` on the browser's clipboard, where the page may write it.
-    static func writeClipboard(_ words: String) {
-        utf8(words) { stateui_web_clipboard_write($0, $1) }
+    static func writeClipboard(_ words: String, _ listener: Int32) {
+        utf8(words) { stateui_web_clipboard_write($0, $1, listener) }
     }
 
     /// Reads the browser's clipboard, `listener` told once it answers: event 1 and its words, or 0 and why not, both

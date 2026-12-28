@@ -1400,8 +1400,8 @@ nothing.
 ## Sharing
 
 A share sheet waits its turn among the questions and the file dialogs, one at
-a time, over the window it is offered from: answered whether the user shared,
-and answered as not shared where its window went while it waited
+a time, over the window it is offered from. Its answer is a `ShareResult`.
+If the window goes away before an answer, the result is `.unconfirmed`
 (`HostShare`). A toolkit with no share sheet answers the act's failure at
 once. A host's test holds the sheet unshown and answers it as the user would,
 so its driver proves the words and the address offered, never a sheet's look.

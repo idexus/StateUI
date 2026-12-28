@@ -13,9 +13,15 @@ final class StateUIClipboard {
     private StateUIClipboard() {}
 
     /** Puts `words` on the clipboard, in place of whatever it held. */
-    static void write(Context context, String words) {
-        ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
-        if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("", words));
+    static boolean write(Context context, String words) {
+        try {
+            ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
+            if (clipboard == null) return false;
+            clipboard.setPrimaryClip(ClipData.newPlainText("", words));
+            return true;
+        } catch (RuntimeException refused) {
+            return false;
+        }
     }
 
     /** Whether the clipboard reads for `context`: Android hands it to the window in focus alone. */

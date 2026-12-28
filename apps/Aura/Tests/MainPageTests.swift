@@ -23,13 +23,16 @@ final class MainPageTests: XCTestCase {
                     .spacing(band.gap)
                     .padding(horizontal: 26, vertical: 22)
                 }
+                .onFramesChanged(for: WeatherDesk.Section.self) { model.sections = $0 }
             }
         }
         let chart = try window.element("hours.curve")
         let generation = try chart.presentation().generation
         let first = try chart.frame()
-        XCTAssertGreaterThan(model.chartTop, 80)
-        let anchor = model.chartTop
+        let anchor = try XCTUnwrap(model.sections?[.chart]?.y)
+        XCTAssertGreaterThan(anchor, 80)
+        model.showHours(1, scrollToChart: true)
+        XCTAssertEqual(model.offset, .zero)
         XCTAssertGreaterThan(try window.element("day.0").frame().y, first.y + first.height)
 
         try await window.resize(to: Size(width: 910, height: 1100))
@@ -42,7 +45,7 @@ final class MainPageTests: XCTestCase {
         try await window.resize(to: Size(width: 909, height: 1100))
         XCTAssertEqual(try chart.presentation().generation, generation)
         XCTAssertEqual(try chart.frame(), first)
-        XCTAssertEqual(model.chartTop, anchor)
+        XCTAssertEqual(model.sections?[.chart]?.y, anchor)
         model.offset = Point(x: 0, y: anchor + 100)
         model.showHours(2, scrollToChart: true)
         XCTAssertEqual(model.offset.y, anchor - 8)
@@ -93,6 +96,50 @@ final class MainPageTests: XCTestCase {
         XCTAssertTrue(lookups.isEmpty)
         try await clock.advance(by: .milliseconds(1))
         XCTAssertEqual(lookups, [SearchAnswer.address("Lon")])
+        try await window.close()
+    }
+
+    func testPlaybackStartsImmediatelyAndManualInputStopsTheClock() async throws {
+        let clock = TestClock()
+        let model = WeatherDesk()
+        let report = try ForecastFixture.report()
+        let window = try await TestWindow(motionLaw: .none, clock: clock) {
+            HourCard(model: model, report: report, band: .regular)
+        }
+        let play = try window.element("hours.play")
+        try play.send(.activate)
+        try await clock.advance(by: .milliseconds(1849), step: .seconds(2))
+        XCTAssertEqual(model.day, 1)
+        try await clock.advance(by: .milliseconds(1))
+        XCTAssertEqual(model.day, 2)
+        model.selectDay(4)
+        try await clock.advance(by: .seconds(2), step: .seconds(2))
+        XCTAssertEqual(model.day, 4)
+        try play.send(.activate)
+        try await clock.advance(by: .milliseconds(11100), step: .seconds(12))
+        XCTAssertEqual(model.day, 4)
+        XCTAssertFalse(model.playing)
+        try await window.close()
+    }
+
+    func testFreshnessExpiresAtFifteenMinutes() async throws {
+        let clock = TestClock()
+        let start = ContinuousClock.now
+        let model = WeatherDesk { start + clock.now }
+        var replies = TestResponses()
+        replies.send { _ in HTTPResponse(status: 200, body: Array(ForecastFixture.response.utf8)) }
+        let window = try await TestWindow(configuration: .init(responses: replies), clock: clock) {
+            LoadForecast(model: model)
+        }
+        try window.element("load").send(.activate)
+        try await window.flush()
+        XCTAssertFalse(model.working)
+        try await clock.advance(by: .seconds(899), step: .seconds(900))
+        model.updateIfNeeded()
+        XCTAssertEqual(model.ticket, 1)
+        try await clock.advance(by: .seconds(1), step: .seconds(1))
+        model.updateIfNeeded()
+        XCTAssertEqual(model.ticket, 2)
         try await window.close()
     }
 
@@ -187,5 +234,17 @@ final class MainPageTests: XCTestCase {
         XCTAssertEqual(degrees(0, true), "32°")
         XCTAssertEqual(degrees(-5.4, false), "−5°")
         XCTAssertTrue(SearchAnswer.address("São Paulo").contains("S%C3%A3o%20Paulo"))
+    }
+}
+
+private struct LoadForecast: View {
+    @Environment(\.application) private var app
+    let model: WeatherDesk
+
+    var body: some View {
+        Button("Load", policy: .ignoreWhileRunning) {
+            model.request(.warsaw)
+            await model.load(using: app)
+        }.accessibilityIdentifier("load")
     }
 }

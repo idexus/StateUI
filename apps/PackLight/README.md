@@ -61,5 +61,7 @@ Point their SwiftPM dependency paths at the checkout being tested, including
 the public test package and any platform heads. From the copied application,
 run `stateui test list` and `stateui test run --suite PackLight`. The tests
 exercise application behavior through public controls and test windows.
+They read registered file bytes and handle cancellation, an unconfirmed
+share, a selected target and a completed activity.
 Use the running app to verify the native toolbar, focus above a software
 keyboard, file dialogs and the share sheet.

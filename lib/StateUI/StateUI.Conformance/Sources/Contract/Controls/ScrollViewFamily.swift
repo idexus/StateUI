@@ -56,6 +56,36 @@
                 s.settle { frames.values.last.map(ViewFrameReport.size)?.first == 3000 }
                 s.expect(frames.values.last.map(ViewFrameReport.size)?.first, 3000, "its own width across")
             },
+            ConformanceCase("aKeyedTargetKeepsItsDestinationAfterScrolling", proves: [
+                VerdictSubject(ScrollViewContract.scrollOffset),
+            ]) { s in
+                let offset = State(wrappedValue: Point.zero)
+                let frames = Received<FrameSet<Int>>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ScrollView {
+                            VStack {
+                                Rectangle().height(300)
+                                Rectangle().height(40).frameKey(1)
+                                Rectangle().height(600)
+                            }.spacing(0)
+                        }
+                        .scrollOffset(offset.projectedValue)
+                        .onFramesChanged(for: Int.self) { frames.values.append($0) }
+                        .width(200).height(160).id("scroller")
+                    }.alignment(horizontal: .start, vertical: .top)
+                }
+                let scroller = try s.element("scroller")
+                s.settle { frames.values.last?[1] != nil }
+                let end = frames.values.last?.scrollOffset(for: 1, alignment: .start, inset: 10)
+                s.expect(end, Point(x: 0, y: 290))
+                guard let end else { return }
+                offset.wrappedValue = end
+                try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == end && frames.values.last?[1]?.y == 10 }
+                s.expect(frames.values.last?[1]?.y, 10)
+                s.expect(frames.values.last?.scrollOffset(for: 1, alignment: .start, inset: 10), end)
+                s.expect(frames.values.last?.scrollOffset(for: 1), end)
+            },
             ConformanceCase("anOffsetTheTreeWritesMovesItWithinReach", proves: [
                 VerdictSubject(ScrollViewContract.scrollOffset),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

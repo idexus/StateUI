@@ -193,7 +193,7 @@ final class RunOwner {
         let waiting = quiet ?? GateRuns()
         quiet = waiting
         waiting.start({
-            if let sleep = WindowDiagnostics.current?.debounce {
+            if let sleep = WindowDiagnostics.current?.sleep {
                 try await sleep(found.debounce)
             } else {
                 try await Task.sleep(for: found.debounce)

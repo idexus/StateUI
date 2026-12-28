@@ -33,7 +33,9 @@ the week. Moving the hour window or selecting a day stops playback.
   moving temperatures into the current canvas size. [Landscape](Sources/Landscape.swift)
   and [WeekCard](Sources/WeekCard.swift) draw at their allocated sizes.
 - [Tests](Tests) supply synthetic HTTP replies and advance the chart with a
-  test clock. The test target owns all fixture data.
+  test clock. Playback advances one day immediately and six more at 1.85 s
+  intervals. Tests also check the 15-minute refresh boundary without waiting
+  for real time. The test target owns all fixture data.
 
 Weather and location search are provided by [Open-Meteo](https://open-meteo.com/).
 The app sends city queries to its geocoding service and coordinates to its

@@ -6,6 +6,27 @@ import StateUITesting
 import XCTest
 
 @MainActor final class ResponseTests: XCTestCase {
+    func testFilesReadPrefixesAndShareFailureReachesTheCaller() async throws {
+        struct Refused: Error {}
+        var replies = TestResponses()
+        let file = replies.file(named: "note", contents: [1, 2, 3])
+        replies.openFiles { _ in [file] }
+        replies.share { request in
+            XCTAssertEqual(request.address, "https://example.com")
+            XCTAssertNil(request.text)
+            throw Refused()
+        }
+        var reads: [[UInt8]] = []
+        var refused = false
+        let window = try await TestWindow(configuration: .init(responses: replies)) {
+            ReadAndShare(onRead: { reads.append($0) }, refused: { refused = true })
+        }
+        try await window.element("read").perform(.activate)
+        XCTAssertEqual(reads, [[], [1, 2], [1, 2, 3]])
+        XCTAssertTrue(refused)
+        try await window.close()
+    }
+
     func testRemovingTheOwnerCancelsAPendingAnswer() async throws {
         var script = TestResponses()
         var waiting: CheckedContinuation<Bool, Never>?
@@ -144,5 +165,22 @@ private struct LateSave: View {
                 saved = true
             }
         }.accessibilityIdentifier("save")
+    }
+}
+
+private struct ReadAndShare: View {
+    @Environment(\.window) private var window
+    let onRead: ([UInt8]) -> Void
+    let refused: () -> Void
+
+    var body: some View {
+        Button("Read", policy: .ignoreWhileRunning) {
+            guard let file = try await window.openFile() else { return }
+            onRead(try await file.read(atMost: 0))
+            onRead(try await file.read(atMost: 2))
+            onRead(try await file.read())
+            do { try await window.share(address: "https://example.com") }
+            catch { refused() }
+        }.accessibilityIdentifier("read")
     }
 }

@@ -11270,6 +11270,7 @@ enum Listings {
                 VStack {
                     ForEach(1...40) { line in
                         Text("Line \(line)")
+                            .frameKey(line)
                             .font(.size(14))
                             .padding(horizontal: 8, vertical: 6)
                     }
@@ -11308,6 +11309,7 @@ enum Listings {
             /// all three strips, handed down: the scroller gets it, and the label
             /// below reads it.
             @Binding var offset: Point
+            let measured: @MainActor (FrameSet<Int>) -> Void
 
             var body: some View {
                 Grid {
@@ -11315,6 +11317,7 @@ enum Listings {
 
                     numberedLines()
                         .scrollOffset($offset)
+                        .onFramesChanged(for: Int.self, measured)
                         .gridRow(1)
 
                     // THE GET. Reading the offset here is what makes this Grid its
@@ -11434,6 +11437,7 @@ enum Listings {
         /// IDENTICAL - what differs is what each column asks for and how it reads
         /// - and the buttons below write all three.
         @State private var described = Point.zero
+        @State private var lines: FrameSet<Int>?
 
         @State private var paced = Point.zero
 
@@ -11449,7 +11453,7 @@ enum Listings {
                 // each column's reading comes from, and the count under it is
                 // what that costs - drag them and watch.
                 Grid {
-                    DescribedOffset(offset: $described)
+                    DescribedOffset(offset: $described) { lines = $0 }
 
                     PacedOffset(offset: $paced, shown: $pacedShown)
                         .gridColumn(1)
@@ -11464,7 +11468,11 @@ enum Listings {
                 HStack {
                     Button("Top", policy: .cancelPrevious) { try await move(to: 0) }
 
-                    Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
+                    Button("Line 9", policy: .cancelPrevious) {
+                        if let target = lines?.scrollOffset(for: 9, alignment: .start) {
+                            try await move(to: target.y)
+                        }
+                    }
                 }
                 .spacing(16)
                 .alignment(horizontal: .center)
@@ -13717,14 +13725,22 @@ enum Listings {
         """#,
         "ResponsiveForm": #"""
         // Sources/Samples/Layout/GridSample.swift
+        @State private var previewHeight = 48.0
         @State private var homeWidth = 240.0
         @State private var workWidth = 180.0
 
         var body: some View {
             VStack {
-                Contact(title: "Home", width: $homeWidth)
+                HStack {
+                    Text("Preview height").alignment(vertical: .center)
+                    Slider($previewHeight).minimum(28).maximum(60)
+                        .accessibilityLabel("Preview height")
+                        .accessibilityIdentifier("preview.height")
+                        .width(140)
+                }
+                Contact(title: "Home", width: $homeWidth, height: $previewHeight)
                 Separator()
-                Contact(title: "Work", width: $workWidth)
+                Contact(title: "Work", width: $workWidth, height: $previewHeight)
             }
             .spacing(16)
         }
@@ -13732,6 +13748,7 @@ enum Listings {
         private struct Contact: View {
             let title: String
             let width: Binding<Double>
+            let height: Binding<Double>
             @State private var name = ""
             @State private var city = ""
 
@@ -13768,6 +13785,22 @@ enum Listings {
                     .rows(row.map { [.automatic(count: $0 ? 1 : 2)] })
                     .columnSpacing(8).rowSpacing(8)
                     .width(width)
+
+                    Adaptive { size in
+                        size.width >= 220 && size.height >= 44
+                    } content: { expanded in
+                        VStack {
+                            Text(name.isEmpty ? "Name" : name).maximumLines(1)
+                            if expanded {
+                                Text(city.isEmpty ? "City" : city).font(.size(13))
+                                    .maximumLines(1).textColor(Palette.subtle)
+                                    .accessibilityIdentifier(title + ".preview.city")
+                            }
+                        }
+                        .spacing(2)
+                        .alignment(vertical: .center)
+                    }
+                    .width(width).height(height).background(Palette.well)
                 }
                 .spacing(8)
             }
@@ -14926,7 +14959,7 @@ enum Listings {
                 TextField($address)
                     .accessibilityLabel("Address to share")
 
-                // False is a cancel; a platform with no share sheet throws why.
+                // A platform may confirm only the choice of a target.
                 Button("Share", policy: .ignoreWhileRunning, action: share)
                     .accessibilityIdentifier("share.share")
 
@@ -14939,8 +14972,12 @@ enum Listings {
 
         private func share() async throws {
             do {
-                let shared = try await window.share(text: words, address: address)
-                answer = shared ? "shared" : "cancelled"
+                answer = switch try await window.share(text: words, address: address) {
+                case .completed: "completed"
+                case .targetSelected: "target selected"
+                case .cancelled: "cancelled"
+                case .unconfirmed: "no confirmation"
+                }
             } catch {
                 answer = "\(error)"
             }

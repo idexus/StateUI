@@ -14,7 +14,7 @@
     /// Whether a collection should retain the first visible record on changes.
     public internal(set) var preserveItem = false
     /// Receives a settled revision and its full and clipped rectangles.
-    public internal(set) var deliver: (@MainActor (UInt64, [AnyHashable: Rect], [AnyHashable: Rect]) -> Void)?
+    public internal(set) var deliver: (@MainActor (UInt64, [AnyHashable: Rect], [AnyHashable: Rect], HostScrollViewport?) -> Void)?
 }
 
 /// An explicit removal clears the previous frame request.

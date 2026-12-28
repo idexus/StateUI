@@ -164,7 +164,11 @@ public final class TestWindow {
     ) {
         self.driver = driver
         self.clock = clock
-        if let clock { diagnostics.debounce = clock.sleep }
+        if let clock {
+            let start = ContinuousClock.now
+            diagnostics.now = { start + clock.now }
+            diagnostics.sleep = clock.sleep
+        }
         Self.standing?.beginClose()
         if !(driver is ToolkitlessDriver) { HostBoundary.keepHandlerFailures() }
         // End the previous registration before setting the new window's law.
@@ -291,6 +295,8 @@ public final class TestWindow {
     private func beginClose() -> HostTeardown {
         if let closing { return closing }
         tree = nil
+        diagnostics.sleep = { _ in throw CancellationError() }
+        clock?.cancelDelays()
         let ending = diagnostics.observing { Renderer.shared.clearApplication(expected: registration) }
         closing = ending
         if Renderer.shared.applicationRegistration == registration { driver.close() }

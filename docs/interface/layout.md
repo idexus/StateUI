@@ -202,6 +202,32 @@ struct ForecastHeading: View {
 ```
 
 Resize one panel independently of another and watch the heading change.
+
+For a choice that depends on both dimensions, give the container a bounded
+height too. The selector receives its local size. Keep it free of side effects
+and return a small, equatable variant. Resizing within the variant preserves
+the content. Use `GeometryReader` where every change in size matters.
+
+```swift
+struct PackingSummary: View {
+    private enum Layout: Sendable {
+        case phone, regular, wide, compactLandscape
+        static let widths = ByWidth(Self.phone).from(540, .regular).from(768, .wide)
+    }
+
+    var body: some View {
+        Adaptive { size in
+            if size.width >= 580 && size.height <= 470 {
+                return Layout.compactLandscape
+            }
+            return Layout.widths.value(at: size.width)
+        } content: { layout in
+            Text(layout == .compactLandscape ? "4 of 7" : "4 of 7 items packed")
+        }
+    }
+}
+```
+
 Use a grid rule for a change that must take effect during measurement.
 A tablet's window can be as narrow as a phone's.
 Read it from a view whose width does not depend on the answer, or the two

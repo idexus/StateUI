@@ -6,6 +6,34 @@ import StateUITesting
 import XCTest
 
 @MainActor final class CollectedFrameTests: XCTestCase {
+    func testScrollTargetsUseLocalFrameAlignmentAndDisappearWithTheView() async throws {
+        enum Target { case row }
+        let shown = State(wrappedValue: true)
+        var frames: FrameSet<Target>?
+        let room = TestLayout(size: Size(width: 200, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: room)) {
+            ScrollView {
+                VStack {
+                    Rectangle().height(160)
+                    if shown.wrappedValue { Rectangle().height(20).frameKey(Target.row) }
+                    Rectangle().height(200)
+                }.spacing(0)
+            }.onFramesChanged(for: Target.self) { frames = $0 }
+        }
+        let first = try XCTUnwrap(frames)
+        XCTAssertEqual(first.scrollOffset(for: .row, alignment: .start, inset: 8), Point(x: 0, y: 152))
+        XCTAssertEqual(first.scrollOffset(for: .row, alignment: .center)?.y, 120)
+        XCTAssertEqual(first.scrollOffset(for: .row, alignment: .end)?.y, 80)
+        XCTAssertEqual(first.scrollOffset(for: .row)?.y, 80)
+        XCTAssertNil(first.scrollOffset(for: .row, inset: 50))
+        try await window.resize(to: Size(width: 200, height: 130))
+        XCTAssertEqual(frames?.scrollOffset(for: .row)?.y, 50)
+        shown.wrappedValue = false
+        try await window.flush()
+        XCTAssertNil(frames?.scrollOffset(for: .row))
+        try await window.close()
+    }
+
     func testFramesAreScopedCoherentAndRemoved() async throws {
         let shows = State(wrappedValue: true)
         var reports: [FrameSet<Int>] = []

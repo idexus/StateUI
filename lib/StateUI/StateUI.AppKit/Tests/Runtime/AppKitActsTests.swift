@@ -13,6 +13,11 @@ import XCTest
 /// caller never waits on an act nobody performs.
 @MainActor
 final class AppKitActsTests: XCTestCase {
+    func testShareCancellationAndServiceFailureRemainDistinct() throws {
+        XCTAssertEqual(try HostShare.failure(CocoaError(.userCancelled)).get(), .cancelled)
+        XCTAssertThrowsError(try HostShare.failure(CocoaError(.fileWriteUnknown)).get())
+    }
+
     /// Pumps until `done` holds - an act's answer resumes its handler, and the
     /// handler's write renders on the next pump.
     @MainActor

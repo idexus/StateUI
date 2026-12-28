@@ -381,7 +381,7 @@ STATEUI_WEB(share) void stateui_web_share(const char *words, int32_t wordsLength
 
 /// Puts the words on the browser's clipboard; `clipboard_read` tells `listener` once the browser answers: event 1
 /// and the words it holds, or 0 and why not, each read by `file_words`.
-STATEUI_WEB(clipboard_write) void stateui_web_clipboard_write(const char *words, int32_t length);
+STATEUI_WEB(clipboard_write) void stateui_web_clipboard_write(const char *words, int32_t length, int32_t listener);
 STATEUI_WEB(clipboard_read) void stateui_web_clipboard_read(int32_t listener);
 
 /// Takes the focus off the field holding it, whose on-screen keyboard goes with it; whether one held it.

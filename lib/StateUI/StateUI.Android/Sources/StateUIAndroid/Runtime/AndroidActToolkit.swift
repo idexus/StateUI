@@ -118,19 +118,23 @@ final class AndroidActToolkit: ActToolkit {
     var announcedForTesting: [String]?
 
     /// What the user is offered to share now, and whether the activity has left for the chooser since.
-    private(set) var sharing: (shared: HostShare, answered: (Result<Bool, ActFailure>) -> Void, left: Bool)?
+    private(set) var sharing: (shared: HostShare, answered: (Result<ShareResult, ActFailure>) -> Void, left: Bool)?
 
     /// Whether a test holds the chooser unshown and answers it itself (`answerShareForTesting`).
     var holdsShareForTesting = false
 
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard let element = AndroidRuntime.window(asked: window) else { return nil }
         sharing = (shared, answered, false)
         if !holdsShareForTesting {
-            Java.frame {
-                Java.callStatic(JavaAPI.share, JavaAPI.shareOffer, .object(context), .object(Java.string(shared.together)))
+            let offered = Java.frame {
+                Java.callStaticBool(JavaAPI.share, JavaAPI.shareOffer, .object(context), .object(Java.string(shared.together)))
+            }
+            if !offered {
+                sharing = nil
+                answered(.failure(ActFailure("Android could not offer the share sheet")))
             }
         }
         return element
@@ -148,18 +152,22 @@ final class AndroidActToolkit: ActToolkit {
         }
         guard waiting.left else { return }
         sharing = nil
-        waiting.answered(.success(Java.callStaticBool(JavaAPI.share, JavaAPI.shareTaken, .object(context))))
+        let chosen = Java.callStaticBool(JavaAPI.share, JavaAPI.shareTaken, .object(context))
+        waiting.answered(.success(chosen ? .targetSelected : .unconfirmed))
     }
 
     /// A test's answer for the user: shared, or cancelled.
     func answerShareForTesting(shared: Bool) {
         guard let waiting = sharing else { return }
         sharing = nil
-        waiting.answered(.success(shared))
+        waiting.answered(.success(shared ? .completed : .cancelled))
     }
 
-    func writeClipboard(_ words: String) {
-        Java.frame { Java.callStatic(JavaAPI.clipboard, JavaAPI.clipboardWrite, .object(context), .object(Java.string(words))) }
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        let wrote = Java.frame {
+            Java.callStaticBool(JavaAPI.clipboard, JavaAPI.clipboardWrite, .object(context), .object(Java.string(words)))
+        }
+        answered(wrote ? .success(()) : .failure(ActFailure("Android could not write the clipboard")))
     }
 
     /// The clipboard's words - or, where the activity's window is not in focus, why not: Android hands that window

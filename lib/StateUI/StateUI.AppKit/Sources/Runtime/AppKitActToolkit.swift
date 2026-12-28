@@ -68,7 +68,7 @@ final class AppKitActToolkit: ActToolkit {
     private(set) var sharing: AppKitShareSheet?
 
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard let window = runtime.window(asked: window), let element = runtime.element(of: window),
               let view = window.contentView
@@ -86,9 +86,10 @@ final class AppKitActToolkit: ActToolkit {
     /// name, where it gives one.
     var pasteboard = NSPasteboard.general
 
-    func writeClipboard(_ words: String) {
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
         pasteboard.clearContents()
-        pasteboard.setString(words, forType: .string)
+        answered(pasteboard.setString(words, forType: .string)
+            ? .success(()) : .failure(ActFailure("The pasteboard refused the text")))
     }
 
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) {

@@ -34,6 +34,7 @@ private func numberedLines() -> ScrollView {
         VStack {
             ForEach(1...40) { line in
                 Text("Line \(line)")
+                    .frameKey(line)
                     .font(.size(14))
                     .padding(horizontal: 8, vertical: 6)
             }
@@ -78,6 +79,7 @@ private struct DescribedOffset: View {
     /// all three strips, handed down: the scroller gets it, and the label
     /// below reads it.
     @Binding var offset: Point
+    let measured: @MainActor (FrameSet<Int>) -> Void
 
     var body: some View {
         Grid {
@@ -85,6 +87,7 @@ private struct DescribedOffset: View {
 
             numberedLines()
                 .scrollOffset($offset)
+                .onFramesChanged(for: Int.self, measured)
                 .gridRow(1)
 
             // THE GET. Reading the offset here is what makes this Grid its
@@ -213,6 +216,7 @@ private struct OffsetStrips: ExampleContent {
     /// IDENTICAL - what differs is what each column asks for and how it reads
     /// - and the buttons below write all three.
     @State private var described = Point.zero
+    @State private var lines: FrameSet<Int>?
 
     @State private var paced = Point.zero
 
@@ -228,7 +232,7 @@ private struct OffsetStrips: ExampleContent {
             // each column's reading comes from, and the count under it is
             // what that costs - drag them and watch.
             Grid {
-                DescribedOffset(offset: $described)
+                DescribedOffset(offset: $described) { lines = $0 }
 
                 PacedOffset(offset: $paced, shown: $pacedShown)
                     .gridColumn(1)
@@ -243,7 +247,11 @@ private struct OffsetStrips: ExampleContent {
             HStack {
                 Button("Top", policy: .cancelPrevious) { try await move(to: 0) }
 
-                Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
+                Button("Line 9", policy: .cancelPrevious) {
+                    if let target = lines?.scrollOffset(for: 9, alignment: .start) {
+                        try await move(to: target.y)
+                    }
+                }
             }
             .spacing(16)
             .alignment(horizontal: .center)

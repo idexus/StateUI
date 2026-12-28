@@ -66,11 +66,48 @@ import XCTest
         try await window.close()
     }
 
+    func testOpeningAListReadsItsBytesAndRejectsAnInvalidFileWithTheSameName() async throws {
+        var replies = TestResponses()
+        let content = "# Train trip\n- [x] 2 × 750 g | Food & water | Water bottle\n"
+        let list = replies.file(named: "Trip.txt", contents: Array(content.utf8))
+        let invalid = replies.file(named: "Trip.txt", contents: [255])
+        replies.openFiles { _ in [list] }
+        replies.openFiles { _ in [invalid] }
+        let window = try await open(replies)
+        try window.element("trip.open").send(.activate)
+        try await window.flush()
+        try window.element("notice").expect(TextElementContract.text, "Opened Train trip as a new trip.")
+        try window.element("trip.open").send(.activate)
+        try await window.flush()
+        try window.element("notice").expect(TextElementContract.text, "Choose a PackLight text list up to 1 MB with at most 500 items.")
+        try window.element("trip.cover").expect(VisualElementContract.accessibilityLabel, "Train trip")
+        try await window.close()
+    }
+
+    func testSharingOnlyConfirmsACompletedActivity() async throws {
+        var replies = TestResponses()
+        for result in [ShareResult.cancelled, .unconfirmed, .targetSelected, .completed] {
+            replies.share { request in
+                XCTAssertNil(request.address)
+                XCTAssertTrue(request.text?.hasPrefix("# Dolomites weekend") == true)
+                return result
+            }
+        }
+        let window = try await open(replies)
+        for index in 0..<4 {
+            try window.element("trip.share").send(.activate)
+            try await window.flush()
+            XCTAssertEqual(try window.count("notice"), index == 3 ? 1 : 0)
+        }
+        try window.element("notice").expect(TextElementContract.text, "Shared Dolomites weekend.")
+        try await window.close()
+    }
+
     func testUnavailableShareLeavesTheMenuUsable() async throws {
         let window = try await open()
         try window.element("trip.share").send(.activate)
         try await window.flush()
-        try window.element("notice").expect(TextElementContract.text, "Sharing is unavailable. Try Copy list or Save list.")
+        try window.element("notice").expect(TextElementContract.text, "Could not share this list. Try Copy list or Save list.")
         try window.element("trip.duplicate").send(.activate)
         try await window.flush()
         try window.element("trip.cover").expect(VisualElementContract.accessibilityLabel, "Dolomites weekend (copy)")

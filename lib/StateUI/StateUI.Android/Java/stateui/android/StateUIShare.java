@@ -24,10 +24,20 @@ final class StateUIShare {
     private static BroadcastReceiver receiver;
 
     /** Shows the chooser for {@code words} over {@code activity}. */
-    static void offer(Activity activity, String words) {
+    static boolean offer(Activity activity, String words) {
+        try {
+            show(activity, words);
+            return true;
+        } catch (RuntimeException unavailable) {
+            forget(activity);
+            return false;
+        }
+    }
+
+    private static void show(Activity activity, String words) {
         chosen = false;
         forget(activity);
-        receiver = new BroadcastReceiver() {
+        BroadcastReceiver choice = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 chosen = true;
@@ -35,10 +45,11 @@ final class StateUIShare {
         };
         IntentFilter filter = new IntentFilter(CHOSEN);
         if (Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            activity.registerReceiver(choice, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            activity.registerReceiver(receiver, filter);
+            activity.registerReceiver(choice, filter);
         }
+        receiver = choice;
         Intent told = new Intent(CHOSEN).setPackage(activity.getPackageName());
         PendingIntent pending = PendingIntent.getBroadcast(
                 activity, 0, told, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);

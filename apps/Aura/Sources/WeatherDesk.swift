@@ -24,10 +24,12 @@ import StateUI
     @State private(set) var dial = 0.0
     @State var day = 0
     @State private(set) var hourOffset = 0
-    @State var playing = false
+    private let playback = Ticker(every: .milliseconds(1850), limit: 6)
+    var playing: Bool { playback.isRunning }
     @State private(set) var comparisonHour: Int? = nil
     @State var offset = Point.zero
-    var chartTop = 0.0
+    enum Section { case chart }
+    var sections: FrameSet<Section>?
 
     @State var query = ""
     @State var active = false
@@ -35,6 +37,12 @@ import StateUI
     @State private(set) var results: [City] = []
     @State private(set) var lookupMessage = ""
     private var lastUpdate: ContinuousClock.Instant?
+    private let now: () -> ContinuousClock.Instant
+
+    init(now: @escaping () -> ContinuousClock.Instant = { .now }) {
+        self.now = now
+        playback.onTick = { [weak self] in self?.nextDay() }
+    }
 
     var working: Bool {
         if case .loading = phase { return true }
@@ -42,7 +50,7 @@ import StateUI
     }
 
     func selectDay(_ index: Int) {
-        playing = false
+        pause()
         comparisonHour = nil
         day = index
         hourOffset = 0
@@ -62,7 +70,7 @@ import StateUI
     }
 
     func move(_ step: Int, count: Int) {
-        playing = false
+        pause()
         if let hour = comparisonStart(count: count) {
             comparisonHour = max(0, min(24 - count, hour + step * count))
         } else {
@@ -71,35 +79,31 @@ import StateUI
     }
 
     func togglePlayback(in report: Forecast, count: Int) {
-        if !playing, comparisonHour == nil {
+        if playing { return pause() }
+        if comparisonHour == nil {
             let first = (day == 0 ? clockHour(report.current.time) : 0) + (hourOffset / count) * count
             comparisonHour = min(first % 24, 24 - count)
         }
-        playing.toggle()
+        nextDay()
+        playback.reset()
+        playback.start()
     }
 
-    /// The selected day changes once per step. The canvas draws the frames between steps.
-    func playWeek() async {
-        guard playing else { return }
-        for i in 0..<7 {
-            if i > 0 {
-                do { try await Task.sleep(for: .milliseconds(1850)) } catch { return }
-            }
-            guard playing, !Task.isCancelled else { return }
-            day = (day + 1) % 7
-        }
-        playing = false
-    }
+    private func nextDay() { day = (day + 1) % 7 }
+
+    func pause() { playback.stop() }
+
     func showHours(_ index: Int, scrollToChart: Bool) {
         selectDay(index)
-        if scrollToChart, chartTop > 0, offset.y > chartTop - 8 {
-            offset = Point(x: 0, y: max(0, chartTop - 8))
+        if scrollToChart, let target = sections?.scrollOffset(for: .chart, alignment: .start, inset: 8),
+           offset.y > target.y {
+            offset = target
         }
     }
 
     func updateIfNeeded() {
         guard ticket > 0, !working else { return }
-        if let lastUpdate, lastUpdate.duration(to: .now) < .seconds(900) { return }
+        if let lastUpdate, lastUpdate.duration(to: now()) < .seconds(900) { return }
         request(city)
     }
 
@@ -123,7 +127,7 @@ import StateUI
                 return
             }
             phase = .ready(report)
-            lastUpdate = .now
+            lastUpdate = now()
         } catch {
             if observing == ticket, !Task.isCancelled { phase = .failed }
         }

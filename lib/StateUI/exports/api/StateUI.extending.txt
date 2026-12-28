@@ -1008,6 +1008,7 @@ swift.conformance ShapeContract: StateUI.Contract
 swift.conformance ShapeProperties: StateUI.PropertyContainer
 swift.conformance ShapeProperties: StateUI.ViewProperties
 swift.conformance ShapeProperties: StateUI.VisualElementProperties
+swift.conformance ShareResult: StateUI.HostRepresentable
 swift.conformance SheetContract: StateUI.Contract
 swift.conformance SheetContract: StateUI.ElementContract
 swift.conformance ShortcutElement: StateUI.PropertyContainer
@@ -1761,6 +1762,7 @@ swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
 swift.init SearchCollapse.init(rawValue:): init?(rawValue: Int32)
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
+swift.init ShareResult.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
 swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SplitDividerLook.init(rawValue:): init?(rawValue: Int32)

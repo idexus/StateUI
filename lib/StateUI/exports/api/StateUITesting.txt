@@ -80,9 +80,11 @@ swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member
 swift.method TestLayout.measure(_:_:): @MainActor mutating func measure(_ identifier: String, _ body: @escaping (LayoutProposal) -> TestMeasure)
 swift.method TestResponses.chooseAction(_:): @MainActor mutating func chooseAction(_ reply: @escaping @MainActor @Sendable (TestResponses.Question) async throws -> Int?)
 swift.method TestResponses.confirm(_:): @MainActor mutating func confirm(_ reply: @escaping @MainActor @Sendable (TestResponses.Question) async throws -> Bool)
+swift.method TestResponses.file(named:contents:): @MainActor mutating func file(named name: String, contents bytes: [UInt8]) -> ChosenFile
 swift.method TestResponses.openFiles(_:): @MainActor mutating func openFiles(_ reply: @escaping @MainActor @Sendable (TestResponses.FileRequest) async throws -> [ChosenFile])
 swift.method TestResponses.saveFile(_:): @MainActor mutating func saveFile(_ reply: @escaping @MainActor @Sendable (TestResponses.FileRequest) async throws -> ChosenFile?)
 swift.method TestResponses.send(_:): @MainActor mutating func send(_ reply: @escaping @MainActor @Sendable (HTTPRequest) async throws -> HTTPResponse)
+swift.method TestResponses.share(_:): @MainActor mutating func share(_ reply: @escaping @MainActor @Sendable (TestResponses.ShareRequest) async throws -> ShareResult)
 swift.method TestScenario.run(configuration:): @discardableResult @MainActor func run(configuration: TestConfiguration = .init()) async throws -> [TestStep.Result]
 swift.method TestWindow.checkForUnhandledErrors(): @MainActor func checkForUnhandledErrors() throws
 swift.method TestWindow.close(): @MainActor func close() async throws
@@ -120,6 +122,8 @@ swift.property TestResponses.FileRequest.types: let types: [FileType]
 swift.property TestResponses.Question.choices: let choices: [String]
 swift.property TestResponses.Question.message: let message: String?
 swift.property TestResponses.Question.title: let title: String?
+swift.property TestResponses.ShareRequest.address: let address: String?
+swift.property TestResponses.ShareRequest.text: let text: String?
 swift.property TestScenario.id: @MainActor let id: String
 swift.property TestScenario.intent: @MainActor let intent: String
 swift.property TestStep.Result.number: let number: Int
@@ -138,6 +142,7 @@ swift.struct TestMeasure: struct TestMeasure
 swift.struct TestPresentation: struct TestPresentation
 swift.struct TestResponses.FileRequest: struct FileRequest
 swift.struct TestResponses.Question: struct Question
+swift.struct TestResponses.ShareRequest: struct ShareRequest
 swift.struct TestResponses: @MainActor struct TestResponses
 swift.struct TestScenario: @MainActor struct TestScenario<Page> where Page : View
 swift.struct TestStep.Result: struct Result

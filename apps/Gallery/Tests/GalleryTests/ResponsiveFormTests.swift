@@ -23,6 +23,8 @@ final class ResponsiveFormTests: XCTestCase {
         XCTAssertGreaterThan(try home.frame().width, 150)
         XCTAssertGreaterThan(try work.frame().width, 150)
 
+        XCTAssertEqual(try window.count("Home.preview.city"), 1)
+        XCTAssertEqual(try window.count("Work.preview.city"), 0)
         try await second.perform(.type("Lisbon"))
         try await home.perform(.slide(to: 170))
         XCTAssertGreaterThan(try first.frame().width, homeWidth)
@@ -31,6 +33,14 @@ final class ResponsiveFormTests: XCTestCase {
         XCTAssertLessThan(try second.frame().width, workWidth)
         XCTAssertEqual(try second.presentation().generation, generation)
         try second.expect(TextElementContract.text, "Lisbon")
+        XCTAssertEqual(try window.count("Home.preview.city"), 0)
+        try window.element("Work.preview.city").expect(TextElementContract.text, "Lisbon")
+        let height = try window.element("preview.height")
+        try await height.perform(.slide(to: 32))
+        XCTAssertEqual(try window.count("Work.preview.city"), 0)
+        try await height.perform(.slide(to: 54))
+        try window.element("Work.preview.city").expect(TextElementContract.text, "Lisbon")
+        XCTAssertEqual(try second.presentation().generation, generation)
         try await window.close()
     }
 }

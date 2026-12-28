@@ -140,11 +140,10 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
         "sendRequest", layer: .native)
 
     /// Offers words, an address or both to the platform's share sheet over a
-    /// window - the window, the words, the address - answering whether the user
-    /// shared them.
+    /// window - the window, the words, the address - returning the platform's confirmation.
     ///
     /// See `WindowSession.share(text:address:)`.
-    @_spi(Host) public static let share = ElementAct<Self, (Name, Name, String?, String?), Bool>("share", layer: .native)
+    @_spi(Host) public static let share = ElementAct<Self, (Name, Name, String?, String?), ShareResult>("share", layer: .native)
 
     /// How far a zone is from UTC on a day, in minutes: the zone's identifier,
     /// the local one where there is none, and the day, now where there is

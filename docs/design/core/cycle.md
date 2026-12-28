@@ -415,6 +415,11 @@ UI thread everywhere, and a resume wakes the host (concurrency.md). It is not
 named `Timer`, which would clash with the type of that name in an application
 that imports Foundation.
 
+The window's diagnostics supply the deadline clock and wait function in tests.
+Capture the first deadline synchronously at start. Each subsequent deadline
+advances from its predecessor, so the time spent in the callback counts toward
+the interval. The test clock advances through each intervening deadline.
+
 ```text
   sleep to a deadline        not for a length: each resume is a few ms late,
                              and sleeping for the interval adds every one up

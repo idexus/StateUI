@@ -240,15 +240,27 @@ try await window.close()
 | `window.confirm` | `replies.confirm { _ in true }` |
 | `window.chooseAction` | `replies.chooseAction { _ in 0 }`, a place among its choices, or `nil` |
 | `window.openFile`, `openFiles` | `replies.openFiles { _ in [TestResponses.file(named: "a.txt")] }` |
+| `window.share` | `replies.share { _ in .cancelled }` |
 | `window.saveFile` | `replies.saveFile { _ in nil }` |
 | `application.send` | `replies.send { _ in HTTPResponse(status: 500) }` |
 
-`TestResponses.file(named:)` is a chosen file's name alone: nothing can be read
-from it, replaced or launched. A page that reads its file is tested on a
-platform, or with the reading behind a function of your own.
+Use `TestResponses.file(named:)` for a name alone. To exercise `read()` or
+`read(atMost:)`, give the script the bytes before answering the dialog.
+
+```swift
+import StateUI
+import StateUITesting
+
+var replies = TestResponses()
+let note = replies.file(named: "a.txt", contents: Array("Hello".utf8))
+replies.openFiles { _ in [note] }
+```
+
+Reads use the registered contents without consuming another reply. The script
+has no filesystem access. Test replacement and launching on a platform.
 
 Throw in an answer to play a failure. A question out of order fails the act, and
-an answer nobody asked for fails `close()`. An `alert`, a `prompt`, a `share`
+an answer nobody asked for fails `close()`. An `alert`, a `prompt`
 and [the application's own acts](extending.md#host-extension-actions) have no
 answer here: they throw `StateUIError.notPerformed`, so check what follows them
 on a platform. A reply that comes late is in
@@ -399,7 +411,9 @@ What the drop did, read from the page.
 
 ## Time wound by hand
 
-A `TestClock` also controls `onChanged` debounce. Send input and call `flush()`
+A `TestClock` controls `Ticker` started in a window handler and `onChanged` debounce.
+Ticks run at their deadlines even if a single step passes several of them.
+Closing the window cancels its pending delays. Send input and call `flush()`
 to deliver it without advancing time. For a 300 ms delay, an advance of
 299 ms makes no request. The next millisecond admits the latest change.
 Input already sent takes priority before the clock advances. Application
