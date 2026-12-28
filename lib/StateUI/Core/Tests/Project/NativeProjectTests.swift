@@ -252,7 +252,7 @@ final class NativeProjectTests: XCTestCase {
             read += 1
             let takes = manifest.contains(product)
             // A package of WinUI's builds on Windows alone; one every platform builds leaves Windows out.
-            let builtOnWindows = file.contains("WinUI") || ["Host", "Testing", "Conformance"].contains { file.contains("StateUI.\($0)/Package.swift") }
+            let builtOnWindows = manifest.contains(".windows")
             let right = file.contains("WinUI") ? !takes
                 : takes && manifest.contains("condition: .when(platforms: sharingModules)") == builtOnWindows
             if !right { wrong.append(file) }
