@@ -123,6 +123,7 @@ final class UIKitActToolkit: ActToolkit {
     func focus(_ element: MountedElement) -> Bool? {
         guard let view = (element.native as? UIKitElement)?.view else { return nil }
         guard let focusable = Self.focusable(in: view) else { return false }
+        (view as? UIKitBarSearchView)?.resignsAfterPresentation = false
         // Not every view that takes the focus says so: the elements hear it moved.
         defer { runtime.focusMoved() }
         return focusable.becomeFirstResponder()
@@ -130,7 +131,11 @@ final class UIKitActToolkit: ActToolkit {
 
     func unfocus(_ element: MountedElement) -> Bool {
         guard let view = (element.native as? UIKitElement)?.view else { return false }
-        Self.holder(in: view)?.resignFirstResponder()
+        if let bar = view as? UIKitBarSearchView, bar.controller?.isBeingPresented == true, bar.isFirstResponder {
+            bar.resignsAfterPresentation = true
+        } else {
+            Self.holder(in: view)?.resignFirstResponder()
+        }
         runtime.focusMoved()
         return true
     }

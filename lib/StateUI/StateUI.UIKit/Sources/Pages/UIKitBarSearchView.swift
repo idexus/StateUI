@@ -70,7 +70,21 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
         if isHeld { holder?.wordsWritten() } else if turns, controller?.isActive != true { onRested?() }
     }
 
+    // UIKit focuses the field after didPresent returns. A newer focus request cancels the pending resignation.
+    // Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    var resignsAfterPresentation = false
+
+    func didPresentSearchController(_ searchController: UISearchController) {
+        guard resignsAfterPresentation else { return }
+        Task { @MainActor [weak self] in
+            guard let self, resignsAfterPresentation else { return }
+            resignsAfterPresentation = false
+            searchTextField.resignFirstResponder()
+        }
+    }
+
     func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
+        resignsAfterPresentation = false
         if isHeld { holder?.letKeyboardGo() }
     }
 
@@ -80,6 +94,7 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
     }
 
     func didDismissSearchController(_ searchController: UISearchController) {
+        resignsAfterPresentation = false
         defer { onRested?() }
         let words = text ?? ""
         guard words != told else { return }

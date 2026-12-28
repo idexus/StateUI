@@ -184,6 +184,17 @@ results, so the controller covers nothing. What the user types reaches the bar's
 lands on the state; the program's words are set on the bar, which tells its
 delegate nothing of them.
 
+When an iPad sidebar hides, its search can move to the detail's toolbar.
+The column giving up the search updates first, so UIKit releases the
+bar button item before the other column takes it. Showing the sidebar
+reverses that order. Keeping the same holder preserves the field.
+
+A search controller takes keyboard focus again just after
+`didPresentSearchController` returns. If `unfocus()` arrives during
+presentation, the bar releases its field on the next main actor turn
+after that callback. A later focus request, the end of editing or
+dismissal cancels the pending release.
+
 Adding or removing a search under a visible title changes the page's safe
 area. Commit both the navigation item and the navigation controller's
 layout in UIKit's bar animation. Reversing it starts at the displayed

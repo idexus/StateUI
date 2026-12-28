@@ -396,6 +396,29 @@ final class UIKitBarSearchTests: XCTestCase {
         }
     }
 
+    func testUnfocusDuringSearchPresentationHonorsTheLastRequest() throws {
+        for focusAgain in [false, true] {
+            let host = page(.top)
+            defer { host.finish() }
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("search")))
+            let bar = try XCTUnwrap(search(in: host))
+            let controller = try XCTUnwrap(bar.controller)
+            host.settle { bar.window != nil }
+            XCTAssertEqual(host.actToolkit.focus(element), true)
+            XCTAssertTrue(UIKitElement.holdsFocus(bar))
+            XCTAssertTrue(host.actToolkit.unfocus(element))
+            if focusAgain { XCTAssertEqual(host.actToolkit.focus(element), true) }
+
+            host.settle {
+                !controller.isBeingPresented && controller.transitionCoordinator == nil
+                    && UIKitElement.holdsFocus(bar) == focusAgain
+            }
+            XCTAssertFalse(controller.isBeingPresented)
+            XCTAssertNil(controller.transitionCoordinator)
+            XCTAssertEqual(UIKitElement.holdsFocus(bar), focusAgain)
+        }
+    }
+
     /// A SEARCH AT A SIDEBAR'S FOOT COMES BACK WITH ITS SIDEBAR: hidden, the sidebar hands it to the detail's foot; shown
     /// again it takes it back, in sight there and an item of no other bar.
     func testASidebarsSearchComesBackWithItsSidebar() throws {
@@ -412,25 +435,28 @@ final class UIKitBarSearchTests: XCTestCase {
         defer { host.finish() }
         let sidebar = try XCTUnwrap(host.runtime.tree.root?.first(type: .sidebarView)?.native as? UIKitElement)
         let split = try XCTUnwrap(sidebar.controller as? UISplitViewController)
-        let stands = { (column: UISplitViewController.Column) -> Bool in
-            guard let view = split.viewController(for: column)?.view, let holder = self.search(in: host)?.holder
-            else { return false }
-            return holder.window != nil && holder.isDescendant(of: view) && holder.bounds.width > 0
-        }
+        let holder = try XCTUnwrap(search(in: host)?.holder)
         func bars(_ controller: UIViewController) -> Int {
-            let own = (controller.toolbarItems ?? []).filter { $0.customView != nil && $0.customView === search(in: host)?.holder }
+            let own = (controller.toolbarItems ?? []).filter { $0.customView === holder }
             return own.count + controller.children.reduce(0) { $0 + bars($1) }
         }
-        host.settle { stands(.primary) }
-        XCTAssertTrue(stands(.primary), "at the sidebar's foot")
+        func check(_ column: UISplitViewController.Column, line: UInt = #line) throws {
+            let owner = try XCTUnwrap(split.viewController(for: column))
+            func ready() -> Bool {
+                split.transitionCoordinator == nil && (split.displayMode == .secondaryOnly) == (column == .secondary)
+                    && holder.window != nil && holder.isDescendant(of: owner.view) && holder.bounds.width > 0
+            }
+            host.settle { ready() }
+            XCTAssertTrue(ready(), "search at the foot of \(column), width \(holder.bounds.width)", line: line)
+            XCTAssertEqual(bars(owner), 1, "the destination owns the item", line: line)
+            XCTAssertEqual(bars(split), 1, "only one bar owns the item", line: line)
+        }
+        try check(.primary)
         for _ in 0..<2 {
             shows.wrappedValue = false
-            host.settle { stands(.secondary) }
-            XCTAssertTrue(stands(.secondary), "the sidebar hidden, at the detail's")
+            try check(.secondary)
             shows.wrappedValue = true
-            host.settle { stands(.primary) }
-            XCTAssertTrue(stands(.primary), "shown again, at the sidebar's foot")
-            XCTAssertEqual(bars(split), 1, "on one bar")
+            try check(.primary)
         }
     }
 

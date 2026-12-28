@@ -174,7 +174,11 @@ extension UIKitElement {
             (controller as? UIKitNavigationController)?.showTopsBar()
             arranged.forEach { $0.composeChrome() }
         case .sidebarView:
-            arranged.forEach { $0.composeChrome() }
+            // Release the search item from its old toolbar before the other column takes it.
+            // Design: docs/design/platforms/uikit/pages.md#the-bars-search
+            var columns = arranged
+            if element.sidebarIsVisible { columns.reverse() }
+            columns.forEach { $0.composeChrome() }
             let lonePages = (controller as? UIKitSidebarViewController)?.lonePages
             lonePages?.sidebar.showBars()
             lonePages?.detail.showBars()
