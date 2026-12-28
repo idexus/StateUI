@@ -189,6 +189,10 @@ content. Resizing within a range does not by itself rebuild the content.
 A switch between different branches inside the builder still gives each
 branch its own identity.
 
+Use a width rule for the forecast heading. For the packing summary, choose
+from both dimensions and give the container a bounded height too. The first
+closure selects a variant and `content:` builds the view for it.
+
 ```swift
 struct ForecastHeading: View {
     var body: some View {
@@ -199,16 +203,7 @@ struct ForecastHeading: View {
         .height(32)
     }
 }
-```
 
-Resize one panel independently of another and watch the heading change.
-
-For a choice that depends on both dimensions, give the container a bounded
-height too. The selector receives its local size. Keep it free of side effects
-and return a small, equatable variant. Resizing within the variant preserves
-the content. Use `GeometryReader` where every change in size matters.
-
-```swift
 struct PackingSummary: View {
     private enum Layout: Sendable {
         case phone, regular, wide, compactLandscape
@@ -227,6 +222,11 @@ struct PackingSummary: View {
     }
 }
 ```
+
+Resize the forecast panel and watch the heading change. Give the packing
+summary a width of 600 and change its height from 480 to 460. The short count
+appears. Keep the selector free of side effects and return a small, equatable
+value. Use `GeometryReader` where every change in size matters.
 
 Use a grid rule for a change that must take effect during measurement.
 A tablet's window can be as narrow as a phone's.
