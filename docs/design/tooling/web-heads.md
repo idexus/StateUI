@@ -12,12 +12,13 @@ for. The SDK names the build's context (builds.md); `stateui doctor --host
 web` says where to get one that is missing.
 
 A debug module keeps its DWARF and the code offsets the debugger uses
-to stop on a line of Swift. A release link strips DWARF with `--strip-debug`
+to stop on a line of Swift. A release build passes `-Osize` to the Swift
+compiler to reduce the code a browser downloads. The linker strips DWARF with `--strip-debug`
 and uses `--compress-relocations` to remove padding from the code section
 once the linker knows the final addresses. This changes code offsets, so
 the two flags belong together. Function names remain available for traps.
 
-The tool supplies both flags only for release builds. SwiftPM can apply a
+The tool supplies these flags only for release builds. SwiftPM can apply a
 library's configuration-specific linker settings to the product in every
 configuration, including debug.
 

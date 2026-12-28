@@ -362,8 +362,8 @@ hand takes no frame of the browser's.
 ## The module's size
 
 A page downloads the application's module before anything shows, so its size
-is the Web's first cost. A release head [links without DWARF and
-compacts relocations](../../tooling/web-heads.md#the-build). It keeps the
+is the Web's first cost. A release head [compiles for size with `-Osize`,
+links without DWARF and compacts relocations](../../tooling/web-heads.md#the-build). It keeps the
 name section so a trap still names its functions. A server sends the
 module compressed. The size that counts is the module gzipped.
 

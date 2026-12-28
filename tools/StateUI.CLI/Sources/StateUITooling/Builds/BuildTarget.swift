@@ -65,7 +65,8 @@ struct BuildTarget: Sendable {
         guard let sdk = Versions.swiftSDK(of: Versions.swiftRelease(in: version), in: list, family: "wasm") else {
             throw ToolingError(.missingToolchain, "No Swift SDK for WebAssembly of this compiler's release is installed: https://www.swift.org/documentation/articles/wasm-getting-started.html")
         }
-        let release = configuration == .release ? ["-Xlinker", "--strip-debug", "-Xlinker", "--compress-relocations"] : []
+        let release = configuration == .release
+            ? ["-Xswiftc", "-Osize", "-Xlinker", "--strip-debug", "-Xlinker", "--compress-relocations"] : []
         var target = BuildTarget(architecture: .wasm32, arguments: ["--swift-sdk", sdk] + release)
         target.webSDK = sdk
         return target

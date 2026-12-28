@@ -2300,6 +2300,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- Web release builds optimize for size and keep function names for trap diagnostics.
+  See [packaging a Web application](docs/hosts/web.md#packaging).
+
 - **A test window places a grid and a wrapping stack.** Given a `TestLayout`, `frame()` answers for a grid's cell and for a
   card on the second line as on a platform. [Test a measured page](docs/interface/testing.md#test-a-measured-page)
 

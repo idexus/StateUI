@@ -114,14 +114,17 @@ final class ApplicationBuilderTests: XCTestCase {
         }
     }
 
-    /// Only a release link may compact relocations because a debugger needs the original code offsets.
-    func testAReleaseWebHeadAloneCompactsRelocations() async throws {
+    /// Release modules optimize for download size. Both configurations keep names for trap diagnostics.
+    func testWebBuildsKeepFunctionNamesAndOptimizeSizeOnlyForRelease() async throws {
         let compiler = ToolResolver(environment: try bench().environment).swift
         for configuration in [BuildConfiguration.debug, .release] {
-            let target = try await BuildTarget.web(compiler: compiler, configuration: configuration)
-            let flags = target.arguments
-            let compact = zip(flags, flags.dropFirst()).contains { $0 == "-Xlinker" && $1 == "--compress-relocations" }
+            let flags = try await BuildTarget.web(compiler: compiler, configuration: configuration).arguments
+            let pairs = zip(flags, flags.dropFirst())
+            let size = pairs.contains { $0 == "-Xswiftc" && $1 == "-Osize" }
+            let compact = pairs.contains { $0 == "-Xlinker" && $1 == "--compress-relocations" }
+            XCTAssertEqual(size, configuration == .release, "\(configuration): \(flags)")
             XCTAssertEqual(compact, configuration == .release, "\(configuration): \(flags)")
+            XCTAssertFalse(flags.contains("--strip-all"))
         }
     }
 

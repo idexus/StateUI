@@ -122,10 +122,14 @@ that reach the page.
 stateui package --project apps/Notes --host web
 ```
 
-lays the page in `artifacts/Notes/Web`: `index.html`, the module, StateUI's
-script and stylesheet, your own scripts and the pictures. Any web server
-serves the folder as it is, at the root of a site or in a folder of one. It is
-**not ready** for:
+The command puts `index.html`, the module, StateUI's script and stylesheet,
+your scripts and the pictures in `artifacts/Notes/Web`. Packaging uses
+the release configuration by default. Web release builds optimize the
+module for size and keep function names so a trap can identify the code
+that failed. Use a debug build for source breakpoints.
+
+Serve the folder at the root of a site or in a subfolder. Check these
+deployment settings before publishing.
 
 | For | What is left to do |
 | --- | --- |
