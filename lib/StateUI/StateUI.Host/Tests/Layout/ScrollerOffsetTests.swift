@@ -35,6 +35,20 @@ final class ScrollerOffsetTests: XCTestCase {
                        "a scroller that scrolls neither way stands at its origin at once")
     }
 
+    func testAnExplicitOriginSurvivesUntilTheToolkitsFirstPositionIsKnown() {
+        let start = Point(x: 220, y: 0)
+        var bound = ScrollerOffset()
+        XCTAssertNil(bound.written(.zero, orientations: .horizontal))
+        XCTAssertEqual(bound.laidOutNow(startingAt: start), .zero)
+        XCTAssertTrue(bound.programMoves(to: .zero))
+        XCTAssertNil(bound.laidOutNow(startingAt: start))
+        XCTAssertEqual(bound.standing, .zero)
+
+        var free = ScrollerOffset()
+        XCTAssertNil(free.laidOutNow(startingAt: start))
+        XCTAssertEqual(free.standing, start)
+    }
+
     /// An offset is kept between the scroller's origin and what it reaches.
     func testAnOffsetIsKeptWithinReach() {
         XCTAssertEqual(ScrollArithmetic.kept(Point(x: -5, y: 900), reach: Point(x: 100, y: 300)), Point(x: 0, y: 300))

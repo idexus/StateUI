@@ -6,17 +6,19 @@
     let room: Rect
     let offset: Point
     let orientations: Orientations
+    let direction: LayoutDirection
 
     /// Records both the position on screen and the content offset from the same layout pass.
-    public init(room: Rect, offset: Point, orientations: Orientations) {
+    public init(room: Rect, offset: Point, orientations: Orientations, direction: LayoutDirection) {
         self.room = room
         self.offset = offset
         self.orientations = orientations
+        self.direction = direction
     }
 
     func destination(for frame: Rect, alignment: ScrollAlignment, inset: Double) -> Point? {
         guard inset.isFinite, inset >= 0 else { return nil }
-        func position(_ start: Double, _ length: Double, _ extent: Double, _ now: Double) -> Double {
+        func position(_ start: Double, _ length: Double, _ extent: Double, _ now: Double, _ alignment: ScrollAlignment) -> Double {
             let span = extent - 2 * inset
             let local = start - inset
             if alignment == .nearest && length > span {
@@ -29,11 +31,16 @@
         var target = offset
         if orientations.contains(.vertical) {
             guard room.height > 2 * inset else { return nil }
-            target.y = position(frame.y - room.y, frame.height, room.height, offset.y)
+            target.y = position(frame.y - room.y, frame.height, room.height, offset.y, alignment)
         }
         if orientations.contains(.horizontal) {
             guard room.width > 2 * inset else { return nil }
-            target.x = position(frame.x - room.x, frame.width, room.width, offset.x)
+            let horizontal: ScrollAlignment = switch (direction, alignment) {
+            case (.rightToLeft, .start): .end
+            case (.rightToLeft, .end): .start
+            default: alignment
+            }
+            target.x = position(frame.x - room.x, frame.width, room.width, offset.x, horizontal)
         }
         return target
     }

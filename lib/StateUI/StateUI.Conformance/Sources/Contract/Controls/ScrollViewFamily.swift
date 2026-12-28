@@ -86,6 +86,47 @@
                 s.expect(frames.values.last?.scrollOffset(for: 1, alignment: .start, inset: 10), end)
                 s.expect(frames.values.last?.scrollOffset(for: 1), end)
             },
+            ConformanceCase("aRightToLeftTargetAlignsItsLeadingEdgeOnTheRight", proves: [
+                VerdictSubject(ScrollViewContract.scrollOffset),
+            ], needs: [VerdictSubject(VisualElementContract.layoutDirection, on: ScrollViewContract.self)]) { s in
+                let offset = State(wrappedValue: Point.zero)
+                let frames = Received<FrameSet<Int>>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ScrollView {
+                            HStack {
+                                Rectangle().width(140)
+                                Rectangle().width(40).frameKey(1)
+                                Rectangle().width(140)
+                            }.spacing(0).height(40)
+                        }
+                        .orientations(.horizontal)
+                        .layoutDirection(.rightToLeft)
+                        .scrollOffset(offset.projectedValue)
+                        .onFramesChanged(for: Int.self) { frames.values.append($0) }
+                        .width(100).height(80).id("scroller")
+                    }.alignment(horizontal: .start, vertical: .top)
+                }
+                let scroller = try s.element("scroller")
+                s.settle { frames.values.last?[1] != nil }
+                offset.wrappedValue = Point(x: 100, y: 0)
+                try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller)?.x == 100
+                    && frames.values.last?[1]?.x == 40 }
+                let measured = frames.values.last
+                s.expect(measured?[1]?.x, 40, within: 0.5)
+                let start = measured?.scrollOffset(for: 1, alignment: .start, inset: 8)
+                s.expect(start?.x, 88, within: 0.5)
+                s.expect(measured?.scrollOffset(for: 1, alignment: .end, inset: 8)?.x, 132, within: 0.5)
+                s.expect(measured?.scrollOffset(for: 1, alignment: .center)?.x, 110, within: 0.5)
+                s.expect(measured?.scrollOffset(for: 1)?.x, 100, within: 0.5)
+                guard let start else { return }
+                offset.wrappedValue = start
+                try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller)?.x == 88
+                    && frames.values.last?[1]?.x == 52 }
+                s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller)?.x, 88, within: 0.5)
+                s.expect(frames.values.last?[1]?.x, 52, within: 0.5)
+                s.expect(frames.values.last?.scrollOffset(for: 1, alignment: .start, inset: 8)?.x, 88, within: 0.5)
+            },
             ConformanceCase("anOffsetTheTreeWritesMovesItWithinReach", proves: [
                 VerdictSubject(ScrollViewContract.scrollOffset),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

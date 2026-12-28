@@ -28,7 +28,7 @@
         // Before the first layout the last offset written waits, one back where the scroller stands as nothing; a
         // scroller that scrolls neither way stands at its origin at once, and nothing waits.
         if !laidOut, !orientations.isEmpty, let offset, offset.x.isFinite, offset.y.isFinite {
-            waiting = ScrollArithmetic.differs(offset, standing) ? offset : nil
+            waiting = offset
             return nil
         }
         if !laidOut, orientations.isEmpty { waiting = nil }
@@ -43,9 +43,12 @@
     }
 
     /// The scroller is laid out: the offset written before its first layout, where one waits, to move to now.
-    public mutating func laidOutNow() -> Point? {
+    /// Supply the first position when the toolkit can start away from the origin.
+    public mutating func laidOutNow(startingAt initial: Point? = nil) -> Point? {
+        if !laidOut, let initial { standing = initial }
         laidOut = true
         defer { waiting = nil }
+        guard let waiting, ScrollArithmetic.differs(waiting, standing) else { return nil }
         return waiting
     }
 

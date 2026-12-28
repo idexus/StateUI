@@ -148,7 +148,8 @@ extension WebDriver {
             let mode = try WebBrowser.evaluate("e.getAttribute('role') === 'list' ? 'none' : e.ariaMultiSelectable === 'true' ? 'multiple' : 'single'", on: e)
             return (mode == "none" ? SelectionMode.none : mode == "multiple" ? .multiple : .single).memberValue
         case (.scrollOffset, is WebScrollView):
-            let offset = try numbers("[e.scrollLeft, e.scrollTop]", on: e)
+            let left = "getComputedStyle(e).direction === 'rtl' ? e.scrollWidth - e.clientWidth + e.scrollLeft : e.scrollLeft"
+            let offset = try numbers("[\(left), e.scrollTop]", on: e)
             return offset.count == 2 ? Point(x: offset[0], y: offset[1]).memberValue : nil
         default: break
         }

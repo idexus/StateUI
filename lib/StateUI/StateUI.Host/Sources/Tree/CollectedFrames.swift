@@ -55,7 +55,8 @@ extension MountedElement {
                 let usable = Rect(x: clear.left, y: clear.top, width: max(0, room.width - clear.left - clear.right),
                                   height: max(0, room.height - clear.top - clear.bottom))
                 let ways = value(.orientations).flatMap(Orientations.init(memberValue:)) ?? .vertical
-                result.viewport = HostScrollViewport(room: usable, offset: scroller?.standing.offset ?? .zero, orientations: ways)
+                result.viewport = HostScrollViewport(
+                    room: usable, offset: scroller?.standing.offset ?? .zero, orientations: ways, direction: layoutDirection)
             }
             for child in children { visit(child, clip: room) }
         }

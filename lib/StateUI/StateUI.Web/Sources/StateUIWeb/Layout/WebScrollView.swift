@@ -70,8 +70,15 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     /// The browser laid the scroller out: the offset written before, where one waits, is moved to now.
     private func laidOut() {
-        guard WebRelay.isLaidOut(node), let target = scrollerOffset.laidOutNow() else { return }
-        move(to: target)
+        guard WebRelay.isLaidOut(node) else { return }
+        let initial = countsFromRight ? standing.offset : nil
+        if let target = scrollerOffset.laidOutNow(startingAt: initial) { move(to: target) }
+    }
+
+    private var countsFromRight: Bool { isRightToLeft && scrolls.across }
+
+    private var contentOffset: Point {
+        countsFromRight ? standing.offset : WebRelay.scroll(of: node)
     }
 
     /// Moves the scroller to `target`. The browser stops it at the document's end: where it stopped is read at
@@ -79,14 +86,16 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     /// Design: docs/design/host/layout.md#where-a-scroller-stands
     private func move(to target: Point) {
         guard scrollerOffset.programMoves(to: target) else { return }
-        WebRelay.scroll(node, to: target)
-        scrollerOffset.programLanded(at: WebRelay.scroll(of: node))
+        var browser = target
+        if countsFromRight { browser.x -= WebElement.reach(self).x }
+        WebRelay.scroll(node, to: browser)
+        scrollerOffset.programLanded(at: contentOffset)
     }
 
     /// The element scrolled: the user's movement, unless it is the program's move arriving.
     private func scrolled() {
         scrollEdgesChanged()
-        guard let moved = scrollerOffset.toolkitMoved(to: WebRelay.scroll(of: node)) else { return }
+        guard let moved = scrollerOffset.toolkitMoved(to: contentOffset) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }
 

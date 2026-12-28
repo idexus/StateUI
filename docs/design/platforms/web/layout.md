@@ -369,6 +369,12 @@ the way it scrolls, takes it as padding.
 Bars always shown are `overflow: scroll`, standing whether or not there is
 anything to scroll to; bars never shown are hidden by the page's style.
 
+The scroll binding counts horizontal distance from the left. In a right-to-left
+scroller, the browser counts from the right and its `scrollLeft` is nonpositive.
+A write subtracts the horizontal reach. Readback and user reports use the same
+positive offset as the viewport in a collected frame set. The first layout
+distinguishes an explicit zero from an unbound scroller resting at the right.
+
 The user's movement is the host layer's (`UserScroll`): each `scroll` the
 page raises moves it, a pointer down holds it, and the display's frames report
 where it went and that it came to rest. An offset the tree writes moves the

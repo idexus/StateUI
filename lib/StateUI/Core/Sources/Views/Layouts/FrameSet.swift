@@ -11,6 +11,7 @@ public struct FrameSet<Key: Hashable>: Equatable {
     let viewport: HostScrollViewport?
 
     /// The requested content offset for a descendant marked with `frameKey`. Collect on the ScrollView.
+    /// Horizontal start and end follow the scroll view's reading direction.
     /// The default moves as little as possible. An inset leaves space inside the usable edges.
     /// Returns nil for a missing or duplicate key, an unusable inset or a different kind of owner.
     /// The scroller limits a write to its current reach. Use the latest snapshot after a resize.

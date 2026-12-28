@@ -6,6 +6,42 @@ import StateUITesting
 import XCTest
 
 @MainActor final class CollectedFrameTests: XCTestCase {
+    func testHorizontalTargetsFollowTheInheritedDirectionEvenWhenTheirFrameStaysPut() async throws {
+        let rtl = State(wrappedValue: false)
+        var frames: FrameSet<Int>?
+        let room = TestLayout(size: Size(width: 100, height: 80))
+        let window = try await TestWindow(configuration: .init(layout: room), motionLaw: .none) {
+            ZStack {
+                ScrollView {
+                    Grid {
+                        Rectangle().gridColumn(1).frameKey(1)
+                    }
+                    .columns(.fixed(30), .fixed(40), .fixed(250))
+                    .rows(.fill).width(320)
+                    .alignment(horizontal: .center)
+                }
+                .orientations(.horizontal)
+                .onFramesChanged(for: Int.self) { frames = $0 }
+            }
+            .layoutDirection(rtl.wrappedValue ? .rightToLeft : .leftToRight)
+        }
+
+        let first = try XCTUnwrap(frames)
+        XCTAssertEqual(first[1]?.x, 30)
+        XCTAssertEqual(first.scrollOffset(for: 1, alignment: .start)?.x, 30)
+        XCTAssertEqual(first.scrollOffset(for: 1, alignment: .end)?.x, 0)
+        rtl.wrappedValue = true
+        try await window.flush()
+        let next = try XCTUnwrap(frames)
+        XCTAssertEqual(next[1], first[1])
+        XCTAssertGreaterThan(next.revision, first.revision)
+        XCTAssertEqual(next.scrollOffset(for: 1, alignment: .start)?.x, 0)
+        XCTAssertEqual(next.scrollOffset(for: 1, alignment: .end)?.x, 30)
+        XCTAssertEqual(next.scrollOffset(for: 1, alignment: .end, inset: 5)?.x, 25)
+        XCTAssertEqual(first.scrollOffset(for: 1, alignment: .start)?.x, 30)
+        try await window.close()
+    }
+
     func testScrollTargetsUseLocalFrameAlignmentAndDisappearWithTheView() async throws {
         enum Target { case row }
         let shown = State(wrappedValue: true)

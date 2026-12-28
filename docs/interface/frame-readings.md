@@ -289,7 +289,11 @@ struct StopsPage: View {
 ```
 
 Scroll by hand and press the button again. The same row starts eight units
-inside the viewport. For the least movement use the default `.nearest`.
+inside the viewport. On a horizontal axis, `.start` follows the scroll
+view's reading direction. It aligns the left edge in a left-to-right layout
+and the right edge in a right-to-left layout. `.end` aligns the opposite edge.
+Vertical alignment always runs from top to bottom. For the least movement
+use the default `.nearest`.
 A missing or repeated key gives `nil`. Collecting on the stack gives `nil` too.
 Use the binding's motion channel for a timed move. A destination is a point
 in the current layout. Resolve it again if a resize changes the target.
