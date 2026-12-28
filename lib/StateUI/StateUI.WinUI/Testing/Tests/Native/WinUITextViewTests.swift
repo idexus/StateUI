@@ -47,8 +47,8 @@ final class WinUITextViewTests: XCTestCase {
     /// A LINE TOLD TO END IN AN ELLIPSIS ENDS IN ONE in a room narrower than its words, and stands whole as the room
     /// holds it again; a line told only not to wrap is cut with none.
     /// Design: docs/design/platforms/winui/layout.md#a-line-cut-short
-    func testALineCutShortEndsInAnEllipsis() throws {
-        try onUIThread {
+    func testALineCutShortEndsInAnEllipsis() {
+        onUIThread {
             let room = State(wrappedValue: 80.0)
             let host = WinUIRuntime.running {
                 VStack {
