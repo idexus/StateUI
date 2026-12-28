@@ -56,22 +56,25 @@ from that.
 **Try it in a browser:** the Gallery, every control with its code, runs at
 [stateui.dev](https://stateui.dev).
 
-<p>
-  <img src="docs/assets/appkit.jpg" alt="The Gallery's home page on a Mac" width="50.39%">
-  <img src="docs/assets/gtk.jpg" alt="The Gallery's OpenGL sample on GNOME" width="47.01%">
+<p align="center">
+  <img src="docs/assets/appkit.png" alt="PackLight on macOS with a trip checklist, packing progress and a weight gauge" width="48.73%">
+  <img src="docs/assets/web.jpg" alt="Aura on the Web with Warsaw's hourly and seven-day forecasts" width="48.67%">
+  <br>
+  <sub><a href="apps/PackLight/README.md">PackLight</a> on macOS · <a href="apps/Aura/README.md">Aura</a> on the Web</sub>
 </p>
-<p>
-  <img src="docs/assets/winui.jpg" alt="The Gallery's Transforms sample on Windows" width="50.88%">
-  <img src="docs/assets/web.jpg" alt="The Gallery's list of tiles on the Web, in Safari" width="46.52%">
+<p align="center">
+  <img src="docs/assets/gtk.jpg" alt="Gallery on GNOME with colored Grid cells and the Swift code that places them" width="48.70%">
+  <img src="docs/assets/winui.jpg" alt="Gallery on Windows with the Animation card centered on the home page" width="48.70%">
+  <br>
+  <sub>Gallery on Linux (GNOME) · Gallery on Windows</sub>
 </p>
-<p>
-  <img src="docs/assets/uikit-ipad.jpg" alt="The Gallery's home page on an iPad" width="42.80%">
-  <img src="docs/assets/uikit-iphone.jpg" alt="The Gallery's Metal sample on an iPhone" width="26.28%">
-  <img src="docs/assets/android.jpg" alt="The Gallery's State and bindings sample on Android" width="27.79%">
+<p align="center">
+  <img src="docs/assets/android.jpg" alt="Aura on Android with the afternoon forecast for Los Angeles" width="27.79%">
+  <img src="docs/assets/uikit-ipad.jpg" alt="Gallery on iPad with colorful cards rotated and zoomed in the Light table sample" width="42.80%">
+  <img src="docs/assets/uikit-iphone.jpg" alt="PackLight on iPhone with a packing list for a weekend in the Dolomites" width="26.28%">
+  <br>
+  <sub>Aura on Android · Gallery on iPad · PackLight on iPhone</sub>
 </p>
-
-One Swift module, on a Mac, GNOME, Windows, the Web, an iPad, an iPhone and
-Android.
 
 ## Where it runs
 
