@@ -186,6 +186,8 @@ final class WinUIItemsViewTests: XCTestCase {
             list.scroll(to: try XCTUnwrap(list.holders.entries.sections.first?.items[14]), alignment: .start, answering: nil)
             host.settle { list.standing.offset.y > 1 }
             let heard = list.standing.offset.y
+            let destination = 14.0 * 40
+            XCTAssertGreaterThan(heard, 1, "the native scroll started")
             Thread.sleep(forTimeInterval: 0.1)
 
             shown.wrappedValue = false
@@ -196,9 +198,16 @@ final class WinUIItemsViewTests: XCTestCase {
                 host.step()
                 seen.append(list.standing.offset.y)
             }
-            XCTAssertEqual(seen, seen.sorted(), "it never goes back")
-            XCTAssertGreaterThan(list.standing.offset.y, heard + 5, "where the glide brought it")
-            XCTAssertLessThan(list.standing.offset.y, 559, "on its way still")
+            XCTAssertEqual([heard] + seen, ([heard] + seen).sorted(), "it never goes back")
+            let stopped = list.standing.offset.y
+            XCTAssertLessThanOrEqual(stopped, destination + 1)
+            if heard >= destination - 1 {
+                // Windows can complete the entire scroll before the first report, including with animations disabled.
+                XCTAssertTrue(seen.allSatisfy { abs($0 - destination) <= 1 }, "a completed scroll stays at its target")
+            } else {
+                XCTAssertGreaterThan(stopped, heard, "the compositor advanced while the thread was busy")
+                XCTAssertEqual(seen.suffix(4).min() ?? 0, stopped, accuracy: 1, "the exiting list stopped")
+            }
         }
     }
 

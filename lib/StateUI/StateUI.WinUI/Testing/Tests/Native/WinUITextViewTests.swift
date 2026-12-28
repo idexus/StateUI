@@ -65,15 +65,15 @@ final class WinUITextViewTests: XCTestCase {
                     WinUIStrings.read { stateui_winui_read(text.handle, "trimmed", $0, $1) }
                 }
             }
-            XCTAssertEqual(ends(), ["1", "0"], "a room narrower than the words")
-
-            room.wrappedValue = 600
-            host.settle { host.views(WinUITextView.self).first.map { $0.frame.width > 200 } ?? false }
-            XCTAssertEqual(ends(), ["0", "0"], "a room holding them")
-
+            @MainActor func check(_ expected: [String], _ reason: String) {
+                host.settle { ends() == expected }
+                XCTAssertEqual(ends(), expected, reason)
+            }
+            check(["1", "0"], "a room narrower than the words")
+            room.wrappedValue = 480
+            check(["0", "0"], "a room holding them")
             room.wrappedValue = 120
-            host.settle { host.views(WinUITextView.self).first.map { $0.frame.width <= 120 } ?? false }
-            XCTAssertEqual(ends(), ["1", "0"], "narrow again")
+            check(["1", "0"], "narrow again")
         }
     }
 
