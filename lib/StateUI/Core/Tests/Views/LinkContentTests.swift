@@ -18,7 +18,6 @@ final class LinkContentTests: XCTestCase {
     /// reader's way, made on a page alone - a menu and a bar show its words, say `content` is left out and never run
     /// the builder.
     func testALinkHoldsContentOnAPageAlone() throws {
-        let before = SaidOnce.shared.everySaid.count
         let (page, bar, menu) = (Count(), Count(), Count())
         func link(_ count: Count) -> Link {
             Link("Documentation", address: "https://example.com") {
@@ -36,10 +35,13 @@ final class LinkContentTests: XCTestCase {
         XCTAssertEqual(words.properties["accessibilityPresence"], AccessibilityPresence.hiddenWithContents.memberValue)
         XCTAssertEqual(page.built, 1)
 
-        _ = Renders().render(VStack { Text("Page").toolbar { link(bar) } }.node)
-        _ = Renders().render(VStack { Text("Page").contextMenu { link(menu) } }.node)
+        let heard = WindowDiagnostics()
+        heard.observing {
+            _ = Renders().render(VStack { Text("Page").toolbar { link(bar) } }.node)
+            _ = Renders().render(VStack { Text("Page").contextMenu { link(menu) } }.node)
+        }
         XCTAssertEqual([bar.built, menu.built], [0, 0], "a bar and a menu never make it")
-        XCTAssertGreaterThan(SaidOnce.shared.everySaid.count, before, "left out by name")
+        XCTAssertEqual(heard.complaints.map(\.message), Array(repeating: Link.leftOutOfAMenuOrABar(["content"]), count: 2))
     }
 
     /// A PART FOLLOWS ITS LINK'S PRESS AS A BUTTON'S: a link is a button holding an address, which reports its press,

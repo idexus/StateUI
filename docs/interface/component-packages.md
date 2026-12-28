@@ -117,7 +117,7 @@ products: [.library(name: "CapacityKit", targets: ["CapacityKit"])],
 The library target selects the dynamic StateUI product on native hosts
 and `StateUIStatic` on WebAssembly. Both are imported as `StateUI`.
 Keep the manifest's `sharingModules` condition for the foundation
-product. On Windows the dynamic library already includes it. Only the
+product. On Apple platforms and Windows the dynamic library carries it. Only the
 test target needs `StateUITesting`. There is no platform registration
 for a component built entirely from public views.
 

@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -76,16 +75,15 @@ final class MenuKeyTests: XCTestCase {
     /// A menu joins the platform's by `.joins` alone: a `StandardMenu` given to `.id` is a value like any other, and
     /// `.id` after a join is said and leaves the join standing.
     func testOnlyAJoinNamesThePlatformsMenu() throws {
-        let heard = Mutex<[String]>([])
-        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
-        defer { Complaints.route(to: nil) }
-
         XCTAssertEqual(Renders().render(submenu(Menu("Plik") {}.joins(.file))).menuKey, .standard(.file))
         let byId = try XCTUnwrap(Renders().render(submenu(Menu("Plik") {}.id(StandardMenu.file))).menuKey)
         XCTAssertNotEqual(byId, .standard(.file), "an id joins none of the platform's menus")
 
-        XCTAssertEqual(Renders().render(submenu(Menu("Plik") {}.joins(.file).id("plik"))).menuKey, .standard(.file))
-        XCTAssertEqual(heard.withLock { $0.count }, 1, "the id beside the join is said")
+        let heard = WindowDiagnostics()
+        let joined = heard.observing { Renders().render(submenu(Menu("Plik") {}.joins(.file).id("plik"))) }
+        XCTAssertEqual(joined.menuKey, .standard(.file))
+        XCTAssertEqual(heard.complaints.count, 1)
+        XCTAssertTrue(try XCTUnwrap(heard.complaints.first).message.contains("`.id`"))
     }
 
     func testAHandleOnNoListInventsNoItemToken() async throws {

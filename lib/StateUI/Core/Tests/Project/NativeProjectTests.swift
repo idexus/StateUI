@@ -251,10 +251,16 @@ final class NativeProjectTests: XCTestCase {
             guard manifest.contains("package: \"StateUIRoot\"") else { continue }
             read += 1
             let takes = manifest.contains(product)
-            // A package of WinUI's builds on Windows alone; one every platform builds leaves Windows out.
-            let builtOnWindows = manifest.contains(".windows")
-            let right = file.contains("WinUI") ? !takes
-                : takes && manifest.contains("condition: .when(platforms: sharingModules)") == builtOnWindows
+            let bundled = ["WinUI", "AppKit", "UIKit", "StateUI.Apple"].contains { file.contains($0) }
+            let right: Bool
+            if bundled {
+                right = !takes && manifest.contains(".product(name: \"StateUI\", package: \"StateUIRoot\"")
+            } else if manifest.contains(".windows") {
+                right = takes && manifest.contains("condition: .when(platforms: sharingModules)")
+                    && manifest.contains("let sharingModules: [Platform] = [.linux, .android, .wasi]")
+            } else {
+                right = takes
+            }
             if !right { wrong.append(file) }
         }
         XCTAssertGreaterThan(read, 12, "the walk read almost no package")

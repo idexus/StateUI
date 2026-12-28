@@ -39,7 +39,20 @@ final class GTKHeadTests: XCTestCase {
         let staging = root.appendingPathComponent("staging")
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
 
+        let images = application.appendingPathComponent("Resources/Images")
+        let nested = images.appendingPathComponent("Nested")
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: false)
+        let bytes = Data([0, 127, 255])
+        try bytes.write(to: nested.appendingPathComponent("photo.png"))
+        #if !os(Windows)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: images.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: images.path) }
+        #endif
+
         try GTKHead(application: application, product: "NotesGTK", binaries: binaries).assemble(in: staging)
+        let copied = staging.appendingPathComponent("Images")
+        XCTAssertEqual(try Data(contentsOf: copied.appendingPathComponent("Nested/photo.png")), bytes)
+        XCTAssertTrue(FileManager.default.isWritableFile(atPath: copied.path), "the staging folder has its own permissions")
 
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: staging.path).sorted(),
                        ["Images", "NotesGTK", "libStateUI.so", "libStateUIGTK.so"])

@@ -42,25 +42,19 @@ module too, and meets one declaration of each type, not two.
 
 ## One copy in a process
 
-StateUI's dynamic library holds this module, and an application's package of
-models may link the product `StateUIFoundation` beside it. Two copies would be
-two types: a cast fails and a conformance is not found, with nothing said at
-the build. Swift Build, SwiftPM's build system by default since Swift 6.4,
-sees the module taken by two roads and makes one dynamic library of it for the
-process. Whoever had it through StateUI's library alone then finds none of its
-symbols, so every package of StateUI's own that a head is built of takes the
-product by name (`testEveryPackageOfTheLibraryTakesTheModelsModuleItself`), and
-an application takes nothing more: its head brings the library, and it is one in
-every application, with a package of models or without. The Gallery's models are
-such a package (`apps/Gallery/Models`), so every host's build proves the graph.
+StateUI's dynamic library carries StateUIFoundation. Apple and Windows
+packages in the same process take both modules through that one product.
+An Apple Swift Build graph that also names the automatic StateUIFoundation
+product in several targets can reject the duplicate static dependency.
+Using a standalone models product only in one branch can instead leave
+the other libraries with unresolved symbols. On Windows the linker can
+see the same symbol twice. Keep the same choice across the graph, including
+the tests, the models package and application extensions.
 
-On Windows Swift Build shares no module. A module's product type there is an
-object library, which its check for a module linked twice does not take for one
-(`org.swift.product-type.library.object`, `ProductPlan` of 6.4.2), so the linker
-meets each symbol twice and stops. StateUI's library carries the one copy there
-as it always did: a package that builds on Windows takes the product everywhere
-else (`sharingModules`), and a package of models takes `StateUI` there. When
-Swift Build shares modules on Windows too, the conditions go.
+Linux, Android and WebAssembly packages name the foundation product
+directly. The `sharingModules` condition selects these platforms in
+manifests that also build on Apple and Windows. The Gallery's models,
+CapacityKit and the generated component package exercise this boundary.
 
 The native build system, which SwiftPM is taking away, puts one copy in the
 library and one in the application. The handbook says so

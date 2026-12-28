@@ -1,7 +1,7 @@
 // swift-tools-version:6.4
 import PackageDescription
 
-let sharingModules: [Platform] = [.macOS, .macCatalyst, .iOS, .linux, .android, .wasi]
+let sharingModules: [Platform] = [.linux, .android, .wasi]
 
 let package = Package(
     name: "CapacityKit",

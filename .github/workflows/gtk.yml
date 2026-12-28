@@ -45,7 +45,7 @@ jobs:
           apt-get install -y --no-install-recommends pkg-config libgtk-4-dev libadwaita-1-dev \
             libwebkitgtk-6.0-dev librsvg2-common xvfb xauth dbus fonts-ubuntu
           useradd --create-home tester
-          chown -R tester "$GITHUB_WORKSPACE"
+          chown -R tester:tester "$GITHUB_WORKSPACE"
           install -d -o tester /home/tester/.config/gtk-4.0
           printf '[Settings]\ngtk-font-name=Ubuntu Sans 11\n' > /home/tester/.config/gtk-4.0/settings.ini
 

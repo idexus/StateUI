@@ -349,18 +349,19 @@ An application that depends on that package and on StateUI has one copy of
 each type in its process, so a value of the package's goes into a picker as it
 is. Two places need care:
 
-- **A Windows application.** Swift 6.4 does not share a module between two
-  products on Windows, and the link stops at a duplicate symbol. There the
-  package takes the types from `StateUI`, which carries them - whenever it is
-  built on Windows, by itself as well, so a server there links the library
-  beside its models. A package no Windows application takes in keeps to
-  `StateUIFoundation` everywhere:
+- **An application on Apple platforms or Windows.** Use the same product
+  throughout the graph, including the models package and tests. The
+  dynamic `StateUI` library carries both modules on those platforms.
+  Naming both products can cause duplicate linkage or unresolved symbols.
+  A standalone models package outside that graph can still use
+  `StateUIFoundation` alone.
 
   ```swift quote
   dependencies: [
       .product(name: "StateUIFoundation", package: "StateUI",
-               condition: .when(platforms: [.macOS, .macCatalyst, .iOS, .linux, .android, .wasi])),
-      .product(name: "StateUI", package: "StateUI", condition: .when(platforms: [.windows])),
+               condition: .when(platforms: [.linux, .android, .wasi])),
+      .product(name: "StateUI", package: "StateUI",
+               condition: .when(platforms: [.macOS, .macCatalyst, .iOS, .windows])),
   ]
   ```
 

@@ -7,9 +7,9 @@ import PackageDescription
 // as the hosts are packages of their own, so the one dynamic StateUI runtime is
 // linked rather than copied.
 
-// The platforms where Swift Build shares a module two products hold: every one but Windows, where StateUI's library alone
-// carries StateUIFoundation (docs/design/foundation/c-library.md, One copy in a process).
-let sharingModules: [Platform] = [.macOS, .macCatalyst, .iOS, .linux, .android, .wasi]
+// Apple and Windows link StateUIFoundation through StateUI alone.
+// Design: docs/design/foundation/c-library.md#one-copy-in-a-process
+let sharingModules: [Platform] = [.linux, .android, .wasi]
 
 // The platforms that link a library dynamically: every one but WebAssembly.
 let dynamicLinking: [Platform] = [.macOS, .macCatalyst, .iOS, .linux, .windows, .android]

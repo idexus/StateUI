@@ -78,7 +78,12 @@ final class NewCommandTests: XCTestCase {
         let kit = parent.appendingPathComponent("TrailKit")
         let manifest = try String(contentsOf: kit.appendingPathComponent("Package.swift"), encoding: .utf8)
         XCTAssertTrue(manifest.contains("TrailKitTests"))
-        XCTAssertTrue(manifest.contains(try relativePath(from: kit, to: Self.repository) + "/lib/StateUI/StateUI.Testing"))
+        let testing = try XCTUnwrap(manifest.firstMatch(of: /\.package\(name: "StateUITesting", path: "([^"]+)"\)/))
+        let dependency = URL(fileURLWithPath: String(testing.output.1), isDirectory: true,
+                             relativeTo: URL(fileURLWithPath: kit.path, isDirectory: true))
+        let expected = Self.repository.appendingPathComponent("lib/StateUI/StateUI.Testing/Package.swift")
+        XCTAssertTrue(FileManager.default.contentsEqual(atPath: dependency.appendingPathComponent("Package.swift").path,
+                                                       andPath: expected.path), manifest)
         XCTAssertEqual(try Data(contentsOf: workspace), before)
         for file in ["Sources/TrailKit/Views/Caption.swift", "Tests/TrailKitTests/CaptionTests.swift", "README.md"] {
             XCTAssertTrue(FileManager.default.fileExists(atPath: kit.appendingPathComponent(file).path))
