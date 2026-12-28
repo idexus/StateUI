@@ -7,6 +7,7 @@ application runs, and a half for each platform, in that platform's head.
 
 | You want | Write |
 | --- | --- |
+| distribute a reusable view to another application | [a Swift component package](component-packages.md) |
 | several views used as one | no extension: [a view of your own](composition-and-identity.md) |
 | views placed by a rule of your own | no extension: a [`Layout`](custom-layout.md) |
 | a drawing | no extension: a [`Canvas`](../controls/Canvas.md) |

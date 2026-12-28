@@ -2,6 +2,20 @@
   "schemaVersion": 1,
   "scenarios": [
     {
+      "id": "packlight.weight",
+      "intent": "Cross the pack limit by adding a second bottle and undo the change.",
+      "initial": "The example trip has 4.95 kg packed against a 5 kg limit.",
+      "suite": "apps/PackLight",
+      "test": "MainPageTests/testOneMoreBottleCrossesTheLimitAndUndoRestoresTheTrip"
+    },
+    {
+      "id": "packlight.edit",
+      "intent": "Keep the focused draft on its item through sorting and resizing with duplicate names.",
+      "initial": "The example trip is in manual order.",
+      "suite": "apps/PackLight",
+      "test": "MainPageTests/testDuplicateNamesSortAndResizeKeepTheSameDraft"
+    },
+    {
       "id": "studio.editor",
       "intent": "Move the live editor between panels and rotate without losing focus or selection.",
       "initial": "A source editor and preview share the readme document.",
@@ -53,6 +67,11 @@
       "id": "testing",
       "runner": "swiftpm",
       "package": "lib/StateUI/StateUI.Testing"
+    },
+    {
+      "id": "capacitykit",
+      "runner": "swiftpm",
+      "package": "lib/Extensions/CapacityKit"
     },
     {
       "id": "tool",
@@ -153,6 +172,7 @@
       "host-layer",
       "conformance",
       "testing",
+      "capacitykit",
       "@applications",
       "tool"
     ],

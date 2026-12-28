@@ -200,6 +200,8 @@ final class AndroidActToolkit: ActToolkit {
 
     func focus(_ element: MountedElement) -> Bool? {
         guard let view = (element.native as? AndroidElement)?.view else { return nil }
+        if let bar = (view as? AndroidTextInputView)?.holder as? AndroidBarView,
+           !Java.callBool(bar.reference, JavaAPI.revealSearch) { return false }
         return Java.callStaticBool(JavaAPI.views, JavaAPI.focus, .object(view.reference), .bool(true))
     }
 

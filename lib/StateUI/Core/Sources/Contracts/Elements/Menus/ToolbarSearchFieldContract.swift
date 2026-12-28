@@ -10,11 +10,10 @@ public enum ToolbarSearchFieldContract: ElementContract {
     /// Every base host presents it as its platform presents a bar's search, keeping its text's state.
     public static let layer: ElementLayer = .adaptive
 
-    /// The bar's search is its text, its placeholder, its being enabled and submitted, and the name automation finds
-    /// it by.
+    /// The search keeps its input, focus, submission and automation identity on a bar.
     public static let tiers: [any Tier.Type] = [
         AutomationElementContract.self, EnabledElementContract.self, TextElementContract.self,
-        PlaceholderElementContract.self, SubmitElementContract.self,
+        PlaceholderElementContract.self, SubmitElementContract.self, FocusElementContract.self,
     ]
 
     /// When it stands as its magnifier alone.

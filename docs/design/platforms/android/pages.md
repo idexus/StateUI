@@ -118,6 +118,10 @@ stops declaring the search, or declares another. The bar at a page's foot and
 a toolbar in content are the same bar, and stand their search the same way; one
 that always collapses stands as every one does here.
 
+A request for focus expands the bar's action before asking its field
+for the keyboard. An unattached edit control can answer true to
+`requestFocus()` while the user still sees only a magnifier.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a

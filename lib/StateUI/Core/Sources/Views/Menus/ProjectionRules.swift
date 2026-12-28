@@ -35,6 +35,9 @@ struct ProjectionRules {
     /// Whether the made node takes the keyed style the view asks for, as a bar's action does.
     var carriesStyle = false
 
+    /// A search field keeps its handle when its bar takes over the field.
+    var carriesControl = false
+
     /// The members `contract` wears, by name: what a node made of it takes as written.
     static func worn(by contract: any ElementContract.Type) -> Set<InternedName> {
         var keys: Set<InternedName> = []

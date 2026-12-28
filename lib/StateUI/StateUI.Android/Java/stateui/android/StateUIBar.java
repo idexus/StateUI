@@ -358,6 +358,12 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
         });
     }
 
+    /** A detached action view can accept focus without ever reaching the screen. */
+    boolean revealSearch() {
+        MenuItem item = getMenu().findItem(SEARCH_ITEM);
+        return item != null && item.isEnabled() && (item.isActionViewExpanded() || item.expandActionView());
+    }
+
     /** The magnifier on the 24 dp icon grid, in the bar's foreground or the theme's for controls. */
     private Drawable searchGlyph() {
         Path path = new Path();

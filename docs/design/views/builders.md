@@ -573,11 +573,10 @@ write reaches the field in the host's next cycle, and neither describes the
 page again - nobody reads the text as the bar is described, which would hand
 the field its own words back on every key. A text written as a value is
 carried as written. Its placeholder and being enabled come from a state as a
-bar's item's do, read as it is described; its submit is heard; its look, its
-clear button and the rest of what a field in content takes are left out by
-name. Typing heard by an event (`.onTextChanged`), a handle or a gesture keeps
-it off the bar, said by name: on a bar what is typed is heard through its
-state. When it collapses (`.collapses(_:)`) is the bar's member
+bar's item's do, read as it is described. The search keeps its control
+handle and forwards focus changes and submission. A look and a clear
+button belong to the native bar. A gesture or `.onTextChanged` keeps the
+field off the bar. The binding receives typed text. When it collapses (`.collapses(_:)`) is the bar's member
 (`ToolbarSearchFieldContract.collapses`), which the field carries as it is
 written: its bar takes it, and a field described in content leaves it out,
 said once. No `ToolbarGroup` takes a search - it is no item of a group.

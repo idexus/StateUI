@@ -6,6 +6,7 @@
     "apps/Aura",
     "apps/Gallery",
     "apps/HelloWorld",
+    "apps/PackLight",
     "apps/Studio"
   ],
   "schemaVersion" : 1

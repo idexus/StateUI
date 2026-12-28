@@ -48,6 +48,7 @@ The first two are worth reading whole. The others can wait until you need them.
 | write views of your own; keep a view's state, or start it afresh | [Composition and identity](interface/composition-and-identity.md) |
 | await in a handler, search as the user types, work off the UI thread | [Concurrency](interface/concurrency.md) |
 | test all of it | [Testing an application](interface/testing.md) |
+| build a reusable component and add its package to an app | [Sharing a component in a Swift package](interface/component-packages.md) |
 | show a native control of your own, call platform code | [Extending StateUI](interface/extending.md) |
 
 ## Element by element

@@ -144,12 +144,16 @@ a vulnerability in [Security](SECURITY.md).
 The Gallery is the application that shows every part of the library, and Studio
 a document editor built with it. [Aura](apps/Aura/README.md) is a weather app
 with an adaptive layout, a live city search and an animated forecast. It needs
-an internet connection. From this repository:
+an internet connection. [PackLight](apps/PackLight/README.md) is a packing
+checklist. It uses [CapacityKit](lib/Extensions/CapacityKit/README.md), a
+separate Swift package, to display the load against a weight limit. Both
+exercise the public API, including in their tests. From this repository:
 
 ```bash
 stateui run --project apps/Gallery --host appkit
 stateui run --project apps/Studio --host appkit
 stateui run --project apps/Aura --host web --configuration release
+stateui run --project apps/PackLight --host appkit
 ```
 
 [Working on StateUI itself](docs/internals/README.md) has the library's parts,

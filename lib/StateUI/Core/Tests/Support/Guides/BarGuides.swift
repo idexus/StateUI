@@ -299,6 +299,10 @@ extension ControlDictionary {
             ```
 
             The typing lands on the state, and the page reading it follows. `.onSubmitted` hears Return.
+            Use `.isFocused(into: $searching)` to react before the first letter and when the field
+            gives up the keyboard. Clearing the text alone keeps the search active.
+            A `Control<SearchField>` pinned with `.control(field)` can ask the field for focus
+            or give it up. Check the result of `focus()` when the platform folds the field.
 
             `.collapses(.always)` starts an empty search as a magnifier, on a wide bar too. Opened, it stays open while the user
             types, the last letter taken off too, and folds as it gives up the keyboard empty. One holding words, a query kept

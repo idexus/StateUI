@@ -33,11 +33,14 @@ lib/StateUI/StateUI.Conformance/   the conformance suite every host's tests run
 lib/StateUI/StateUI.Testing/       StateUITesting, what an application's tests show and use its pages through
 lib/StateUI/exports/               the records: the public API, what each host declares and proves, the offline reference
 lib/StateUI.Head/                  the package that brings each application's head its host
+lib/Extensions/CapacityKit/        a separate Swift package using the public API for animated capacity gauges
 lib/Backends/                      one element on one host, its engine not shipped: WebView.GTK, WebView.WinUI
 tools/StateUI.CLI/                 the stateui tool
 editors/VSCode/                    the VS Code extension
+apps/Aura/                         a live weather forecast
 apps/Gallery/                      the Gallery: every capability of the library, shown; Models/ a package with no interface
 apps/HelloWorld/                   the small application every new one is made from
+apps/PackLight/                    a packing list and public API compatibility client
 apps/Studio/                       a document editor built from the public blocks alone
 docs/                              this handbook
 ```
@@ -139,7 +142,8 @@ The portable suites:
 | `host-layer` | the rules every host shares, with no toolkit; its benchmarks hold the work of five gestures by count |
 | `conformance` | that every member of a contract has its case, and the runner itself |
 | `testing` | the test window an application's tests use, and the recipes of the handbook |
-| `gallery`, `helloworld`, `studio` | the applications; the Gallery's also compiles every example of the handbook |
+| `capacitykit` | an independent extension and its CapacityLab test application |
+| `aura`, `gallery`, `helloworld`, `packlight`, `studio` | the applications, including the Gallery’s handbook examples and PackLight’s public API checks |
 | `tool` | the `stateui` tool |
 
 `--configuration release` and `--thread-sanitizer` are for a suite of this
@@ -413,7 +417,7 @@ agreement's check runs on pull requests and their comments alone.
 
 | Workflow | Runs |
 | --- | --- |
-| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, Aura, the Gallery, HelloWorld and Studio; on macOS the libraries once more under Thread Sanitizer, the benchmarks in release, and the offline reference's check |
+| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, CapacityKit and all five applications; on macOS the libraries once more under Thread Sanitizer, the benchmarks in release, and the offline reference's check |
 | **AppKit** | the host's suite |
 | **UIKit** | the host's suite, on an iPhone and an iPad simulator |
 | **Android** | the test APK built on macOS and run on a Linux emulator |

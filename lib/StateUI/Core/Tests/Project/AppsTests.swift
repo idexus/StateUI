@@ -90,6 +90,22 @@ final class AppsTests: XCTestCase {
         }
     }
 
+    func testTheCompatibilityClientAndExtensionUseOnlyPublicInterfaces() throws {
+        for folder in ["apps/PackLight", "lib/Extensions/CapacityKit"] {
+            let root = SourceTree.repository.appendingPathComponent(folder)
+            let files = SourceTree.files(under: root, leavingOut: SourceTree.isByproduct)
+                .filter { $0.hasSuffix(".swift") }
+            XCTAssertTrue(files.contains { $0.hasPrefix("Sources/") })
+            XCTAssertTrue(files.contains { $0.hasPrefix("Tests/") })
+            for file in files {
+                let code = try String(contentsOf: root.appendingPathComponent(file), encoding: .utf8)
+                for marker in ["@_spi", "@testable", "import StateUIHost", "import StateUIConformance"] {
+                    XCTAssertFalse(code.contains(marker), "\(folder)/\(file) reaches beyond the client API with \(marker)")
+                }
+            }
+        }
+    }
+
     // MARK: - The artwork
 
     /// Every SVG an application holds opens with its element. Linux ships the

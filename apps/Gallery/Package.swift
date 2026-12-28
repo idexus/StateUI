@@ -46,6 +46,7 @@ let package = Package(
     // Its models are a package of their own, which knows no interface.
     dependencies: [
         .package(name: "GalleryModels", path: "Models"),
+        .package(path: "../../lib/Extensions/CapacityKit"),
         .package(name: "StateUIRoot", path: "../.."),
         .package(name: "StateUIHost", path: "../../lib/StateUI/StateUI.Host"),
         .package(name: "StateUITesting", path: "../../lib/StateUI/StateUI.Testing"),
@@ -66,7 +67,7 @@ let package = Package(
         .testTarget(
             name: "GalleryTests",
             dependencies: [
-                "GalleryUI", .product(name: "StateUI", package: "StateUIRoot"),
+                "GalleryUI", "CapacityKit", .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUITesting", package: "StateUITesting"),
             ],

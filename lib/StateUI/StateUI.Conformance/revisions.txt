@@ -61,7 +61,7 @@ VisualElement 51
 Shape 6
 BorderElement 22
 TextInput 15
-Application 20
+Application 22
 TextSpan 6
 TextSpans 3
 Separator 4
@@ -99,7 +99,7 @@ AutomationElement 22
 LayoutElement 26
 PaddingElement 12
 Layout 35
-FocusElement 16
+FocusElement 17
 ScrollView 11
 Slider 5
 Spinner 3

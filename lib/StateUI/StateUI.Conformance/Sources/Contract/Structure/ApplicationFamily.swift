@@ -15,6 +15,9 @@
 
     public static var cases: [ConformanceCase] {
         [
+            toolbarConfirmation,
+            toolbarFiles,
+            toolbarShare,
             ConformanceCase("anApplicationRunsItsSceneWindowAndPage", proves: [VerdictSubject(ApplicationContract.self)]) { s in
                 s.start { VStack { Text("Running").id("label") } }
 

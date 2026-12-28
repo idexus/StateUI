@@ -42,7 +42,7 @@ extension SearchField {
 
     /// What a search field on a bar is: the bar's search, its text crossing as it does in content - the state's own
     /// attachment, both ways, which nobody reads as the bar is described - or its written words; its placeholder and
-    /// being enabled from a state read as it is described, its submit heard; the rest left out by name.
+    /// being enabled from a state read as it is described, its submit and focus heard.
     /// Design: docs/design/views/builders.md#a-search-field-on-a-bar
     @MainActor
     func barProjection() -> Projection {
@@ -50,7 +50,8 @@ extension SearchField {
         var made = node.projected(onto: Node(contract: ToolbarSearchFieldContract.self), by: ProjectionRules(
             own: [text, collapses], carried: ProjectionRules.worn(by: ToolbarSearchFieldContract.self),
             readStates: [EnabledElementContract.isEnabled.token, PlaceholderElementContract.placeholder.token],
-            carriedEvents: [SubmitElementContract.submitted.token]))
+            carriedEvents: [SubmitElementContract.submitted.token, FocusElementContract.isFocusedChanged.token],
+            carriesControl: true))
         if let tie = node.driven[text] {
             made.made.driven[text] = tie
         } else if let written = node.properties[text] {

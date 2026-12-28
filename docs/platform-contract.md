@@ -430,14 +430,14 @@ leads to the element's page.
 | [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 7 ✅ · 9 – | 15 ✅ · 1 – |
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
-| [ToolbarSearchField](controls/ToolbarSearchField.md) | 7 | 6 ✅ · 1 – | 7 ✅ | 7 ✅ | 5 ✅ · 1 ✓ · 1 – | 5 ✅ · 2 – | 7 ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | 10 | 9 ✅ · 1 – | 10 ✅ | 10 ✅ | 8 ✅ · 1 ✓ · 1 – | 8 ✅ · 2 – | 10 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 25 | 6 ✅ · 1 ☑️ · 17 – | 7 ✅ · 1 ☑️ · 17 – | 5 ✅ · 2 ☑️ · 18 – | 6 ✅ · 2 ✓ · 17 – | 7 ✅ · 18 – | 25 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 133 | 135 | 111 | 150 | 126 | 213 |
+| ✅ |  | 136 | 138 | 114 | 153 | 129 | 216 |
 | ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
 | – |  | 75 | 80 | 97 | 76 | 95 | 18 |
-| **Met** | 260 | **236** | **244** | **235** | **248** | **241** | **245** |
+| **Met** | 263 | **239** | **247** | **238** | **251** | **244** | **248** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->

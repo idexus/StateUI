@@ -28,13 +28,31 @@
             let handle = FocusHandle()
             let heard = Received<Bool>()
             let took = Received<Bool>()
-            s.start {
-                VStack {
-                    ViewDressing.wearing(Specimens.view(element, [
-                        Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
-                    ]), handle)
-                    Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
-                    Button("Unfocus", policy: .ignoreWhileRunning) { try await handle.unfocus() }.id("unfocus")
+            let focus = Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
+            let unfocus = Button("Unfocus", policy: .ignoreWhileRunning) { try await handle.unfocus() }.id("unfocus")
+            if element == ToolbarSearchFieldContract.name {
+                let field = Control<SearchField>()
+                handle.hold(field)
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        VStack { focus; unfocus }
+                            .toolbar {
+                                SearchField("")
+                                    .control(field)
+                                    .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append($0) }
+                                    .id("specimen")
+                            }
+                    } destination: { _ in Text("Pushed") }
+                }
+            } else {
+                s.start {
+                    VStack {
+                        ViewDressing.wearing(Specimens.view(element, [
+                            Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
+                        ]), handle)
+                        focus
+                        unfocus
+                    }
                 }
             }
             let view = try s.element("specimen")

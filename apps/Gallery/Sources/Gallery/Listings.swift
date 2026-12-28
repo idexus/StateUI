@@ -11856,12 +11856,13 @@ enum Listings {
         }
 
         @State private var query = ""
+        @State private var focused = false
         @State private var place = Place.searchEdge
         @State private var collapses = false
 
         var body: some View {
             VStack {
-                Text("Search from the page's bar; these rows follow it.")
+                Text(focused ? "Search is active" : "Select the search field on the bar.")
                     .font(.size(14))
 
                 Picker(Place.allCases, selection: $place) { $0.name }
@@ -11876,6 +11877,7 @@ enum Listings {
             // foot on an iPhone, the top elsewhere.
             .toolbar(place.edge) {
                 SearchField($query)
+                    .isFocused(into: $focused)
                     .placeholder("Search the list")
                     .collapses(collapses ? .always : .automatic)
                     .accessibilityIdentifier("bar-search.query")

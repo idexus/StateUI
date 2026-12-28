@@ -1078,6 +1078,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### New
 
+- [PackLight](apps/PackLight/README.md) uses [CapacityKit](lib/Extensions/CapacityKit/README.md),
+  an independent package with an animated gauge. The [component package guide](docs/interface/component-packages.md)
+  shows how to write a component and add its product to an application.
+
 - [Canvas](docs/controls/Canvas.md) can draw from its size, a value or a group of
   channel samples. A grid can select tracks and cells by its inner width. Use
   `Adaptive` when the content also changes. `MotionVector` carries fixed-length series, and
@@ -1273,7 +1277,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   iPhone and an iPad, the bar's search action on Android, the search box in a Windows title bar's middle, a
   magnifier revealing a search bar under GNOME's header bar, a field at a browser's bar's end folding into its
   magnifier where room runs out. What the user types lands on the state and the program's words stand in the field, neither
-  describing the page again. A page holds one on its two bars, a `Toolbar` one of its own; a second one and its look are
+  describing the page again. Use `.isFocused(into:)` to react before the first letter. A control handle
+  can request and release focus on the bar. On Android a focus request opens the field behind the magnifier.
+  A page holds one on its two bars, a `Toolbar` one of its own; a second one and its look are
   left out and typing heard by `.onTextChanged` keeps it off, said by name; no `ToolbarGroup` takes one. A host reports
   the edge with its device (`HostDeviceInfo.searchEdge`) and lays a strip's search out by `BarPart.search` and
   `BarSearchFold`. An
@@ -1591,6 +1597,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `StateChannels.receive` has nothing to write.
 
 ### Fixed
+
+- UIKit retains native symbol proportions on bars and tabs. A search appearing or disappearing
+  under the title moves the page with it, respecting Reduce Motion.
 
 - **VoiceOver meets a button as a button on iPhone and iPad.** A `Button`, a `Link`, a checkbox, a `Picker`, a `Slider` and a
   `TextEditor` with no `.accessibilityLabel` of their own were read as bare words or not at all, and a `Stepper` or a row of

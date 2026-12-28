@@ -33,6 +33,7 @@ extension Node {
         let node = self
         var made = Projection(made: fresh)
         made.made.identity = node.identity
+        if rules.carriesControl { made.made.control = node.control }
 
         let shown = VisualElementContract.isVisible.token
         let own = rules.own.union(ProjectionRules.pageLook)
@@ -123,7 +124,7 @@ extension Node {
             }
         }
         for (field, written) in [
-            ("localDrop", node.localDrop != nil), ("control", node.control != nil), ("onHostEvent", !node.hostEvents.isEmpty),
+            ("localDrop", node.localDrop != nil), ("control", !rules.carriesControl && node.control != nil), ("onHostEvent", !node.hostEvents.isEmpty),
             ("engine", !node.engines.isEmpty), ("samples", !node.shownReadings.isEmpty),
             ("frameKey", node.frameRequest?.key != nil), ("onFramesChanged", node.frameRequest?.collects != nil),
         ] where written { made.refusing.append(field) }

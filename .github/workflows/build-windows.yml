@@ -1,6 +1,6 @@
 # The core's suites on Windows - the library, the host layer, the
-# conformance runner and the application-testing package - and the tests of Gallery,
-# HelloWorld and Studio. The WinUI host's stands in winui.yml, the stateui
+# conformance runner and the application-testing package - plus CapacityKit and
+# the apps. The WinUI host's stands in winui.yml, the stateui
 # tool's in cli.yml.
 #
 # Windows is the second machine this library is built on, which is what makes
@@ -126,9 +126,15 @@ jobs:
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
+      - name: CapacityKit tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite capacitykit
       - name: Aura tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
+      - name: PackLight tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite packlight
       - name: HelloWorld tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld

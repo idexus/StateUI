@@ -144,8 +144,8 @@ export async function run(): Promise<void> {
 
         // The applications, found at activation through the stateui tool: this checkout's workspace lists its sample applications.
         const found = api.applications().map((each) => each.name).join(" ");
-        check(`the extension finds this checkout's applications through the stateui tool${found === "Aura Gallery HelloWorld Studio" ? "" : ` - not "${found}"`}`,
-            found === "Aura Gallery HelloWorld Studio");
+        check(`the extension finds this checkout's applications through the stateui tool${found === "Aura Gallery HelloWorld PackLight Studio" ? "" : ` - not "${found}"`}`,
+            found === "Aura Gallery HelloWorld PackLight Studio");
         // The suite starts with no application chosen to start (run.ts sets the workspace's settings aside).
         const startup = (): string | undefined => {
             const file = path.join(root.uri.fsPath, ".stateui", "workspace-settings.json");

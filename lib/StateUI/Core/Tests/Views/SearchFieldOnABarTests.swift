@@ -182,8 +182,7 @@ final class SearchFieldOnABarTests: XCTestCase {
             PlaceholderElementContract.placeholder.token], .string("Search notes"))
     }
 
-    /// A look the bar's search does not wear is left out by name and the field stands; typing heard by an event, or a
-    /// handle, keeps it off the bar - each said.
+    /// The bar keeps focus ownership but takes typed text through the binding alone.
     func testWhatTheBarsSearchCannotShowIsLeftOutByName() throws {
         let query = State(wrappedValue: "")
         let looked = Renders().render(page {
@@ -197,7 +196,7 @@ final class SearchFieldOnABarTests: XCTestCase {
         XCTAssertTrue(hasComplained(SearchField.refusedOnABar(["textChanged"])))
 
         let handled = Renders().render(page { SearchField(query.projectedValue).control(Control<SearchField>()).id("search") })
-        XCTAssertNil(handled.subtree.first { $0.id == .named("search") }, "a handle keeps it off")
+        XCTAssertEqual(try search(in: handled).type, ToolbarSearchFieldContract.nodeType)
     }
 
     /// Every member a `SearchField` can write is the bar's search's, left out or keeping it off - one of the three;

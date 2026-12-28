@@ -40,12 +40,13 @@ struct PageBarSearch: ExampleContent {
     }
 
     @State private var query = ""
+    @State private var focused = false
     @State private var place = Place.searchEdge
     @State private var collapses = false
 
     var body: some View {
         VStack {
-            Text("Search from the page's bar; these rows follow it.")
+            Text(focused ? "Search is active" : "Select the search field on the bar.")
                 .font(.size(14))
 
             Picker(Place.allCases, selection: $place) { $0.name }
@@ -60,6 +61,7 @@ struct PageBarSearch: ExampleContent {
         // foot on an iPhone, the top elsewhere.
         .toolbar(place.edge) {
             SearchField($query)
+                .isFocused(into: $focused)
                 .placeholder("Search the list")
                 .collapses(collapses ? .always : .automatic)
                 .accessibilityIdentifier("bar-search.query")
@@ -69,7 +71,7 @@ struct PageBarSearch: ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The field is a `SearchField` written in `.toolbar(edge) { }`: it stands on that bar as the platform's "
+            Text("The field reports focus before the first letter. It stands on its bar as the platform's "
                 + "own searches do. The page begins with `.searchEdge`, the bar the platform searches a page from.")
                 .font(.size(12))
                 .textColor(Palette.subtle)

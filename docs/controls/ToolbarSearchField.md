@@ -39,6 +39,10 @@ struct Notes: View {
 ```
 
 The typing lands on the state, and the page reading it follows. `.onSubmitted` hears Return.
+Use `.isFocused(into: $searching)` to react before the first letter and when the field
+gives up the keyboard. Clearing the text alone keeps the search active.
+A `Control<SearchField>` pinned with `.control(field)` can ask the field for focus
+or give it up. Check the result of `focus()` when the platform folds the field.
 
 `.collapses(.always)` starts an empty search as a magnifier, on a wide bar too. Opened, it stays open while the user
 types, the last letter taken off too, and folds as it gives up the keyboard empty. One holding words, a query kept
@@ -56,7 +60,7 @@ Typing heard by `.onTextChanged` keeps the field off the bar: follow the state i
 
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
-Inherits: [AutomationElement](tiers/AutomationElement.md) · [PlaceholderElement](tiers/PlaceholderElement.md) · [TextElement](tiers/TextElement.md) · [EnabledElement](tiers/EnabledElement.md) · [SubmitElement](tiers/SubmitElement.md)
+Inherits: [AutomationElement](tiers/AutomationElement.md) · [PlaceholderElement](tiers/PlaceholderElement.md) · [TextElement](tiers/TextElement.md) · [EnabledElement](tiers/EnabledElement.md) · [SubmitElement](tiers/SubmitElement.md) · [FocusElement](tiers/FocusElement.md)
 
 | Mark | Meaning |
 | :---: | --- |
@@ -75,13 +79,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [PlaceholderElement
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (7)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>NSSearchToolbarItem</code> at the bar's end, which AppKit keeps in sight as the other items go behind its overflow; an <code>NSSearchField</code> on the strip at the page's foot</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>7 ✅</td><td>the navigation item's <code>UISearchController</code>, on its bar or among a phone's <code>toolbarItems</code>; its <code>UISearchBar</code> in another <code>UIToolbar</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>7 ✅</td><td>the search field as the <code>Toolbar</code>'s collapsible action view, behind a magnifier</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>5 ✅ · 1 ✓ · 1 –</td><td><code>AutoSuggestBox</code> in the <code>TitleBar</code>'s content, or between a foot's <code>CommandBar</code>s</td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅ · 2 –</td><td>a search <code>GtkToggleButton</code> in the <code>AdwHeaderBar</code> revealing a <code>GtkSearchBar</code> with its <code>GtkSearchEntry</code>; the entry in a <code>GtkActionBar</code> at the page's foot</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>7 ✅</td><td><code>&lt;input type="search"&gt;</code> at the end of the window's bar, or in the free room of a strip</td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (10)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>9 ✅ · 1 –</td><td><code>NSSearchToolbarItem</code> at the bar's end, which AppKit keeps in sight as the other items go behind its overflow; an <code>NSSearchField</code> on the strip at the page's foot</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>10 ✅</td><td>the navigation item's <code>UISearchController</code>, on its bar or among a phone's <code>toolbarItems</code>; its <code>UISearchBar</code> in another <code>UIToolbar</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>10 ✅</td><td>the search field as the <code>Toolbar</code>'s collapsible action view, behind a magnifier</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>8 ✅ · 1 ✓ · 1 –</td><td><code>AutoSuggestBox</code> in the <code>TitleBar</code>'s content, or between a foot's <code>CommandBar</code>s</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>8 ✅ · 2 –</td><td>a search <code>GtkToggleButton</code> in the <code>AdwHeaderBar</code> revealing a <code>GtkSearchBar</code> with its <code>GtkSearchEntry</code>; the entry in a <code>GtkActionBar</code> at the page's foot</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>10 ✅</td><td><code>&lt;input type="search"&gt;</code> at the end of the window's bar, or in the free room of a strip</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSearchFieldContract.swift`.
@@ -148,4 +152,15 @@ What a field the user submits holds and reports: the word its key shows, and the
 <tbody><tr></tr><tr><td><code>onSubmitted</code> (<code>submitted</code>)</td><td>event</td><td></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>submitLabel</code></td><td>property</td><td><code>SubmitLabel</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: A Mac has no keyboard on the screen whose return key says anything, and the bar's search hands it to no next field.<br>WinUI 3: WinUI gives a search box no word for the return key of the keyboard on the screen, and the bar's search hands it to no next field.<br>GTK 4: GTK gives an entry no word for the return key of a keyboard on the screen, and the bar's search hands it to no next field.</td></tr></tbody>
+</table>
+
+## From [FocusElement](tiers/FocusElement.md)
+
+An element that takes the keyboard focus itself - a field, a button, a list - and so holds the keyboard.
+
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td><code>focus</code></td><td>act</td><td><code>() -&gt; Bool</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>isFocusedChanged</code></td><td>event</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>unfocus</code></td><td>act</td><td><code>() -&gt; Void</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
