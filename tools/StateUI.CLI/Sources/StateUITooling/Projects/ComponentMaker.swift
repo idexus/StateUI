@@ -6,8 +6,20 @@ import StateUIToolingProtocol
 
 /// A component follows the checkout's tested package and platform dependencies.
 enum ComponentMaker {
+    // Swift rejects these words after a bare `import`. Contextual keywords such as `actor` work there.
+    private static let reservedImportNames: Set<String> = [
+        "Any", "Self", "as", "associatedtype", "break", "case", "catch", "class", "continue", "default",
+        "defer", "deinit", "do", "else", "enum", "extension", "fallthrough", "false", "fileprivate", "for",
+        "func", "guard", "if", "import", "in", "init", "inout", "internal", "is", "let", "nil", "operator",
+        "precedencegroup", "private", "protocol", "public", "repeat", "rethrows", "return", "self", "static",
+        "struct", "subscript", "super", "switch", "throw", "throws", "true", "try", "typealias", "var", "where", "while",
+    ]
+
     static func make(_ name: String, in parent: URL, from library: URL) throws -> URL {
         if let problem = ApplicationMaker.problem(with: name) { throw ToolingError(.invalidName, problem) }
+        guard !reservedImportNames.contains(name) else {
+            throw ToolingError(.invalidName, "'\(name)' is a Swift keyword. Choose a component name you can import without backticks.")
+        }
         guard !["StateUIRoot", "StateUITesting", "StateUIFoundation", "XCTest", "Swift"].contains(name) else {
             throw ToolingError(.invalidName, "\(name) already names a dependency.")
         }

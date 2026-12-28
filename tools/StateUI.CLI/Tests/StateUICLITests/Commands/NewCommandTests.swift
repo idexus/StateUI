@@ -48,6 +48,24 @@ final class NewCommandTests: XCTestCase {
         return (try await ProcessRunner().run(request, output: output.add), output.lines(of: .standardOutput))
     }
 
+    func testComponentNameMustWorkInAnImportBeforeCreatingFiles() async throws {
+        let parent = try folder()
+        let options = ["--kind", "component", "--checkout", Self.repository.path, "--format", "json"]
+        for name in ["class", "return", "Self"] {
+            let (result, output) = try await run(["new", name] + options, in: parent)
+            XCTAssertEqual(result.termination, .exited(2), name)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: parent.appendingPathComponent(name).path), name)
+            guard !result.succeeded else { continue }
+            let error = try ToolingJSON.decoder().decode(ErrorEnvelope.self, from: Data(output.joined().utf8)).error
+            XCTAssertEqual(error.code, .invalidName)
+            XCTAssertTrue(error.message.contains(name), error.message)
+        }
+        for name in ["Class", "actor"] {
+            let (result, output) = try await run(["new", name] + options, in: parent)
+            XCTAssertTrue(result.succeeded, output.joined())
+        }
+    }
+
     func testComponentUsesTheWorkspaceLibraryAndKeepsApplicationsSeparate() async throws {
         let parent = try folder()
         let library = WorkspaceFile.LibraryReference(path: try relativePath(from: parent, to: Self.repository))

@@ -82,8 +82,10 @@ a README showing the two connections to the app. A component has no platform
 heads or application identifier. It stays out of the workspace's application list.
 Use the same checkout for the app and its components.
 
-Choose a name for your package. Use the same name for its folder, library
-product and Swift module. The example uses these paths.
+Use the same name for the package folder, library product and Swift module.
+Choose a name Swift can import without backticks. For example, the component
+generator accepts `ClassKit` and rejects `class` before creating the folder.
+The example uses these paths.
 
 ```text
 lib/Extensions/CapacityKit/
