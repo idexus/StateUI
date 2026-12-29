@@ -70,8 +70,19 @@ struct UIKitToolbarAction {
     static let lowGlyphHeight = 18.0
 
     /// Its picture: one of the application's at a bar's icon size, else none.
-    private var image: UIImage? {
-        icon.flatMap { UIKitRuntime.glyph($0, height: Self.glyphHeight) }
+    private var image: UIImage? { glyph(height: Self.glyphHeight) }
+
+    private func glyph(height: Double) -> UIImage? {
+        guard let icon, let glyph = UIKitRuntime.glyph(icon, height: height) else { return nil }
+        guard case .icon = icon else { return glyph }
+        return glyph.withRenderingMode(.alwaysTemplate)
+    }
+
+    static func submenu(_ entry: MenuEntry) -> UIKitToolbarAction {
+        UIKitToolbarAction(
+            title: entry.title, icon: entry.icon, isEnabled: entry.isEnabled, isDestructive: entry.isDestructive,
+            identifier: entry.identifier, perform: {}, element: entry.element?.uiKit,
+            menu: UIKitToolbarMenu(opening: .click, entries: entry.entries, inOverflow: entry.entries))
     }
 
     /// Everything its button shows and the element it answers: a bar keeps its buttons while its actions say the same.
@@ -129,8 +140,7 @@ struct UIKitToolbarAction {
         } else {
             item = UIBarButtonItem(primaryAction: barAction)
         }
-        item.landscapeImagePhone = showsPicture
-            ? icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) } : nil
+        item.landscapeImagePhone = showsPicture ? glyph(height: Self.lowGlyphHeight) : nil
         item.isEnabled = isEnabled
         item.accessibilityIdentifier = identifier
         item.tintColor = self.tint(tint)

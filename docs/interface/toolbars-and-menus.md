@@ -95,7 +95,7 @@ Where each place is:
 | | `.toolbar` | `.menuBar` | `.contextMenu` |
 | --- | --- | --- | --- |
 | Mac | the window's toolbar | the system's menu bar | the other mouse button |
-| iPhone | the page's bar | nowhere | a long press |
+| iPhone | the page's bar | in More, after the toolbar actions | a long press |
 | iPad | the page's bar | the system's menu bar | a long press, the other mouse button |
 | Android | the page's bar | behind the bar's overflow, after the actions | a long press, the other mouse button |
 | Windows | the title bar | a menu bar in the window | the other mouse button, a long press |

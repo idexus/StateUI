@@ -32,6 +32,10 @@ extension UIKitElement {
 
     // MARK: - The bar
 
+    var menusInOverflow: [MenuEntry] {
+        UIDevice.current.userInterfaceIdiom == .phone ? element.chromeMenus.menus : []
+    }
+
     /// What a page's bar shows: its title, the line under it and the colors its path declares, its
     /// actions as the host layer orders them, and whether the bar shows and offers the way back. A tabbed view's:
     /// its selected tab's page's, titled as the host layer names it (`titledPage`) - tabs on a stack by their own
@@ -66,6 +70,8 @@ extension UIKitElement {
         chrome.leadingActions = Self.groups(actions.start, rooms: false)
         chrome.actions = Self.groups(actions.end, rooms: false)
         chrome.overflow = actions.overflowSections.map { $0.map(Self.action) }
+        let menus = menusInOverflow
+        if !menus.isEmpty { chrome.overflow.append(menus.map(UIKitToolbarAction.submenu)) }
         let search = actions.search ?? (Self.systemStandsTheFootsSearch ? element.chromeBottomActions.search : nil)
         chrome.search = search.flatMap { search in
             (search.uiKit.view as? UIKitBarSearchView).map { bar in

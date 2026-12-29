@@ -199,7 +199,7 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - An iPhone and an iPad show a shortcut in the menu bar and never in a context menu.
+            - On iPhone and iPad the system handles menu bar shortcuts. The iPhone also lists the commands in More.
             """#),
 
         (ActionElementContract.self, #"""

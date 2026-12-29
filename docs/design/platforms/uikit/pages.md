@@ -502,6 +502,13 @@ says them (`MenuEntry.Said`): every action carries its element's identifier
 (`actionIdentifier`), which UIKit keeps in the copies it makes, so a page's
 Save standing in the window's place with the same words still rebuilds it.
 
+On iPhone the same composed menus form the last section in the top
+bar's overflow. A standalone page shows a top bar for its menus even
+when it declares no toolbar actions. The system keeps the keyboard
+commands. On iPad the system menu bar presents the menus itself.
+Toolbar symbols use template rendering so a command moved into the
+system overflow follows the menu's foreground color.
+
 A picker's group is an inline `UIMenu` of single selection, an action for each
 row, its state on for the selected one. A heading titles its section's inline
 `UIMenu`, which a context or a button's menu shows over the section; the

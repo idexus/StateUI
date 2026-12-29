@@ -44,8 +44,8 @@ struct Editor: View {
 ```
 
 On a Mac and an iPad `.joins(.file)` puts the entries into the platform's own File menu, whatever yours is called; so do
-`.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it is a menu like any of yours. An Edit menu keeps Undo, Cut, Copy and
-Paste everywhere, working in the field being typed into.
+`.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it is a menu like any of yours.
+On iPhone and Android, select text in the field to use system editing commands.
 
 A menu with the `.id` of one declared further out joins it, and an entry with the `.id` of one there takes its place while
 its page is shown: the window's disabled Save becomes the document's own.
@@ -55,8 +55,10 @@ its bar.
 
 ## Where platforms differ
 
-- A phone has no menu bar. Android shows a page's menus behind its bar's overflow, and nowhere where the
-  page has no bar: in no stack, with no action or search. An iPhone shows none.
+- On iPhone, More in the top bar lists the page's menus after its toolbar actions. A page with only
+  menus gets a bar for them. On iPad the menus appear in the system menu bar.
+- Android lists the menus in the top bar's overflow. A standalone page needs a toolbar action
+  or a search field to show that bar.
 - On Windows the bar is in the window, on GNOME the menus are in the header bar's main menu, both only while a page
   declares one.
 

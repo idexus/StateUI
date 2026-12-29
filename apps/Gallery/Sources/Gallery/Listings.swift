@@ -10437,7 +10437,7 @@ enum Listings {
                 Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
                     .font(.size(17))
 
-                Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
+                Text("Open File from the menu bar, More on iPhone, Android and Web, or the main menu on GNOME.")
                     .font(.size(12))
                     .textColor(Palette.subtle)
 
@@ -10445,7 +10445,7 @@ enum Listings {
                 switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
                 switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
-                Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
+                Text("Type here, then choose Clear from Edit.")
                     .font(.size(12))
                     .textColor(Palette.subtle)
 

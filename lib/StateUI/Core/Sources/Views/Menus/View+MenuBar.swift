@@ -21,8 +21,8 @@ extension View {
     /// its entries stand after the others as a section of their own, and an
     /// entry with the `.id()` of an entry there stands in that entry's place
     /// while this page is shown. Other menus follow those declared around
-    /// them, before the platform's Window and Help. Android puts the menus
-    /// behind the overflow of the page's stack's bar; an iPhone shows none.
+    /// them, before the platform's Window and Help. On iPhone and Android,
+    /// More lists the page's menus after its toolbar actions.
     ///
     /// - Parameters:
     ///   - order: where these menus and sections stand among the others, lower

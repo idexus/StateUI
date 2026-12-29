@@ -33,7 +33,10 @@ final class UIKitLonePage {
         }
         let navigation = navigation ?? UIKitNavigationController()
         self.navigation = navigation
-        navigation.showsBar = { [weak page] _ in page.map(showsBar) ?? false }
+        navigation.showsBar = { [weak page] _ in
+            guard let page else { return false }
+            return showsBar(page) || (page.standsAlone && !page.uiKit.menusInOverflow.isEmpty)
+        }
         navigation.onPageLaidOut = { [weak self] in self?.readCorners() }
         navigation.onBarResized = { [weak page] in page?.uiKit.paintBarsGradientAgain() }
         if !(navigation.isLent && navigation.holds(controller)) { navigation.setPages([controller], reducingMotion: true) }

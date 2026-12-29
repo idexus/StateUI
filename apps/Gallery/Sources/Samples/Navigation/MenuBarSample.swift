@@ -27,9 +27,6 @@ struct MenuBarSample: SampleContent, ExampleContent {
     static let title = "Menu bar"
     static let summary = "A page's own menus, joined with the platform's by identity."
 
-    /// An iPhone has no menu bar.
-    static func shows(_ device: Device) -> Bool { !(device.info.platform == "iOS" && device.info.formFactor == .phone) }
-
     // listing: MenuBarSample
     var body: some View {
         VStack {
@@ -40,7 +37,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
             Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
                 .font(.size(17))
 
-            Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
+            Text("Open File from the menu bar, More on iPhone, Android and Web, or the main menu on GNOME.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
@@ -48,7 +45,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
             switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
             switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
-            Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
+            Text("Type here, then choose Clear from Edit.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
@@ -124,16 +121,14 @@ struct MenuBarSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("A menu of its own stands after File, before the platform's Window and "
-                + "Help. File is joined by `.joins(.file)`, never by its caption. Android "
-                + "puts the menus behind the bar's overflow, GNOME in the bar's main menu; an "
-                + "iPhone shows none.")
+                + "Help. File is joined by `.joins(.file)`. On iPhone, Android and Web, open "
+                + "More to find the menus after the toolbar actions.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Edit, joined by `.joins(.edit)`, holds the platform's own Undo, Redo, Cut, "
-                + "Copy, Paste, Delete and Select All before this page's Clear - on the Mac and the iPad "
-                + "the system's own, on Windows, GNOME and the Web the same entries StateUI keeps. They "
-                + "act on the field you typed into, though opening the menu took the focus.")
+            Text("Edit, joined by `.joins(.edit)`, includes this page's Clear command. On Mac and iPad "
+                + "it joins the system's Edit menu. On iPhone and Android select text in the field "
+                + "to use the system's editing commands.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

@@ -386,6 +386,72 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(more.title, CoreLink().chromeWords.more)
     }
 
+    @MainActor
+    func testToolbarSymbolsFollowTheMenuTintWhenUIKitMovesThemToMore() throws {
+        for icon in [PlatformIcon.info, .home] {
+            let action = UIKitToolbarAction(
+                title: "Command", icon: .icon(icon), isEnabled: true, isDestructive: false,
+                identifier: nil, perform: {}, element: nil)
+            let item = action.barItem(tint: .white)
+            let images = [item.primaryAction?.image, item.landscapeImagePhone, action.overflowEntry.image]
+            for image in images {
+                let symbol = try XCTUnwrap(image)
+                XCTAssertTrue(symbol.isSymbolImage)
+                XCTAssertEqual(symbol.renderingMode, .alwaysTemplate)
+            }
+        }
+    }
+
+    @MainActor
+    func testPhoneMenusFollowToolbarActionsAndRefreshWithThePage() throws {
+        let saves = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root")
+                    .toolbar { Button("Keep").placement(at: .overflow) }
+                    .menuBar {
+                        Menu("File") {
+                            if saves.wrappedValue { Button("Save") {} }
+                            Button("Export") {}
+                        }
+                        .joins(.file)
+                        Menu("Tools") { Button("Clear") {} }
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller)
+        func sections() -> [UIMenu] {
+            let items = page.navigationItem.trailingItemGroups.flatMap(\.barButtonItems)
+            return items.compactMap(\.menu).first?.children.compactMap { $0 as? UIMenu } ?? []
+        }
+        host.settle { !sections().isEmpty }
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        let titles = sections().map { $0.children.map(\.title) }
+        XCTAssertEqual(titles, phone ? [["Keep"], ["File", "Tools"]] : [["Keep"]])
+        guard phone else { return }
+        func file() -> [String] {
+            (sections().last?.children.first as? UIMenu)?.children.map(\.title) ?? []
+        }
+        XCTAssertEqual(file(), ["Export"])
+        saves.wrappedValue = true
+        host.settle { file().contains("Save") }
+        XCTAssertEqual(file(), ["Save", "Export"])
+    }
+
+    @MainActor
+    func testAStandalonePhonePageOffersItsMenusWithoutToolbarItems() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Root").menuBar { Menu("File") { Button("Export") {} } }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller)
+        let navigation = try XCTUnwrap(page.navigationController)
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        XCTAssertEqual(navigation.isNavigationBarHidden, !phone)
+        XCTAssertEqual(page.navigationItem.trailingItemGroups.flatMap(\.barButtonItems).compactMap(\.menu).count, phone ? 1 : 0)
+    }
+
     /// Groups placed behind a bar's More are sections of its menu, a line between two - on the bar over the page and
     /// on the bar at its foot.
     @MainActor

@@ -129,8 +129,8 @@ throws `WindowError.unsupported`. Ask before you offer it:
 
 **The bar and the menus.** Each page has a navigation bar of its own, and
 tabs are in iOS's tab bar. A sheet goes away when the user pulls it down. A
-page's `.menuBar` shows in the iPad's menu bar; an iPhone shows none, so give
-its commands another place too.
+page's `.menuBar` appears in the iPad's system menu bar. On iPhone, open
+More in the top bar to find those menus after the toolbar actions.
 
 **A link of your own scheme**, `notes://note/7`, is declared in the head's
 `Platforms/UIKit/Info.plist`, and **a permission** is asked in words from the
