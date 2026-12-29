@@ -521,7 +521,7 @@ would grow from no box at all in a room no frame lays out again.
 
 ## Words on the way
 
-A child that lays out words - a text, a button (`NodeType.laidOutWords`,
+A child that lays out words - a text, a button or a toggle (`NodeType.laidOutWords`,
 `LayoutValues.words`) - has them laid out once while its place travels:
 measured as its place sets out at the width it is bound for (`natural`),
 they keep that size the whole way, standing in the box as the box stands

@@ -26,7 +26,14 @@ element's `isHidden` stays the host's.
 
 A toggle's button is a `UIButton` whose primary action changes its
 selection, its words its title, its picture its configuration's image - the
-one of the state it stands in, set again as the tap turns it (`ToggleFace`). `UISwitch` has no words, so a switch with words is a view of two: the words
+one of the state it stands in, set again as the tap turns it (`ToggleFace`).
+`UIKitLabelButton` gives both buttons and toggles the same
+[destination frame for their label](../../host/motion.md#words-on-the-way).
+The toggle applies its title and image together without a second UIKit
+transition. Otherwise the outgoing image stretches to the new symbol's
+width while both remain visible. The button's box still moves.
+
+`UISwitch` has no words, so a switch with words is a view of two: the words
 from its start and the switch at its end, mirrored right to left, the way
 Settings sets a switch in a row. The switch is measured at its own size, the
 words take the rest. The words belong to the switch: a tap on them turns it,

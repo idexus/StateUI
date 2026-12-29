@@ -102,7 +102,7 @@ extension UIKitElement {
         let walk = element.measuredUpward()
         for each in walk.layouts {
             (each.uiKit.view as? UIKitLayoutView)?.forgetMeasurements()
-            (each.uiKit.view as? UIKitButtonView)?.forgetContentMeasurements()
+            (each.uiKit.view as? UIKitLabelButton)?.forgetContentMeasurements()
             each.uiKit.view?.setNeedsLayout()
             // An arrangement's insets stand in its container, no element's view: it allocates their bands again.
             each.uiKit.container?.viewIfLoaded?.setNeedsLayout()

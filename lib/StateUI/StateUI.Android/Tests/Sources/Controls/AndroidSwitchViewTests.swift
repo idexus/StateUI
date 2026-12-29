@@ -13,8 +13,55 @@ final class AndroidSwitchViewTests: XCTestCase {
             ("testASwitchShowsWhatTheTreeSays", testASwitchShowsWhatTheTreeSays),
             ("testAUsersTurnReachesTheStateAndTheHandlerOnce", testAUsersTurnReachesTheStateAndTheHandlerOnce),
             ("testATogglesWordsStandInIt", testATogglesWordsStandInIt),
+            ("testRevealingACenteredToggleLabelKeepsItsMarkAndOneLine", testRevealingACenteredToggleLabelKeepsItsMarkAndOneLine),
             ("testAToggleIsASwitchWhereUnsaidAndAnotherFormIsMadeAnew", testAToggleIsASwitchWhereUnsaidAndAnotherFormIsMadeAnew),
         ]
+    }
+
+    func testRevealingACenteredToggleLabelKeepsItsMarkAndOneLine() throws {
+        try onMainActor {
+            for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+                try Self.reveal(.switch, direction: direction, markAtLeft: direction == .rightToLeft)
+                try Self.reveal(.checkbox, direction: direction, markAtLeft: direction == .leftToRight)
+            }
+        }
+    }
+
+    @MainActor private static func reveal(_ kind: ToggleKind, direction: LayoutDirection, markAtLeft: Bool) throws {
+        let clock = DriverClock()
+        let on = State(wrappedValue: true)
+        let show = State(wrappedValue: false)
+        let host = AndroidRuntime.running(clock: clock) {
+            VStack {
+                Toggle("Sound", isOn: on.projectedValue)
+                    .kind(kind)
+                    .shows(show.wrappedValue ? .automatic : .iconOnly)
+                    .alignment(horizontal: .center)
+            }
+            .layoutDirection(direction)
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+        }
+        defer { host.finish() }
+        host.layOut()
+        let control = try XCTUnwrap(host.views(AndroidToggleView.self).first)
+        let start = control.frame.width
+        let padding = markAtLeft ? JavaAPI.getPaddingLeft : JavaAPI.getPaddingRight
+        let markInset = Java.callInt(control.reference, padding)
+        show.wrappedValue = true
+        host.runtime.pump.turn()
+        host.layOut()
+        var midway: Int32 = 0
+        for time in stride(from: 20.0, through: 200, by: 20) {
+            clock.now = time
+            host.frame()
+            host.layOut()
+            if time == 100 { midway = control.frame.width }
+            XCTAssertEqual(Java.callInt(control.reference, TestJava.getLineCount), 1, "\(kind) \(direction) at \(time)")
+            XCTAssertEqual(Java.callInt(control.reference, padding), markInset, "\(kind) \(direction) at \(time)")
+        }
+        XCTAssertGreaterThan(midway, start)
+        XCTAssertLessThan(midway, control.frame.width)
+        XCTAssertNil(control.wordsFrame)
     }
 
     /// A toggle is made as Android's own for a setting - a switch - where it says no form; another form makes it anew

@@ -12,6 +12,44 @@ import XCTest
 /// the frame says.
 @MainActor
 final class UIKitMotionTests: XCTestCase {
+    func testAToggleChangingIconsKeepsItsTitleAndImageAtTheirFinalSize() throws {
+        let clock = DriverClock()
+        let locked = State(wrappedValue: true)
+        let host = UIKitRuntime.running(clock: clock) {
+            HStack {
+                Toggle(isOn: locked.projectedValue) {
+                    Label("Lock", icon: locked.wrappedValue ? .lock : .unlock)
+                }
+                .kind(.button)
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(300).alignment(vertical: .top)
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(UIKitToggleButtonView.self).first)
+        for (index, on) in [false, true].enumerated() {
+            let start = button.bounds.width
+            locked.wrappedValue = on
+            host.runtime.pump.turn()
+            host.layOut()
+            var frames: [(box: CGFloat, title: CGSize, icon: CGSize)] = []
+            for time in stride(from: 20, through: 200, by: 20) {
+                clock.now = Double(200 * index + time)
+                host.frame()
+                host.layOut()
+                button.layoutIfNeeded()
+                let title = try XCTUnwrap(button.titleLabel)
+                let icon = try XCTUnwrap(button.imageView)
+                frames.append((button.bounds.width, title.bounds.size, icon.bounds.size))
+            }
+            let end = try XCTUnwrap(frames.last)
+            XCTAssertGreaterThan(abs(start - end.box), 1)
+            XCTAssertEqual(frames[4].box, (start + end.box) / 2, accuracy: 1)
+            XCTAssertTrue(frames.allSatisfy { $0.title == end.title }, "title sizes \(frames.map(\.title))")
+            XCTAssertTrue(frames.allSatisfy { $0.icon == end.icon }, "icon sizes \(frames.map(\.icon))")
+        }
+    }
+
     /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box as
     /// the box stands - the box travels its own width and cuts them - and stands them itself once it lands.
     /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.

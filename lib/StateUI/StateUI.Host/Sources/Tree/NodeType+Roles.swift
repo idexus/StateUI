@@ -34,7 +34,7 @@
     /// The elements that lay words out in their room, and how - a label's bare, a button's in its box: one whose place
     /// travels stands them laid out where it is bound (`LayoutValues.words`).
     /// Design: docs/design/host/motion.md#words-on-the-way
-    public static let laidOutWords: [NodeType: LaidOutWords] = [.text: .bare, .button: .boxed]
+    public static let laidOutWords: [NodeType: LaidOutWords] = [.text: .bare, .button: .boxed, .toggle: .boxed]
 
 }
 

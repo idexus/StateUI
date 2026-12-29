@@ -77,6 +77,17 @@ final class ControlContentTests: XCTestCase {
         XCTAssertEqual(try mounted(button(holding: nil)).layoutValues.words, .boxed)
     }
 
+    func testAToggleLaysOutItsLabelInItsBoxUnlessItHoldsContent() throws {
+        for kind in ToggleKind.allCases {
+            var toggle = HostPatch(id: .named("button"), type: .toggle)
+            toggle.properties[ToggleContract.kind.token] = kind.memberValue
+            toggle.properties[.text] = .string("Sound")
+            XCTAssertEqual(try mounted(toggle).layoutValues.words, .boxed)
+            toggle.properties[.showsContent] = .bool(true)
+            XCTAssertEqual(try mounted(toggle).layoutValues.words, .none)
+        }
+    }
+
     /// THE SLOT HAS NO VIEW AND NO LAYOUT PLACES IT: the control stands what it holds.
     func testTheSlotHasNoViewAndNoLayoutPlacesIt() throws {
         let held = try mounted(button(holding: [HostPatch(id: .named("row"), type: .stack)]))

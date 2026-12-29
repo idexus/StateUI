@@ -262,5 +262,4 @@ protocol UIKitWordsFraming: AnyObject {
 }
 
 extension UIKitTextView: UIKitWordsFraming {}
-extension UIKitButtonView: UIKitWordsFraming {}
 #endif

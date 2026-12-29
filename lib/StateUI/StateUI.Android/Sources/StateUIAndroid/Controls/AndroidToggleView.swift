@@ -18,6 +18,15 @@ class AndroidToggleView: AndroidTextualView {
     /// The form it is made as.
     let form: ToggleForm
 
+    // Keep the native mark inside the moving box. Only the words extend past its opposite edge.
+    override var framedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) {
+        let reach = super.framedReach
+        guard form != .button else { return reach }
+        let markAtLeft = (form == .checkbox) == (direction == .leftToRight)
+        let extra = reach.left + reach.right
+        return (markAtLeft ? 0 : extra, reach.top, markAtLeft ? extra : 0, reach.bottom)
+    }
+
     /// The layout holding the control and, over it, its content; nil for a toggle made for its words.
     /// Design: docs/design/platforms/android/controls.md#a-controls-content
     private(set) var contentHolder: AndroidControlContent?

@@ -60,6 +60,11 @@ control does not keep a flag of its own.
 
 ## A toggle button's words
 
+A toggle lays out its label at the destination width while its box moves.
+The switch stays at the end and the check mark at the start, including in
+right-to-left layouts. Only the opposite edge adjusts its padding, so the
+mark remains visible while the words appear. A button centers its label.
+
 A toggle's button is Android's `ToggleButton`, which shows its own "on" and
 "off" in place of its text each time it turns (`textOn`, `textOff`); the host
 writes the toggle's words to both as well as to its text, so they stand as it
