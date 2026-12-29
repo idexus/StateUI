@@ -68,6 +68,9 @@ final class GTKBottomToolbar: SearchHolding {
             return
         }
         drawsAgain = false
+        let inset: Int32 = next.inSidebar ? 8 : 0
+        gtk_widget_set_margin_start(start, inset)
+        gtk_widget_set_margin_end(end, inset)
         for edge in [start, end] {
             while let child = gtk_widget_get_first_child(edge) { gtk_box_remove(edge.of(GtkBox.self), child) }
         }

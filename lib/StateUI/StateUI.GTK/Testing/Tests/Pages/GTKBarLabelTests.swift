@@ -41,6 +41,15 @@ final class GTKBarLabelTests: XCTestCase {
             for label in sidebar.labels {
                 XCTAssertLessThan(try size(label), regular)
             }
+            let first = try XCTUnwrap(sidebar.labels.first)
+            let last = try XCTUnwrap(sidebar.labels.last)
+            var leading = graphene_rect_t(), trailing = graphene_rect_t()
+            XCTAssertNotEqual(gtk_widget_compute_bounds(first.widget, sidebar.widget, &leading), 0)
+            XCTAssertNotEqual(gtk_widget_compute_bounds(last.widget, sidebar.widget, &trailing), 0)
+            let end = Float(gtk_widget_get_width(sidebar.widget)) - trailing.origin.x - trailing.size.width
+            XCTAssertGreaterThanOrEqual(leading.origin.x, 8)
+            XCTAssertGreaterThanOrEqual(end, 8)
+            XCTAssertEqual(leading.origin.x, end, accuracy: 1)
             XCTAssertGreaterThan(gtk_widget_get_height(detail.widget), 0)
             XCTAssertEqual(gtk_widget_get_height(sidebar.widget), gtk_widget_get_height(detail.widget))
         }
