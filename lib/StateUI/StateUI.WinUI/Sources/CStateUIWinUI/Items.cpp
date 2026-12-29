@@ -256,10 +256,17 @@ namespace {
         if (first >= 0 && last >= first) callbacks.itemsShowing(view, first, last);
     }
 
+    void centerCheckboxes(controls::ItemsView const &list, bool center) {
+        auto key = winrt::box_value(L"ItemContainerCheckboxVerticalAlignment");
+        if (center) list.Resources().Insert(key, winrt::box_value(xaml::VerticalAlignment::Center));
+        else list.Resources().Remove(key);
+    }
+
     /// The scroller moves across for a row, down otherwise.
     void standScroller(controls::ItemsView const &list, StateUIItemsLayoutKind layoutKind) {
         auto scroller = list.ScrollView();
         if (!scroller) return;
+        scroller.HorizontalAnchorRatio(layoutKind == StateUIItemsLayoutKindRow ? 0.5 : 0.0);
         scroller.ContentOrientation(layoutKind == StateUIItemsLayoutKindRow ? controls::ScrollingContentOrientation::Horizontal
                                                                    : controls::ScrollingContentOrientation::Vertical);
     }
@@ -442,6 +449,11 @@ extern "C" void stateui_winui_items_set_layout(
         cells->change([cells, weak, layoutKind, spacing, minimumItemWidth, estimate] {
             auto list = weak.get();
             if (!list) return;
+            if (list.SelectionMode() == controls::ItemsViewSelectionMode::Multiple
+                    && (cells->layoutKind == StateUIItemsLayoutKindList) != (layoutKind == StateUIItemsLayoutKindList)) {
+                centerCheckboxes(list, layoutKind == StateUIItemsLayoutKindList);
+                if (list.IsLoaded()) readThemeAgain(list);
+            }
             cells->layoutKind = layoutKind;
             if (layoutKind == StateUIItemsLayoutKindGrid) {
                 list.Layout(itemsGrid(list, minimumItemWidth, spacing, estimate));
@@ -490,6 +502,7 @@ extern "C" void stateui_winui_items_set_selection(
             cells->selecting = true;
             // A multiple selection has a checkbox. Keep the system's focus and high contrast indicators.
             if ((mode == 2) != (list.SelectionMode() == controls::ItemsViewSelectionMode::Multiple)) {
+                if (cells->layoutKind == StateUIItemsLayoutKindList) centerCheckboxes(list, mode == 2);
                 if (mode == 2) {
                     nameThemedBrushes(list, {
                         {L"ItemContainerSelectionVisualBackground", L"#00000000"},

@@ -16,6 +16,35 @@ private final class Said: @unchecked Sendable {
 
 /// WinUI's own ItemsView under the host: a list measured in the room it stands in.
 final class WinUIItemsViewTests: XCTestCase {
+    func testMultipleSelectionCentersTheCheckboxInEachListRow() throws {
+        try onUIThread {
+            let selected = State(wrappedValue: Set([0]))
+            let host = WinUIRuntime.running(reducesMotion: true) {
+                ItemsView(0..<2) { row in
+                    Rectangle().fill(.red).height(row == 0 ? 48 : 68)
+                }
+                .selection(selected.projectedValue)
+                .height(150)
+            }
+            let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
+            host.settle { list.selectedForTesting.count == 1 && list.list.frame.width > 40 && list.list.frame.height >= 116 }
+            let x = list.list.frame.width - 18
+            let samples = (0..<116).map { (x, Double($0)) }
+            var pixels: [UInt32] = []
+            host.settle {
+                pixels = list.list.pixels(at: samples)
+                return Set(pixels.prefix(48)).count > 1 && Set(pixels.suffix(68)).count > 1
+            }
+            for row in [0..<48, 48..<116] {
+                let mark = row.filter { pixels[$0] != pixels[row.lowerBound + 1] }
+                let top = try XCTUnwrap(mark.first, "row \(row), \(list.list.frame) colors \(Set(pixels))")
+                let bottom = try XCTUnwrap(mark.last)
+                XCTAssertEqual(Double(top + bottom + 1) / 2, Double(row.lowerBound + row.upperBound) / 2,
+                               accuracy: 1, "checkbox at \(top)...\(bottom) in \(row)")
+            }
+        }
+    }
+
     func testOnlyMultipleSelectionClearsTheSelectionOutline() throws {
         try onUIThread {
             let selected = State(wrappedValue: Set([1, 3]))

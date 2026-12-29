@@ -13,6 +13,56 @@ import XCTest
 private let said = Mutex<[String]>([])
 
 final class WinUILayoutCycleTests: XCTestCase {
+    func testHorizontalListsSettleWhenScrollOffsetsCrossCellEdges() {
+        onUIThread {
+            let complaints = Mutex<[String]>([])
+            Complaints.route { problem in complaints.withLock { $0.append(problem.message) } }
+            defer { Complaints.route(to: nil) }
+            let words = ["One", "Tomorrow", "Card", "Outline", "Position", "Side", "Editor", "Change", "Environment",
+                         "Application", "Page", "Handle", "Style", "Theme", "Gesture", "Frame", "Input", "State"]
+            let width = State(wrappedValue: 699.0)
+            let host = WinUIRuntime.running(room: Size(width: 720, height: 440)) {
+                VStack {
+                    ItemsView(1...200) { n in
+                        Text("Card \(n)").font(.size(14)).textAlignment(horizontal: .center, vertical: .center)
+                            .width(120).background(Color.lightGray)
+                    }
+                    .layout(.row(spacing: 8)).height(80)
+                    ItemsView(words) { word in
+                        Text(word).font(.size(13)).padding(horizontal: 14, vertical: 0)
+                            .textAlignment(vertical: .center).background(Color.gray)
+                    }
+                    .layout(.row(spacing: 8)).height(40)
+                }
+                .spacing(12)
+                .width(width.wrappedValue)
+            }
+            let lists = host.views(WinUIItemsView.self)
+            XCTAssertEqual(lists.count, 2)
+            for span in [699.0, 384.0] {
+                width.wrappedValue = span
+                for (index, list) in lists.enumerated() {
+                    host.settle { list.standing.reach.x > 0 && abs(list.list.frame.width - span) < 1 }
+                    XCTAssertEqual(list.list.frame.width, span, accuracy: 1)
+                    let path = stride(from: 0.5, through: min(1050, list.standing.reach.x), by: 13.5)
+                    var farthest = 0.0
+                    for x in Array(path) + path.reversed() {
+                        list.scrollForTesting(to: Point(x: x, y: 0))
+                        let code = host.step()
+                        let layout = host.layOut()
+                        farthest = max(farthest, list.standing.offset.x)
+                        let cycle = complaints.withLock { $0.contains(LayoutComplaint.didNotSettle(on: "Windows")) }
+                        if cycle || layout != 0 || code != 0 {
+                            XCTFail("List \(index) at \(x), \(list.standing), frame \(code), layout \(layout), cycle \(cycle)")
+                            return
+                        }
+                    }
+                    XCTAssertGreaterThan(farthest, 100)
+                }
+            }
+        }
+    }
+
     /// A failed frame reaches both the placement and keyboard reads even after a later pass succeeds.
     func testAFailedLayoutEndsTheWaitWithItsHRESULT() throws {
         try onUIThread {

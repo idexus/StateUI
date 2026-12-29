@@ -18,13 +18,20 @@ for as long as the list stands. WinUI's container cannot refuse to be
 selected, so a header or a footer can be: such a selection is not the user's,
 and the list shows the tree's selection again; opening one is heard by nobody.
 
+Horizontal rows anchor scrolling at the center of the viewport.
+An anchor on the leading edge can cause WinUI to recycle and request
+the same variable-width cell repeatedly as it crosses that edge, ending
+in a XAML layout cycle. Vertical lists and grids keep their original anchor.
+
 A list is a vertical `StackLayout`, a row a horizontal one, `spacing` apart,
 and a grid the relay's own `VirtualizingLayout` ([a grid's
 rows](#a-grids-rows)). WinUI's lists know no sections: a header or a footer
 stands among the items, in a grid in a cell of its own, and a grid gives every
 item the first one's height.
 
-In multiple selection, the native checkbox marks selected items. The
+In multiple selection, the native checkbox marks selected items. A
+vertical list sets `ItemContainerCheckboxVerticalAlignment` to center the
+mark in each row. A grid or horizontal strip uses the theme's placement. The
 list supplies transparent selection border brushes in its light and dark
 theme dictionaries. Focus and high contrast keep the system's indicators.
 Leaving multiple selection removes the local brushes.
