@@ -109,7 +109,8 @@
                 ? carriedVelocity
                 : Array(repeating: 0, count: plan.from.count),
             law: law,
-            began: now)
+            began: now,
+            colorsAt: plan.colors)
 
         guard !animation.arrives else { return false }
         motions[key] = DescribedMotion(plan: plan, velocity: animation.velocity, landed: landed)
@@ -204,6 +205,7 @@ private final class DescribedMotion {
 /// A value as numeric lanes and back, keeping its shape.
 /// Design: docs/design/host/motion.md#described-motion
 private struct MotionValuePlan {
+    let colors: [Int]
     let from: [Double]
     let destination: [Double]
     let target: MemberValue
@@ -216,6 +218,7 @@ private struct MotionValuePlan {
     ) {
         var from: [Double] = []
         var destination: [Double] = []
+        var colors: [Int] = []
 
         if let property, Self.brushProperties.contains(property),
            !Self.isPaint(source) || !Self.isPaint(target) {
@@ -226,12 +229,14 @@ private struct MotionValuePlan {
             source: source,
             target: target,
             from: &from,
-            destination: &destination),
+            destination: &destination,
+            colors: &colors),
             !from.isEmpty,
             from.allSatisfy(\.isFinite),
             destination.allSatisfy(\.isFinite)
         else { return nil }
 
+        self.colors = colors
         self.from = exactSource.count == from.count && exactSource.allSatisfy(\.isFinite)
             ? exactSource
             : from
@@ -255,7 +260,8 @@ private struct MotionValuePlan {
         source: MemberValue,
         target: MemberValue,
         from: inout [Double],
-        destination: inout [Double]
+        destination: inout [Double],
+        colors: inout [Int]
     ) -> Bool {
         switch (source, target) {
         case (.number(let source), .number(let target)):
@@ -269,6 +275,7 @@ private struct MotionValuePlan {
             return true
 
         case let (.color(sr, sg, sb, sa), .color(tr, tg, tb, ta)):
+            colors.append(from.count)
             from.append(contentsOf: [sr, sg, sb, sa].map(ColorComponent.fraction))
             destination.append(contentsOf: [tr, tg, tb, ta].map(ColorComponent.fraction))
             return true
@@ -279,7 +286,8 @@ private struct MotionValuePlan {
                     source: sourcePart,
                     target: targetPart,
                     from: &from,
-                    destination: &destination)
+                    destination: &destination,
+                    colors: &colors)
                 else { return false }
             }
             return true

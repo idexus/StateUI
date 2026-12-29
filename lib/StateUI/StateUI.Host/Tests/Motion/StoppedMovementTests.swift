@@ -9,6 +9,29 @@ import XCTest
 /// the stop's own handler causes and the frames after it.
 @MainActor
 final class StoppedMovementTests: XCTestCase {
+    func testAColorChannelFadesWithoutTakingTheTransparentEndpointsRGB() throws {
+        let (runtime, clock) = start()
+        let channel = try XCTUnwrap(Stage.held.$wash.motionChannel)
+        let law = MotionLaw.eased(.milliseconds(320), curve: .linear)
+        let visible = try XCTUnwrap(Stage.held.$wash.channelSample?.value)
+        func checkFade() throws {
+            let sample = try XCTUnwrap(Stage.held.$wash.channelSample?.value)
+            let alpha = Double(sample.light.alpha) / 255
+            XCTAssertEqual(alpha, 0.5, accuracy: 0.06)
+            XCTAssertEqual(sample, visible.opacity(alpha))
+        }
+        try channel.move(to: .transparent, law)
+        turn(runtime, clock, to: 160)
+        try checkFade()
+        turn(runtime, clock, to: 352)
+        XCTAssertEqual(Stage.held.$wash.channelSample?.value, .transparent)
+        try channel.move(to: visible, law)
+        turn(runtime, clock, to: 512)
+        try checkFade()
+        turn(runtime, clock, to: 704)
+        XCTAssertEqual(Stage.held.$wash.channelSample?.value, visible)
+    }
+
     /// A number stopped half-way stands at the half, and so does what the state answers.
     func testAStoppedNumberStaysWhereItStood() throws {
         let (runtime, clock) = start()

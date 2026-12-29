@@ -355,7 +355,8 @@ final class StateChannel {
             destination: lanes.map { destination[$0] },
             velocity: velocities,
             law: law,
-            began: now)
+            began: now,
+            colorsAt: attachment.laneKind == .color && lanes.count == 4 ? [0] : [])
         for (index, lane) in lanes.enumerated() { velocity[lane] = animation.velocity[index] }
 
         // There already, under a motion that does not animate, or with less motion asked for: put there at once.

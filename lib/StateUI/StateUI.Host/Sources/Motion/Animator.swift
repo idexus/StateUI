@@ -65,6 +65,26 @@
         self.began = began
     }
 
+    /// At a transparent endpoint only opacity moves. Keep the visible RGB even across a retarget.
+    /// Design: docs/design/host/motion.md#described-motion
+    init(
+        from: [Double], destination: [Double], velocity: [Double], law: MotionLaw, began: Double,
+        colorsAt offsets: [Int]
+    ) {
+        var start = from, end = destination, speed = velocity
+        for offset in offsets {
+            let alpha = offset + 3
+            let fadesIn = start[alpha] <= 0
+            guard fadesIn != (end[alpha] <= 0) else { continue }
+            for lane in offset..<alpha {
+                if fadesIn { start[lane] = end[lane] }
+                else { end[lane] = start[lane] }
+                speed[lane] = 0
+            }
+        }
+        self.init(from: start, destination: end, velocity: speed, law: law, began: began)
+    }
+
     /// Each lane's value and speed at `now`, and whether it has arrived.
     public func position(at now: Double) -> (value: [Double], velocity: [Double], rested: Bool) {
         let sample = MotionLawArithmetic.sample(

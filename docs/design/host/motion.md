@@ -154,6 +154,14 @@ same - a gradient moves its geometry, stops and colors, never its kind or
 stop count. A brush property moves only between two colors or two well-formed
 brushes of one shape; anything else snaps. A themed value never moves.
 
+When exactly one end of a color change is fully transparent, the animator
+keeps the visible end's RGB and moves only alpha. This applies to a color
+channel and to each color in a property, including individual gradient stops.
+When a fade interrupts a blend, the color on screen supplies RGB and its
+previous RGB velocity is discarded. The property or channel still lands on
+the exact declared value, including any RGB hidden by zero alpha. Two visible
+endpoints retain ordinary component interpolation.
+
 ## Where a described change starts
 
 A described change starts no animation, and the property is put at its target

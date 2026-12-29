@@ -9,6 +9,64 @@ import XCTest
 /// and lands exactly.
 @MainActor
 final class DescribedMotionsTests: XCTestCase {
+    func testFadingToTransparentKeepsTheVisibleColorAndLandsExactly() {
+        let animator = Animator()
+        let motion = DescribedMotions(animator: animator)
+        let key = DescribedMotionKey(mount: 1, property: .background)
+        let visible = MemberValue.color(red: 56, green: 57, blue: 60, alpha: 255)
+        let clear = MemberValue.color(red: 255, green: 255, blue: 255, alpha: 0)
+        let half = MemberValue.color(red: 56, green: 57, blue: 60, alpha: 128)
+        let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
+        for (start, end) in [(visible, clear), (clear, visible)] {
+            XCTAssertTrue(motion.receive(key: key, standing: start, target: end, law: law, now: 0, reducesMotion: false))
+            motion.follow(animator.advance(to: 100))
+            XCTAssertEqual(motion.takeFrames().last?.value, half)
+            motion.follow(animator.advance(to: 200))
+            XCTAssertEqual(motion.takeFrames().last?.value, end)
+        }
+    }
+
+    func testFadingAnInterruptedColorKeepsItsCurrentMix() throws {
+        let motion = DescribedMotions(animator: Animator())
+        let key = DescribedMotionKey(mount: 1, property: .background)
+        let red = MemberValue.color(red: 255, green: 0, blue: 0, alpha: 255)
+        let blue = MemberValue.color(red: 0, green: 0, blue: 255, alpha: 255)
+        let clear = MemberValue.color(red: 0, green: 0, blue: 0, alpha: 0)
+        let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
+        motion.receive(key: key, standing: red, target: blue, law: law, now: 0, reducesMotion: false)
+        let mixed = try XCTUnwrap(motion.standing(of: key, now: 50)?.value.color)
+        motion.receive(key: key, standing: red, target: clear, law: law, now: 50, reducesMotion: false)
+        let faded = try XCTUnwrap(motion.standing(of: key, now: 150))
+        XCTAssertEqual(faded.value, .color(red: mixed.red, green: mixed.green, blue: mixed.blue, alpha: 128))
+        XCTAssertEqual(Array(faded.velocity.prefix(3)), [0, 0, 0])
+    }
+
+    func testTwoVisibleColorsStillMoveAllComponents() {
+        let motion = DescribedMotions(animator: Animator())
+        let key = DescribedMotionKey(mount: 1, property: .background)
+        motion.receive(
+            key: key, standing: .color(red: 40, green: 120, blue: 80, alpha: 40),
+            target: .color(red: 120, green: 40, blue: 200, alpha: 200),
+            law: .eased(.milliseconds(200), curve: .linear), now: 0, reducesMotion: false)
+        XCTAssertEqual(motion.standing(of: key, now: 100)?.value, .color(red: 80, green: 80, blue: 140, alpha: 120))
+    }
+
+    func testGradientStopsFadeIndependentlyOfOneAnotherAndOfGeometry() {
+        let motion = DescribedMotions(animator: Animator())
+        let key = DescribedMotionKey(mount: 1, property: .fill)
+        func brush(_ position: Double, _ start: MemberValue, _ end: MemberValue) -> MemberValue {
+            .values([.enumeration(2), .numbers([0, position, 1, 0]), .number(0), start, .number(1), end])
+        }
+        let dark = MemberValue.color(red: 9, green: 8, blue: 7, alpha: 128)
+        let light = MemberValue.color(red: 222, green: 233, blue: 244, alpha: 200)
+        let clear = MemberValue.color(red: 0, green: 255, blue: 0, alpha: 0)
+        motion.receive(
+            key: key, standing: brush(0, dark, clear), target: brush(1, clear, light),
+            law: .eased(.milliseconds(200), curve: .linear), now: 0, reducesMotion: false)
+        XCTAssertEqual(motion.standing(of: key, now: 100)?.value, brush(
+            0.5, .color(red: 9, green: 8, blue: 7, alpha: 64), .color(red: 222, green: 233, blue: 244, alpha: 100)))
+    }
+
     func testPathsInterpolateCoordinatesButNeverSegmentKindsOrArcChoices() {
         let animator = Animator()
         let motion = DescribedMotions(animator: animator)
