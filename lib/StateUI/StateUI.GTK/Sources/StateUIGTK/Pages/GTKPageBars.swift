@@ -68,6 +68,7 @@ final class GTKPageBars: SearchHolding {
 
     /// The style sheet's class painting the header bar, and the tabs' bar with it.
     private var barClass: String?
+    private var edgeScale: Int32?
 
     /// Whether the bar's gradient was painted before the header bar had a size, to be painted again once it has.
     private var paintsAgainWhenSized = false
@@ -242,15 +243,24 @@ final class GTKPageBars: SearchHolding {
         foot.show(actions)
     }
 
-    /// Shows the bars' edges, GNOME's own: a flat bar, which shows its shadow while the content scrolls whatever the edge
-    /// says, and for a hard one a border on its own ground, where the edge's line is the bar's.
+    /// A flat bar follows the scroller's edge. A hard edge owns its border.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func show(_ edges: [RoomSide: BarEdge]) {
+        updateEdgeStyle()
         let style = { (side: RoomSide) in
             edges[side].map { $0.look == .hard && $0.holdsLine } == true ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT
         }
         adw_toolbar_view_set_bottom_bar_style(widget.opaque, style(.bottom))
         adw_toolbar_view_set_top_bar_style(widget.opaque, style(.top))
+    }
+
+    private func updateEdgeStyle() {
+        let contrast = adw_style_manager_get_high_contrast(adw_style_manager_get_default()) != 0
+        let scale = contrast ? nil : gtk_widget_get_scale_factor(widget)
+        guard scale != edgeScale else { return }
+        if let edgeScale { gtk_widget_remove_css_class(widget, GTKStyleSheet.barEdges(scale: edgeScale)) }
+        if let scale { gtk_widget_add_css_class(widget, GTKStyleSheet.barEdges(scale: scale)) }
+        edgeScale = scale
     }
 
     /// The page's search, as GNOME's applications stand one: a search bar beneath the header bar holding `field`,
@@ -418,6 +428,7 @@ final class GTKPageBars: SearchHolding {
     /// behind More (`BarFit`) - again only when that width or the groups changed.
     /// Design: docs/design/platforms/gtk/pages.md#a-bar-with-no-room
     func fit() {
+        updateEdgeStyle()
         if paintsAgainWhenSized, gtk_widget_get_width(header) > 0 {
             paintBar(background: chrome.barBackground, foreground: chrome.barForeground)
         }

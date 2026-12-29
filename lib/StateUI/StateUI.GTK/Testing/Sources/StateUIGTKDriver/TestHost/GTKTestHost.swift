@@ -300,13 +300,15 @@ extension GTKTestHost {
     }
 
     /// An empty frame waits for layout. A missing frame reports a rendering failure.
-    static func drawing(of widget: GTKWidget, at points: [(Double, Double)], type: NodeType? = nil) -> [UInt32]? {
+    static func drawing(
+        of widget: GTKWidget, at points: [(Double, Double)], type: NodeType? = nil, scale: Int = 1
+    ) -> [UInt32]? {
         // The widget's whole box includes CSS padding and border.
         var own = graphene_rect_t()
         _ = gtk_widget_compute_bounds(widget, widget, &own)
-        let width = Int(own.size.width.rounded())
-        let height = Int(own.size.height.rounded())
-        let frame = DrawingFrame(width: Double(width), height: Double(height))
+        let frame = DrawingFrame(width: Double(own.size.width.rounded()), height: Double(own.size.height.rounded()))
+        let width = Int(own.size.width.rounded()) * scale
+        let height = Int(own.size.height.rounded()) * scale
         if let type, !frame.covers(points.map { Point(x: $0.0, y: $0.1) }, of: type) { return [] }
         var bounds = graphene_rect_t()
         guard width > 0, height > 0, let parent = gtk_widget_get_parent(widget),
@@ -315,11 +317,14 @@ extension GTKTestHost {
         else { return [] }
         guard gtk_widget_get_mapped(widget) != 0 else { return [] }
         let snapshot = gtk_snapshot_new()
+        if scale != 1 { gtk_snapshot_scale(snapshot, Float(scale), Float(scale)) }
         var clear = GdkRGBA()
         gtk_snapshot_append_color(snapshot, &clear, &bounds)
         gtk_widget_snapshot_child(parent, widget, snapshot)
         guard let node = gtk_snapshot_free_to_node(snapshot) else { return nil }
         defer { gsk_render_node_unref(node) }
+        bounds.origin.x *= Float(scale)
+        bounds.origin.y *= Float(scale)
         var viewport = graphene_rect_t(
             origin: bounds.origin, size: graphene_size_t(width: Float(width), height: Float(height)))
         guard let texture = gsk_renderer_render_texture(renderer, node, &viewport) else { return nil }
@@ -328,7 +333,7 @@ extension GTKTestHost {
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         gdk_texture_download(texture, &bytes, gsize(width * 4))
         return points.map { point in
-            let (x, y) = (Int(point.0), Int(point.1))
+            let (x, y) = (Int(point.0 * Double(scale)), Int(point.1 * Double(scale)))
             guard x >= 0, y >= 0, x < width, y < height else { return 0 }
             let at = (y * width + x) * 4
             return UInt32(bytes[at + 3]) << 24 | UInt32(bytes[at + 2]) << 16 | UInt32(bytes[at + 1]) << 8

@@ -67,6 +67,26 @@ enum GTKStyleSheet {
         return "stateui-link-content"
     }
 
+    /// One device pixel on the content side of a page bar. The scroller shows its edge as rows pass it.
+    static func barEdges(scale: Int32) -> String {
+        let name = "stateui-bar-edges-\(scale)"
+        let thickness = css(1 / Double(max(1, scale))) + "px"
+        let line = "alpha(currentColor, 0.10)"
+        let bar = "toolbarview.\(name)"
+        write(name, "", states: """
+            \(bar).undershoot-top scrolledwindow > undershoot.top {
+              background: linear-gradient(to bottom, \(line) \(thickness), transparent \(thickness)); box-shadow: none;
+            }
+            \(bar).undershoot-bottom scrolledwindow > undershoot.bottom {
+              background: linear-gradient(to top, \(line) \(thickness), transparent \(thickness)); box-shadow: none;
+            }
+            \(bar) > .top-bar.raised.border { box-shadow: 0 \(thickness) \(line); }
+            \(bar) > .bottom-bar.raised.border { box-shadow: 0 -\(thickness) \(line); }
+
+            """)
+        return name
+    }
+
     /// The class a toolbar standing in content wears: its action bar stands on the content's ground and takes the
     /// content's color, by the rule libadwaita writes for an action bar inside a toolbar view.
     /// Design: docs/design/platforms/gtk/pages.md#a-toolbar-standing-in-content

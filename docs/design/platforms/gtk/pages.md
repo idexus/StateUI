@@ -129,6 +129,10 @@ made with the first actions and shown only while it holds any.
 The labels and the bar's More button share a vertical `GtkSizeGroup`.
 This keeps a status bar as tall as an adjacent action bar even while
 More is off the bar, using the current theme's button height.
+At normal contrast the scroller's top and bottom undershoots draw a
+single device pixel of the foreground color at 10% opacity. A raised
+border uses the same width and color. The toolbar view updates the width
+when the scale changes and leaves high contrast to the system.
 Its leading groups stand at its start and the rest at its end, as the header
 bar's buttons but bare - no group linked on a ground there (`CapsulePlace` at
 the foot), each button flat as the action bar stands it, lit under the

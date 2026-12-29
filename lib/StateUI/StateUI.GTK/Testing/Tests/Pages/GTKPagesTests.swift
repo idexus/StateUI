@@ -11,6 +11,38 @@ import XCTest
 
 @MainActor
 final class GTKPagesTests: XCTestCase {
+    func testScrollingPastTheBarsShowsOneSubtleLineAtEachEdge() throws {
+        try onUIThread {
+            let offset = State(wrappedValue: Point(x: 0, y: 0))
+            let surface = Color(light: Color(hex: 0xEBEDF1), dark: Color(hex: 0x241E43))
+            let host = GTKRuntime.running(reducesMotion: true) {
+                ScrollView { Rectangle().fill(surface).height(2400) }
+                    .scrollOffset(offset.projectedValue)
+                    .ignoresSafeArea(.all)
+                    .pageTitle("Status")
+                    .toolbar(.bottom) { Text("Ready") }
+            }
+            let dark = adw_style_manager_get_dark(adw_style_manager_get_default()) != 0
+            let bars = try XCTUnwrap(host.window?.pageBars)
+            let scroll = try XCTUnwrap(host.views(GTKScrollView.self).first)
+            offset.wrappedValue = Point(x: 0, y: 150)
+            host.settle { scroll.standing.offset.y > 0 && bars.footHeight > 0 }
+            let top = Double(adw_toolbar_view_get_top_bar_height(bars.widget.opaque))
+            let bottom = Double(gtk_widget_get_height(bars.widget) - adw_toolbar_view_get_bottom_bar_height(bars.widget.opaque))
+            XCTAssertGreaterThan(top, 0)
+            let scale = Int(max(1, gtk_widget_get_scale_factor(bars.widget)))
+            let pixel = 1.0 / Double(scale)
+            for (edge, step) in [(top, pixel), (bottom - pixel, -pixel)] {
+                let points = (0..<7).map { (80.0, edge + Double($0) * step) }
+                let colors = try XCTUnwrap(GTKTestHost.drawing(of: bars.widget, at: points, scale: scale))
+                guard let line = colors.first, let base = colors.last else { return XCTFail("No bar pixels") }
+                XCTAssertTrue(colors.dropFirst().allSatisfy { $0 == base }, "no shadow beyond the edge: \(colors)")
+                let change = base == 0 ? Int(line >> 24) : (Int(line & 255) - Int(base & 255)) * (dark ? 1 : -1)
+                XCTAssertTrue((1...30).contains(change), "subtle contrast against the background: \(colors)")
+            }
+        }
+    }
+
     /// Each page of a stack stands in a frame with its own header bar, named as the page says; the top page names
     /// the window; the user's back takes the top page off the path.
     func testAStacksPagesCarryTheirHeaderBarsAndTheWayBack() throws {
