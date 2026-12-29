@@ -11,6 +11,44 @@ import XCTest
 /// An inset chain on WinUI's ZStack holders: what an inset's layer draws beside what its author wrote.
 @MainActor
 final class WinUIInsetChainTests: XCTestCase {
+    func testASidebarFooterUsesTheWindowTintAndReturnsToTheTheme() throws {
+        try onUIThread {
+            let tinted = State(wrappedValue: false)
+            let violet = Color(hex: 0x512BD4, opacity: 0.15)
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
+                    ScrollView { Rectangle().fill(.red).height(2400) }
+                        .ignoresSafeArea(.all)
+                        .safeAreaInset(edge: .bottom) { Text("Footer").height(46).id("foot") }
+                } detail: {
+                    let on = tinted.wrappedValue
+                    WindowSessionPage(key: String(on)) {
+                        $0.background = on ? .blur(.thick.tint(violet)) : nil
+                    }
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            let foot = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("foot")))
+            let layer = try XCTUnwrap((foot.parent?.native as? WinUIElement)?.view as? WinUIZStackView)
+            host.settle { layer.insetGround?.acrylic.isShown == true }
+            let ground = try XCTUnwrap(layer.insetGround)
+            let driver = WinUIDriver()
+            let brush = { try driver.read(ground.acrylic, "background") }
+            let theme = try brush()
+            XCTAssertFalse(theme.isEmpty)
+            tinted.wrappedValue = true
+            host.settle { ground.shown?.hue != nil }
+            XCTAssertNotNil(ground.shown?.hue)
+            let edge = HostMaterial(Material.blur(.regular.tint(violet)).memberValue)
+            let ink = try XCTUnwrap(edge.painted?.argb) | 0xFF00_0000
+            let actual = try brush()
+            XCTAssertTrue(actual.hasPrefix(String(format: "acrylic #%08X ", ink)), actual)
+            tinted.wrappedValue = false
+            host.settle { ground.shown?.hue == nil }
+            XCTAssertEqual(try brush(), theme)
+        }
+    }
+
     /// A PAGE'S HUE TINTS THE GROUND BY WHAT IT LETS THROUGH: a window blurred in a color a third there has a foot tinted by a
     /// third of the share an opaque page's has, and no brighter band across its sidebar.
     func testAHueLetThroughTintsTheGroundByAsMuch() {

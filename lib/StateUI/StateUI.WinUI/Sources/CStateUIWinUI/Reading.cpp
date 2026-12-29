@@ -843,7 +843,7 @@ namespace {
             if (what == "cornerRadius") return corners(control.CornerRadius());
         }
         if (auto border = object.try_as<controls::Border>()) {
-            if (what == "background") return color(border.Background());
+            if (what == "background") return groundText(border.Background());
             if (what == "cornerRadius") return corners(border.CornerRadius());
         }
         if (auto held = object.try_as<controls::Grid>(); held && what.rfind("box.", 0) != 0) {

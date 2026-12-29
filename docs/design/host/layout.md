@@ -1697,7 +1697,12 @@ Each host draws the ground as its toolkit stands a bar over content:
 - Android and WinUI, whose bars show a divider for either look, stand
   the theme's divider along the edge; the ground is the page's color on
   Android, which blurs nothing behind a view (`AndroidInsetGround`), and the
-  theme's in-app acrylic on Windows (`WinUIInsetGround`).
+  in-app acrylic on Windows (`WinUIInsetGround`). A tinted inset uses one
+  acrylic brush over the content. A second acrylic underneath would give
+  the blur a gray background. WinUI uses an opaque tint color, so the
+  brush takes the tint blended with the blur's base color (`HostMaterial.painted`).
+  The original alpha scales the tint's strength. Clearing the local brush
+  restores the theme's brush through the border's style.
 - GTK draws in the layer itself what libadwaita gives a raised bar: the
   header bar's color, and past its inner side the bar's shadow, or its border
   for a hard edge (`GTKInsetGround`).

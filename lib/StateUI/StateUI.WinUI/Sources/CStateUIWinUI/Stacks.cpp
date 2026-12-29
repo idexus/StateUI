@@ -52,8 +52,10 @@ extern "C" StateUIObjectRef stateui_winui_separator_make(void) {
 extern "C" StateUIObjectRef stateui_winui_acrylic_make(void) {
     try {
         return detach(xaml::Markup::XamlReader::Load(
-            L"<Border xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\""
-            L" Background=\"{ThemeResource AcrylicInAppFillColorDefaultBrush}\"><Border/></Border>")
+            L"<Border xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
+            L"<Border.Style><Style TargetType=\"Border\">"
+            L"<Setter Property=\"Background\" Value=\"{ThemeResource AcrylicInAppFillColorDefaultBrush}\"/>"
+            L"</Style></Border.Style></Border>")
             .as<controls::Border>());
     } catch (...) {
         report("making an acrylic");
@@ -65,8 +67,9 @@ extern "C" void stateui_winui_acrylic_tint(
     StateUIObjectRef handle, bool tinted, uint32_t argb, float opacity, float tintOpacity
 ) {
     try {
-        borrow<controls::Border>(handle).Child().as<controls::Border>().Background(
-            tinted ? ground(StateUIGroundAcrylic, argb, opacity, tintOpacity) : nullptr);
+        auto border = borrow<controls::Border>(handle);
+        if (tinted) border.Background(ground(StateUIGroundAcrylic, argb, opacity, tintOpacity));
+        else border.ClearValue(controls::Border::BackgroundProperty());
     } catch (...) {
         report("tinting an acrylic");
     }
