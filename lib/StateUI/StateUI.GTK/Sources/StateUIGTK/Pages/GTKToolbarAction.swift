@@ -138,6 +138,7 @@ struct GTKPageChrome {
 /// section of its menu.
 @MainActor
 struct GTKBottomToolbarActions {
+    var inSidebar = false
     var leading: [[GTKToolbarAction]] = []
     var trailing: [[GTKToolbarAction]] = []
     var overflow: [[GTKToolbarAction]] = []
@@ -176,7 +177,7 @@ struct GTKBottomToolbarActions {
                 pair.0.count == pair.1.count && zip(pair.0, pair.1).allSatisfy { $0.draws(like: $1) }
             }
         }
-        return search?.field === other.search?.field && search?.place == other.search?.place
+        return inSidebar == other.inSidebar && search?.field === other.search?.field && search?.place == other.search?.place
             && search?.collapses == other.search?.collapses
             && groups(leading, other.leading) && groups(trailing, other.trailing) && groups(overflow, other.overflow)
     }

@@ -131,6 +131,7 @@ search the bar keeps its two boxes at either end.
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on
 GNOME's action bar (`GtkActionBar`), a bottom bar of the page's toolbar view,
 made with the first actions and shown only while it holds any.
+Status labels in a sidebar's bottom bar use libadwaita's `caption` text size.
 The labels and the bar's More button share a vertical `GtkSizeGroup`.
 This keeps a status bar as tall as an adjacent action bar even while
 More is off the bar, using the current theme's button height.

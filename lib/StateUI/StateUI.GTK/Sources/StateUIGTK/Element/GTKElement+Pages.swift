@@ -63,6 +63,7 @@ extension GTKElement {
         chrome.overflow = actions.overflowSections.map { $0.map(GTKToolbarAction.init) }
         chrome.search = actions.search?.gtk.view
         chrome.foot = GTKBottomToolbarActions(element.chromeBottomActions)
+        if !chrome.foot.isEmpty { chrome.foot.inSidebar = element.splitBarPane?.pane == .sidebar }
         // GNOME keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
         chrome.mainMenu = element.chromeMenus
             .editing(CoreLink().editWords, redo: KeyboardShortcut("z", modifiers: [.primary, .shift])).menus

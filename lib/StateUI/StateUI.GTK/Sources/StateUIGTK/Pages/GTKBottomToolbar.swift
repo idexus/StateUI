@@ -85,6 +85,7 @@ final class GTKBottomToolbar: SearchHolding {
                 for action in group {
                     if action.isLabel {
                         let label = GTKBarLabel(action)
+                        if next.inSidebar { gtk_widget_add_css_class(label.words, TextRole.caption.adwaitaClass) }
                         gtk_size_group_add_widget(itemHeight, label.widget)
                         gtk_box_append(box.of(GtkBox.self), label.widget)
                         labels.append(label)
