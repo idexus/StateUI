@@ -72,6 +72,10 @@ to, in a page-filling stack whose size never changed.
 
 ## Measuring a widget
 
+Explicit zero padding clears the theme's padding. Omitting the modifier
+restores the theme. A row button with zero padding can place a separator
+at the same edge as its hover background.
+
 A widget's size counts its CSS margin, border and padding: a button measured
 34 high draws its caption in the 24 inside that box. `gtk_widget_measure` and
 `gtk_widget_allocate` both speak of the whole box, and where a widget stands

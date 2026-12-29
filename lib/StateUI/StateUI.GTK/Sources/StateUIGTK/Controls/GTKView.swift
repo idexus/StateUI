@@ -222,7 +222,7 @@ class GTKView {
     private func showPadding() {
         let rightToLeft = gtk_widget_get_direction(widget) == GTK_TEXT_DIR_RTL
         let direction: LayoutDirection = rightToLeft ? .rightToLeft : .leftToRight
-        let wanted = padding.flatMap { $0 == Insets(0) ? nil : GTKStyleSheet.padding($0.sides(in: direction)) }
+        let wanted = padding.map { GTKStyleSheet.padding($0.sides(in: direction)) }
         guard wanted != paddingClass else { return }
         if let paddingClass { gtk_widget_remove_css_class(widget, paddingClass) }
         if let wanted { gtk_widget_add_css_class(widget, wanted) }

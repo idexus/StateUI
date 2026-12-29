@@ -11,6 +11,58 @@ import XCTest
 
 @MainActor
 final class GTKButtonViewTests: XCTestCase {
+    func testChangingThePictureAndCaptionKeepsBothOnTheButton() throws {
+        try onUIThread {
+            let playing = State(wrappedValue: false)
+            let host = GTKRuntime.running {
+                Button {
+                    playing.wrappedValue.toggle()
+                } label: {
+                    playing.wrappedValue ? Label("Stop", icon: .pause) : Label("Play", icon: .play)
+                }
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+            let box = try XCTUnwrap(button.pictureAndCaption)
+            // A pointer over the contents can keep the old box alive during the click.
+            g_object_ref(box)
+            defer { g_object_unref(box) }
+            for title in ["Stop", "Play"] {
+                button.clicked()
+                host.settle { button.shownWords == title }
+                host.layOut()
+                XCTAssertEqual(button.shownWords, title)
+                XCTAssertEqual(gtk_widget_get_parent(try XCTUnwrap(button.picture?.widget)), button.pictureAndCaption)
+                XCTAssertEqual(gtk_widget_get_parent(try XCTUnwrap(button.caption?.widget)), button.pictureAndCaption)
+            }
+        }
+    }
+
+    func testZeroPaddingLetsRowContentReachTheButtonsEdges() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("Row", action: {}) {
+                        Rectangle().fill(.blue).height(54)
+                    }
+                    .padding(0).lineWidth(0).shape(.rectangle)
+                }.width(320)
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+            let content = try XCTUnwrap(button.contentLayout)
+            let parent = try XCTUnwrap(gtk_widget_get_parent(button.widget))
+            var outer = graphene_rect_t(), inner = graphene_rect_t()
+            XCTAssertNotEqual(gtk_widget_compute_bounds(button.widget, parent, &outer), 0)
+            XCTAssertNotEqual(gtk_widget_compute_bounds(content.widget, parent, &inner), 0)
+            XCTAssertGreaterThan(inner.size.height, 0)
+            XCTAssertEqual(inner.origin.x, outer.origin.x, accuracy: 0.5)
+            XCTAssertEqual(inner.origin.y, outer.origin.y, accuracy: 0.5)
+            XCTAssertEqual(inner.size.width, outer.size.width, accuracy: 0.5)
+            XCTAssertEqual(inner.size.height, outer.size.height, accuracy: 0.5)
+        }
+    }
+
     /// GTK's criticals said while a test ran - a call on a widget gone among them.
     nonisolated(unsafe) private static var criticals = 0
 

@@ -172,6 +172,11 @@ final class GTKButtonView: GTKView {
     }
 
     private func setChild(_ child: GTKWidget?) {
+        if let box = pictureAndCaption, box != child {
+            // A pointer over the box can keep it alive after the button replaces it.
+            while let part = gtk_widget_get_first_child(box) { gtk_box_remove(box.of(GtkBox.self), part) }
+            pictureAndCaption = nil
+        }
         switch opening {
         case .none, .longPress: gtk_button_set_child(widget.of(GtkButton.self), child)
         case .click: gtk_menu_button_set_child(widget.opaque, child)
@@ -254,10 +259,7 @@ final class GTKButtonView: GTKView {
     }
 
     /// The box holding the picture and the caption; nil where the button shows one alone.
-    var pictureAndCaption: GTKWidget? {
-        guard picture != nil, wordsInSight else { return nil }
-        return child
-    }
+    private(set) var pictureAndCaption: GTKWidget?
 
     /// Whether the caption stands beside the picture: out of sight, it names the button to assistive technology
     /// through the host layer's words (`AccessibilityDescription`).
@@ -332,6 +334,7 @@ final class GTKButtonView: GTKView {
         _ source: HostPicture?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
         showsWords: Bool = true
     ) {
+        let hadWords = wordsInSight
         self.showsWords = showsWords
         guard let source else {
             guard picture != nil else { return }
@@ -341,6 +344,7 @@ final class GTKButtonView: GTKView {
             setLabel(words)
             return writeWords()
         }
+        let rebuild = picture == nil || hadWords != wordsInSight || self.side != side || self.spacing != spacing
         let picture = self.picture ?? GTKImageView()
         self.picture = picture
         picture.apply(picture: source, aspect: aspect)
@@ -350,7 +354,7 @@ final class GTKButtonView: GTKView {
         gtk_widget_set_halign(picture.widget, align)
         gtk_widget_set_valign(picture.widget, align)
         (self.side, self.spacing) = (side, spacing)
-        compose()
+        if rebuild { compose() } else { writeWords() }
     }
 
     /// Stands the picture alone, or with the caption in a box of their own in the button's middle, however wide it is.
@@ -377,6 +381,7 @@ final class GTKButtonView: GTKView {
             gtk_box_append(box.of(GtkBox.self), part)
         }
         setChild(box)
+        pictureAndCaption = box
         writeWords()
     }
 
