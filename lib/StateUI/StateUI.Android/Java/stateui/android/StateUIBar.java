@@ -5,6 +5,7 @@ package stateui.android;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Path;
@@ -80,6 +81,19 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
                 : android.R.style.ThemeOverlay_Material_ActionBar));
         this.view = view;
         insetWithNavigation = getContentInsetStartWithNavigation();
+    }
+
+    @Override
+    protected void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        // A bar already in the window and one opened after a resize need the same themed height.
+        TypedArray style = getContext().obtainStyledAttributes(
+            null, new int[] { android.R.attr.minHeight }, android.R.attr.toolbarStyle, 0);
+        try {
+            setMinimumHeight(style.getDimensionPixelSize(0, getMinimumHeight()));
+        } finally {
+            style.recycle();
+        }
     }
 
     /**
