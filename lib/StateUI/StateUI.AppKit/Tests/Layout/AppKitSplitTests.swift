@@ -10,6 +10,47 @@ import XCTest
 
 @MainActor
 final class AppKitSplitTests: XCTestCase {
+    func testAShrinkingPaneLeavesNoScrollOffsetWhenItsChildFits() throws {
+        var time = 0.0
+        let width = State(wrappedValue: 64.0)
+        var reported: Double?
+        let host = AppKitRuntime.running(clock: { time }) {
+            VStack {
+                SplitView(.horizontal) {
+                    Toggle("Toggle", isOn: false).kind(.checkbox).splitLength(.fixed(width.wrappedValue))
+                    Rectangle().id("second").samples(\.layoutFrame) { reported = $0.x }
+                }.dividerThickness(8).width(200).height(80)
+            }
+        }
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        let child = try XCTUnwrap(host.viewForTesting(id: .named("second")))
+        let pane = try XCTUnwrap(child.enclosingScrollView)
+        func step(_ milliseconds: Double) {
+            time += milliseconds
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
+            content.layoutSubtreeIfNeeded()
+        }
+        step(16)
+        XCTAssertEqual(pane.frame.width, 128)
+        width.wrappedValue = 96
+        step(16)
+        step(64)
+        XCTAssertGreaterThan(pane.frame.width, 96)
+        XCTAssertLessThan(pane.frame.width, 128)
+        var scroll = pane.contentView.bounds
+        scroll.origin.x = 1
+        pane.contentView.scroll(to: pane.contentView.constrainBoundsRect(scroll).origin)
+        pane.reflectScrolledClipView(pane.contentView)
+        step(1000)
+        step(16)
+        XCTAssertEqual(pane.frame.origin.x, 104)
+        XCTAssertEqual(pane.documentView?.frame.width, 96)
+        XCTAssertEqual(pane.contentView.bounds.minX, 0)
+        XCTAssertEqual(reported, 104)
+    }
+
     /// A press on a divider leaves the keyboard in the editor holding it, as AppKit's own split view does. The press
     /// goes to the divider's own handlers: a test process is never the application in front, whose key window alone
     /// hands a click on to a view - the walk proves the window's part.

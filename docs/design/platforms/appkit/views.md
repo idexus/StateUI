@@ -154,6 +154,16 @@ box again changes nothing and marks nothing for display
 (`AppKitBox.apply`): cut and displayed again on every frame of a run,
 it would be work for nothing.
 
+## A split pane in motion
+
+The split lays out its children at their destination sizes. Each native
+scroll view travels to its own frame. During that motion the document
+covers both the child's extent and the current viewport. Recompute that
+size whenever the viewport resizes. Keeping the starting width through
+a shrink would let a child that fits scroll past its assigned edge.
+Clear any residual clip offset on each axis that fits. The other axis
+can still be scrollable and keeps the user's position.
+
 ## A divider's focus
 
 A press or a drag on a divider leaves the keyboard where it stands, as AppKit's

@@ -120,10 +120,15 @@ private final class AppKitSplitViewport: NSScrollView, AppKitHidingContents, Pla
         didSet { AppKitHiddenContents.set(self, hidden: isLeaving) }
     }
     private var alignmentOffset: Point?
+    private var extent: Size?
     var offset: Point { Point(x: contentView.bounds.minX, y: contentView.bounds.minY) }
     var placedFrame: Rect {
         get { frame.placed }
-        set { frame = NSRect(placed: newValue) }
+        set {
+            let previous = bounds.size
+            frame = NSRect(placed: newValue)
+            if bounds.size != previous, let extent { resizeDocument(to: extent) }
+        }
     }
 
     init() {
@@ -140,6 +145,7 @@ private final class AppKitSplitViewport: NSScrollView, AppKitHidingContents, Pla
     override func hitTest(_ point: NSPoint) -> NSView? { isLeaving ? nil : super.hitTest(point) }
 
     func resizeDocument(to size: Size) {
+        extent = size
         hasHorizontalScroller = size.width > bounds.width
         hasVerticalScroller = size.height > bounds.height
         let scrolls = hasHorizontalScroller || hasVerticalScroller
@@ -148,6 +154,12 @@ private final class AppKitSplitViewport: NSScrollView, AppKitHidingContents, Pla
         content.clipsToBounds = scrolls
         let needed = NSSize(width: max(size.width, bounds.width), height: max(size.height, bounds.height))
         if content.frame.size != needed { content.setFrameSize(needed) }
+        let current = contentView.bounds.origin
+        let origin = NSPoint(x: hasHorizontalScroller ? current.x : 0, y: hasVerticalScroller ? current.y : 0)
+        if origin != current {
+            contentView.scroll(to: origin)
+            reflectScrolledClipView(contentView)
+        }
     }
 
     func follow(_ placement: SplitPanePlacement, from origin: Point) {
