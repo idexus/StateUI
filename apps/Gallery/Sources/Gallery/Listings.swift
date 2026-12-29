@@ -18787,6 +18787,7 @@ enum Listings {
         """#,
         "WindowSample": #"""
         // Sources/Samples/Windows/WindowSample.swift
+        @Environment(\.device) private var device
         @Environment(\.window) private var window
 
         @State private var renames = 0
@@ -18810,11 +18811,13 @@ enum Listings {
                     }
                     .accessibilityIdentifier("window.rename")
 
-                    action("Move to 80, 80") {
-                        window.x = 80
-                        window.y = 80
+                    if device.honors(WindowContract.x), device.honors(WindowContract.y) {
+                        action("Move to 80, 80") {
+                            window.x = 80
+                            window.y = 80
+                        }
+                        .accessibilityIdentifier("window.move")
                     }
-                    .accessibilityIdentifier("window.move")
                 }
                 .spacing(10)
 
@@ -18833,23 +18836,29 @@ enum Listings {
                 }
                 .spacing(10)
 
-                option("Can maximize", id: "window.maximize", value: $maximizable)
-                    .onChanged(maximizable) {
-                        window.isMaximizable = maximizable
-                    }
+                if device.honors(WindowContract.isMaximizable) {
+                    option("Can maximize", id: "window.maximize", value: $maximizable)
+                        .onChanged(maximizable) {
+                            window.isMaximizable = maximizable
+                        }
+                }
 
-                option("Can minimize", id: "window.minimize", value: $minimizable)
-                    .onChanged(minimizable) {
-                        window.isMinimizable = minimizable
-                    }
+                if device.honors(WindowContract.isMinimizable) {
+                    option("Can minimize", id: "window.minimize", value: $minimizable)
+                        .onChanged(minimizable) {
+                            window.isMinimizable = minimizable
+                        }
+                }
 
-                // A maximum bounds maximizing too: maximized, the window grows to
-                // it at most, and on a Mac it takes no full screen.
-                option("At most 1200 × 900", id: "window.bounded", value: $bounded)
-                    .onChanged(bounded) {
-                        window.maximumWidth = bounded ? 1200 : nil
-                        window.maximumHeight = bounded ? 900 : nil
-                    }
+                if device.honors(WindowContract.maximumWidth), device.honors(WindowContract.maximumHeight) {
+                    // A maximum bounds maximizing too: maximized, the window grows to
+                    // it at most, and on a Mac it takes no full screen.
+                    option("At most 1200 × 900", id: "window.bounded", value: $bounded)
+                        .onChanged(bounded) {
+                            window.maximumWidth = bounded ? 1200 : nil
+                            window.maximumHeight = bounded ? 900 : nil
+                        }
+                }
 
                 Text("Sample frame: \(Int(width)) × \(Int(height))")
                     .font(.size(13))

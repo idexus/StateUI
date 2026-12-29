@@ -3,6 +3,7 @@ import StateUI
 /// Native window identity, geometry, constraints and operations - and what it is made of, as the gallery's look says.
 struct WindowSample: SampleContent, ExampleContent {
     // listing: WindowSample
+    @Environment(\.device) private var device
     @Environment(\.window) private var window
 
     @State private var renames = 0
@@ -23,8 +24,7 @@ struct WindowSample: SampleContent, ExampleContent {
     static var code: String { Listings.joined("MainPage.created", "MainPage.look", "WindowSample") }
 
     var notes: (any View)? {
-        Text("On GNOME the place, maximizing, minimizing and the bound do nothing. What the window is made "
-            + "of - its background - is the gallery's look, which the Appearance sample chooses.")
+        Text("The available actions depend on the window system. Choose a background in Appearance.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }
@@ -44,11 +44,13 @@ struct WindowSample: SampleContent, ExampleContent {
                 }
                 .accessibilityIdentifier("window.rename")
 
-                action("Move to 80, 80") {
-                    window.x = 80
-                    window.y = 80
+                if device.honors(WindowContract.x), device.honors(WindowContract.y) {
+                    action("Move to 80, 80") {
+                        window.x = 80
+                        window.y = 80
+                    }
+                    .accessibilityIdentifier("window.move")
                 }
-                .accessibilityIdentifier("window.move")
             }
             .spacing(10)
 
@@ -67,23 +69,29 @@ struct WindowSample: SampleContent, ExampleContent {
             }
             .spacing(10)
 
-            option("Can maximize", id: "window.maximize", value: $maximizable)
-                .onChanged(maximizable) {
-                    window.isMaximizable = maximizable
-                }
+            if device.honors(WindowContract.isMaximizable) {
+                option("Can maximize", id: "window.maximize", value: $maximizable)
+                    .onChanged(maximizable) {
+                        window.isMaximizable = maximizable
+                    }
+            }
 
-            option("Can minimize", id: "window.minimize", value: $minimizable)
-                .onChanged(minimizable) {
-                    window.isMinimizable = minimizable
-                }
+            if device.honors(WindowContract.isMinimizable) {
+                option("Can minimize", id: "window.minimize", value: $minimizable)
+                    .onChanged(minimizable) {
+                        window.isMinimizable = minimizable
+                    }
+            }
 
-            // A maximum bounds maximizing too: maximized, the window grows to
-            // it at most, and on a Mac it takes no full screen.
-            option("At most 1200 × 900", id: "window.bounded", value: $bounded)
-                .onChanged(bounded) {
-                    window.maximumWidth = bounded ? 1200 : nil
-                    window.maximumHeight = bounded ? 900 : nil
-                }
+            if device.honors(WindowContract.maximumWidth), device.honors(WindowContract.maximumHeight) {
+                // A maximum bounds maximizing too: maximized, the window grows to
+                // it at most, and on a Mac it takes no full screen.
+                option("At most 1200 × 900", id: "window.bounded", value: $bounded)
+                    .onChanged(bounded) {
+                        window.maximumWidth = bounded ? 1200 : nil
+                        window.maximumHeight = bounded ? 900 : nil
+                    }
+            }
 
             Text("Sample frame: \(Int(width)) × \(Int(height))")
                 .font(.size(13))

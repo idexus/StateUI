@@ -687,6 +687,29 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    func testWindowOffersOnlyActionsItsHostHonors() {
+        let form = StandardEnvironment.device.info.formFactor
+        StandardEnvironment.device.info.formFactor = .desktop
+        defer {
+            StandardEnvironment.device.info.formFactor = form
+            HostBoundary.setRealization(HostRealization())
+        }
+        let optional = ["Move to 80, 80", "Can maximize", "Can minimize", "At most 1200 × 900"]
+        func offers(_ capabilities: [String]) -> [String] {
+            let members = (["width", "height", "title"] + capabilities).map {
+                HostRealizedMember(element: "Window", owner: "Window", member: $0)
+            }
+            HostBoundary.setRealization(HostRealization(members: Set(members)))
+            let labels = shownTexts(in: WindowSample().node)
+            XCTAssertTrue(labels.contains("Rename"))
+            XCTAssertTrue(labels.contains("900 × 650"))
+            return labels.filter(optional.contains)
+        }
+        XCTAssertEqual(offers([]), [])
+        XCTAssertEqual(offers(["x", "maximumHeight", "isMinimizable"]), ["Can minimize"])
+        XCTAssertEqual(offers(["x", "y", "isMaximizable", "isMinimizable", "maximumWidth", "maximumHeight"]), optional)
+    }
+
     /// The gallery's `Resources/Images`, found from this file whichever way its platform writes a path.
     private static let pictures: URL = {
         var folder = URL(fileURLWithPath: #filePath)
