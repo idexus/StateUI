@@ -66,11 +66,12 @@ struct ProgressBarSample: SampleContent, ExampleContent {
     }
 
     // listing: ProgressBarSample
-    // AppKit animates each new fraction itself. On other hosts both bars share the same motion.
     private var progressMotion: MotionLaw {
         #if APPKIT
+        // AppKit animates each new fraction itself.
         .none
         #else
+        // Both bars share the same motion.
         .standard
         #endif
     }
