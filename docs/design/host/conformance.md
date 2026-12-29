@@ -332,6 +332,9 @@ before it: a toolkit may make a view of its own the first time a control is
 drawn, and keep it. A count is a measure only of a page that changed: a click
 after which the element did not come or go fails the walk, naming it
 (`LeavingWalk.Unmoved`), as equal counts on an unchanged page prove nothing.
+The toggle stands above the specimen. Removing a tall specimen leaves
+the next click in place even if the host animates the layout between
+the pointer press and release.
 
 The elements' count finds what the views' cannot: an element a host still
 holds after the tree dropped it, through an object that is no view - an

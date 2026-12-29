@@ -304,6 +304,22 @@ import XCTest
         XCTAssertGreaterThan(harness.failures, 0, "a search on no bar proved the bar it stands on")
     }
 
+    func testTheLeavingWalkKeepsItsButtonAheadOfTheChangingRows() throws {
+        let driver = TreeDriver()
+        defer { driver.close() }
+        let tree = driver.start(clock: nil, reducesMotion: false) {
+            ComingAndGoing(element: "ItemsView", worn: [])
+        }
+        let button = try XCTUnwrap(tree.root?.first(id: .named("toggle")))
+        for shown in [true, false, true] {
+            XCTAssertEqual(tree.root?.first(id: .named("specimen")) != nil, shown)
+            XCTAssertTrue(button.placingParent?.arrangedChildren.first === button,
+                          "the moving row must not shift the next click")
+            try driver.perform(.activate, on: button)
+            driver.step()
+        }
+    }
+
     /// A host that holds what the tree says and shows none of it.
     @MainActor private final class TreeDriver: HostDriver {
         let host = "Tree"

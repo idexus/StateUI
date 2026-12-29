@@ -131,11 +131,11 @@ struct ComingAndGoing: View {
 
     var body: some View {
         VStack {
+            Button("Toggle") { shown.toggle() }
+                .id("toggle")
             if shown {
                 element == "Toolbar" ? Specimens.toolbarWithAButton(worn) : Specimens.view(element, worn)
             }
-            Button("Toggle") { shown.toggle() }
-                .id("toggle")
         }
     }
 }
