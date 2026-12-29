@@ -3,7 +3,7 @@
 What each release changes for an application and for a host, newest first. A breaking change says how to move
 over. StateUI is before 1.0: a release may break what the one before it promised, and says so here.
 
-## 0.9.0 - 2026-12-29
+## 0.9.0
 
 ### Breaking changes
 

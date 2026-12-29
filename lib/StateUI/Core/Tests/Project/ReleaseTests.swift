@@ -42,21 +42,23 @@ final class ReleaseTests: XCTestCase {
         let changes = try String(contentsOf: SourceTree.repository.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
         XCTAssertEqual(
             ReleaseText.newest(in: changes)?.version, release,
-            "CHANGELOG.md says nothing of \(release) above the releases before it.")
+            "CHANGELOG.md says nothing of \(release) above the releases before it: its section is headed by the "
+                + "number alone, a tagged release's by its number and date.")
     }
 
     func testTheNewestReleaseKeepsItsWholeVersionedSection() throws {
         let older = "## 1.3.0 - 2020-02-01\n`Older` is gone."
         let changes = "### API\n`First` is gone.\n\n### Controls\n`Second` is gone."
 
-        for status in ["Unreleased", "2020-03-01"] {
-            let changelog = "# Changes\n\n## 1.4.0 - \(status)\n\n\(changes)\n\n\(older)"
+        // The number alone until its tag, which dates it; a tagged release's section says the date.
+        for heading in ["1.4.0", "1.4.0 - 2020-03-01"] {
+            let changelog = "# Changes\n\n## \(heading)\n\n\(changes)\n\n\(older)"
             let newest = try XCTUnwrap(ReleaseText.newest(in: changelog))
             XCTAssertEqual(newest.version, "1.4.0")
             XCTAssertEqual(ReleaseText.namesSaidGone(in: newest.section), ["First", "Second"])
         }
         XCTAssertNil(ReleaseText.newest(in: "## Unreleased\nDraft\n" + older))
-        XCTAssertNil(ReleaseText.newest(in: "## 1.4.0 - Unreleased\n" + older + "\n## 1.4.0 - 2020-01-01"))
+        XCTAssertNil(ReleaseText.newest(in: "## 1.4.0\n" + older + "\n## 1.4.0 - 2020-01-01"))
         XCTAssertNil(ReleaseText.newest(in: "## 1.4.0 - Draft\n" + older))
         XCTAssertNil(ReleaseText.newest(in: "## Other\n" + older))
     }
@@ -86,7 +88,7 @@ final class ReleaseTests: XCTestCase {
 /// How the changes' prose names what a release took away.
 private enum ReleaseText {
     static func newest(in changes: String) -> (version: String, section: String)? {
-        let headingPattern = #"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)? - (?:Unreleased|[0-9]{4}-[0-9]{2}-[0-9]{2})$"#
+        let headingPattern = #"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)?(?: - [0-9]{4}-[0-9]{2}-[0-9]{2})?$"#
         var versions: Set<String> = []
         var first: (version: String, section: String)?
 
