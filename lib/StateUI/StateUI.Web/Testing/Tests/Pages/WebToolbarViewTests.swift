@@ -437,7 +437,22 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertFalse(WebRelay.holdsFocus(field.node))
         XCTAssertEqual(query.wrappedValue, "rain")
         XCTAssertEqual(search.standing, .opened)
-        XCTAssertTrue(try WebBrowser.truth("e.offsetWidth > 0", on: search.close.node))
+        let closeFits = """
+            (() => {
+              const button = e.getBoundingClientRect();
+              const field = e.parentElement.querySelector('input').getBoundingClientRect();
+              const y = button.top + button.height / 2;
+              const glyph = getComputedStyle(e, '::before');
+              return button.height >= 24 && button.width === button.height
+                && glyph.maskImage !== 'none' && glyph.maskPosition === '50% 50%'
+                && glyph.width === glyph.height && getComputedStyle(e).alignItems === 'center'
+                && button.top - field.top >= 5 && field.bottom - button.bottom >= 5
+                && field.right - button.right >= 5
+                && document.elementFromPoint(field.right - 3, y) === e;
+            })()
+            """
+        XCTAssertTrue(try WebBrowser.truth(closeFits, on: search.close.node),
+                      "Close leaves room inside the field and still takes taps near its edge")
         try WebBrowser.run("e.click()", on: search.close.node)
         host.settle { search.standing == .folded }
         XCTAssertEqual(query.wrappedValue, "")

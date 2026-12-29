@@ -547,7 +547,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look] :is(button, input[type="search"]):focus-visible {
   box-shadow: var(--stateui-focus);
 }
-.stateui-glyph {
+.stateui-glyph, .stateui-bar-search > button::before {
   display: block;
   width: 22px;
   height: 22px;
@@ -568,7 +568,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 .stateui-glyph[data-glyph="search"] {
   --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E");
 }
-.stateui-glyph[data-glyph="close"] {
+.stateui-glyph[data-glyph="close"], .stateui-bar-search > button::before {
   --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 
@@ -1063,19 +1063,31 @@ a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing:
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field[type="search"] { min-width: calc(20ch + 48px); }
 /* Safari paints the contact icon black even in dark mode. Keep its own hover and press colors. */
 input.stateui-field::-webkit-contacts-auto-fill-button:not(:hover):not(:active) { background-color: currentColor; }
-/* A search field the tree gives no clear button keeps none of the browser's own. */
+/* Keep the visible circle inside the field and the hit area as large as a bar button. */
 [data-search="opened"] .stateui-bar-search { position: relative; }
-[data-search="opened"] .stateui-bar-search > input[type="search"] { padding-inline-end: 40px; }
-[data-search="opened"] .stateui-bar-search > button::before { content: "×"; }
+[data-search="opened"] .stateui-bar-search > input[type="search"] { padding-inline-end: 42px; }
+[data-search="opened"] .stateui-bar-search > button::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+}
 [data-search="opened"] .stateui-bar-search > button {
   position: absolute;
-  inset-inline-end: 3px;
-  width: 32px;
-  height: 32px;
+  inset-inline-end: 7px;
+  min-width: 0;
+  min-height: 0;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  font-size: 1.25rem;
   border-radius: 50%;
 }
+[data-search="opened"] .stateui-bar-search > button::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+/* A search field with its own Close button or no clear button hides the browser's. */
 [data-search="opened"] .stateui-bar-search input::-webkit-search-cancel-button,
 input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input::placeholder, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea::placeholder { color: var(--stateui-placeholder, var(--stateui-muted)); }
