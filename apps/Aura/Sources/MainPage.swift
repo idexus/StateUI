@@ -68,12 +68,12 @@ struct MainPage: View {
                         .accessibilityIdentifier("weather.loading")
                 }
                 .spacing(12).padding(28)
-            case .failed:
+            case .failed(let reason):
                 VStack {
                     Text("Couldn’t load the forecast for \(desk.city.name).")
                         .font(.size(18).weight(.semibold))
                         .accessibilityIdentifier("weather.error")
-                    Text("Check your connection and try again.").textColor(Ink.subtle)
+                    Text(reason).textColor(Ink.subtle).accessibilityIdentifier("weather.reason")
                     Button("Try again") { desk.request(desk.city) }
                         .accessibilityIdentifier("weather.retry")
                         .width(130).height(42)

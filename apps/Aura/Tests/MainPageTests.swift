@@ -166,6 +166,7 @@ final class MainPageTests: XCTestCase {
     }
 
     func testFailureOffersRetryWithoutShowingAnotherForecast() async throws {
+        enum TransportFailure: Error { case unavailable }
         var replies = TestResponses()
         replies.send { _ in HTTPResponse(status: 503) }
         replies.send { request in
@@ -173,18 +174,24 @@ final class MainPageTests: XCTestCase {
             return HTTPResponse(status: 200, body: Array(ForecastFixture.response.utf8))
         }
         replies.send { _ in HTTPResponse(status: 200, body: Array("{}".utf8)) }
+        replies.send { _ in throw TransportFailure.unavailable }
         let room = TestLayout(size: Size(width: 720, height: 900))
         let window = try await TestWindow(configuration: .init(layout: room, responses: replies), motionLaw: .none) {
             MainPage()
         }
         let page = try window.element("forecast.scroll")
         XCTAssertEqual(try page.count("hours.curve"), 0)
+        try window.element("weather.reason").expect(TextElementContract.text, "The weather service returned HTTP 503.")
         try await window.element("weather.retry").perform(.activate)
         try window.element("weather.city").expect(TextElementContract.text, "Warsaw")
+        XCTAssertEqual(try page.count("weather.reason"), 0)
         XCTAssertEqual(try page.count("day.0"), 1)
         try await window.element("weather.refresh").perform(.activate)
         XCTAssertEqual(try page.count("hours.curve"), 0)
         XCTAssertEqual(try page.count("weather.error"), 1)
+        try window.element("weather.reason").expect(TextElementContract.text, "The forecast data is incomplete or unreadable.")
+        try await window.element("weather.retry").perform(.activate)
+        try window.element("weather.reason").expect(TextElementContract.text, "Couldn’t reach the weather service.")
         try await window.close()
     }
 

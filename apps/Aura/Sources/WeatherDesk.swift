@@ -14,7 +14,7 @@ import StateUI
     enum Phase {
         case loading
         case ready(Forecast)
-        case failed
+        case failed(String)
     }
 
     @State(persistentKey: PersistentKey<Bool>("aura.fahrenheit.v2")) var fahrenheit = false
@@ -120,16 +120,25 @@ import StateUI
     func load(using app: ApplicationSession) async {
         let observing = ticket
         do {
-            let response = try await app.send(HTTPRequest(city.url))
+            var request = HTTPRequest(city.url)
+            #if WINUI
+            // WinRT fails on this endpoint when it also advertises deflate.
+            request.headers["Accept-Encoding"] = "gzip"
+            #endif
+            let response = try await app.send(request)
             guard ticket == observing, !Task.isCancelled else { return }
-            guard response.status == 200, let report = Forecast.load(response.text) else {
-                phase = .failed
+            guard response.status == 200 else {
+                phase = .failed("The weather service returned HTTP \(response.status).")
+                return
+            }
+            guard let report = Forecast.load(response.text) else {
+                phase = .failed("The forecast data is incomplete or unreadable.")
                 return
             }
             phase = .ready(report)
             lastUpdate = now()
         } catch {
-            if observing == ticket, !Task.isCancelled { phase = .failed }
+            if observing == ticket, !Task.isCancelled { phase = .failed("Couldn’t reach the weather service.") }
         }
     }
 
