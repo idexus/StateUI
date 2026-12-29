@@ -98,6 +98,8 @@ In a sidebar view `.placement(.sidebar)` puts it over the sidebar.
 
 - A page's bar is the platform's own and keeps its items' look. The Web, where StateUI draws the bar, takes styles for
   every item: `Style<Button>(.toolbarButton)`.
+- On a Mac a `Toolbar` in content takes `.plain`, `.glass` and `.rounded`. The default is plain.
+  A group shares one background. The window toolbar keeps the system's appearance.
 - On an iPhone and an iPad a `Toolbar` takes `.barItemLook(.plain)` or `.glass`.
 - A sheet has a bar at its top only with a `NavigationStack` in it.
 
@@ -125,7 +127,7 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (87)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>39 ✅ · 4 ☑️ · 39 ✓ · 5 –</td><td>custom <code>NSView</code>: the strip of native controls a page's foot stands, laid out in content</td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>40 ✅ · 4 ☑️ · 39 ✓ · 4 –</td><td>custom <code>NSView</code>: the strip of native controls a page's foot stands, laid out in content</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>41 ✅ · 4 ☑️ · 38 ✓ · 4 –</td><td><code>UIToolbar</code> of its own</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>62 ✅ · 6 ☑️ · 11 ✓ · 7 –</td><td><code>Toolbar</code> of its own, as at a page's foot</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>44 ✅ · 4 ☑️ · 30 ✓ · 8 –</td><td>custom <code>Panel</code> holding a row of two <code>CommandBar</code>s, as at a page's foot</td></tr></tbody>
@@ -350,8 +352,8 @@ What an arrangement declares of the bar while it stands on the visible path: its
 <tr><td colspan="9">AppKit: Its strip's ground is painted: a blur or glass shows its color.<br>Android Views: Android blurs nothing behind a view: a blur or glass shows its color.<br>WinUI 3: WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.<br>GTK 4: GNOME blurs nothing inside a window: a blur or glass shows its color.<br>Web: A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>barForegroundColor</code></td><td>property</td><td><code>Color</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: A toolbar holds no title, and its strip's controls keep the system's color.<br>Android Views: A toolbar holds no title and no navigation button; its actions take the bar's light or dark theme.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>barItemLook</code></td><td>property</td><td><code>BarItemLook</code></td><td>adaptive</td><td align="center">–</td><td align="center">☑️</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: The toolbar's items keep the Mac's own look.<br>UIKit: Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance.<br>Android Views: The toolbar's actions keep Android's own look.<br>WinUI 3: The bar's buttons keep WinUI's own look.<br>GTK 4: A bar's buttons keep libadwaita's own look.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>barItemLook</code></td><td>property</td><td><code>BarItemLook</code></td><td>adaptive</td><td align="center">✅</td><td align="center">☑️</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✅</td></tr>
+<tr><td colspan="9">UIKit: Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance.<br>Android Views: The toolbar's actions keep Android's own look.<br>WinUI 3: The bar's buttons keep WinUI's own look.<br>GTK 4: A bar's buttons keep libadwaita's own look.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>barGroupSpacing</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: The Mac's toolbar draws its items in the Mac's own look.<br>UIKit: A bar's items stand in the system's own look.<br>Android Views: A toolbar's actions stand in Android's own look.<br>WinUI 3: A bar's commands stand in WinUI's own look.<br>GTK 4: A bar's buttons stand in libadwaita's own look.</td></tr></tbody>
 </table>

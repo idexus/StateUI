@@ -31,6 +31,7 @@ Window 18
 Scene 4
 Overlay 6
 BarElement 21
+appkit BarElement 2
 BottomBarElement 2
 android BarElement 2
 NavigationStack 3

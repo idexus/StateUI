@@ -4,8 +4,8 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// How the items of a bar stand - its buttons, toggles and menus, and its search field. The Web's bars take every look; a
-/// `Toolbar` among views on an iPhone and an iPad takes plain items and the system's shared glass.
+/// The look of a bar's items. Web bars and a Mac's `Toolbar` in content take every look.
+/// A `Toolbar` on iPhone and iPad offers plain items and shared glass.
 ///
 ///     SidebarView {
 ///         MenuPage()

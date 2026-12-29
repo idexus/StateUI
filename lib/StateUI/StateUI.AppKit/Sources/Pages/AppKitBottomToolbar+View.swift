@@ -18,8 +18,7 @@ extension AppKitBottomToolbar: AppKitWidthConstrainedMeasuring {
         return NSSize(width: asked.width, height: asked.height)
     }
 
-    /// Wears a bar's ground, painted - a blur or glass by the color standing in for it; none where nil. Its
-    /// controls and the room between them stay the Mac's own, as a window's toolbar keeps them.
+    /// The strip's background is independent of the look behind each group.
     func wear(ground: MemberValue?) {
         self.ground = AppKitBrush(ground)
     }

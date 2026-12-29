@@ -14,6 +14,9 @@ extension AppKitRegistrations {
             bar.property(BarElementContract.barBackground) { view, material in
                 view.wear(ground: HostMaterial(material?.memberValue).painted)
             }
+            bar.property(BarElementContract.barItemLook) { view, look in
+                view.itemLook = look ?? .automatic
+            }
         }
     }
 }

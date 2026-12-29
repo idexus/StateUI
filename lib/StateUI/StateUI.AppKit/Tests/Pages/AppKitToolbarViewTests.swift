@@ -59,6 +59,55 @@ private struct RightToLeftPage: View {
 /// Design: docs/design/platforms/appkit/runtime.md#a-toolbar-standing-in-content
 @MainActor
 final class AppKitToolbarViewTests: XCTestCase {
+    func testItemLooksFollowGroupsAndKeepTheirControlsAndOverflow() throws {
+        let look = State(wrappedValue: BarItemLook.automatic)
+        let locked = State(wrappedValue: false)
+        let heard = Received()
+        let host = AppKitRuntime.running {
+            VStack {
+                Toolbar {
+                    ToolbarGroup {
+                        Button("Add") { heard.values.append("add") }
+                        Button("Edit") {}
+                    }
+                    .placement(at: .start)
+                    Toggle("Lock", isOn: locked.projectedValue)
+                    Button("Clear") { heard.values.append("clear") }.placement(at: .overflow)
+                }
+                .barItemLook(look.projectedValue)
+            }
+            .width(400)
+        }
+        defer { host.finish() }
+        let bar = try strip(host)
+        let buttons = AppKitRuntime.views(NSButton.self, in: bar)
+        let add = try XCTUnwrap(buttons.first { $0.title == "Add" })
+        let edit = try XCTUnwrap(buttons.first { $0.title == "Edit" })
+        let toggle = try XCTUnwrap(buttons.first { $0.title == "Lock" })
+        for choice in [BarItemLook.glass, .rounded, .plain, .glass, .automatic] {
+            look.wrappedValue = choice
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
+            bar.window?.contentView?.layoutSubtreeIfNeeded()
+            let glass = bar.subviews.compactMap { $0 as? NSGlassEffectView }
+            let boxes = bar.subviews.compactMap { $0 as? NSBox }
+            XCTAssertEqual(glass.count, choice == .glass ? 3 : 0)
+            XCTAssertEqual(boxes.count, choice == .rounded ? 3 : 0)
+            XCTAssertTrue(add.window === bar.window && toggle.window === bar.window)
+            let grounds: [NSView] = glass + boxes
+            let group = add.convert(add.bounds, to: bar).union(edit.convert(edit.bounds, to: bar))
+            if !grounds.isEmpty {
+                XCTAssertEqual(grounds.filter { $0.frame.contains(group) }.count, 1)
+                XCTAssertTrue(grounds.allSatisfy { bar.bounds.contains($0.frame) })
+            }
+        }
+        add.performClick(nil)
+        toggle.performClick(nil)
+        bar.chooseForTesting(try XCTUnwrap(bar.overflowMenuForTesting.items.first))
+        XCTAssertTrue(locked.wrappedValue)
+        XCTAssertEqual(heard.values, ["add", "clear"])
+    }
+
     private func running(holds: Bool = true) -> (host: AppKitRuntime, holds: State<Bool>, words: State<String>, heard: Received) {
         let (holds, words, heard) = (State(wrappedValue: holds), State(wrappedValue: "Bold"), Received())
         let host = autoreleasepool { AppKitRuntime.running { EditorPage(holds: holds, words: words, heard: heard) } }

@@ -117,7 +117,7 @@ extension ControlDictionary {
             | --- | --- |
             | `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
             | `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
-            | `.barItemLook` | on the Web, and on a `Toolbar` among views on an iPhone and an iPad: `.plain` or `.glass` |
+            | `.barItemLook` | all looks on the Web and on a Mac's `Toolbar` in content. On iPhone and iPad a `Toolbar` offers `.plain` and `.glass` |
             | `.barGroupSpacing` | on the Web |
             """#),
 

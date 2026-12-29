@@ -51,7 +51,7 @@ extension BarElement {
     }
 
     /// The look of every item on its bars - a button, a toggle, a menu, a search field: on glass, plain or rounded.
-    /// The Web's bars take each; a `Toolbar` among views on an iPhone and an iPad takes plain and glass.
+    /// Web bars and a Mac's `Toolbar` in content take each look. On iPhone and iPad a `Toolbar` takes plain and glass.
     ///
     ///     .barItemLook(.plain)
     ///

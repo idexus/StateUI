@@ -265,10 +265,14 @@ height, its controls' width where none is offered (`fittingContentSize`,
 (`AppKitElement.arrangeChildren`), each control made by what makes the
 foot's; holding nothing it is hidden by the host layer's rule.
 
-Its ground is painted - a color or a gradient, a blur or glass by the color
-standing in for it - and none where it is given none, so it stands on what
-is under it (`wear(ground:)`). Its controls and the room between them stay
-the Mac's own, as a window's toolbar keeps them: `barForegroundColor` is
+The strip paints a color or gradient behind its tools (`wear(ground:)`).
+For blur or glass on the strip itself it uses the material's fallback color.
+`barItemLook` controls the background of each group, including More.
+Automatic and plain keep the accessory buttons bare. Glass uses one
+`NSGlassEffectView` per group and rounded uses a filled `NSBox`.
+The backgrounds follow the stacks' actual positions, leaving controls,
+focus and menu targets intact. Spacers and open search fields stay clear.
+The controls keep their native colors and spacing. `barForegroundColor` is
 not realized on it, since it holds no title and its controls keep the
 system's color. A reader meets its controls, each stepping as its kind
 does; the strip takes no steps of its own.

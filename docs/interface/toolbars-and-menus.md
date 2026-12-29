@@ -276,8 +276,8 @@ at once, and `.barGroupSpacing` the room between groups. Unless said, the Web's
 are plain, but on a touch screen a page's foot and a `Toolbar` stand theirs on
 glass. Both are said of a page's two bars, and
 [`at: .top` or `at: .bottom`](../controls/tiers/BottomBarElement.md) of one. A
-[`Toolbar`](../controls/Toolbar.md) on an iPhone or an iPad takes
-`.barItemLook` too.
+[`Toolbar`](../controls/Toolbar.md) in content on a Mac takes all three
+looks. On iPhone and iPad it takes `.plain` and `.glass`.
 
 ## A search on a bar
 

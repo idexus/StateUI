@@ -317,6 +317,13 @@ final class AppKitDriver: HostDriver {
             return words.language.map { LanguageTag($0).memberValue }
         }
         // A toolbar standing in content wears its ground itself: what its strip is painted with.
+        if element.type == .toolbar, property == BarElementContract.barItemLook.token,
+           let strip = (element.native as? AppKitElement)?.view as? AppKitBottomToolbar {
+            strip.layoutSubtreeIfNeeded()
+            if strip.subviews.contains(where: { $0 is NSGlassEffectView }) { return BarItemLook.glass.memberValue }
+            if strip.subviews.contains(where: { $0 is NSBox }) { return BarItemLook.rounded.memberValue }
+            return BarItemLook.plain.memberValue
+        }
         if element.type == .toolbar, property == .barBackground,
            let strip = (element.native as? AppKitElement)?.view as? AppKitBottomToolbar {
             return StandIns.material(painted: strip.groundForTesting.brush)?.memberValue

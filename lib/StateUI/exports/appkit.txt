@@ -336,6 +336,7 @@ Toggle
   toggled()
 Toolbar
   barBackground
+  barItemLook
 ToolbarSearchField
   placeholder
   text

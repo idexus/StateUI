@@ -39,6 +39,17 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     /// Design: docs/design/platforms/appkit/runtime.md#a-toolbar-standing-in-content
     private let band = AppKitBandView()
 
+    var itemLook = BarItemLook.automatic {
+        didSet {
+            guard itemLook != oldValue else { return }
+            itemGrounds.forEach { $0.removeFromSuperview() }
+            itemGrounds.removeAll()
+            needsLayout = true
+        }
+    }
+
+    private var itemGrounds: [NSView] = []
+
     /// The actions as the strip last drew them: the leading groups, the trailing, the overflow.
     private var shown: (leading: [[AppKitToolbarAction]], trailing: [[AppKitToolbarAction]], overflow: [[AppKitToolbarAction]])
         = ([], [], [])
@@ -305,7 +316,43 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
             x: places.start.x, y: (bounds.height - start.height) / 2, width: places.start.width, height: start.height)
         trailing.frame = NSRect(
             x: places.end.x, y: (bounds.height - end.height) / 2, width: places.end.width, height: end.height)
+        placeItemGrounds()
         placeSearchField()
+    }
+
+    /// One background per group and one for More. The controls keep their native parents and actions.
+    private func placeItemGrounds() {
+        guard itemLook == .glass || itemLook == .rounded else { return }
+        var index = 0
+        for run in runs where !run.isHidden {
+            run.layoutSubtreeIfNeeded()
+            for group in run.arrangedSubviews where !group.isHidden && group.identifier != Self.roomIdentifier {
+                if (group as? AppKitBarSearchPart)?.isField == true { continue }
+                let area = convert(group.bounds, from: group)
+                guard !area.isEmpty else { continue }
+                if index == itemGrounds.count {
+                    let ground = makeItemGround()
+                    addSubview(ground, positioned: .above, relativeTo: band)
+                    itemGrounds.append(ground)
+                }
+                let ground = itemGrounds[index]
+                ground.frame = NSRect(x: area.minX - 4, y: 0, width: area.width + 8, height: bounds.height)
+                    .intersection(bounds)
+                (ground as? NSGlassEffectView)?.cornerRadius = ground.frame.height / 2
+                index += 1
+            }
+        }
+        while itemGrounds.count > index { itemGrounds.removeLast().removeFromSuperview() }
+    }
+
+    private func makeItemGround() -> NSView {
+        if itemLook == .glass { return NSGlassEffectView() }
+        let box = NSBox()
+        box.boxType = .custom
+        box.borderWidth = 0
+        box.cornerRadius = 7
+        box.fillColor = .quaternaryLabelColor
+        return box
     }
 
     /// Stands the search's field over its part of the strip, or across the strip where the user opened it.

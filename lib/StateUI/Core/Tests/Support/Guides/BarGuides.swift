@@ -90,6 +90,8 @@ extension ControlDictionary {
 
             - A page's bar is the platform's own and keeps its items' look. The Web, where StateUI draws the bar, takes styles for
               every item: `Style<Button>(.toolbarButton)`.
+            - On a Mac a `Toolbar` in content takes `.plain`, `.glass` and `.rounded`. The default is plain.
+              A group shares one background. The window toolbar keeps the system's appearance.
             - On an iPhone and an iPad a `Toolbar` takes `.barItemLook(.plain)` or `.glass`.
             - A sheet has a bar at its top only with a `NavigationStack` in it.
             """#),

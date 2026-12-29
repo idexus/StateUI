@@ -51,6 +51,7 @@ enum AppKitRealization {
         .partial(BarElementContract.barBackground,
             missing: "The bars' band is painted under the toolbar's own material: a blur or glass shows its color."),
         .notPlanned(BarElementContract.barItemLook, reason: "The toolbar's items keep the Mac's own look."),
+        .complete(BarElementContract.barItemLook, on: ToolbarContract.self),
         .notPlanned(BottomBarElementContract.bottomBarItemLook, reason: "The toolbar's items keep the Mac's own look."),
         .partial(BarElementContract.barForegroundColor,
             missing: "Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color."),
