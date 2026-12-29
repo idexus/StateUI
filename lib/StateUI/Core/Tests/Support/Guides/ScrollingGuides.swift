@@ -430,6 +430,8 @@ extension ControlDictionary {
             ## Where platforms differ
 
             - A Mac keeps its own edge under a sidebar's bar, and GNOME's flat bars show their shadow whatever is asked.
+            - On Windows, a page's bottom toolbar uses the same acrylic as a bottom inset for `.automatic`
+              and `.hard` while more content remains below. Each pane follows its own scroll position.
             """#),
 
         (OverlayContract.self, #"""

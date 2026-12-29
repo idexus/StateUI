@@ -11,6 +11,47 @@ import XCTest
 /// An inset chain on WinUI's ZStack holders: what an inset's layer draws beside what its author wrote.
 @MainActor
 final class WinUIInsetChainTests: XCTestCase {
+    func testPageFootersUseTheInsetMaterialInBothPanes() throws {
+        try onUIThread {
+            let look = State(wrappedValue: ScrollEdgeLook.automatic)
+            let tall = State(wrappedValue: true)
+            let host = WinUIRuntime.running(reducesMotion: true, room: WinUITestHost.wideRoom) {
+                SidebarView {
+                    ScrollView { Text("Menu").height(tall.wrappedValue ? 3000 : 20) }
+                        .ignoresSafeArea(.all)
+                        .toolbar(.bottom) { Text("Version").hidesWithSidebar(true) }
+                        .scrollEdge(look.wrappedValue, at: .bottom)
+                } detail: {
+                    ScrollView { Text("Detail").height(tall.wrappedValue ? 3000 : 20) }
+                        .ignoresSafeArea(.all)
+                        .toolbar(.bottom) { Button("Save") {} }
+                        .scrollEdge(look.wrappedValue, at: .bottom)
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            let pages = host.views(WinUIPageView.self).filter { $0.toolbar != nil }
+            XCTAssertEqual(pages.count, 2)
+            let driver = WinUIDriver()
+            for page in pages {
+                let foot = try XCTUnwrap(page.toolbar)
+                let acrylic = try XCTUnwrap(page.heldViews().compactMap { $0 as? WinUIAcrylicView }.first)
+                for (edge, scrolls, visible) in [
+                    (ScrollEdgeLook.automatic, true, true), (.none, true, false), (.hard, true, true),
+                    (.hard, false, false), (.automatic, true, true),
+                ] {
+                    look.wrappedValue = edge
+                    tall.wrappedValue = scrolls
+                    host.settle { acrylic.isShown == visible && foot.placedFrame.height > 0 }
+                    XCTAssertEqual(acrylic.isShown, visible, "\(edge), content scrolls: \(scrolls)")
+                    if visible {
+                        XCTAssertEqual(acrylic.placedFrame, foot.placedFrame)
+                        XCTAssertTrue(try driver.read(acrylic, "background").hasPrefix("acrylic "))
+                    }
+                }
+            }
+        }
+    }
+
     func testASidebarFooterUsesTheWindowTintAndReturnsToTheTheme() throws {
         try onUIThread {
             let tinted = State(wrappedValue: false)

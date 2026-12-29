@@ -11941,6 +11941,7 @@ enum Listings {
                     .kind(.segmented)
 
                 Button("Open the conversation") { presented = true }
+                    .accessibilityIdentifier("pageFoot.open")
                     .sheet(isPresented: $presented) { conversation }
             }
             .spacing(12)
@@ -11968,8 +11969,10 @@ enum Listings {
                         ZStack {
                             TextEditor($draft)
                                 .placeholder("Message")
+                                .accessibilityIdentifier("pageFoot.message")
                                 .growsWithText(true)
                                 .background(Color.transparent)
+                                .lineWidth(0)
                         }
                         // The field's own ground is glass, its words clear of the
                         // round ends: a capsule at one line, its corners rounding

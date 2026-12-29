@@ -50,6 +50,7 @@ struct PageFootSample: SampleContent, ExampleContent {
                 .kind(.segmented)
 
             Button("Open the conversation") { presented = true }
+                .accessibilityIdentifier("pageFoot.open")
                 .sheet(isPresented: $presented) { conversation }
         }
         .spacing(12)
@@ -77,8 +78,10 @@ struct PageFootSample: SampleContent, ExampleContent {
                     ZStack {
                         TextEditor($draft)
                             .placeholder("Message")
+                            .accessibilityIdentifier("pageFoot.message")
                             .growsWithText(true)
                             .background(Color.transparent)
+                            .lineWidth(0)
                     }
                     // The field's own ground is glass, its words clear of the
                     // round ends: a capsule at one line, its corners rounding

@@ -5,18 +5,17 @@
 @_spi(Host) import StateUIHost
 
 /// A page: its content under its title where the window heads it; its bar at its foot beneath the content, beside it as
-/// Windows' bars stand (`FootBarPlace`); and the line along each bar while rows go on past it.
+/// Windows' bars stand (`FootBarPlace`). The foot shares the inset's acrylic while rows continue beyond it.
 /// Design: docs/design/platforms/winui/pages.md#a-pages-view
 @MainActor
 final class WinUIPageView: WinUISingleChildView {
     private weak var page: MountedElement?
 
-    /// The lines along the bars' edges at the page's top and foot while rows go on past them, whatever the edge shows:
-    /// WinUI draws none for a bar beside its page.
-    private let (topLine, line) = (WinUISeparatorView.separator(), WinUISeparatorView.separator())
+    private let topLine = WinUISeparatorView.separator()
+    private var foot: (bar: WinUIBottomToolbarView, ground: WinUIInsetGround)?
 
     /// The page's bar at its foot; nil while it holds no action.
-    private(set) var toolbar: WinUIBottomToolbarView?
+    var toolbar: WinUIBottomToolbarView? { foot?.bar }
 
     /// The view of `page`; of none, a page's alone.
     init(page: MountedElement? = nil) {
@@ -25,11 +24,14 @@ final class WinUIPageView: WinUISingleChildView {
         show(page?.barEdges ?? [:])
     }
 
-    /// Shows the line along each bar whose edge holds one, `edges` the bars' as they stand (`barEdges`).
+    /// The page owns the line at its head and the material and line at its foot.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func show(_ edges: [RoomSide: BarEdge]) {
         topLine.setShown(edges[.top]?.holdsLine == true)
-        line.setShown(edges[.bottom]?.holdsLine == true)
+        if let foot {
+            foot.ground.show(edges[.bottom]?.ground(over: foot.bar.placedFrame, at: .bottom))
+            invalidateArrange()
+        }
     }
 
     /// Shows `actions` on the bar at the page's foot; none takes the bar away.
@@ -38,13 +40,14 @@ final class WinUIPageView: WinUISingleChildView {
         made?.show(actions)
         guard made !== toolbar else { return }
         toolbar?.detach()
-        toolbar = made
+        foot = made.map { ($0, WinUIInsetGround()) }
+        show(page?.barEdges ?? [:])
         holdChildren()
         invalidateMeasurements()
     }
 
     override func heldViews() -> [WinUIView] {
-        super.heldViews() + (toolbar.map { [$0, line] } ?? []) + [topLine]
+        super.heldViews() + (foot.map { [$0.ground.acrylic, $0.bar, $0.ground.line] } ?? []) + [topLine]
     }
 
     override func detach() {
@@ -71,11 +74,14 @@ final class WinUIPageView: WinUISingleChildView {
         var room = heading?.place(in: bounds) ?? bounds
         topLine.layout(Rect(x: room.x, y: room.y, width: room.width, height: 1))
         // Measured at the width the measure offered, which WinUI answers inside an arrangement from what it kept.
-        let foot = footHeight(width: room.width)
-        if let toolbar, foot > 0 {
-            let place = FootBarPlace(height: foot, safe: room, whole: room)
-            toolbar.layout(place.bar)
-            line.layout(Rect(x: room.x, y: place.bar.y, width: room.width, height: 1))
+        let height = footHeight(width: room.width)
+        if let foot, height > 0 {
+            let place = FootBarPlace(height: height, safe: room, whole: room)
+            foot.bar.layout(place.bar)
+            if let edge = page?.barEdges[.bottom], foot.ground.shown?.frame != place.bar {
+                foot.ground.show(edge.ground(over: place.bar, at: .bottom))
+            }
+            foot.ground.place()
             room = place.above
         }
         page?.standsContent(in: LayoutSpace(whole: room, safe: room, ground: room))

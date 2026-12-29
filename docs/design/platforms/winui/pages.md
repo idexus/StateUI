@@ -170,6 +170,12 @@ publicly:
 
 ## The bar at the foot
 
+The page puts the same `WinUIInsetGround` behind its bottom bar as a
+bottom safe area inset. The host layer supplies the edge, tint and
+separator ownership independently for each pane. The ground does not
+take input or take part in measurement. A toolbar in content keeps its
+own background.
+
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a row
 of WinUI's command bars beneath the page - its leading groups on one at its
 start, the rest and "more" on one at its end, as a sidebar view's pane's head

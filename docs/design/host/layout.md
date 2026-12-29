@@ -1356,7 +1356,9 @@ edge effect, macOS's over a sidebar, GNOME's flat bars, which show their shadow
 while the content scrolls - else a blur in the page's hue (`InsetGround.blur`,
 `tint`), on the Web, and on AppKit under the toolbar over a detail, a page or
 a sheet, where macOS draws none for StateUI's content; and the theme's line
-where the bar stands beside the page (Android, WinUI). `.hard` is UIKit's hard
+where the bar stands beside the page (Android, WinUI). The bottom bar
+on Windows also shows the same in-app acrylic as an inset for either
+`.automatic` or `.hard`. `.hard` is UIKit's hard
 edge, the blur with a line along the bar on the Web and on AppKit, the theme's
 line, GNOME's raised border. `.none` shows the rows as they are, but macOS and
 GNOME keep their own edge. A soft edge drawn by StateUI itself is no road yet: a
