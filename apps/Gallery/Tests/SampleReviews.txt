@@ -2,7 +2,7 @@
 # notes were last read against them. SampleReviewTests compares; only after the reading,
 # STATEUI_UPDATE_SAMPLES=1 records.
 AccessibilitySettingsSample.swift a59202e762c9d989
-AdaptiveFieldsSample.swift 36ea29bed768c86b
+AdaptiveFieldsSample.swift a491bf35dcba4560
 AnalogClockSample.swift b69039e07084fcc2
 AnimatedInputSample.swift a3cd64776099538f
 AnimatedPropertySample.swift 02262384321247ff
@@ -120,7 +120,7 @@ ReaderSample.swift 52ba72d09158dff9
 RebuildSample.swift 1fa3357fb74e7071
 RecordEditingSample.swift 22f9163963907d41
 RefreshSample.swift 4342ffe23d7e52a5
-RemovingRowSample.swift a96095f92d79dc81
+RemovingRowSample.swift b83a64e42f0f44b3
 RowEditingSample.swift 419ef9aaae38d763
 SafeAreaSample.swift 18bdcc32a176d827
 SameInputsSample.swift 49102a0b4dcb24c6
@@ -156,7 +156,7 @@ TextSample.swift 070ed3ba34c0450e
 TextSpanSample.swift 2ce6c96fe1199e70
 TickerSample.swift d7b4365c03ccaf87
 TimePickerSample.swift ae65f04d2c17c151
-ToggleSample.swift 82aba4ea29e67b93
+ToggleSample.swift ef5a9efde6fd4eae
 ToolbarLayersSample.swift 4d352a9d8e1a951e
 ToolbarSample.swift 0bdd896eb3f6c4c9
 ToolbarViewSample.swift bf235efdd4e5b82e

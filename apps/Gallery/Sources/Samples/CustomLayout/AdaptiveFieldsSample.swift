@@ -17,10 +17,11 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
     @State private var city = "London"
 
     /// The slider sets the maximum width of the layout.
-    @State private var room = 640.0
+    @State private var room = Self.widest
+    private static let widest = 300.0
 
     /// The narrowest a field stands.
-    static let leastWidth = 140.0
+    static let leastWidth = 110.0
 
     var body: some View {
         VStack {
@@ -55,7 +56,7 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("adaptive.room")
                 .accessibilityLabel("Room")
                 .minimum(160)
-                .maximum(640)
+                .maximum(Self.widest)
         }
         .spacing(16)
     }
@@ -75,7 +76,7 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
     static func plan(_ context: some LayoutContext<Int>) -> Plan {
         let fields = context.subviews
         let gap = 12.0
-        // A field's natural width is a platform's own - on a phone two never fit - so the row asks for the least.
+        // Two fields and the gap fit in 232 points, even inside a narrow example card.
         let row = Double(fields.count) * leastWidth + gap * Double(max(fields.count - 1, 0))
         let width = context.proposal.width ?? row
         let sideBySide = row <= width

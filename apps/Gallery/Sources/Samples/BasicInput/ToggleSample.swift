@@ -86,10 +86,12 @@ struct ToggleSample: SampleContent, ExampleContent {
                     .accessibilityIdentifier("toggle.lock")
                 // One picture while on, another while off: the label reads
                 // the state, and its words name what is set.
-                Toggle(isOn: $starred) { Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png") }
-                    .kind(.button)
-                    .shows(.iconOnly)
-                    .accessibilityIdentifier("toggle.star")
+                Toggle(isOn: $starred) {
+                    Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png").iconSize(20)
+                }
+                .kind(.button)
+                .shows(.iconOnly)
+                .accessibilityIdentifier("toggle.star")
                 // Words that say what a press will do are a button's.
                 Button {
                     playing.toggle()

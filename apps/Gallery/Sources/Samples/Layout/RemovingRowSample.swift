@@ -35,12 +35,13 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                             .gridColumn(0)
 
                         Button("Delete") { remove(row) }
+                            .accessibilityIdentifier("delete." + row)
                             .gridColumn(1)
                     }
                     .columns(.fill, .automatic)
                     .padding(horizontal: 14, vertical: 6)
                     .background(Palette.raised)
-                    .height(46)
+                    .minimumHeight(46)
                     .isVisible(!gone.contains(row) && !atOnce.contains(row))
                     // The other half of the sample: a row told to travel at no
                     // motion goes at once, and the stack still closes over it.

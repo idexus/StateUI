@@ -105,10 +105,11 @@ enum Listings {
         @State private var city = "London"
 
         /// The slider sets the maximum width of the layout.
-        @State private var room = 640.0
+        @State private var room = Self.widest
+        private static let widest = 300.0
 
         /// The narrowest a field stands.
-        static let leastWidth = 140.0
+        static let leastWidth = 110.0
 
         var body: some View {
             VStack {
@@ -143,7 +144,7 @@ enum Listings {
                     .accessibilityIdentifier("adaptive.room")
                     .accessibilityLabel("Room")
                     .minimum(160)
-                    .maximum(640)
+                    .maximum(Self.widest)
             }
             .spacing(16)
         }
@@ -163,7 +164,7 @@ enum Listings {
         static func plan(_ context: some LayoutContext<Int>) -> Plan {
             let fields = context.subviews
             let gap = 12.0
-            // A field's natural width is a platform's own - on a phone two never fit - so the row asks for the least.
+            // Two fields and the gap fit in 232 points, even inside a narrow example card.
             let row = Double(fields.count) * leastWidth + gap * Double(max(fields.count - 1, 0))
             let width = context.proposal.width ?? row
             let sideBySide = row <= width
@@ -13690,12 +13691,13 @@ enum Listings {
                                 .gridColumn(0)
 
                             Button("Delete") { remove(row) }
+                                .accessibilityIdentifier("delete." + row)
                                 .gridColumn(1)
                         }
                         .columns(.fill, .automatic)
                         .padding(horizontal: 14, vertical: 6)
                         .background(Palette.raised)
-                        .height(46)
+                        .minimumHeight(46)
                         .isVisible(!gone.contains(row) && !atOnce.contains(row))
                         // The other half of the sample: a row told to travel at no
                         // motion goes at once, and the stack still closes over it.
@@ -17285,10 +17287,12 @@ enum Listings {
                         .accessibilityIdentifier("toggle.lock")
                     // One picture while on, another while off: the label reads
                     // the state, and its words name what is set.
-                    Toggle(isOn: $starred) { Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png") }
-                        .kind(.button)
-                        .shows(.iconOnly)
-                        .accessibilityIdentifier("toggle.star")
+                    Toggle(isOn: $starred) {
+                        Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png").iconSize(20)
+                    }
+                    .kind(.button)
+                    .shows(.iconOnly)
+                    .accessibilityIdentifier("toggle.star")
                     // Words that say what a press will do are a button's.
                     Button {
                         playing.toggle()
