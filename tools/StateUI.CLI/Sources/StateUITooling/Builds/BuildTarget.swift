@@ -20,12 +20,12 @@ struct BuildTarget: Sendable {
     /// Android's compiler, of its Swift SDK's build, and what its build's environment gains.
     var compiler: ProcessExecutable?
     var environment: [String: String] = [:]
-    var android: (swiftSDK: String, ndk: URL)?
+    var android: AndroidSDK?
     var webSDK: String?
 
     /// The identity of what the build compiles against, for its context: the Apple SDK, or the Swift SDK and NDK.
     var sdkIdentity: String {
-        sdk?.identity ?? android.map { "\($0.swiftSDK) \($0.ndk.path)" } ?? webSDK ?? ""
+        sdk?.identity ?? android.map { "\($0.name) \($0.ndk.path)" } ?? webSDK ?? ""
     }
 
     enum Signing: Sendable {
@@ -95,10 +95,15 @@ struct BuildTarget: Sendable {
         guard let name = names[architecture] else {
             throw ToolingError(.invalidConfiguration, "An Android head is built for arm64 or x86_64, not \(architecture.rawValue).")
         }
+        let triple = "\(name)-unknown-linux-android28"
+        let configuration = await ToolOutput.standardOutput(
+            .path(compiler.path), ["sdk", "configure", "--show-configuration", swiftSDK, triple],
+            environment: ProcessEnvironment.inherited.setting("ANDROID_NDK_ROOT", to: ndk.path))
+        let sdk = try AndroidSDK(name: swiftSDK, triple: triple, ndk: ndk, configuration: configuration ?? "")
         return BuildTarget(
             architecture: architecture, destination: destination,
-            arguments: ["--swift-sdk", swiftSDK, "--triple", "\(name)-unknown-linux-android28"],
-            compiler: .path(compiler.path), environment: ["ANDROID_NDK_ROOT": ndk.path], android: (swiftSDK, ndk))
+            arguments: ["--swift-sdk", sdk.name, "--triple", sdk.triple],
+            compiler: .path(compiler.path), environment: ["ANDROID_NDK_ROOT": ndk.path], android: sdk)
     }
 
     #if os(macOS)

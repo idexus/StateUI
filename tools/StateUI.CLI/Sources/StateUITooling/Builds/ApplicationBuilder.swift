@@ -271,7 +271,7 @@ public struct ApplicationBuilder: Sendable {
             try head.assemble(in: staging)
             return Head(bundle: nil, program: context.product, signing: .none, identifier: identity.identifier)
         }
-        if context.host == .android, let (swiftSDK, ndk) = target.android {
+        if context.host == .android, let sdk = target.android {
             let head = AndroidHead(
                 application: context.application, name: name, identity: identity, product: context.product, library: context.library,
                 configuration: context.configuration, work: context.scratch.appendingPathComponent("stateui"),
@@ -280,7 +280,7 @@ public struct ApplicationBuilder: Sendable {
                 throw ToolingError(.invalidConfiguration, "No Android ABI is \(context.architecture.rawValue).")
             }
             let package = try await head.assemble(
-                abi: abi, binaries: binaries, swiftSDK: swiftSDK, ndk: ndk, in: staging, reporter: reporter)
+                abi: abi, binaries: binaries, sdk: sdk, in: staging, reporter: reporter)
             return Head(bundle: package.apk, program: package.apk, signing: .development, identifier: package.package, symbols: "symbols/\(abi)")
         }
         #if canImport(AppKit)

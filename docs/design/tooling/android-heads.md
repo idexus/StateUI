@@ -17,6 +17,12 @@ apart by the Swift SDK and the NDK (builds.md).
 
 ## The native libraries
 
+The build asks the selected compiler for the Swift SDK configuration
+of its target triple. The APK takes its runtime libraries from the
+`android` directory under `swiftResourcesPath`. The API check reads that
+same resource path and SDK root. This works independently of the directory
+where SwiftPM installed the bundle.
+
 The APK ships `lib<Name>Android.so` and everything it needs by `DT_NEEDED`
 (`llvm-readelf --needed-libs`), followed until nothing new is needed: from
 SwiftPM's build, the Swift SDK's runtime for the ABI, or the NDK's

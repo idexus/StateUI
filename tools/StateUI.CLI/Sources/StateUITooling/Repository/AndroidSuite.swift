@@ -128,15 +128,13 @@ struct AndroidSuite {
         var lease: BuildPermit.Lease
         var folder: URL
         var binaries: URL
-        var triple: String
-        var swiftSDK: String
-        var compiler: ProcessExecutable
+        var sdk: AndroidSDK
     }
 
     /// The test APK built for `architecture` and laid with its identity in a folder of its own.
     private func build(_ architecture: Architecture, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> Built {
         let target = try await BuildTarget.android(device: nil, listed: [], architecture: architecture, tools: android)
-        guard let (swiftSDK, ndk) = target.android, let compiler = target.compiler, let abi = AndroidDestinations.abi(of: architecture) else {
+        guard let sdk = target.android, let compiler = target.compiler, let abi = AndroidDestinations.abi(of: architecture) else {
             throw ToolingError(.internalError, "The Android target named no Swift SDK.")
         }
         let context = BuildContext(
@@ -160,13 +158,12 @@ struct AndroidSuite {
         let head = AndroidHead(
             application: tests, name: product, identity: Self.identity, product: product, library: checkout, configuration: .debug,
             work: work, tools: android)
-        _ = try await head.assemble(abi: abi, binaries: binaries, swiftSDK: swiftSDK, ndk: ndk, in: folder, reporter: reporter)
-        let identity = Identity(suite: "host:android", architecture: architecture, revision: await revision(), swiftSDK: swiftSDK)
+        _ = try await head.assemble(abi: abi, binaries: binaries, sdk: sdk, in: folder, reporter: reporter)
+        let identity = Identity(suite: "host:android", architecture: architecture, revision: await revision(), swiftSDK: sdk.name)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(identity).write(to: folder.appendingPathComponent("suite.json"))
-        return Built(
-            lease: lease, folder: folder, binaries: binaries, triple: target.arguments.last ?? "", swiftSDK: swiftSDK, compiler: compiler)
+        return Built(lease: lease, folder: folder, binaries: binaries, sdk: sdk)
     }
 
     /// The checkout's commit, or empty outside git.
@@ -375,16 +372,12 @@ struct AndroidSuite {
     /// The facade the build made, held to its API record for the ABI's triple and the Swift SDK.
     private func recordAPI(_ built: Built, module: String, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> Bool {
         reporter.progress("checking the API record")
-        let shown = await ToolOutput.text(built.compiler, ["sdk", "configure", "--show-configuration", built.swiftSDK, built.triple]) ?? ""
-        let value = { (key: String) in
-            shown.split(separator: "\n").first { $0.hasPrefix("\(key): ") }.map { String($0.dropFirst(key.count + 2)) } ?? ""
-        }
         let android = checkout.appendingPathComponent("lib/StateUI/StateUI.Android/Sources/CStateUIAndroid/include/module.modulemap").path
         let host = checkout.appendingPathComponent("lib/StateUI/StateUI.Host/CStateUIHost/module.modulemap").path
-        let arguments = ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(android)", "-Xcc", "-fmodule-map-file=\(host)"]
+        let arguments = ["-resource-dir", built.sdk.resources, "-Xcc", "-fmodule-map-file=\(android)", "-Xcc", "-fmodule-map-file=\(host)"]
         let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
-            .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.triple)
-            .setting("STATEUI_API_SDK", to: value("sdkRootPath")).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
+            .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.sdk.triple)
+            .setting("STATEUI_API_SDK", to: built.sdk.root).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
         return try await TestRun.swift(
             tools.swift, TestManifest(checkout).check("api.module"),
             held, reporter, scratch: .leased(permit))

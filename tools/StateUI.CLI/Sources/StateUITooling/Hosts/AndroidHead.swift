@@ -32,19 +32,14 @@ struct AndroidHead {
         var activity: String
     }
 
-    /// Assembles the head for `abi` from `binaries` - built with the Swift SDK `swiftSDK` and the NDK `ndk` - and lays
+    /// Assembles the head from the binaries and runtime of the same target and lays
     /// the APK and the libraries' symbols in `staging`.
     ///
     /// - Throws: ``ToolingError`` - `MISSING_TOOLCHAIN` for no JDK 21 or aapt2, `TOOL_FAILED` where a step refused.
-    func assemble(abi: String, binaries: URL, swiftSDK: String, ndk: URL, in staging: URL, reporter: BuildReporter) async throws -> Package {
+    func assemble(abi: String, binaries: URL, sdk: AndroidSDK, in staging: URL, reporter: BuildReporter) async throws -> Package {
         let files = FileManager.default
-        guard let bundle = tools.swiftSDKBundle(swiftSDK) else {
-            throw ToolingError(.missingToolchain, "\(swiftSDK) is listed but its bundle was not found.")
-        }
-        let arch = abi == "arm64-v8a" ? "aarch64" : abi == "armeabi-v7a" ? "armv7" : abi == "x86" ? "i686" : abi
-        let runtime = bundle.appendingPathComponent("swift-android/swift-resources/usr/lib/swift-\(arch)/android")
         reporter.progress("gathering \(abi)'s libraries")
-        let libraries = AndroidLibraries(ndk: ndk, abi: abi, binaries: binaries, runtime: runtime)
+        let libraries = AndroidLibraries(ndk: sdk.ndk, abi: abi, binaries: binaries, runtime: sdk.runtime)
         let jniLibs = work.appendingPathComponent("jniLibs")
         let symbols = work.appendingPathComponent("symbols").appendingPathComponent(abi)
         _ = try await libraries.lay(product: product, into: jniLibs.appendingPathComponent(abi), symbols: symbols)
