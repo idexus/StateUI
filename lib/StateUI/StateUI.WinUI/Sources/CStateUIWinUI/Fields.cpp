@@ -195,9 +195,14 @@ extern "C" double stateui_winui_editor_line_height(StateUIObjectRef editor, Stat
     }
 }
 
-extern "C" StateUIObjectRef stateui_winui_search_make(int64_t view) {
+extern "C" StateUIObjectRef stateui_winui_search_make(int64_t view, bool onBar) {
     try {
         controls::AutoSuggestBox search;
+        if (onBar) {
+            nameThemedBrushes(search, {
+                {L"TextControlBackgroundFocused", L"{ThemeResource ControlFillColorDefault}"},
+            });
+        }
         search.QueryIcon(controls::SymbolIcon(controls::Symbol::Find));
         search.TextChanged(guarded("handling TextChanged",
             [view](controls::AutoSuggestBox const &sender, controls::AutoSuggestBoxTextChangedEventArgs const &args) {

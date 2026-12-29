@@ -57,7 +57,7 @@ extension WinUIRegistrations {
         // The page's search on its bar: the same search box, in the title bar's middle; what is typed lands on its
         // state, heard by no event.
         registry.add(ToolbarSearchFieldContract.self, create: { reports in
-            let search = WinUISearchFieldView()
+            let search = WinUISearchFieldView(onBar: true)
             search.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search

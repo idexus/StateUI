@@ -385,6 +385,8 @@ final class WinUIToolbarViewTests: XCTestCase {
             let top = try XCTUnwrap(onTop.view(id: .named("search")))
             onTop.settle { stateui_winui_focused(top.handle) }
             XCTAssertTrue(stateui_winui_focused(top.handle), "in the title bar")
+            let driver = WinUIDriver()
+            XCTAssertEqual(try driver.read(top, "barSearchFocus"), "1")
 
             let inContent = WinUIRuntime.running {
                 VStack { Toolbar { SearchField(query.projectedValue).collapses(.always).id("search") } }.width(500)
@@ -395,6 +397,7 @@ final class WinUIToolbarViewTests: XCTestCase {
             let box = try XCTUnwrap(bar.search)
             inContent.settle { stateui_winui_focused(box.handle) }
             XCTAssertTrue(stateui_winui_focused(box.handle), "in a toolbar in content")
+            XCTAssertEqual(try driver.read(box, "barSearchFocus"), "1")
         }
     }
 

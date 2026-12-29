@@ -670,6 +670,15 @@ namespace {
     }
 
     std::optional<std::string> read(IInspectable const &object, std::string_view what) {
+        if (what == "popoverBackground") {
+            auto style = object.as<controls::Flyout>().FlyoutPresenterStyle();
+            if (!style) return std::string();
+            controls::FlyoutPresenter presenter;
+            presenter.Style(style);
+            return groundText(presenter.Background());
+        }
+        if (what == "barSearchFocus")
+            return flag(namesThemedBrush(object.as<controls::AutoSuggestBox>(), L"TextControlBackgroundFocused"));
         if (what == "tint") return tint(object);
         if (what == "scope") return scope(object);
         if (auto bar = object.try_as<controls::TitleBar>()) return chrome(bar, what);
@@ -841,6 +850,20 @@ namespace {
             if (what == "borderBrush") return color(control.BorderBrush());
             if (what == "borderThickness") return sides(control.BorderThickness());
             if (what == "cornerRadius") return corners(control.CornerRadius());
+        }
+        if (auto list = object.try_as<controls::ItemsView>(); list && what == "selectionOutline") {
+            std::string colors;
+            for (auto const &merged : list.Resources().MergedDictionaries()) {
+                for (auto theme : {L"Light", L"Dark"}) {
+                    auto half = merged.ThemeDictionaries().TryLookup(winrt::box_value(theme));
+                    auto dict = half ? half.try_as<xaml::ResourceDictionary>() : nullptr;
+                    if (!dict) continue;
+                    for (auto name : {L"ItemContainerSelectionVisualBackground", L"ItemContainerSelectionVisualPointerOverBackground",
+                                      L"ItemContainerSelectionVisualPressedBackground", L"ItemContainerSelectedInnerBorderBrush"})
+                        colors += color(ownBrush(dict, name));
+                }
+            }
+            return colors;
         }
         if (auto border = object.try_as<controls::Border>()) {
             if (what == "background") return groundText(border.Background());

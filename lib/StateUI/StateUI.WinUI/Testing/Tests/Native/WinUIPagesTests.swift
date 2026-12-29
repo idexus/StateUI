@@ -10,6 +10,17 @@ import StateUIConformance
 import XCTest
 
 final class WinUIPagesTests: XCTestCase {
+    func testAPopoverHasItsSolidThemeBackgroundBeforeOpening() throws {
+        try onUIThread {
+            let content = WinUIPopoverView()
+            let flyout = try XCTUnwrap(stateui_winui_popover_make(content.number, content.handle))
+            defer { stateui_winui_release(flyout) }
+            let fill = Self.words(flyout, "popoverBackground")
+            XCTAssertTrue(fill.hasPrefix("#FF"), fill)
+            XCTAssertFalse(stateui_winui_popover_is_open(flyout))
+        }
+    }
+
     /// What an item shows is the bar's: one showing its words alone stands with no picture on the bar, and behind
     /// "more" - an entry of its menu - with its picture, as every entry there.
     func testAnItemsWordsAloneAreTheBarsNotItsMores() throws {

@@ -107,6 +107,10 @@ key's word is left out: WinUI gives a search box none. One that always
 collapses is a magnifier after the bar's actions, the middle empty, until it is
 opened (`WinUITitleBarView.searchFold`).
 
+On a bar, `TextControlBackgroundFocused` uses the ordinary field fill in
+light and dark themes. Opening the magnifier gives the field focus while
+keeping the bar visible through it. WinUI draws the focus underline.
+
 On the row of command bars at a page's foot and in a toolbar in content the box
 stands in a column of its own between the two bars, as wide as they leave, the
 actions written before it in the bar before it. Folded
@@ -424,6 +428,10 @@ panel and shows at its anchor (`ShowAt`) once the anchor is loaded: one not
 loaded has no root to show over. `Closed` while the program wants it shown
 is the user's - a click beside it, Escape - told through `presented`; the
 program's own `Hide` is heard by nobody.
+
+The flyout gets its presenter style before it opens. The style inherits
+`DefaultFlyoutPresenterStyle` and uses the theme's solid dialog background
+so the surface stays the same color as the opening animation finishes.
 
 ## The window's overlays
 

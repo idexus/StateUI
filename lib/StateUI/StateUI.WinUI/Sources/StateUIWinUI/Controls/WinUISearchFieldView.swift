@@ -28,8 +28,8 @@ final class WinUISearchFieldView: WinUITextInputView, BarHeldSearch {
     /// Whether its element says it takes input.
     private(set) var takesInput = true
 
-    init() {
-        super.init { number in stateui_winui_search_make(number) }
+    init(onBar: Bool = false) {
+        super.init { number in stateui_winui_search_make(number, onBar) }
     }
 
     /// Stands on a bar laying it out itself, which `changed` tells.
