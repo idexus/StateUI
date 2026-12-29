@@ -104,7 +104,12 @@ search bar shows (`active` and `search-mode-enabled` bound both ways), and
 takes input while the field does (`sensitive` bound from the field), so the
 element's word is written once, on the field. The return key's word is left
 out: GTK gives an entry none. A search that always collapses stands as every
-one does here.
+one does here. The entry and its Close button share a centered horizontal box
+with six points between them. The search bar connects directly to the entry
+so its keys work with the box as the bar's child. Restoring words reveals the bar and leaves focus with its
+previous owner. A capture gesture on the window observes outside presses
+while the entry has focus. It ignores the entry and the header toggle,
+which controls search mode itself.
 
 ## A search on an action bar
 
@@ -112,7 +117,7 @@ At a page's foot and in a toolbar in content a search lays the action bar out as
 one row, its middle widget (`GTKBarSearch`): the groups at the start, the free
 room, the groups written before the search, its magnifier, its entry, the groups
 after it and More. The free room and the magnifier show while the search stands
-folded, the entry alone while it is opened across the bar, so nothing changes
+folded, the entry and its Close button while it is opened across the bar, so nothing changes
 its parent as the search folds
 ([a search with no room](../../host/pages.md#a-search-with-no-room)). The room the
 others leave is measured beside the part it shows: GTK moves the keyboard on from a

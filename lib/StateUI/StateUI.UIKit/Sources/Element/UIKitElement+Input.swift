@@ -48,7 +48,8 @@ extension UIKitElement {
 
     /// Whether `view`, or a view in it, holds the focus.
     static func holdsFocus(_ view: UIView) -> Bool {
-        view.isFirstResponder || view.subviews.contains(where: holdsFocus)
+        if let search = view as? UIKitBarSearchView { return search.searchTextField.isFirstResponder }
+        return view.isFirstResponder || view.subviews.contains(where: holdsFocus)
     }
 
     /// Hears the scroller's movement on the display's frames: where it went, and that it came to rest.

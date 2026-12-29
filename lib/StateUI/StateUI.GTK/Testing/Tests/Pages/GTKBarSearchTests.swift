@@ -11,6 +11,42 @@ import XCTest
 /// The page's search on its bar, as GNOME's applications stand one: a search bar beneath the header bar holding the
 /// field, revealed by the magnifier's toggle, which takes input while the field does.
 final class GTKBarSearchTests: XCTestCase {
+    func testHeaderCloseButtonStaysBesideTheField() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "rain")
+            let host = GTKRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").toolbar { SearchField(query.projectedValue) }
+                } destination: { _ in Text("Note") }
+            }
+            defer { host.finish() }
+            host.layOut()
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            let bar = try XCTUnwrap(bars.searchingForTesting?.bar)
+            let field = try XCTUnwrap(host.views(GTKSearchFieldView.self).first)
+            let window = try XCTUnwrap(gtk_widget_get_ancestor(bar, gtk_window_get_type()))
+            let row = try XCTUnwrap(gtk_search_bar_get_child(bar.opaque))
+            XCTAssertEqual(gtk_search_bar_get_show_close_button(bar.opaque), 0)
+            let close = try XCTUnwrap(row == field.widget ? nil : gtk_widget_get_next_sibling(field.widget))
+            for width: Int32 in [480, 1080] {
+                GTKTestHost.layOut(window, width: width, height: 600)
+                var entry = graphene_rect_t(), button = graphene_rect_t()
+                XCTAssertNotEqual(gtk_widget_compute_bounds(field.widget, bar, &entry), 0)
+                XCTAssertNotEqual(gtk_widget_compute_bounds(close, bar, &button), 0)
+                let gap = button.origin.x - entry.origin.x - entry.size.width
+                XCTAssertGreaterThanOrEqual(gap, 0)
+                XCTAssertLessThanOrEqual(gap, 8)
+                XCTAssertGreaterThan(button.size.width, 0)
+                XCTAssertEqual(entry.origin.x + button.origin.x + button.size.width,
+                               Float(gtk_widget_get_width(bar)), accuracy: 2)
+            }
+            GTKTestHost.emit(close.opaque, "clicked")
+            host.settle { query.wrappedValue.isEmpty }
+            XCTAssertEqual(query.wrappedValue, "")
+            XCTAssertEqual(gtk_search_bar_get_search_mode(bar.opaque), 0)
+        }
+    }
+
     func testTheMagnifiersToggleRevealsTheSearchBarHoldingTheField() throws {
         try onUIThread {
             let enabled = State(wrappedValue: false)
@@ -91,7 +127,11 @@ final class GTKBarSearchTests: XCTestCase {
             host.settle { gtk_widget_get_mapped(search.field.widget) != 0 }
             host.layOut()
             XCTAssertEqual(search.standing, .opened)
-            XCTAssertGreaterThan(place(search.field.widget).width, 170, "across the bar")
+            let entry = place(search.field.widget)
+            let close = place(search.close.widget)
+            XCTAssertGreaterThanOrEqual(close.x, entry.x + entry.width)
+            XCTAssertGreaterThan(entry.width, 120, "room to type beside Close")
+            XCTAssertGreaterThan(close.x + close.width - entry.x, 170, "the search and its close button span the bar")
             XCTAssertEqual(gtk_widget_get_mapped(bar.buttons[0].widget), 0)
 
             query.wrappedValue = "rain"
@@ -109,6 +149,74 @@ final class GTKBarSearchTests: XCTestCase {
             collapse.wrappedValue = .always
             host.settle { search.standing == .folded }
             XCTAssertEqual(search.standing, .folded, "always its magnifier")
+        }
+    }
+
+    func testAnOpenedSearchCanBeClosedAfterFocusLeaves() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "rain")
+            let host = GTKRuntime.running(reducesMotion: true) {
+                Toolbar { SearchField(query.projectedValue).collapses(.always) }.width(320)
+            }
+            defer { host.finish() }
+            host.layOut()
+            let search = try XCTUnwrap(host.views(GTKToolbarView.self).first?.bar.search)
+            XCTAssertNotEqual(gtk_widget_get_mapped(search.close.widget), 0)
+            GTKTestHost.emit(search.close.widget.opaque, "clicked")
+            host.settle { search.standing == .folded }
+            XCTAssertEqual(query.wrappedValue, "")
+            XCTAssertEqual(search.standing, .folded)
+        }
+    }
+
+    func testPressingBesideABarSearchEndsEditingAndKeepsAnyFilterVisible() throws {
+        try onUIThread {
+            for edge in [ToolbarEdge.top, .bottom] {
+                let query = State(wrappedValue: "")
+                let host = GTKRuntime.running(reducesMotion: true) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Notes").toolbar(edge) {
+                            SearchField(query.projectedValue).collapses(.always).id("search")
+                        }
+                    } destination: { _ in Text("Note") }
+                }
+                defer { host.finish() }
+                host.layOut()
+                let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+                let field = try XCTUnwrap(host.views(GTKSearchFieldView.self).first)
+                let label = try XCTUnwrap(host.views(GTKTextView.self).first { $0.text == "Notes" })
+                for words in ["", "rain"] {
+                    if let top = bars.searchingForTesting {
+                        gtk_toggle_button_set_active(top.toggle.of(GtkToggleButton.self), 1)
+                    } else {
+                        bars.bottomToolbar?.search?.button.onClicked?()
+                    }
+                    host.settle { field.holdsKeyboard }
+                    gtk_editable_set_text(field.widget.opaque, words)
+                    host.layOut()
+                    let click = try XCTUnwrap(field.outsidePress)
+                    let root = try XCTUnwrap(gtk_event_controller_get_widget(click))
+                    @MainActor func press(_ widget: GTKWidget) {
+                        var local = graphene_point_t(x: Float(gtk_widget_get_width(widget)) / 2,
+                                                    y: Float(gtk_widget_get_height(widget)) / 2)
+                        var point = graphene_point_t()
+                        XCTAssertNotEqual(gtk_widget_compute_point(widget, root, &local, &point), 0)
+                        GTKTestHost.emit(click, "pressed", [1, Double(point.x), Double(point.y)])
+                    }
+                    press(field.widget)
+                    XCTAssertTrue(field.holdsKeyboard)
+                    press(label.widget)
+                    host.layOut()
+                    XCTAssertFalse(field.holdsKeyboard)
+                    XCTAssertNil(field.outsidePress)
+                    XCTAssertEqual(query.wrappedValue, words)
+                    if let top = bars.searchingForTesting {
+                        XCTAssertEqual(gtk_search_bar_get_search_mode(top.bar.opaque), words.isEmpty ? 0 : 1)
+                    } else {
+                        XCTAssertEqual(bars.bottomToolbar?.search?.standing, words.isEmpty ? .folded : .opened)
+                    }
+                }
+            }
         }
     }
 
@@ -162,6 +270,16 @@ final class GTKBarSearchTests: XCTestCase {
                 let field = try XCTUnwrap(held())
                 let holder = try XCTUnwrap(stands == .top ? bars.searchingForTesting?.bar : bars.bottomToolbar?.search?.row)
                 XCTAssertNotEqual(gtk_widget_is_ancestor(field.widget, holder), 0, "on the bar at \(stands)")
+                if stands == .top {
+                    XCTAssertEqual(gtk_search_bar_get_search_mode(holder.opaque), 1)
+                    query.wrappedValue = ""
+                    host.step()
+                    XCTAssertEqual(gtk_search_bar_get_search_mode(holder.opaque), 0)
+                    query.wrappedValue = "snow"
+                    host.step()
+                    XCTAssertEqual(gtk_search_bar_get_search_mode(holder.opaque), 1)
+                }
+                XCTAssertFalse((field as? GTKSearchFieldView)?.holdsKeyboard == true)
             }
         }
     }

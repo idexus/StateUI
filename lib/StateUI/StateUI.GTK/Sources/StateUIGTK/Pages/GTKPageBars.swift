@@ -61,7 +61,8 @@ final class GTKPageBars: SearchHolding {
     private var tabsBar: GTKWidget?
 
     /// The page's search: the search bar beneath the header bar holding its field, and the toggle revealing it.
-    private var searching: (bar: GTKWidget, toggle: GTKWidget)?
+    private typealias HeaderSearch = (bar: GTKWidget, toggle: GTKWidget, close: GTKButtonView)
+    private var searching: HeaderSearch?
 
     /// The row in the tabs' bar the switcher stands in.
     private var tabsRow: GTKWidget?
@@ -275,12 +276,13 @@ final class GTKPageBars: SearchHolding {
             self.searching = nil
             (chrome.search as? GTKSearchFieldView)?.leaves(self)
         }
-        guard let field else { return }
-        (field as? GTKSearchFieldView)?.stands(on: self)
+        guard let field = field as? GTKSearchFieldView else { return }
+        field.stands(on: self)
         let made = Self.searching(field)
         adw_toolbar_view_add_top_bar(widget.opaque, made.bar)
         gtk_box_insert_child_after(endBox.of(GtkBox.self), made.toggle, trailingGroups)
         searching = made
+        showQuery(in: field)
     }
 
     /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
@@ -290,10 +292,39 @@ final class GTKPageBars: SearchHolding {
         chrome.search = nil
     }
 
+    func searchTurned() {
+        if let field = chrome.search as? GTKSearchFieldView { showQuery(in: field) }
+    }
+
+    private func showQuery(in field: GTKSearchFieldView) {
+        guard let searching, !field.holdsKeyboard else { return }
+        let show = !field.text.isEmpty
+        let visible = gtk_search_bar_get_search_mode(searching.bar.opaque) != 0
+        guard visible != show else { return }
+        let root = gtk_widget_get_root(field.widget)
+        let before = root.flatMap { gtk_root_get_focus($0) }
+        gtk_search_bar_set_search_mode(searching.bar.opaque, show ? 1 : 0)
+        if let root, field.holdsKeyboard { gtk_root_set_focus(root, before) }
+    }
+
+    func isSearchToggle(_ target: GTKWidget) -> Bool {
+        guard let toggle = searching?.toggle else { return false }
+        return target == toggle || gtk_widget_is_ancestor(target, toggle) != 0
+    }
+
+    func closeBarSearch() {
+        if let searching { gtk_search_bar_set_search_mode(searching.bar.opaque, 0) }
+    }
+
     /// GNOME's search on a bar: a search bar holding `field`, and the magnifier's toggle revealing it.
-    static func searching(_ field: GTKView) -> (bar: GTKWidget, toggle: GTKWidget) {
+    private static func searching(_ field: GTKSearchFieldView) -> HeaderSearch {
         let bar = gtk_search_bar_new()!
-        gtk_search_bar_set_child(bar.opaque, field.widget)
+        let row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)!
+        let close = field.makeCloseButton()
+        gtk_widget_set_halign(row, GTK_ALIGN_CENTER)
+        gtk_box_append(row.of(GtkBox.self), field.widget)
+        gtk_box_append(row.of(GtkBox.self), close.widget)
+        gtk_search_bar_set_child(bar.opaque, row)
         gtk_search_bar_connect_entry(bar.opaque, field.widget.opaque)
         let toggle = gtk_toggle_button_new()!
         gtk_button_set_icon_name(toggle.of(GtkButton.self), "system-search-symbolic")
@@ -304,7 +335,7 @@ final class GTKPageBars: SearchHolding {
         g_object_bind_property(
             UnsafeMutableRawPointer(field.widget), "sensitive", UnsafeMutableRawPointer(toggle), "sensitive",
             STATEUI_BINDING_SYNC_CREATE)
-        return (bar, toggle)
+        return (bar, toggle, close)
     }
 
     /// The sidebar's toggle at the bar's start, pressed in while the sidebar shows, while the page offers it.
@@ -329,7 +360,7 @@ final class GTKPageBars: SearchHolding {
     var sidebarToggle: GTKButtonView? { sidebarButton }
 
     /// The page's search bar and the toggle revealing it, where the page has a search on its bar.
-    var searchingForTesting: (bar: GTKWidget, toggle: GTKWidget)? { searching }
+    var searchingForTesting: (bar: GTKWidget, toggle: GTKWidget)? { searching.map { ($0.bar, $0.toggle) } }
 
     /// The rows of the bar's More menu: its buttons, and the lines between its sections.
     var overflowListForTesting: GTKWidget { overflowList }

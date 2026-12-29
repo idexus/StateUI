@@ -228,6 +228,7 @@ final class AndroidTextInputView: AndroidTextualView, BarHeldSearch {
             Java.call(reference, JavaAPI.setSelection, .int(end), .int(end))
         }
         selections.wordsWritten(text)
+        holder?.searchTurned()
     }
 
     /// The field's selection in the characters a reader counts, read off the platform's own.

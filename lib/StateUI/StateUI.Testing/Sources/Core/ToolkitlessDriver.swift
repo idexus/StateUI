@@ -338,6 +338,12 @@ extension ToolkitlessDriver: RuntimeToolkit {
         if let runtime, element.acceptsAction { moveFocus(to: element, in: runtime) }
     }
 
+    func cancelBarSearch(_ element: MountedElement) {
+        guard let runtime else { return }
+        element.reportUserChange(.text, nil, .string(""), in: runtime)
+        moveFocus(to: nil, in: runtime)
+    }
+
     /// The toggle's control is the tree's: the turn is reported as a host's control reports the user's.
     func turn(_ toggle: MountedElement) {
         guard let runtime else { return }

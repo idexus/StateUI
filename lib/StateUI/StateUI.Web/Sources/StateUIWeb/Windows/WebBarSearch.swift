@@ -13,6 +13,7 @@ final class WebBarSearch: SearchHolding {
     let part = WebDOMView(tag: "div")
     private let slot = WebDOMView(tag: "div")
     let button = WebDOMView(tag: "button")
+    let close = WebDOMView(tag: "button")
     private let glyph = WebDOMView(tag: "span")
 
     /// Its field; nil for a bar holding no search.
@@ -41,7 +42,12 @@ final class WebBarSearch: SearchHolding {
         WebRelay.insert(glyph.node, into: button.node, at: 0)
         WebRelay.insert(slot.node, into: part.node, at: 0)
         WebRelay.insert(button.node, into: part.node, at: 1)
+        close.attribute("type", "button")
+        close.attribute("aria-label", CoreLink().chromeWords.close)
+        WebRelay.insert(close.node, into: slot.node, at: 0)
+        own.follow(close)
         own.follow(button)
+        close.listen("click") { [weak self] in (self?.field as? WebTextInputView)?.closeBarSearch() }
         button.listen("click") { [weak self] in self?.open() }
         // Opened from its magnifier, it folds again as it lets the keyboard go holding no words - whichever field stands
         // in the slot, heard once.
@@ -78,7 +84,9 @@ final class WebBarSearch: SearchHolding {
     /// Its magnifier takes input as its field does; words the program wrote under no keyboard open or fold it.
     func searchTurned() {
         guard let field, !field.isReleased else { return }
-        button.attribute("disabled", (field as? WebTextInputView)?.takesInput == false ? "" : nil)
+        let disabled = (field as? WebTextInputView)?.takesInput == false
+        button.attribute("disabled", disabled ? "" : nil)
+        close.attribute("disabled", disabled ? "" : nil)
         if !WebRelay.holdsFocus(field.node) { fold.letKeyboardGo(holding: WebRelay.value(of: field.node)) }
         fit()
     }
@@ -110,6 +118,7 @@ final class WebBarSearch: SearchHolding {
         part.setShown(standing != nil)
         slot.setShown(standing == .field || standing == .opened)
         button.setShown(standing == .folded)
+        close.setShown(standing == .opened)
         bar.attribute("data-search", standing == .opened ? "opened" : standing == .field ? "field" : nil)
     }
 
@@ -121,6 +130,6 @@ final class WebBarSearch: SearchHolding {
     }
 
     func release() {
-        for view in [glyph, button, slot, part] { view.release() }
+        for view in [glyph, button, close, slot, part] { view.release() }
     }
 }

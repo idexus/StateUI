@@ -820,6 +820,11 @@ final class AndroidTextInputViewTests: XCTestCase {
             XCTAssertTrue(Java.callBool(field.reference, JavaAPI.isAttachedToWindow),
                           "the focused search is still behind its magnifier")
             XCTAssertTrue(try driver.focused(item))
+            try driver.perform(.pressKeys(KeyboardShortcut(.escape, modifiers: [])), on: item)
+            driver.step()
+            XCTAssertFalse(try driver.focused(item))
+            XCTAssertFalse(AndroidDriver.isInWindow(field))
+            XCTAssertEqual(query.wrappedValue, "")
         }
     }
 

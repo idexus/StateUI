@@ -140,6 +140,13 @@ element's identifier, as an action does.
 
 ## The bar's search
 
+UIKit can put the active search text field in a window while the search
+bar itself has no window. The field identifies its keyboard owner and
+the window that observes a simultaneous tap outside the search. That tap
+resigns focus and dismisses an empty search. The native controller keeps
+the query when there are words. A toolbar holder uses its magnifier as
+Close while expanded, including after the keyboard goes away.
+
 A page's search on its bar (`ToolbarSearchField`) is the search controller
 its navigation item holds. The system moves a phone's search to its toolbar
 unless it is told not to (`searchBarPlacementAllowsToolbarIntegration`), so

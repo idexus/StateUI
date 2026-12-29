@@ -57,9 +57,11 @@ final class UIKitBarSearchHolder: UIView {
     init(_ bar: UIKitBarSearchView) {
         self.bar = bar
         super.init(frame: .zero)
-        button.configuration?.image = UIImage(systemName: "magnifyingglass")
         button.configuration?.contentInsets = .zero
-        button.addAction(UIAction { [weak self] _ in self?.open() }, for: .primaryActionTriggered)
+        button.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            if isOpened { bar.closeBarSearch() } else { open() }
+        }, for: .primaryActionTriggered)
         addSubview(button)
         translatesAutoresizingMaskIntoConstraints = false
     }
@@ -76,7 +78,7 @@ final class UIKitBarSearchHolder: UIView {
             bar.isHidden = standing == .folded
             addSubview(bar)
         }
-        button.accessibilityLabel = CoreLink().chromeWords.search
+        labelButton()
         button.isEnabled = bar.takesInput
     }
 
@@ -143,8 +145,22 @@ final class UIKitBarSearchHolder: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        button.frame = bounds
-        bar.frame = bounds
+        if isOpened {
+            let edge: CGRectEdge = effectiveUserInterfaceLayoutDirection == .rightToLeft ? .minXEdge : .maxXEdge
+            let parts = bounds.divided(atDistance: Self.folded, from: edge)
+            button.frame = parts.slice
+            bar.frame = parts.remainder
+        } else {
+            button.frame = bounds
+            bar.frame = bounds
+        }
+    }
+
+    private func labelButton() {
+        let words = CoreLink().chromeWords
+        button.accessibilityLabel = isOpened ? words.close : words.search
+        button.configuration?.image = UIImage(systemName: isOpened ? "xmark.circle.fill" : "magnifyingglass")
+        if bar.superview === self { bar.searchTextField.clearButtonMode = isOpened ? .never : .whileEditing }
     }
 
     /// Stands the search in its room.
@@ -154,8 +170,12 @@ final class UIKitBarSearchHolder: UIView {
             room: room, least: Self.least, holdingWords: !(bar.text ?? "").isEmpty,
             isEdited: !letsKeyboardGo && bar.searchTextField.isEditing, collapses: collapses)
         bar.isHidden = standing == .folded
-        button.isHidden = standing != .folded
-        if standing != before { dressItem() }
+        button.isHidden = standing == .field
+        if standing != before {
+            labelButton()
+            setNeedsLayout()
+            dressItem()
+        }
         if intrinsicContentSize != bounds.size { invalidateIntrinsicContentSize() }
         if (standing == .opened) != (before == .opened) { onOpened?() }
     }

@@ -557,6 +557,11 @@ extension UIKitRuntime: RuntimeToolkit {
         acts.focus(element)
     }
 
+    func cancelBarSearch(_ element: MountedElement) {
+        guard let field = (element.native as? UIKitElement)?.view as? UIKitBarSearchView else { return }
+        field.closeBarSearch()
+    }
+
     func turn(_ toggle: MountedElement) {
         ((toggle.native as? UIKitElement)?.view as? any UIKitToggling)?.turnAsTheUser()
     }

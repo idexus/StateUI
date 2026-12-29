@@ -37,6 +37,27 @@ final class AppKitBarSearchTests: XCTestCase {
         host.windowsForTesting.first?.window?.layoutIfNeeded()
     }
 
+    func testPressingOutsideAnOpenedSearchLeavesTheFilterInSight() throws {
+        let (host, bar) = try strip(.always)
+        defer { host.finish() }
+        settle(host)
+        let search = try XCTUnwrap(bar.search)
+        let window = try XCTUnwrap(bar.window)
+        for value in ["", "rain"] {
+            search.part.button.performClick(nil)
+            settle(host)
+            search.field.typeForTesting(value)
+            XCTAssertTrue(search.field.isEdited)
+            window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: .leftMouseDown, location: NSPoint(x: 2, y: 2), modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)))
+            settle(host)
+            XCTAssertFalse(search.field.isEdited)
+            XCTAssertEqual(query.wrappedValue, value)
+            XCTAssertEqual(search.standing, value.isEmpty ? .folded : .opened)
+        }
+    }
+
     func testCancellingAnOpenedSearchFoldsItAndBringsBackTheActions() throws {
         let (host, bar) = try strip(.always)
         defer { host.finish() }

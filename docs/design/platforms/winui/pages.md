@@ -99,6 +99,11 @@ where the menu before it ends.
 
 ## The bar's search
 
+The window observes routed pointer presses even when a control handles
+them. When the keyboard belongs to a bar search, a press outside releases
+focus through the same window as a programmatic unfocus. The press
+continues to its target. The field keeps its text until cancellation.
+
 A page's search on its bar (`ToolbarSearchField`) is the search box a
 `SearchField` is in content, WinUI's `AutoSuggestBox`, standing in the title
 bar's middle. The title and search field can appear together.

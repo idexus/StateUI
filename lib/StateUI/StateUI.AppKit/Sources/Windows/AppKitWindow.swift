@@ -18,6 +18,15 @@ final class AppKitWindow: NSWindow {
         _ = Self.keys
     }
 
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, let editor = firstResponder as? NSTextView,
+           let field = editor.delegate as? AppKitSearchFieldView, field.holder != nil,
+           !field.bounds.contains(field.convert(event.locationInWindow, from: nil)) {
+            makeFirstResponder(nil)
+        }
+        super.sendEvent(event)
+    }
+
     private static let keys: Any? = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: offered)
 
     /// A key going down, as the monitor is handed it: nil where a view of its window took it.

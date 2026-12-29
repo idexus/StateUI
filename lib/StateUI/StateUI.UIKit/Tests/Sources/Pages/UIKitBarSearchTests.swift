@@ -15,6 +15,52 @@ final class UIKitBarSearchTests: XCTestCase {
     private let query = State(wrappedValue: "")
     private let wide = State(wrappedValue: 340.0)
 
+    func testEscapeEndsAToolbarsSearchWithOrWithoutASoftwareKeyboard() throws {
+        let query = self.query
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Toolbar { SearchField(query.projectedValue).collapses(.always).id("search") }.width(340)
+        }
+        defer { host.finish() }
+        host.settle { self.search(in: host)?.holder?.standing == .folded }
+        let bar = try XCTUnwrap(search(in: host))
+        let button = try XCTUnwrap(bar.holder?.subviews.compactMap { $0 as? UIButton }.first)
+        button.sendActions(for: .primaryActionTriggered)
+        host.settle { bar.searchTextField.isFirstResponder }
+        bar.searchTextField.insertText("A")
+        host.settle { query.wrappedValue == "A" }
+        XCTAssertEqual(query.wrappedValue, "A")
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("search")))
+        XCTAssertTrue(KeyPresses.press(.escape, modifiers: [], focused: element, page: nil, in: host.runtime))
+        host.settle { bar.holder?.standing == .folded }
+        XCTAssertFalse(bar.searchTextField.isFirstResponder)
+        XCTAssertEqual(query.wrappedValue, "")
+        XCTAssertEqual(bar.holder?.standing, .folded)
+    }
+
+    func testAnOpenedSearchHasAWayOutAfterTheKeyboardGoes() throws {
+        let query = State(wrappedValue: "rain")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Toolbar { SearchField(query.projectedValue).collapses(.always).id("search") }.width(340)
+        }
+        defer { host.finish() }
+        host.settle { self.search(in: host)?.holder?.standing == .opened }
+        let bar = try XCTUnwrap(search(in: host))
+        let window = try XCTUnwrap(bar.window)
+        let count = window.gestureRecognizers?.count ?? 0
+        XCTAssertTrue(bar.searchTextField.becomeFirstResponder())
+        XCTAssertGreaterThan(window.gestureRecognizers?.count ?? 0, count)
+        bar.searchTextField.resignFirstResponder()
+        XCTAssertEqual(window.gestureRecognizers?.count ?? 0, count)
+        XCTAssertEqual(query.wrappedValue, "rain")
+        XCTAssertEqual(bar.holder?.standing, .opened)
+        let close = try XCTUnwrap(bar.holder?.subviews.compactMap { $0 as? UIButton }.first { !$0.isHidden })
+        XCTAssertEqual(close.accessibilityLabel, CoreLink().chromeWords.close)
+        close.sendActions(for: .primaryActionTriggered)
+        host.settle { bar.holder?.standing == .folded }
+        XCTAssertEqual(query.wrappedValue, "")
+        XCTAssertEqual(bar.holder?.standing, .folded)
+    }
+
     func testAddingAndRemovingASearchMovesTheContentWithTheBar() throws {
         guard isPhone else { return }
         for reduced in [false, true] {

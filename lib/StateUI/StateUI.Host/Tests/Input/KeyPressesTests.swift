@@ -16,6 +16,17 @@ final class KeyPressesTests: XCTestCase {
         return element
     }
 
+    func testEscapeEndsOnlyTheFocusedBarSearch() throws {
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(element("search", .toolbarSearchField, takes: []), complete: true)
+        let field = try XCTUnwrap(runtime.tree.root)
+        XCTAssertEqual(KeyPresses.taken(focused: field, page: nil), [.escape])
+        XCTAssertTrue(KeyPresses.target(of: .escape, modifiers: [], focused: field, page: nil) === field)
+        XCTAssertNil(KeyPresses.target(of: .escape, modifiers: [], focused: field, page: nil, typing: .composing))
+        XCTAssertNil(KeyPresses.target(of: .escape, modifiers: [.primary], focused: field, page: nil))
+        XCTAssertNil(KeyPresses.target(of: .return, modifiers: [], focused: field, page: nil))
+    }
+
     /// A page holding a list taking Escape, a field in it taking the arrows, a disabled field taking Return and a
     /// button beside them taking "x".
     private func page() throws -> (runtime: HostRuntime, page: MountedElement) {

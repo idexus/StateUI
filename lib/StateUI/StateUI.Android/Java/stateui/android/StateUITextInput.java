@@ -4,6 +4,7 @@
 package stateui.android;
 
 import android.content.Context;
+import android.view.KeyEvent;
 import android.view.DragEvent;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
@@ -23,6 +24,16 @@ final class StateUITextInput extends EditText {
     StateUITextInput(Context context, long view) {
         super(context);
         this.view = view;
+    }
+
+    // A soft keyboard can consume Escape before the activity sees it.
+    @Override
+    public boolean onKeyPreIme(int code, KeyEvent event) {
+        if (code == KeyEvent.KEYCODE_ESCAPE && getParent() instanceof StateUIBar && event.hasNoModifiers()
+                && BaseInputConnection.getComposingSpanStart(getText()) == -1
+                && StateUIHost.keyTaken(event.getAction() == KeyEvent.ACTION_DOWN, code, 0, event.getMetaState()))
+            return true;
+        return super.onKeyPreIme(code, event);
     }
 
     /** The platform says the selection moved, by the user's hand, by typing or by the program. */

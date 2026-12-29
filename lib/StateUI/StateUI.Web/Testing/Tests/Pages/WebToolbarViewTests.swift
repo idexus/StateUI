@@ -414,9 +414,34 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertTrue(WebRelay.holdsFocus(field.node),
                       "the field lost the keyboard at the last character")
 
-        try WebBrowser.run("e.blur()", on: field.node)
+        query.wrappedValue = "rain"
+        host.settle { WebRelay.value(of: field.node) == "rain" }
+        WebBrowser.ask([("key", .words("Escape"))])
         host.settle { bar.search.standing == .folded }
+        XCTAssertEqual(query.wrappedValue, "")
+        XCTAssertFalse(WebRelay.holdsFocus(field.node))
         XCTAssertEqual(bar.search.standing, .folded)
+    }
+
+    func testAnOpenedSearchClosesAfterFocusHasMovedElsewhere() throws {
+        let query = State(wrappedValue: "rain")
+        let host = WebRuntime.running(reducesMotion: true) {
+            Toolbar { SearchField(query.projectedValue).collapses(.always) }.width(320)
+        }
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.views(WebBottomToolbar.self).first?.search)
+        host.settle { search.standing == .opened }
+        let field = try XCTUnwrap(search.field)
+        try WebBrowser.run("e.focus(); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))",
+                           on: field.node)
+        XCTAssertFalse(WebRelay.holdsFocus(field.node))
+        XCTAssertEqual(query.wrappedValue, "rain")
+        XCTAssertEqual(search.standing, .opened)
+        XCTAssertTrue(try WebBrowser.truth("e.offsetWidth > 0", on: search.close.node))
+        try WebBrowser.run("e.click()", on: search.close.node)
+        host.settle { search.standing == .folded }
+        XCTAssertEqual(query.wrappedValue, "")
+        XCTAssertEqual(search.standing, .folded)
     }
 
     /// AN OPENED SEARCH STANDS WITHIN ITS TOOLBAR, however narrow: a field in a page's room asks for a least width of its own.

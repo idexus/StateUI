@@ -341,6 +341,7 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
         if (field != null && field == search && standing != null) {
             standing.setTitle(description);
             standing.setEnabled(field.isEnabled());
+            showQuery(standing, field);
             return;
         }
         if (standing != null) {
@@ -361,15 +362,43 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
         item.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
             @Override
             public boolean onMenuItemActionExpand(MenuItem expanded) {
+                if (!hasQuery(field)) {
+                    field.post(() -> {
+                        if (field == search && expanded.isActionViewExpanded() && !field.hasFocus())
+                            StateUIViews.focus(field, true);
+                    });
+                }
                 return true;
             }
 
             @Override
             public boolean onMenuItemActionCollapse(MenuItem collapsed) {
-                if (field instanceof TextView) ((TextView) field).setText("");
+                if (field.hasFocus()) StateUIEnvironment.hideKeyboard(field);
+                if (hasQuery(field)) ((TextView) field).setText("");
                 return true;
             }
         });
+        showQuery(item, field);
+    }
+
+    private static boolean hasQuery(View field) {
+        return field instanceof TextView && ((TextView) field).length() != 0;
+    }
+
+    private static void showQuery(MenuItem item, View field) {
+        if (field.hasFocus() || item.isActionViewExpanded() == hasQuery(field)) return;
+        if (hasQuery(field)) item.expandActionView();
+        else item.collapseActionView();
+    }
+
+    static void press(View field, MotionEvent event) {
+        if (field == null || !(field.getParent() instanceof StateUIBar)) return;
+        StateUIBar bar = (StateUIBar) field.getParent();
+        if (field != bar.search) return;
+        android.graphics.Rect bounds = new android.graphics.Rect();
+        if (!bar.getGlobalVisibleRect(bounds) || bounds.contains((int) event.getX(), (int) event.getY())) return;
+        StateUIEnvironment.hideKeyboard(field);
+        if (!hasQuery(field)) bar.collapseActionView();
     }
 
     /** A detached action view can accept focus without ever reaching the screen. */

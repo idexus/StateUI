@@ -199,6 +199,7 @@ extern "C" StateUIObjectRef stateui_winui_search_make(int64_t view, bool onBar) 
     try {
         controls::AutoSuggestBox search;
         if (onBar) {
+            search.Tag(winrt::box_value(L"barSearch"));
             nameThemedBrushes(search, {
                 {L"TextControlBackgroundFocused", L"{ThemeResource ControlFillColorDefault}"},
             });

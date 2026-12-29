@@ -299,6 +299,11 @@ extension AppKitRuntime: RuntimeToolkit {
         acts.focus(element)
     }
 
+    func cancelBarSearch(_ element: MountedElement) {
+        guard let field = (element.native as? AppKitElement)?.view as? AppKitSearchFieldView else { return }
+        field.closeBarSearch()
+    }
+
     func turn(_ toggle: MountedElement) {
         ((toggle.native as? AppKitElement)?.view as? any AppKitToggling)?.turnAsTheUser()
     }

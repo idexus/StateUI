@@ -1064,6 +1064,19 @@ a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing:
 /* Safari paints the contact icon black even in dark mode. Keep its own hover and press colors. */
 input.stateui-field::-webkit-contacts-auto-fill-button:not(:hover):not(:active) { background-color: currentColor; }
 /* A search field the tree gives no clear button keeps none of the browser's own. */
+[data-search="opened"] .stateui-bar-search { position: relative; }
+[data-search="opened"] .stateui-bar-search > input[type="search"] { padding-inline-end: 40px; }
+[data-search="opened"] .stateui-bar-search > button::before { content: "×"; }
+[data-search="opened"] .stateui-bar-search > button {
+  position: absolute;
+  inset-inline-end: 3px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 1.25rem;
+  border-radius: 50%;
+}
+[data-search="opened"] .stateui-bar-search input::-webkit-search-cancel-button,
 input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input::placeholder, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea::placeholder { color: var(--stateui-placeholder, var(--stateui-muted)); }
 /* An editor's size is its layout's, as on every host: no handle resizes it to a size the tree does not know. */

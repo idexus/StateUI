@@ -306,13 +306,19 @@ extension ControlDictionary {
             A `Control<SearchField>` pinned with `.control(field)` can ask the field for focus
             or give it up. Check the result of `focus()` when the platform folds the field.
 
-            `.collapses(.always)` starts an empty search as a magnifier, on a wide bar too. Opened, it stays open while the user
-            types, the last letter taken off too, and folds as it gives up the keyboard empty. One holding words, a query kept
-            from the last visit, stands open, so the user sees what the page is narrowed by.
+            `.collapses(.always)` starts an empty search as a magnifier even on a wide bar.
+            Open it and type a few letters. Deleting the last letter keeps the field ready for the next one.
 
-            On Android, and at the top on an iPhone, an iPad and GNOME, the search is the platform's own: it is behind its
-            magnifier until it is pressed, whatever it holds, and closes as the platform closes one. Say on the page there what
-            narrows it.
+            - Click or tap outside the search to end editing. An empty field returns to its magnifier.
+              A query stays visible and keeps filtering. This works with a hardware keyboard too.
+            - Use the search's Close action or press Escape while editing to clear the filter and end editing.
+              A field that normally fits on the bar stays in place. A collapsed one returns to its magnifier.
+            - A native text clear button can empty the field while you keep typing. Use focus to track editing
+              and the query to filter results.
+
+            A saved query opens the field without requesting the keyboard. Moving the search to another
+            bar or returning to its page keeps the filter visible. Use the same binding on both bars.
+            While an input method is composing text, it handles Escape first.
 
             A page has one search on its bars; a second is left out. The field's look and its button that empties it are the bar's.
             Typing heard by `.onTextChanged` keeps the field off the bar: follow the state instead

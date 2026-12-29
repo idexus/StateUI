@@ -122,6 +122,12 @@ A request for focus expands the bar's action before asking its field
 for the keyboard. An unattached edit control can answer true to
 `requestFocus()` while the user still sees only a magnifier.
 
+A query restored by the application expands the action without requesting
+focus. The activity leaves outside touches with their target and hides
+the keyboard. The action stays expanded while it has a query. An explicit
+collapse clears it. An unmodified Escape reaches the shared key handler
+before the keyboard consumes it, unless it is composing text.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a

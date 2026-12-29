@@ -1223,43 +1223,48 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// Covering a search with another page preserves its words, whether folded or expanded.
     func testAProgramTakingASearchOffTheBarKeepsItsWords() throws {
         try onMainActor {
-            for expanded in [false, true] {
-                let path = State(wrappedValue: [Int]())
-                let query = State(wrappedValue: "rain")
-                let host = AndroidRuntime.running(reducesMotion: true) {
-                    NavigationStack(path.projectedValue) {
-                        Text("Notes").pageTitle("Notes").toolbar {
-                            SearchField(query.projectedValue).id("search")
-                        }
-                    } destination: { _ in Text("Next").pageTitle("Next") }
-                }
-                defer { host.finish() }
-                let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
-                let field = try XCTUnwrap(bar.search as? AndroidTextInputView)
-                XCTAssertEqual(field.text, "rain")
-                if expanded {
-                    let menu = try XCTUnwrap(Java.callObject(bar.reference, TestMenus.getMenu))
-                    let find = Java.method(Java.findClass("android/view/Menu"), "findItem",
-                                           "(I)Landroid/view/MenuItem;")
-                    let item = try XCTUnwrap(Java.callObject(menu, find, .int(Int32.max)))
-                    let expand = Java.method(Java.findClass("android/view/MenuItem"), "expandActionView", "()Z")
-                    XCTAssertTrue(Java.callBool(item, expand))
-                }
-
-                path.wrappedValue = [1]
-                host.runtime.pump.turn()
-                XCTAssertNil(bar.search)
-                XCTAssertEqual(query.wrappedValue, "rain", "the program did not end the search")
-                XCTAssertEqual(field.text, "rain", "the covered field, expanded: \(expanded)")
-
-                path.wrappedValue = []
-                host.runtime.pump.turn()
-                XCTAssertTrue(bar.search === field)
-                XCTAssertEqual(field.text, query.wrappedValue, "the restored search agrees with its state")
+            let path = State(wrappedValue: [Int]())
+            let query = State(wrappedValue: "rain")
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        SearchField(query.projectedValue).id("search")
+                    }
+                } destination: { _ in Text("Next").pageTitle("Next") }
             }
+            defer { host.finish() }
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
+            let field = try XCTUnwrap(bar.search as? AndroidTextInputView)
+            let menu = try XCTUnwrap(Java.callObject(bar.reference, TestMenus.getMenu))
+            let find = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let expanded = Java.method(Java.findClass("android/view/MenuItem"), "isActionViewExpanded", "()Z")
+            let visible = {
+                Java.frame {
+                    Java.callObject(menu, find, .int(Int32.max)).map { Java.callBool($0, expanded) } == true
+                }
+            }
+            XCTAssertEqual(field.text, "rain")
+            XCTAssertTrue(visible())
+            path.wrappedValue = [1]
+            host.runtime.pump.turn()
+            XCTAssertNil(bar.search)
+            XCTAssertEqual(query.wrappedValue, "rain")
+            XCTAssertEqual(field.text, "rain")
+
+            path.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertTrue(bar.search === field)
+            XCTAssertTrue(visible())
+            XCTAssertEqual(field.text, query.wrappedValue)
+            query.wrappedValue = ""
+            host.runtime.pump.turn()
+            XCTAssertFalse(visible())
+            query.wrappedValue = "snow"
+            host.runtime.pump.turn()
+            XCTAssertTrue(visible())
+            XCTAssertFalse(Java.callBool(field.reference, JavaAPI.hasFocus))
         }
     }
 

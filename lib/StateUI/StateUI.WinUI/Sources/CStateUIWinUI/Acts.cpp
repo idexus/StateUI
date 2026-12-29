@@ -169,6 +169,16 @@ extern "C" bool stateui_winui_focus(StateUIObjectRef handle, bool focus) {
     }
 }
 
+void stateui::pressBesideBarSearch(xaml::UIElement const &root, xaml::DependencyObject const &target) {
+    for (auto item = focused(root); item; item = xaml::Media::VisualTreeHelper::GetParent(item)) {
+        auto search = item.try_as<controls::AutoSuggestBox>();
+        if (!search) continue;
+        if (winrt::unbox_value_or<winrt::hstring>(search.Tag(), L"") == L"barSearch" && !within(target, search))
+            letGoOfFocus(search);
+        return;
+    }
+}
+
 bool stateui::holdsFocus(xaml::UIElement const &element) {
     return within(focused(element), element);
 }

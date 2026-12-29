@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
@@ -133,6 +134,12 @@ public class StateUIActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         if (!StateUIFiles.result(this, request, result, data)) super.onActivityResult(request, result, data);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) StateUIBar.press(getCurrentFocus(), event);
+        return super.dispatchTouchEvent(event);
     }
 
     /**

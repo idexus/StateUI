@@ -83,7 +83,50 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
         }
     }
 
+    private weak var outside: UITapGestureRecognizer?
+
+    func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
+        watchOutside()
+    }
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        if !isHeld, searchTextField.clearButtonMode == .never { searchTextField.clearButtonMode = .whileEditing }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        watchOutside()
+    }
+
+    private func watchOutside() {
+        if let outside { outside.view?.removeGestureRecognizer(outside) }
+        guard let window = searchTextField.window, searchTextField.isFirstResponder else { return }
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tappedOutside))
+        tap.cancelsTouchesInView = false
+        tap.delaysTouchesEnded = false
+        tap.delegate = self
+        window.addGestureRecognizer(tap)
+        outside = tap
+    }
+
+    @objc private func tappedOutside() {
+        guard searchTextField.isFirstResponder else { return }
+        searchTextField.resignFirstResponder()
+        if !isHeld, text?.isEmpty != false { controller?.isActive = false }
+    }
+
+    func closeBarSearch() {
+        if text?.isEmpty == false {
+            show("")
+            onTextChanged?("")
+        }
+        searchTextField.resignFirstResponder()
+        if isHeld { holder?.letKeyboardGo() } else { controller?.isActive = false }
+    }
+
     func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
+        if let outside { outside.view?.removeGestureRecognizer(outside) }
         resignsAfterPresentation = false
         if isHeld { holder?.letKeyboardGo() }
     }
@@ -105,6 +148,17 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
         onSubmitted?()
     }
+}
+
+extension UIKitBarSearchView: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        let area: UIView = isHeld ? superview ?? self : searchTextField
+        return !area.bounds.contains(touch.location(in: area))
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+    ) -> Bool { true }
 }
 
 #endif

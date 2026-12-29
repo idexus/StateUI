@@ -102,6 +102,11 @@
                 s.settle { query.wrappedValue == "b" }
                 s.expect(query.wrappedValue, "b", "the next letter")
                 s.expect(try s.focused(search), true)
+
+                try s.perform(.pressKeys(KeyboardShortcut(.escape, modifiers: [])), on: search)
+                try s.settle { try query.wrappedValue.isEmpty && !s.focused(search) }
+                s.expect(query.wrappedValue, "", "Escape cleared the filter")
+                s.expect(try s.focused(search), false, "Escape ended editing")
             },
             MemberCases.holds(PlaceholderElementContract.placeholder, on: Self.name, "Search", then: "Find"),
             MemberCases.holds(EnabledElementContract.isEnabled, on: Self.name, false, then: true),

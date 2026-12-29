@@ -624,6 +624,12 @@ extension AndroidRuntime: RuntimeToolkit {
         acts.focus(element)
     }
 
+    func cancelBarSearch(_ element: MountedElement) {
+        guard let field = (element.native as? AndroidElement)?.view as? AndroidTextInputView else { return }
+        guard let bar = field.holder as? AndroidBarView else { return }
+        Java.call(bar.reference, JavaAPI.collapseSearch)
+    }
+
     func turn(_ toggle: MountedElement) {
         ((toggle.native as? AndroidElement)?.view as? AndroidToggleView)?.turnAsTheUser()
     }

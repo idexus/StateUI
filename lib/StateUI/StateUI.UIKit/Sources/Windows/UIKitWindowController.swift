@@ -208,7 +208,9 @@ final class UIKitWindowController {
     private static func keyboardHolder(under element: MountedElement) -> MountedElement? {
         guard let responder = UIKitFocus.find() as? UIView else { return nil }
         return KeyPresses.holder(under: element) { held in
-            (held.native as? UIKitElement)?.view.map { responder === $0 || responder.isDescendant(of: $0) } ?? false
+            guard let view = (held.native as? UIKitElement)?.view else { return false }
+            if let search = view as? UIKitBarSearchView { return responder === search.searchTextField }
+            return responder === view || responder.isDescendant(of: view)
         }
     }
 

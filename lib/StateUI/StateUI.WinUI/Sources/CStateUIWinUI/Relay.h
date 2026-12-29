@@ -61,6 +61,8 @@ namespace stateui {
     /// Whether the keyboard's focus is on `element` or on what stands in it.
     bool holdsFocus(xaml::UIElement const &element);
 
+    void pressBesideBarSearch(xaml::UIElement const &root, xaml::DependencyObject const &target);
+
     /// Writes `brushes` into the control's own resources under the names its template reads - lightweight styling;
     /// a null brush takes its name away. A solid brush standing there takes the new color in place, which what it
     /// paints follows; one that comes, goes or is of another kind has the control's theme read again, as its template

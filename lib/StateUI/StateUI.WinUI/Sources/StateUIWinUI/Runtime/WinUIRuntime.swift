@@ -285,6 +285,15 @@ extension WinUIRuntime: RuntimeToolkit {
         acts.focus(element)
     }
 
+    func cancelBarSearch(_ element: MountedElement) {
+        guard let field = (element.native as? WinUIElement)?.view as? WinUISearchFieldView else { return }
+        if !field.text.isEmpty {
+            field.setText("")
+            field.onTextChanged?("")
+        }
+        _ = stateui_winui_focus(field.handle, false)
+    }
+
     func turn(_ toggle: MountedElement) {
         ((toggle.native as? WinUIElement)?.view as? WinUIToggleView)?.turnAsTheUser()
     }

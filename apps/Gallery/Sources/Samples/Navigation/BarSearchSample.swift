@@ -76,8 +76,8 @@ struct PageBarSearch: ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Where a bar has little room its search folds into a magnifier, which opens it across the bar; "
-                + "`.collapses(.always)` folds it however wide the bar.")
+            Text("Open the magnifier and tap a result. An empty search folds, a filter stays visible. "
+                + "Close the search or press Escape while typing to clear the filter.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

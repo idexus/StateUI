@@ -551,6 +551,15 @@ field letting go says it has no keyboard already, whatever its toolkit answers
 meanwhile: AppKit's editor stands till the notice is over, and Escape ends a
 search on GTK while its field has the keyboard still.
 
+An outside press ends editing in the same window and leaves the target
+free to handle the press. The native focus change drives the fold.
+A nonempty query still holds it open. A hardware keyboard changes no
+screen inset, so the host watches the press independently of keyboard
+visibility. A native Close action and an unmodified Escape both cancel
+the search. `KeyPresses` gives a composing input method and a divider
+being dragged priority over cancellation. The toolkit clears its field
+and reports the change once, then returns focus to the window.
+
 ## Words beside a picture
 
 A button and a bar's item show words and may show a picture

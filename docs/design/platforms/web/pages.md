@@ -128,6 +128,11 @@ widths of its first and last columns move, with the sidebar.
 
 ## The bar's search
 
+The search slot contains its own Close button when expanded. Its width
+includes that button, so the crowding check measures the slot once.
+The field reserves space at the inline end. An outside pointer press
+releases focus even on a button that usually keeps a text editor active.
+
 A page's search on its bar (`ToolbarSearchField`) is the search field a
 `SearchField` is in content, at the bar's end before More, with the
 magnifier button it folds into: the bar stands it by the host layer's rule

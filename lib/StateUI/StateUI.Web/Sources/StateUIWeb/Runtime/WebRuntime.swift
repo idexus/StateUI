@@ -327,6 +327,11 @@ extension WebRuntime: RuntimeToolkit {
         acts.focus(element)
     }
 
+    func cancelBarSearch(_ element: MountedElement) {
+        guard let field = (element.native as? WebElement)?.view as? WebTextInputView else { return }
+        field.closeBarSearch()
+    }
+
     func turn(_ toggle: MountedElement) {
         ((toggle.native as? WebElement)?.view as? any WebToggling)?.turnAsTheUser()
     }

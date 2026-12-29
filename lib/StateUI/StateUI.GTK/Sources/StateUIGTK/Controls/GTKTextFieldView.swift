@@ -244,7 +244,7 @@ final class GTKSearchFieldView: GTKTextFieldView, BarHeldSearch {
         let focus = gtk_event_controller_focus_new()!
         connectSignal(UnsafeMutableRawPointer(focus), "enter", number: number) {
             (_: UnsafeMutableRawPointer?, data: gpointer?) in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.holdsKeyboard = true }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.keyboardEntered() }
         }
         connectSignal(UnsafeMutableRawPointer(focus), "leave", number: number) {
             (_: UnsafeMutableRawPointer?, data: gpointer?) in
@@ -253,23 +253,84 @@ final class GTKSearchFieldView: GTKTextFieldView, BarHeldSearch {
         gtk_widget_add_controller(widget, focus)
         // Escape ends a search on a bar, as in GNOME's search bar: its words go, and it lets the bar have its room.
         connect("stop-search") { _, data in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.stopped() }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.closeBarSearch() }
         }
     }
 
     override func setText(_ text: String) {
         super.setText(text)
+        holder?.searchTurned()
         onStandingChanged?(false)
+    }
+
+    private(set) var outsidePress: OpaquePointer?
+
+    isolated deinit {
+        stopWatching()
+    }
+
+    private func keyboardEntered() {
+        holdsKeyboard = true
+        guard holder != nil, outsidePress == nil, let root = gtk_widget_get_root(widget) else { return }
+        let click = gtk_gesture_click_new()!
+        outsidePress = click
+        g_object_ref(UnsafeMutableRawPointer(click))
+        gtk_event_controller_set_propagation_phase(click, GTK_PHASE_CAPTURE)
+        connectSignal(UnsafeMutableRawPointer(click), "pressed", number: number) { gesture, _, x, y, data in
+            MainActor.assumeIsolated {
+                guard let field = GTKView.find(viewNumber(data)) as? GTKSearchFieldView,
+                      field.outsidePress == OpaquePointer(gesture) else { return }
+                field.pressed(x: x, y: y)
+            }
+        }
+        gtk_widget_add_controller(UnsafeMutablePointer<GtkWidget>(root), click)
+    }
+
+    private func pressed(x: Double, y: Double) {
+        guard let root = gtk_widget_get_root(widget), let holder,
+              let target = gtk_widget_pick(UnsafeMutablePointer<GtkWidget>(root), x, y, GTK_PICK_DEFAULT),
+              target != widget, gtk_widget_is_ancestor(target, widget) == 0 else { return }
+        let head = holder as? GTKPageBars
+        guard head?.isSearchToggle(target) != true else { return }
+        gtk_root_set_focus(root, nil)
+        if text.isEmpty { head?.closeBarSearch() }
     }
 
     private func keyboardLeft() {
         holdsKeyboard = false
+        stopWatching()
         onStandingChanged?(true)
     }
 
-    private func stopped() {
-        guard let onStandingChanged else { return }
-        gtk_editable_set_text(widget.opaque, "")
-        onStandingChanged(true)
+    private func stopWatching() {
+        guard let outsidePress else { return }
+        self.outsidePress = nil
+        if let root = gtk_event_controller_get_widget(outsidePress) { GTKControllers.takeOff(outsidePress, from: root) }
+        g_object_unref(UnsafeMutableRawPointer(outsidePress))
+    }
+
+    override func detach() {
+        stopWatching()
+        super.detach()
+    }
+
+    func makeCloseButton() -> GTKButtonView {
+        let close = GTKButtonView(toggles: false)
+        gtk_button_set_icon_name(close.widget.of(GtkButton.self), "window-close-symbolic")
+        gtk_widget_set_tooltip_text(close.widget, CoreLink().chromeWords.close)
+        gtk_widget_add_css_class(close.widget, "flat")
+        g_object_bind_property(
+            UnsafeMutableRawPointer(widget), "sensitive", UnsafeMutableRawPointer(close.widget), "sensitive",
+            STATEUI_BINDING_SYNC_CREATE)
+        close.onClicked = { [weak self] in self?.closeBarSearch() }
+        return close
+    }
+
+    func closeBarSearch() {
+        guard let holder else { return }
+        if !text.isEmpty { gtk_editable_set_text(widget.opaque, "") }
+        if holdsKeyboard, let root = gtk_widget_get_root(widget) { gtk_root_set_focus(root, nil) }
+        (holder as? GTKPageBars)?.closeBarSearch()
+        onStandingChanged?(true)
     }
 }

@@ -223,7 +223,9 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
     @objc private func submitted(_ sender: NSSearchField) {
         guard stringValue == told else {
             told = stringValue
-            return onTextChanged?(stringValue) ?? ()
+            onTextChanged?(stringValue)
+            if holder != nil, stringValue.isEmpty { closeBarSearch() }
+            return
         }
         onSubmitted?()
     }

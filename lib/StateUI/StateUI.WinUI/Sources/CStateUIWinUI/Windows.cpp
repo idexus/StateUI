@@ -99,6 +99,9 @@ namespace {
             winrt::box_value(xaml::Input::PointerEventHandler(guarded("handling PointerPressed",
                 [chrome](IInspectable const &sender, xaml::Input::PointerRoutedEventArgs const &args) {
                     auto point = args.GetCurrentPoint(sender.as<xaml::UIElement>());
+                    if (point.Properties().IsLeftButtonPressed()) {
+                        pressBesideBarSearch(sender.as<xaml::UIElement>(), args.OriginalSource().try_as<xaml::DependencyObject>());
+                    }
                     if (!point.Properties().IsXButton1Pressed()) return;
                     callbacks.chosen(chrome, -1);
                     args.Handled(true);

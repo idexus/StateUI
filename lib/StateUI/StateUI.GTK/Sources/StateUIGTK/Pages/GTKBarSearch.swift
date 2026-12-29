@@ -26,6 +26,7 @@ final class GTKBarSearch {
 
     /// The magnifier the search folds into, and the free room before it while it stands folded.
     let button = GTKButtonView(toggles: false)
+    let close: GTKButtonView
     private let space: GTKWidget
 
     private var collapses = false
@@ -41,6 +42,7 @@ final class GTKBarSearch {
     /// A search typed into `field`, telling `changed` as it may stand otherwise.
     init(_ field: GTKSearchFieldView, changed: @escaping () -> Void) {
         self.field = field
+        close = field.makeCloseButton()
         let box = { (spacing: Int32) in gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing)! }
         (row, leading, before, after, holder, space) = (box(12), box(12), box(12), box(12), box(0), box(0))
         g_object_ref_sink(row)
@@ -56,6 +58,7 @@ final class GTKBarSearch {
             STATEUI_BINDING_SYNC_CREATE)
         for part in [leading, space, before, button.widget, holder, after] { gtk_box_append(row.of(GtkBox.self), part) }
         gtk_box_append(holder.of(GtkBox.self), field.widget)
+        gtk_box_append(holder.of(GtkBox.self), close.widget)
         button.onClicked = { [weak self] in
             guard let self else { return }
             fold.open()
@@ -95,6 +98,7 @@ final class GTKBarSearch {
         standing = fold.standing(
             room: room, least: Self.least, holdingWords: !field.text.isEmpty, isEdited: isEdited, collapses: collapses)
         show(standing)
+        gtk_widget_set_visible(close.widget, standing == .opened ? 1 : 0)
     }
 
     /// Shows the row's parts as `standing` says.

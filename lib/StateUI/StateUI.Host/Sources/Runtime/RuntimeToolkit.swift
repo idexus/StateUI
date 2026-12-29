@@ -33,6 +33,9 @@
     /// to (`NextField`).
     func focus(_ element: MountedElement)
 
+    /// Ends the focused bar search, clearing its filter through the native field.
+    func cancelBarSearch(_ element: MountedElement)
+
     /// Turns `toggle` as the user's click turns it: its own control flips and reports the turn, once - what its
     /// shortcut does (`KeyboardShortcuts.act`).
     func turn(_ toggle: MountedElement)
@@ -54,6 +57,9 @@
 }
 
 extension RuntimeToolkit {
+    /// A toolkit without native bar searches has nothing to close.
+    public func cancelBarSearch(_ element: MountedElement) {}
+
     /// Nothing: the toolkit sizes a sheet to its page itself.
     public func fitSheets() {}
 

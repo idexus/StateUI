@@ -76,6 +76,14 @@ final class WebTextInputView: WebDOMView, WebWordsView, BarHeldSearch {
         if turned { holder?.searchTurned() }
     }
 
+    func closeBarSearch() {
+        if !WebRelay.value(of: node).isEmpty {
+            setText("")
+            onTextChanged("")
+        }
+        WebRelay.unfocus(node)
+    }
+
     /// The field's selection in the characters a reader counts, read off the UTF-16 units the browser counts.
     private var standingSelection: TextSelection {
         let (start, end) = (WebRelay.number(of: node, "selectionStart"), WebRelay.number(of: node, "selectionEnd"))
