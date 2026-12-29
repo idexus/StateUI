@@ -644,7 +644,11 @@ did not move at all, so whoever reads a frame says it again
 
 A layout pass lays out the frame the cycle last ran at, and what it says runs
 at that frame's time (`DisplayCycle.inLayoutPass`), though the runtime's
-clock went on: a report moves no animation on. A slide stepped on there would
+clock went on. The first clock reading establishes the initial instant.
+Between passes a new operation can read the current time without changing
+the timestamp of the last frame. Otherwise each measurement of an animated
+width can advance the width again before the display draws it.
+A slide stepped on there would
 narrow the page again within the pass, whose report would step it on again -
 the whole slide run out in one frame, the screen standing still until it
 rests.

@@ -139,6 +139,10 @@ final class DisplayCycleTests: XCTestCase {
         XCTAssertEqual(slider.number(.value) ?? .nan, 0.5, accuracy: 1e-9, "half way up")
 
         clock.time = 150
+        XCTAssertEqual(runtime.displayCycle.presentationTime(), 150)
+        runtime.displayCycle.inLayoutPass {
+            XCTAssertEqual(runtime.displayCycle.presentationTime(), 100, "reading the clock did not present a frame")
+        }
         view.width = 300
         runtime.frames.laidOut()
         XCTAssertTrue(runtime.frames.reportLaidOut(), "the layout pass said where the view stands")

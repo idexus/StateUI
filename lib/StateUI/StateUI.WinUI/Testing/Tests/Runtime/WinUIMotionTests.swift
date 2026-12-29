@@ -53,9 +53,12 @@ final class WinUIMotionTests: XCTestCase {
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             for (start, end) in [(220.0, 340.0), (340.0, 140.0), (140.0, 340.0)] {
                 button.invoke()
+                let began = clock.now
                 for step in 1...5 {
-                    clock.now += 100
-                    host.frame()
+                    clock.now = began + Double(step) * 100
+                    host.runtime.displayFrame(now: clock.now)
+                    clock.now += 35
+                    XCTAssertEqual(host.layOut(), 0)
                     let expected = start + (end - start) * Double(step) / 5
                     XCTAssertEqual(slider.value, expected, accuracy: 1)
                     XCTAssertEqual(measured.wrappedValue, expected, accuracy: 1)

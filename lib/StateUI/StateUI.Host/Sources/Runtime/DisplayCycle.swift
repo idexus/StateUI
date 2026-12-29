@@ -271,8 +271,13 @@ extension FramePresenter {
         inLayoutPass(body)
     }
 
-    /// The time that readings and layout bodies share with the animations they present.
-    func presentationTime() -> Double { onward(clock.now()) }
+    /// The first reading sets the initial instant. A later reading between passes can start
+    /// new work now without advancing the frame the toolkit is still laying out.
+    func presentationTime() -> Double {
+        if time == -.infinity { time = clock.now() }
+        else if phase == nil && !layingOut { return max(time, clock.now()) }
+        return time
+    }
 
     /// `now`, or the frame's instant while a frame or the toolkit's layout pass holds it; never before the last.
     private func onward(_ now: @autoclosure () -> Double) -> Double {
