@@ -87,7 +87,7 @@ LoadingItemsSample.swift b735637be76bd019
 LocalDateTimeSample.swift 35e43673586278f0
 LocalDropSample.swift 08fd9f0234a77b03
 LocalizationSample.swift 9e7bf09c72f87edc
-LongPressSample.swift 9b5a84f308735640
+LongPressSample.swift 21d701ec5301e9d2
 MainQueueSample.swift 0f67d3d302cc68a6
 MapSample.swift 29d17df337c91b68
 MaterialsSample.swift 90743b295c72651c

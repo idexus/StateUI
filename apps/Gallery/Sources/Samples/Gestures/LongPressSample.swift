@@ -56,8 +56,8 @@ struct LongPressSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Android and Windows wait the system's own time for both boxes; "
-            + "Windows tells a long press of a finger or a pen, not the mouse.")
+        Text("Android and Windows use the system hold time for both boxes. "
+            + "On Windows, hold the left mouse button still, or use a finger or pen.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

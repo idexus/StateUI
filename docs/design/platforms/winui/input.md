@@ -93,9 +93,12 @@ and a view taking a tap a run its first.
 
 ## A long press
 
-A long press is WinUI's `Holding` as it starts, which Windows raises for a
-finger and a pen after its own time: a mouse button held is none, and a view
-keeps no time of its own. A long press raises no tap.
+Touch and pen use XAML's `Holding`. A view listening for a long press
+also has a `GestureRecognizer` with `HoldWithMouse` for the primary mouse
+button. The relay feeds it the press, moves and release, and ends it on
+exit, cancellation or loss of capture. Both paths use the system's hold
+time and report only `Started`. The host suppresses a tap on release and
+rejects a hold once the press has become a drag.
 
 ## Pressed by assistive technology
 

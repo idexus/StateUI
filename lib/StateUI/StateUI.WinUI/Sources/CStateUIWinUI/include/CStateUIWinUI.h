@@ -1628,6 +1628,9 @@ void stateui_winui_drop_from_elsewhere(int64_t view, char const *given, bool fil
 /// How many views listen for the user's input - what a test counts to see every one stop.
 int32_t stateui_winui_listeners(void);
 
+/// Whether this view has a Windows recognizer configured for holding the primary mouse button.
+bool stateui_winui_hears_mouse_hold(int64_t view);
+
 /// Whether WinUI has loaded `element` into a window - what a test reads.
 bool stateui_winui_is_loaded(StateUIObjectRef element);
 

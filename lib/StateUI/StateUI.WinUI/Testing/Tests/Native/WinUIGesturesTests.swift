@@ -67,6 +67,40 @@ private struct PinchPage: View {
 }
 
 final class WinUIGesturesTests: XCTestCase {
+    func testMouseHoldingClaimsThePressWithoutTappingOnRelease() throws {
+        try onUIThread {
+            let taps = State(wrappedValue: 0), holds = State(wrappedValue: 0)
+            let host = WinUIRuntime.running {
+                VStack {
+                    ZStack { Text("Both") }
+                        .onTapped { taps.wrappedValue += 1 }
+                        .onLongPressed { holds.wrappedValue += 1 }
+                        .id("both")
+                    ZStack { Text("Hold") }.onLongPressed { holds.wrappedValue += 1 }.id("hold")
+                    ZStack { Text("Tap") }.onTapped { taps.wrappedValue += 1 }.id("tap")
+                }
+            }
+            let both = try XCTUnwrap(host.view(id: .named("both")))
+            let hold = try XCTUnwrap(host.view(id: .named("hold")))
+            let tap = try XCTUnwrap(host.view(id: .named("tap")))
+            XCTAssertTrue(stateui_winui_hears_mouse_hold(both.number))
+            XCTAssertTrue(stateui_winui_hears_mouse_hold(hold.number))
+            XCTAssertFalse(stateui_winui_hears_mouse_hold(tap.number))
+            let point = Point(x: 2, y: 2)
+            both.heardButtonPress(.began, at: point, byFinger: false)
+            both.heardLongPress()
+            both.heardButtonPress(.ended, at: point, byFinger: false)
+            host.settle { holds.wrappedValue == 1 }
+            XCTAssertEqual(holds.wrappedValue, 1)
+            XCTAssertEqual(taps.wrappedValue, 0)
+            both.heardButtonPress(.began, at: point, byFinger: false)
+            both.heardButtonPress(.ended, at: point, byFinger: false)
+            host.settle { taps.wrappedValue == 1 }
+            XCTAssertEqual(taps.wrappedValue, 1)
+            XCTAssertEqual(holds.wrappedValue, 1)
+        }
+    }
+
     /// ALT AND A DRAG ARE TWO FINGERS: what the relay says of a press with Alt - the press and the view's middle - a
     /// view hearing a pinch hears as two fingers, the press and its mirror: twice as far from the middle, twice the
     /// spread.

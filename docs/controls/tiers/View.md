@@ -179,8 +179,8 @@ What it says of the page it is on - a title, a bar, a sheet - is on [Page](../Pa
 
 ## Where platforms differ
 
-- Android and Windows keep the system's own time of a long press, whatever `minimum:` says, and Windows hears one of
-  a finger or a pen, not of a mouse button.
+- Android and Windows use the system hold time even when you set `minimum:`. Windows recognizes a hold
+  with the left mouse button, a finger or a pen.
 - On Android a slider, a stepper, a scroller, a list and a canvas take their own presses and tell of no long press.
 - A web view on Windows and a browser's picker keep the hand to themselves.
 

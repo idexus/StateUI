@@ -89,10 +89,10 @@ A long press answers once a press has stood still as long as the platform's
 own, or as long as `onLongPressed(minimum:_:)` asks. Its release is no tap,
 and it drags nothing. A press the view drags first is no long press.
 
-Android and Windows keep the system's own time, whatever a view asks, and
-Windows tells a long press of a finger or a pen, not of a mouse button; on Android a
-control that takes its own press - a slider, a scroller, a list - hears no
-long press. The control dictionary says it member by member.
+Android and Windows use the system hold time even when you set `minimum:`.
+On Windows, hold the left mouse button still or use a finger or pen.
+On Android, a slider, scroller or list handles its own presses and hears
+no long press. The control dictionary lists support for each control.
 
 ## Pan, pinch and rotation
 

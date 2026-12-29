@@ -1,9 +1,9 @@
-# revision 72.3
+# revision 72.4
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Button.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Button.layoutFrame: ✅
-Button.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Button.longPressed: ✓ longPress on Button: the relay's report of the long press handed to the host, no pointer sent
 Button.splitLength: ✅
 Button.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Canvas.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -20,7 +20,7 @@ DatePicker.presentationFrame: ✅
 DatePicker.splitLength: ✅
 DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Ellipse.layoutFrame: ✅
-Ellipse.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Ellipse.longPressed: ✓ longPress on Ellipse: the relay's report of the long press handed to the host, no pointer sent
 Grid.tapped: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
 Image.horizontalAlignment: ✅
 Image.layoutFrame: ✅
@@ -39,7 +39,7 @@ Map.layoutFrame: 🧩
 Map.rotationUpdated: 🧩
 Map.verticalAlignment: 🧩
 Path.layoutFrame: ✅
-Path.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Path.longPressed: ✓ longPress on Path: the relay's report of the long press handed to the host, no pointer sent
 Picker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Picker.transitionScope: ✅
 Polygon.tapped: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
@@ -53,7 +53,7 @@ ProgressBar.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports t
 ProgressBar.splitLength: ✅
 ProgressBar.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Rectangle.layoutFrame: ✅
-Rectangle.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Rectangle.longPressed: ✓ longPress on Rectangle: the relay's report of the long press handed to the host, no pointer sent
 SafeAreaInset.horizontalAlignment: ✅
 SafeAreaInset.layoutFrame: ✅
 SafeAreaInset.rotationUpdated: ✓ rotate on SafeAreaInset: the relay's report of the manipulation handed to the host, no touch sent
@@ -90,18 +90,18 @@ Stack.splitLength: ✅
 Stack.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Stack.transitionID: ✅
 Stepper.layoutFrame: ✅
-Stepper.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Stepper.longPressed: ✓ longPress on Stepper: the relay's report of the long press handed to the host, no pointer sent
 Surface.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Surface.transitionScope: ✅
 Text.layoutFrame: ✅
-Text.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Text.longPressed: ✓ longPress on Text: the relay's report of the long press handed to the host, no pointer sent
 TextEditor.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 TextEditor.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 TextEditor.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 TextEditor.splitLength: ✅
 TextEditor.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 TextField.layoutFrame: ✅
-TextField.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+TextField.longPressed: ✓ longPress on TextField: the relay's report of the long press handed to the host, no pointer sent
 TimePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 TimePicker.transitionScope: ✅
 Toggle.horizontalAlignment: ✅

@@ -163,7 +163,7 @@ winui SessionElement 2
 winui TextAndIconElement 3
 android ToggleElement 2
 winui ToggleElement 2
-winui View 3
+winui View 4
 winui BackgroundElement 5
 winui FilledShape 2
 winui EnabledElement 3

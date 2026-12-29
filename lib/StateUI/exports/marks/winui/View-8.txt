@@ -1,4 +1,4 @@
-# revision 72.3
+# revision 72.4
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Button.tapped: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.transitionScope: ✅
@@ -12,7 +12,7 @@ Capsule.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told 
 Capsule.splitLength: ✅
 Capsule.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 ColorPicker.layoutFrame: ✅
-ColorPicker.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+ColorPicker.longPressed: ✓ longPress on ColorPicker: the relay's report of the long press handed to the host, no pointer sent
 DatePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 DatePicker.transitionScope: ✅
 Ellipse.tapped: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
@@ -22,7 +22,7 @@ Grid.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by 
 Grid.splitLength: ✅
 Grid.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Image.layoutFrame: ✅
-Image.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Image.longPressed: ✓ longPress on Image: the relay's report of the long press handed to the host, no pointer sent
 Image.presentationFrame: ✅
 ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ItemsView.transitionScope: ✅
@@ -49,14 +49,14 @@ Polygon.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told 
 Polygon.splitLength: ✅
 Polygon.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Polyline.layoutFrame: ✅
-Polyline.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Polyline.longPressed: ✓ longPress on Polyline: the relay's report of the long press handed to the host, no pointer sent
 Polyline.presentationFrame: ✅
 ProgressBar.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ProgressBar.transitionScope: ✅
 Rectangle.layoutFrame: ✅
 Rectangle.tapped: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
 SafeAreaInset.layoutFrame: ✅
-SafeAreaInset.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+SafeAreaInset.longPressed: ✓ longPress on SafeAreaInset: the relay's report of the long press handed to the host, no pointer sent
 SafeAreaInset.presentationFrame: ✅
 ScrollView.horizontalAlignment: ✅
 ScrollView.layoutFrame: ✅
@@ -70,7 +70,7 @@ SearchField.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports 
 Separator.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Separator.transitionScope: ✅
 Slider.layoutFrame: ✅
-Slider.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Slider.longPressed: ✓ longPress on Slider: the relay's report of the long press handed to the host, no pointer sent
 Spacer.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Spacer.transitionScope: ✅
 Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
@@ -79,7 +79,7 @@ Spinner.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told 
 Spinner.splitLength: ✅
 Spinner.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 SplitView.layoutFrame: ✅
-SplitView.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+SplitView.longPressed: ✓ longPress on SplitView: the relay's report of the long press handed to the host, no pointer sent
 Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Stack.transitionScope: ✅
 Stepper.tapped: ✓ pressDown on Stepper: the relay's report of the press handed to the host, no pointer sent
@@ -100,7 +100,7 @@ Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told 
 Toggle.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.horizontalAlignment: ✅
 Toggle.layoutFrame: ✅
-Toggle.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
+Toggle.longPressed: ✓ longPress on Toggle: the relay's report of the long press handed to the host, no pointer sent
 Toggle.presentationFrame: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: the relay's report of the manipulation handed to the host, no touch sent
 Toggle.splitLength: ✅

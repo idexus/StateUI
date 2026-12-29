@@ -78,7 +78,7 @@ enum WinUIRealization {
         .notPlanned(VisualElementContract.accessibilityValue,
             reason: "A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another."),
         .partial(FilledShapeContract.fill, missing: glassAsAcrylic),
-        .partial(ViewContract.longPressed, missing: "WinUI tells a long press of a finger or a pen: a mouse button held is no long press."),
+        .complete(ViewContract.longPressed),
         .notPlanned(ViewContract.longPressDuration,
             reason: "WinUI's long press comes after the system's own time: a view keeps no time of its own."),
         .partial(BackgroundElementContract.background, on: VisualElementContract.self,
