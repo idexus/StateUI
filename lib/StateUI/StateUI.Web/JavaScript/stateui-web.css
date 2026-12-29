@@ -170,13 +170,14 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 .stateui-bottom-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   min-height: 52px;
   padding: 0 12px;
   color: var(--stateui-text);
 }
 .stateui-bottom-toolbar[hidden] { display: none; }
+/* The end group keeps its edge even when the empty start group is hidden. */
+.stateui-bottom-toolbar > .stateui-bar-actions:not([data-edge="start"]) { margin-inline-start: auto; }
 /* A toolbar standing in content: the same bar as a view, on the ground and in the color it is given - its view's
    own background where its bar is given none, and nothing where neither is said. */
 .stateui-toolbar {

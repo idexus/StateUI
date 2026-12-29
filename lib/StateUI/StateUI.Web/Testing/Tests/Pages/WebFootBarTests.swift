@@ -166,6 +166,34 @@ final class WebFootBarTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(apart, on: 0), "far 12")
     }
 
+    func testALoneMagnifierStaysAtTheEndOfTheFoot() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").toolbar(.bottom) {
+                    SearchField(State(wrappedValue: "").projectedValue).collapses(.always)
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page)?.native as? WebElement)
+        let bar = try XCTUnwrap(page.footBar?.toolbar)
+        func checkEnd() throws {
+            host.settle { bar.search.standing == .folded }
+            XCTAssertEqual(bar.search.standing, .folded)
+            let gap = """
+                e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight)
+                  - e.querySelector('.stateui-bar-search-part > button').getBoundingClientRect().right
+                """
+            XCTAssertEqual(try XCTUnwrap(WebBrowser.number(gap, on: bar.node)), 0, accuracy: 0.5)
+        }
+        try checkEnd()
+        try WebBrowser.run("e.click()", on: bar.search.button.node)
+        host.settle { bar.search.standing == .opened }
+        XCTAssertEqual(bar.search.standing, .opened)
+        try WebBrowser.run("document.activeElement.blur()")
+        try checkEnd()
+    }
+
     /// A SEARCH MOVED BETWEEN A PAGE'S BARS STANDS ON THE ONE IT IS WRITTEN ON, there and back: one field, on one bar.
     func testASearchMovedBetweenAPagesBarsStandsOnTheOneItIsWrittenOn() throws {
         let (edge, query) = (State(wrappedValue: ToolbarEdge.top), State(wrappedValue: ""))

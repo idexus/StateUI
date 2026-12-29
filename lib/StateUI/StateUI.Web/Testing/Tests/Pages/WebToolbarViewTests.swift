@@ -174,6 +174,18 @@ final class WebToolbarViewTests: XCTestCase {
         try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
     }
 
+    func testALoneTrailingActionStandsAtTheLeftWhenReadRightToLeft() throws {
+        let host = WebRuntime.running {
+            Toolbar { Button("Share") {} }.layoutDirection(.rightToLeft).width(400)
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let button = try XCTUnwrap(bar.buttons.values.first)
+        host.settle { (try? self.box(button, "width")) ?? 0 > 0 }
+        let inset = try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingLeft)", on: bar.node))
+        XCTAssertEqual(try box(button, "left"), try box(bar, "left") + inset, accuracy: 0.5)
+    }
+
     /// READ RIGHT TO LEFT ITS LEADING ACTION STANDS AT THE RIGHT, the reading's start.
     func testReadRightToLeftItsLeadingActionStandsAtTheRight() throws {
         let host = WebRuntime.running { RightToLeftPage() }
