@@ -164,7 +164,8 @@ winui TextAndIconElement 3
 android ToggleElement 2
 winui ToggleElement 2
 winui View 3
-winui BackgroundElement 4
+winui BackgroundElement 5
+winui FilledShape 2
 winui EnabledElement 3
 winui HoverElement 3
 winui IconElement 3

@@ -158,7 +158,7 @@ class WinUILayoutView: WinUIView {
     /// Design: docs/design/platforms/winui/drawing.md#a-box-and-its-brush
     private func paintBox() {
         let outline = BoxArithmetic.outline(box.shape)
-        let fill = WinUIBrush(box.fill)
+        let fill = WinUIBrush(material: box.fill)
         let stroke = WinUIBrush(box.stroke)
         let width = BoxArithmetic.outlineWidth(stroke: box.stroke, width: box.width)
 

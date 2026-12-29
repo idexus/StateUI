@@ -18,6 +18,36 @@ private let circle = Brush.radialGradient([
 ])
 
 final class WinUIBrushTests: XCTestCase {
+    func testAcrylicFollowsTheMaterialOfABoxAndAFigure() throws {
+        try onUIThread {
+            let material = State(wrappedValue: Material.blur(.regular))
+            let host = WinUIRuntime.running {
+                VStack {
+                    ZStack { Text("Panel") }.background(material.wrappedValue)
+                        .shape(.roundedRectangle(14)).width(200).height(76)
+                    Ellipse().fill(material.wrappedValue).width(180).height(56)
+                }
+            }
+            let driver = WinUIDriver()
+            let panel = try XCTUnwrap(host.views(WinUIZStackView.self).first)
+            let shape = try XCTUnwrap(host.views(WinUIShapeView.self).first)
+            @MainActor func fills() throws -> [String] {
+                try [driver.read(panel, "box.fill"), driver.read(shape, "fill")]
+            }
+            let first = try fills()
+            XCTAssertTrue(first.allSatisfy { $0.hasPrefix("acrylic ") }, "\(first)")
+            for next in [Material.blur(.thin), .blur(.thin.tint(.red)), .color(.blue), .color(.transparent), .glass(.regular)] {
+                let before = try fills()
+                material.wrappedValue = next
+                host.settle { (try? fills()) != before }
+                let after = try fills()
+                XCTAssertNotEqual(after, before)
+                XCTAssertEqual(after.first, after.last)
+                XCTAssertEqual(after.first?.hasPrefix("acrylic "), HostMaterial(next.memberValue).blur != nil)
+            }
+        }
+    }
+
     /// A radial gradient is a circle whatever it paints: on a box 200 by 100 it reaches 100 down as across, so 40
     /// above the middle is red - an ellipse would reach 50 down and paint it blue.
     func testARadialGradientIsACircleOnAWideBox() throws {

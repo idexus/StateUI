@@ -8,8 +8,9 @@ import CStateUIWinUI
 /// A brush as the relay takes it, read from a color or a brush as it crosses.
 /// Design: docs/design/types/brushes.md#as-a-host-is-handed-it
 struct WinUIBrush: Equatable {
-    /// 0 none, 1 solid, 2 linear, 3 radial.
     var kind: StateUIBrushKind = .none
+    private var luminosityOpacity: Float = 0
+    private var tintOpacity: Float = 0
 
     /// A line's two points, or a center and a radius, in fractions of the painted box.
     var geometry: [Double] = [0, 0, 0, 0]
@@ -23,6 +24,20 @@ struct WinUIBrush: Equatable {
     static let none = WinUIBrush()
 
     init() {}
+
+    @MainActor init(material value: MemberValue?) {
+        let material = HostMaterial(value)
+        guard material.blur != nil else {
+            self.init(material.paint)
+            return
+        }
+        let ground = WinUIGround(material)
+        self.init()
+        kind = .acrylic
+        colors = [ground.argb]
+        luminosityOpacity = ground.opacity
+        tintOpacity = ground.tintOpacity
+    }
 
     /// The brush the tree's `value` describes, read by the host layer's rule (`HostBrush`), in ARGB.
     init(_ value: MemberValue?) {
@@ -60,7 +75,8 @@ struct WinUIBrush: Equatable {
                 }
                 return body(StateUIBrush(
                     kind: kind, geometry: (g[0], g[1], g[2], g[3]), count: Int32(colors.count),
-                    colors: colors.baseAddress, offsets: offsets.baseAddress))
+                    colors: colors.baseAddress, offsets: offsets.baseAddress,
+                    luminosityOpacity: luminosityOpacity, tintOpacity: tintOpacity))
             }
         }
     }

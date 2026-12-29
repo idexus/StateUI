@@ -321,7 +321,7 @@ namespace {
 
     /// What a shape - a WinUI Path, or the box a layout paints behind its children - is painted with.
     std::optional<std::string> painted(shapes::Shape const &shape, std::string_view what) {
-        if (what == "fill") return color(shape.Fill());
+        if (what == "fill") return groundText(shape.Fill());
         if (what == "stroke") return color(shape.Stroke());
         if (what == "strokeThickness") return number(shape.StrokeThickness());
         if (what == "dashes") {

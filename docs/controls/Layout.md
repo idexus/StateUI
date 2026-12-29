@@ -348,7 +348,7 @@ What an element is painted on: a view's, a page's, a window's, a bar item's and 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>background</code></td><td>property</td><td><code>Material</code></td><td>adaptive</td><td align="center">✅</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">◐</td><td align="center">☑️</td></tr>
-<tr><td colspan="9">UIKit: UIKit's glass is shaped by its corners alone: an oval of two lengths stands on the blur as clear as the glass is.<br>Android Views: Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.<br>WinUI 3: An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.<br>GTK 4: cannot read background of Layout - GTK's driver has no path for it yet<br>Web: A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.</td></tr></tbody>
+<tr><td colspan="9">UIKit: UIKit's glass is shaped by its corners alone: an oval of two lengths stands on the blur as clear as the glass is.<br>Android Views: Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.<br>WinUI 3: WinUI uses in-app acrylic at the fallback thickness for glass.<br>GTK 4: cannot read background of Layout - GTK's driver has no path for it yet<br>Web: A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.</td></tr></tbody>
 </table>
 
 ## From [EnabledElement](tiers/EnabledElement.md)

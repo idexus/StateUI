@@ -380,8 +380,7 @@ extension WinUIDriver {
     private func boxHolds(_ name: String, _ view: WinUIView) throws -> MemberValue? {
         if view is WinUILayoutView {
             switch name {
-            // A color stands in for a blur: the blur whose color the box paints, else the color.
-            case "background": return try Self.color(read(view, "box.fill")).map { StandIns.material(painted: $0).memberValue }
+            case "background": return try Self.ground(read(view, "box.fill"))
             case "stroke": return try Self.color(read(view, "box.stroke")).map { Brush.solidColor($0).memberValue }
             case "lineWidth": return Double(try read(view, "box.strokeThickness"))?.memberValue
             case "shape":
@@ -417,7 +416,7 @@ extension WinUIDriver {
     private func shapeHolds(_ name: String, _ view: WinUIView) throws -> MemberValue? {
         guard view is WinUIShapeView else { return nil }
         switch name {
-        case "fill": return try Self.color(read(view, "fill")).map { StandIns.material(painted: $0).memberValue }
+        case "fill": return try Self.ground(read(view, "fill"))
         case "stroke": return try Self.color(read(view, "stroke")).map { Brush.solidColor($0).memberValue }
         case "lineWidth": return Double(try read(view, "strokeThickness"))?.memberValue
         case "dash":

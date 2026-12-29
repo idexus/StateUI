@@ -66,7 +66,7 @@ extension WinUIRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: WinUIShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: WinUIBrush(HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted),
+            fill: WinUIBrush(material: values[FilledShapeContract.fill]?.memberValue),
             stroke: WinUIBrush(values[ShapeContract.stroke]?.memberValue),
             width: values[ShapeContract.lineWidth] ?? 1,
             outline: BoxArithmetic.outlineWidth(

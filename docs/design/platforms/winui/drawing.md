@@ -28,6 +28,12 @@ not square; so the host hands it each side's share of the one reach
 paints it again at each new size. A shape's brushes are mapped over its
 figure's box - the room less its outline, or its own geometry as placed.
 
+Layouts and filled shapes use a native `AcrylicBrush` for a blur.
+The same figure that holds a gradient clips the acrylic to its outline.
+`WinUIGround` supplies the tint, luminosity and fallback color. Glass uses
+its fallback blur thickness. The conformance driver reads the brush on
+the figure, including after a change of material.
+
 The cut is a clip on the panel's composition visual, a rounded rectangle or an
 ellipse of the layout's size, written in the arrangement that gives the size
 and only where it differs from the last. `UIElement.Clip` takes only a plain

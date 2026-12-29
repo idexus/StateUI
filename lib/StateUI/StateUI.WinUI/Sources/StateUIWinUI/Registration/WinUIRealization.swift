@@ -77,12 +77,20 @@ enum WinUIRealization {
             reason: "A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another."),
         .notPlanned(VisualElementContract.accessibilityValue,
             reason: "A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another."),
-        .partial(FilledShapeContract.fill, missing: "A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it."),
+        .partial(FilledShapeContract.fill, missing: glassAsAcrylic),
         .partial(ViewContract.longPressed, missing: "WinUI tells a long press of a finger or a pen: a mouse button held is no long press."),
         .notPlanned(ViewContract.longPressDuration,
             reason: "WinUI's long press comes after the system's own time: a view keeps no time of its own."),
         .partial(BackgroundElementContract.background, on: VisualElementContract.self,
             missing: "An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it."),
+        .partial(BackgroundElementContract.background, on: StackContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: ZStackContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: GridContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: SplitViewContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: LayoutContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: SurfaceContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: SpacerContract.self, missing: glassAsAcrylic),
+        .partial(BackgroundElementContract.background, on: ScrollViewContract.self, missing: glassAsAcrylic),
         .partial(BarElementContract.barBackground,
             missing: "WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient "
                 + "out from a point is drawn over the bar's box as an ellipse."),
@@ -338,6 +346,7 @@ enum WinUIRealization {
     ]
 
     /// What a sidebar view's pane leaves out of a material.
+    static let glassAsAcrylic = "WinUI uses in-app acrylic at the fallback thickness for glass."
     static let paneHasNoGlass = "WinUI has no glass: a pane of glass shows the in-app acrylic at its fallback thickness."
 
     /// Why a figure takes no background on WinUI.

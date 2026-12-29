@@ -39,6 +39,8 @@ namespace stateui {
             return nullptr;
         case StateUIBrushKindSolid:
             return media::SolidColorBrush(color(brush.count > 0 ? brush.colors[0] : 0));
+        case StateUIBrushKindAcrylic:
+            return ground(StateUIGroundAcrylic, brush.colors[0], brush.luminosityOpacity, brush.tintOpacity);
         case StateUIBrushKindLinear: {
             media::LinearGradientBrush linear;
             linear.StartPoint(point(g[0], g[1]));

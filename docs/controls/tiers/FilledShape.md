@@ -39,8 +39,9 @@ rectangle the shape stands in, around the figure.
 
 ## Where platforms differ
 
-- Android, GNOME and Windows blur nothing behind a figure: a blur shows the theme's color let through. The Web has
-  no glass and draws a blur for it.
+- Windows fills the figure with in-app acrylic for a blur, using the material's fallback color when
+  acrylic is unavailable. Windows and the Web use the fallback blur thickness for glass.
+- Android and GNOME show the theme's color at the blur's opacity.
 
 ## Its members
 

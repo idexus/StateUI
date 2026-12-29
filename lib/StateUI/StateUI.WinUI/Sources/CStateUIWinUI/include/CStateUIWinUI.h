@@ -27,12 +27,13 @@ typedef struct StateUIObject *StateUIObjectRef;
 /// Design: docs/design/platforms/winui/relay.md#a-shared-vocabulary
 #define STATEUI_CLOSED_ENUM __attribute__((enum_extensibility(closed)))
 
-/// What a brush paints: nothing, one color, a linear gradient, a radial one.
+/// A brush paints a color, a gradient, in-app acrylic or nothing.
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIBrushKindNone,
     StateUIBrushKindSolid,
     StateUIBrushKindLinear,
     StateUIBrushKindRadial,
+    StateUIBrushKindAcrylic,
 } StateUIBrushKind;
 
 /// A brush as the host hands it: its kind, its geometry in fractions of the painted box (a line's two points, or a
@@ -43,6 +44,8 @@ typedef struct {
     int32_t count;
     uint32_t const *colors;
     double const *offsets;
+    float luminosityOpacity;
+    float tintOpacity;
 } StateUIBrush;
 
 /// An outline: 0 a rectangle, 1 one rounded by `radius` DIPs, 2 an ellipse.

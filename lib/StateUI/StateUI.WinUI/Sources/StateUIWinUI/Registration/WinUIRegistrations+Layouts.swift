@@ -113,7 +113,7 @@ extension WinUIRegistrations {
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 // A scroller always cuts what it shows to its bounds; a shape cuts it to the shape.
-                view.setBackground(HostMaterial(values[BackgroundElementContract.background]?.memberValue).painted)
+                view.setBackground(values[BackgroundElementContract.background]?.memberValue)
                 view.setOutline(
                     stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
@@ -130,8 +130,7 @@ extension WinUIRegistrations {
 
 
     private static func applyBox<Realized: ElementContract>(_ view: WinUILayoutView, _ values: ElementValues<Realized>) {
-        // A blur's color stands in for the box's acrylic, its tint over it.
-        view.setBackground(HostMaterial(values[BackgroundElementContract.background]?.memberValue).painted)
+        view.setBackground(values[BackgroundElementContract.background]?.memberValue)
         view.setOutline(
             stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],

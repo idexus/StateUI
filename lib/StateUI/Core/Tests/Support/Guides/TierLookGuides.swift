@@ -100,8 +100,9 @@ extension ControlDictionary {
 
             - Put a gradient, a blur or glass on a layout, as above. On a text or a control most platforms show one plain color
               of it.
-            - Android and GNOME blur nothing, and Windows does not blur behind a view yet: they show the theme's color let
-              through as far as the blur is. The Web has no glass and draws a blur for it.
+            - On Windows a layout uses in-app acrylic for a blur. Glass uses its fallback blur thickness.
+              When Windows cannot draw acrylic, the panel uses the material's fallback color.
+            - Android and GNOME show the theme's color at the blur's opacity. The Web draws a blur for glass.
             - On Windows an [Image](../Image.md) and a shape have no ground around them, and on every platform but the Web the
               items of a page's bar keep the platform's.
             """#),
@@ -464,8 +465,9 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - Android, GNOME and Windows blur nothing behind a figure: a blur shows the theme's color let through. The Web has
-              no glass and draws a blur for it.
+            - Windows fills the figure with in-app acrylic for a blur, using the material's fallback color when
+              acrylic is unavailable. Windows and the Web use the fallback blur thickness for glass.
+            - Android and GNOME show the theme's color at the blur's opacity.
             """#),
 
         (CorneredShapeContract.self, #"""

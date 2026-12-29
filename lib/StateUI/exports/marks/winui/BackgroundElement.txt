@@ -1,14 +1,14 @@
-# revision 16.4
+# revision 16.5
 Button.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the canvas with its first color alone.
 Capsule.background: – A WinUI shape is its figure alone: it paints no ground around it.
 ColorPicker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 DatePicker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Ellipse.background: – A WinUI shape is its figure alone: it paints no ground around it.
-Grid.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+Grid.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
 Image.background: – WinUI's picture paints the picture alone, no ground around it.
 ItemsView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Layout.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+Layout.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
 Line.background: – A WinUI shape is its figure alone: it paints no ground around it.
 Map.background: 🧩
 NavigationStack.background: ✅
@@ -20,17 +20,17 @@ Polyline.background: – A WinUI shape is its figure alone: it paints no ground 
 ProgressBar.background: – WinUI's progress bar paints its Background as its track, no ground under its frame.
 Rectangle.background: – A WinUI shape is its figure alone: it paints no ground around it.
 SafeAreaInset.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-ScrollView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+ScrollView.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
 SearchField.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Separator.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 SidebarView.background: ✅
 Slider.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Spacer.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+Spacer.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
 Spinner.background: – WinUI's progress ring paints its Background as its track, no ground under its frame.
-SplitView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Stack.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+SplitView.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
+Stack.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
 Stepper.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Surface.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+Surface.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
 TabView.background: ✅
 Text.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 TextEditor.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
@@ -45,4 +45,4 @@ ToolbarLabel.background: – A bar's commands stand in WinUI's own look.
 ToolbarToggle.background: – A bar's commands stand in WinUI's own look.
 WebView.background: not realized
 Window.background: ☑️ WinUI has no glass: a window of glass shows the desktop acrylic at the glass's fallback thickness.
-ZStack.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+ZStack.background: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
