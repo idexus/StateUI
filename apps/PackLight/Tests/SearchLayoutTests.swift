@@ -57,27 +57,64 @@ import XCTest
         try await window.close()
     }
 
+    func testSearchingKeepsTheCardWrappedAroundItsRows() async throws {
+        for size in [Size(width: 390, height: 730), Size(width: 640, height: 810),
+                     Size(width: 825, height: 325), Size(width: 1240, height: 880)] {
+            let room = TestLayout(size: size)
+            let window = try await TestWindow(configuration: .init(layout: room), motionLaw: .none) { MainPage() }
+            let search = try window.element("search")
+            let list = try window.element("items.panel")
+            let last = try window.element("row.7")
+            let card = try list.frame()
+            let row = try last.frame()
+            let padding = card.y + card.height - row.y - row.height
+            try search.send(.focus)
+            try await window.flush()
+            XCTAssertEqual(try last.frame().height, row.height, accuracy: 1)
+            XCTAssertEqual(try list.frame().height, card.height, accuracy: 1)
+            try search.send(.type("Tent"))
+            try await window.flush()
+            let match = try window.element("row.2").frame()
+            let filtered = try list.frame()
+            XCTAssertEqual(match.height, row.height, accuracy: 1)
+            XCTAssertEqual(filtered.y + filtered.height - match.y - match.height, padding, accuracy: 1)
+            try search.send(.type("nothing matches"))
+            try await window.flush()
+            let empty = try list.frame().height
+            try window.element("sort").send(.focus)
+            try await window.flush()
+            XCTAssertEqual(try list.frame().height, empty, accuracy: 1)
+            try await window.close()
+        }
+    }
+
     func testSearchSpaceSurvivesKeyboardDismissalUntilTheScrollFinishes() async throws {
         let clock = TestClock()
         let full = Size(width: 390, height: 730)
         let window = try await TestWindow(configuration: .init(layout: TestLayout(size: full)), clock: clock) { MainPage() }
         let search = try window.element("search")
         let scroll = try window.element("packing.scroll")
-        let list = try window.element("items.panel")
+        let region = try window.element("items.region")
         try search.send(.focus)
         try await window.flush()
         try await window.resize(to: Size(width: 390, height: 330))
         try await clock.advance(by: .milliseconds(350), step: .milliseconds(50))
         try search.send(.type("Tent"))
         try await window.flush()
-        XCTAssertGreaterThanOrEqual(try list.frame().height, full.height)
+        XCTAssertEqual(try region.frame().height, 330, accuracy: 1)
+        let reached = try XCTUnwrap(scroll.value(ScrollViewContract.scrollOffset)).y
+        XCTAssertGreaterThan(reached, 160)
         try window.element("sort").send(.focus)
         try await window.flush()
         try await clock.advance(by: .milliseconds(40))
         try await window.resize(to: full)
+        let returning = try XCTUnwrap(scroll.value(ScrollViewContract.scrollOffset)).y
+        XCTAssertGreaterThan(returning, 0)
+        XCTAssertLessThan(returning, reached)
+        XCTAssertGreaterThanOrEqual(try region.frame().height, full.height)
         try await clock.advance(by: .milliseconds(350), step: .milliseconds(50))
         XCTAssertEqual(try scroll.value(ScrollViewContract.scrollOffset), .zero)
-        XCTAssertLessThan(try list.frame().height, full.height)
+        XCTAssertLessThan(try region.frame().height, full.height)
         try await window.close()
     }
 
@@ -104,6 +141,11 @@ import XCTest
         try search.send(.type(""))
         try await window.flush()
         XCTAssertEqual(try position(), reached, accuracy: 1)
+        // The keyboard and toolbar may resize the page before the field reports losing focus.
+        for height in [724.0, 670] {
+            try await window.resize(to: Size(width: 390, height: height))
+            XCTAssertEqual(try window.element("items.region").frame().height, height, accuracy: 1)
+        }
         try window.element("sort").send(.focus)
         try await window.flush()
         try await clock.advance(by: .milliseconds(150), step: .milliseconds(30))

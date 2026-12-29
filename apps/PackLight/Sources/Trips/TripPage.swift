@@ -56,6 +56,7 @@ struct TripPage: View {
                 content(layout)
             }
             .scrollOffset(model.$offset)
+            .samples(\.scrollOffset) { model.displayedOffset = $0 }
             .onFramesChanged(for: Planner.Section.self) { model.sections = $0 }
             .samples(\.layoutFrame[in: .global]) { model.viewport = $0 }
             .gridColumn(column).gridRow(1).accessibilityIdentifier("packing.scroll")
@@ -91,12 +92,19 @@ struct TripPage: View {
                 WeightCard(model: model, layout: wide ? .tall : .wide)
                     .gridRow(1).alignment(vertical: .top)
             }
-            PackingTable(model: model, small: beside || layout == .phone)
-                .gridColumn(wide ? 1 : 0).gridRow(beside ? 0 : wide ? 1 : 2)
-                .minimumHeight(model.reservedHeight)
-                .accessibilityIdentifier("items.panel")
-                .alignment(vertical: .top)
-                .frameKey(Planner.Section.items)
+            ZStack {
+                PackingTable(model: model, small: beside || layout == .phone)
+                    .alignment(vertical: .top)
+                    .accessibilityIdentifier("items.panel")
+                    .frameKey(Planner.Section.items)
+            }
+            .gridColumn(wide ? 1 : 0).gridRow(beside ? 0 : wide ? 1 : 2)
+            .minimumHeight(model.reservedHeight)
+            // Only the scroll offset should animate while the keyboard changes the available room.
+            .motionLaw(.none, .height)
+            .layoutBody(.none)
+            .accessibilityIdentifier("items.region")
+            .alignment(vertical: .top)
         }
         .columns(wide ? [.fixed(256), .fill] : [.fill])
         .rows(.automatic(count: beside ? 1 : wide ? 2 : 3))

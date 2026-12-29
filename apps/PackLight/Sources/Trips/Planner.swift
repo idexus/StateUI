@@ -31,9 +31,12 @@ import StateUI
     @State var overlays = false
     @State var notice: String?
     @State var offset = Point.zero
+    var displayedOffset = Point.zero
     var viewport: Rect? {
         didSet {
-            if !searching && reservedHeight == 0 { restingHeight = viewport?.height ?? 0 }
+            guard let height = viewport?.height, height > 0 else { return }
+            if searching { reservedHeight = height }
+            else if reservedHeight == 0 { restingHeight = height }
         }
     }
     private var restingHeight = 0.0
@@ -145,14 +148,23 @@ import StateUI
         if searching {
             guard let items = sections?.scrollOffset(for: .items, alignment: .start, inset: 10) else { return }
             target = items
+            reservedHeight = viewport?.height ?? 0
         } else {
             target = .zero
+            // Restore the full scroll range before the keyboard leaves, until the return animation ends.
+            if reservedHeight > 0 { reservedHeight = max(restingHeight, reservedHeight) }
         }
-        // Keep the list tall enough for the returning keyboard space until the reverse scroll finishes.
-        if searching { reservedHeight = max(restingHeight, viewport?.height ?? 0) }
         if let channel = $offset.motionChannel {
-            let run = try channel.move(to: target, .eased(.milliseconds(300), curve: .cubicOut))
-            _ = try await run.result()
+            // A keyboard resize can clamp the scroller before the binding hears it.
+            // Resume only for that pending position, leaving a new gesture in control.
+            let pending = !searching && displayedOffset.y < offset.y ? displayedOffset : nil
+            let law = MotionLaw.eased(.milliseconds(300), curve: .cubicOut)
+            let result = try await channel.move(to: target, law).result()
+            try Task.checkCancellation()
+            if result == .superseded, let pending, offset == pending {
+                _ = try await channel.move(to: target, law).result()
+                try Task.checkCancellation()
+            }
         } else {
             offset = target
         }
