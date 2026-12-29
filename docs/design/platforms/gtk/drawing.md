@@ -63,7 +63,9 @@ brings
 its own, as GNOME's applications bring theirs: a symbolic SVG of StateUI's
 own drawing, written once to a folder of the user's runtime directory that
 the theme then searches (`GTKIcons`), so an image and a bar find it by
-name alike (`PlatformIcon.name(in:)`). An image stands it at the theme's normal icon size, 16
+name alike (`PlatformIcon.name(in:)`). The [open lock](../../host/layout.md#an-icon)
+uses its own symbolic name on every theme.
+An image stands it at the theme's normal icon size, 16
 logical pixels, where nothing gives it room, and fills the room it is placed
 in by its aspect: the theme gives the icon at that size times the display's
 scale, and the image draws it in the color of the words around it, so a

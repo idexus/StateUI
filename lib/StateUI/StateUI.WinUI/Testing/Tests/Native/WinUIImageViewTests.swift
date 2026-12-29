@@ -254,6 +254,29 @@ final class WinUIImageViewTests: XCTestCase {
 }
 
 extension WinUIImageViewTests {
+    func testTheOpenShackleExtendsBeyondTheLockBody() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack { Image(.unlock).width(40).height(40).accessibilityLabel("Open") }
+                    .alignment(horizontal: .start, vertical: .top)
+            }
+            let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+            host.layOut()
+            XCTAssertEqual(image.automationWords.name, "Open")
+            let side = 40
+            let points = [side / 4, side * 3 / 4].flatMap { y in
+                (0..<side).map { x in (Double(x), Double(y)) }
+            }
+            let alpha = image.pixels(at: points).map { $0 >> 24 }
+            let ink = alpha.map { $0 > 0x80 }
+            let tip = try XCTUnwrap(ink.prefix(side).lastIndex(of: true))
+            let body = try XCTUnwrap(ink.suffix(side).lastIndex(of: true)) - side
+            XCTAssertGreaterThan(tip - body, side / 6)
+            let walls = Double(alpha.suffix(side).reduce(0, +)) / 255
+            XCTAssertEqual(walls, 5, accuracy: 1, "Two one-DIP strokes at 40/16 scale")
+        }
+    }
+
     /// An icon is its Segoe Fluent Icons glyph, in a FontIcon; the words assistive technology meets of the picture
     /// stay as it turns from an icon to a file and back.
     func testAnIconIsAGlyphAndKeepsThePicturesWords() throws {

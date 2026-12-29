@@ -199,6 +199,25 @@ final class GTKImageViewTests: XCTestCase {
         }
     }
 
+    func testTheOpenShackleExtendsBeyondTheLockBody() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack { Image(.unlock).width(40).height(40).accessibilityLabel("Open") }
+                    .alignment(horizontal: .start, vertical: .top)
+            }
+            let image = try XCTUnwrap(host.views(GTKImageView.self).first)
+            host.settle { image.frame.width == 40 }
+            let side = 40
+            let points = [side / 4, side * 3 / 4].flatMap { y in
+                (0..<side).map { x in (Double(x), Double(y)) }
+            }
+            let ink = image.pixels(at: points).map { $0 >> 24 > 0x80 }
+            let tip = try XCTUnwrap(ink.prefix(side).lastIndex(of: true))
+            let body = try XCTUnwrap(ink.suffix(side).lastIndex(of: true)) - side
+            XCTAssertGreaterThan(tip - body, side / 6)
+        }
+    }
+
     /// An icon is the theme's symbolic one, filling its room in the color of the words around it.
     func testAnIconIsDrawnInTheWordsColor() throws {
         try onUIThread {

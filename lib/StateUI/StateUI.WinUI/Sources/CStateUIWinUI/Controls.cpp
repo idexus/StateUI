@@ -333,6 +333,8 @@ extern "C" void stateui_winui_button_set_content(
         // center. Beside words it stands at its own size, smaller where the button is.
         controls::Viewbox box;
         box.Child(picture);
+        // A path fits a bar's 16-DIP slot. Beside words it takes the same square as a symbol.
+        if (!alone && size <= 0 && picture.try_as<controls::PathIcon>()) size = controls::FontIcon().FontSize();
         if (size > 0) {
             box.Width(size);
             box.Height(size);

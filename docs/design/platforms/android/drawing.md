@@ -144,9 +144,10 @@ the drawing runs (`isRunning`), on a GIF of the tests' own.
 
 ## Icons
 
-An icon is its Material Symbols drawable - the icons of Android's own
-applications, which Android itself does not ship - put by the host among every
-application's resources (`Resources/drawable/stateui_icon_*.xml`, copied into
+The host packages each icon as a vector drawable. The set uses Material
+Symbols and StateUI's [open lock](../../host/layout.md#an-icon).
+The host puts the drawables among every application's resources
+(`Resources/drawable/stateui_icon_*.xml`, copied into
 the APK's as it is built; THIRD-PARTY-NOTICES) by the icon's name in Android's
 form of a resource's, lowercase words joined by `_` (`stateui_icon_split_right`), drawn into a square of
 Android's icon size, 24 points, and kept as a mask of how opaque each pixel is

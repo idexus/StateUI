@@ -108,11 +108,11 @@ namespace stateui {
     /// proportions.
     xaml::Media::ImageSource pictureSource(std::wstring const &file);
 
-    /// The name of what `names` asks to show - the file found, an icon's `glyph:`, the bytes' count and sum - by
+    /// The name of what `names` asks to show - a file, an icon's glyph or path, the bytes' count and sum - by
     /// which a picture shown is told from another (`iconFile`, `sourceFile`, `shownName`); empty for none.
     std::wstring pictureName(char const *names);
 
-    /// An icon showing what `names` asks: a FontIcon's glyph, or the first of the files the pictures hold, or
+    /// An icon showing what `names` asks: a glyph or path, or the first of the files the pictures hold, or
     /// bytes, as an ImageIcon (`iconFile`); null for none.
     controls::IconElement pictureIcon(char const *names);
 
@@ -127,7 +127,7 @@ namespace stateui {
         controls::SelectorBar const &bar, char const *const *words, bool const *saysWords, char const *const *icons,
         int32_t count);
 
-    /// What shows that picture at its own size: a FontIcon for an icon, an image for a file - an SVG at the size
+    /// What shows that picture at its own size: an IconElement for an icon, an image for a file - an SVG at the size
     /// it declares, which WinUI takes for thousands of pixels - or bytes (`shownName`); null for none.
     xaml::FrameworkElement pictureImage(char const *names);
 

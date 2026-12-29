@@ -4,7 +4,7 @@
 // Pictures from the application's own folder: an Image showing one by file
 // name, an SVG found under the PNG name it is asked for, at the size it
 // declares, drawn at the size it shows at - one source a file and a size.
-// A picture's own bytes are read from memory; an icon is a FontIcon's glyph.
+// A picture's own bytes are read from memory. An icon is a glyph or a path.
 // Design: docs/design/platforms/winui/controls.md#pictures
 
 #include "Relay.h"
@@ -25,8 +25,10 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
+#include <winrt/Microsoft.UI.Xaml.Markup.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.Streams.h>
+#include <winrt/Windows.UI.Xaml.Interop.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 
 using namespace stateui;
@@ -214,7 +216,8 @@ namespace {
         }
     };
 
-    struct StateUIIcon : controls::FontIconT<StateUIIcon> {
+    template<template<typename, typename...> class Native>
+    struct StateUIIcon : Native<StateUIIcon<Native>> {
         peers::AutomationPeer OnCreateAutomationPeer() {
             IInspectable self = *this;
             return winrt::make<StateUIIconPeer>(self.as<xaml::FrameworkElement>());
@@ -223,8 +226,29 @@ namespace {
 
     /// The icon an Image element draws a glyph in: WinUI's own, met as the image it is.
     controls::FontIcon imageIcon(wchar_t glyph) {
-        controls::FontIcon icon = winrt::make<StateUIIcon>();
+        controls::FontIcon icon = winrt::make<StateUIIcon<controls::FontIconT>>();
         icon.Glyph(glyphText(glyph));
+        return icon;
+    }
+
+    /// Icons sharing an outline can use the same geometry. Keep only a weak reference for readback.
+    std::map<std::wstring, winrt::weak_ref<xaml::Media::Geometry>> outlines;
+
+    xaml::Media::Geometry outline(std::wstring const &name) {
+        auto &held = outlines[name];
+        if (auto shape = held.get()) return shape;
+        auto shape = xaml::Markup::XamlBindingHelper::ConvertValue(
+            winrt::xaml_typename<xaml::Media::Geometry>(), winrt::box_value(winrt::hstring(name.substr(5)))
+        ).as<xaml::Media::Geometry>();
+        held = winrt::make_weak(shape);
+        return shape;
+    }
+
+    controls::PathIcon pathIcon(std::wstring const &name, bool image = false) {
+        controls::PathIcon icon = image ? winrt::make<StateUIIcon<controls::PathIconT>>().as<controls::PathIcon>()
+                                        : controls::PathIcon();
+        icon.Data(outline(name));
+        icon.Tag(winrt::box_value(winrt::hstring(name)));
         return icon;
     }
 
@@ -335,15 +359,16 @@ namespace {
     }
 
     /// What lines `names` - UTF-8, each ended by a line feed - ask to show: an icon's glyph (`glyph:` and its code
-    /// point in hex), a picture's own bytes (`bytes:` and their base64), or the first of the files the pictures
+    /// point in hex) or outline (`path:`), a picture's own bytes (`bytes:` and their base64), or the first file the pictures
     /// hold; and its name, by which a picture shown is told from another.
     struct Asked {
         wchar_t glyph = 0;
+        bool path = false;
         std::vector<uint8_t> bytes;
         std::wstring file;
         std::wstring name;
 
-        bool none() const { return !glyph && bytes.empty() && file.empty(); }
+        bool none() const { return !glyph && !path && bytes.empty() && file.empty(); }
     };
 
     Asked asked(char const *names) {
@@ -353,6 +378,9 @@ namespace {
         if (first.rfind("glyph:", 0) == 0) {
             asked.glyph = static_cast<wchar_t>(std::strtoul(std::string(first.substr(6)).c_str(), nullptr, 16));
             asked.name = glyphName(glyphText(asked.glyph));
+        } else if (first.rfind("path:M", 0) == 0) {
+            asked.path = true;
+            asked.name = winrt::to_hstring(first).c_str();
         } else if (first.rfind("bytes:", 0) == 0) {
             asked.bytes = decoded(first.substr(6));
             asked.name = L"bytes:" + std::to_wstring(asked.bytes.size()) + L":"
@@ -436,6 +464,7 @@ std::wstring stateui::pictureName(char const *names) {
 controls::IconElement stateui::pictureIcon(char const *names) {
     auto picture = asked(names);
     if (picture.glyph) return fontIcon(picture.glyph);
+    if (picture.path) return pathIcon(picture.name);
     if (picture.none()) return nullptr;
     controls::ImageIcon icon;
     icon.Source(sourceOf(picture));
@@ -456,6 +485,7 @@ controls::IconElement stateui::choiceIcon(char const *names) {
 xaml::FrameworkElement stateui::pictureImage(char const *names) {
     auto picture = asked(names);
     if (picture.glyph) return fontIcon(picture.glyph);
+    if (picture.path) return pathIcon(picture.name);
     if (picture.none()) return nullptr;
     controls::Image image;
     if (isSvg(picture.file)) {
@@ -471,6 +501,11 @@ xaml::FrameworkElement stateui::pictureImage(char const *names) {
 
 controls::IconSource stateui::pictureIconSource(char const *names) {
     auto picture = asked(names);
+    if (picture.path) {
+        controls::PathIconSource icon;
+        icon.Data(outline(picture.name));
+        return icon;
+    }
     if (picture.glyph) {
         controls::FontIconSource icon;
         icon.Glyph(glyphText(picture.glyph));
@@ -504,15 +539,20 @@ std::wstring stateui::sourceFile(xaml::Media::ImageSource const &source) {
 }
 
 std::wstring stateui::sourceFile(controls::IconSource const &icon) {
+    if (auto path = icon ? icon.try_as<controls::PathIconSource>() : nullptr) {
+        for (auto const &[name, held] : outlines)
+            if (held.get() == path.Data()) return name;
+        return {};
+    }
     if (auto glyph = icon ? icon.try_as<controls::FontIconSource>() : nullptr) return glyphName(glyph.Glyph());
     auto pictured = icon ? icon.try_as<controls::ImageIconSource>() : nullptr;
     return pictured ? sourceFile(pictured.ImageSource()) : std::wstring();
 }
 
 std::wstring stateui::iconFile(controls::IconElement const &icon) {
-    if (auto glyph = icon ? icon.try_as<controls::FontIcon>() : nullptr) return glyphName(glyph.Glyph());
-    auto pictured = icon ? icon.try_as<controls::ImageIcon>() : nullptr;
-    if (!pictured) return {};
+    if (!icon) return {};
+    auto pictured = icon.try_as<controls::ImageIcon>();
+    if (!pictured) return shownName(icon);
     auto file = sourceFile(pictured.Source());
     return file.empty() ? shownName(pictured) : file;
 }
@@ -537,7 +577,7 @@ extern "C" bool stateui_winui_picture_found(char const *names) {
 
 extern "C" StateUIObjectRef stateui_winui_image_make(void) {
     try {
-        // The picture stands in a border holding the panel it is shown in: an image, or a FontIcon in a box for an
+        // The picture stands in a border holding the panel it is shown in: an image, or an IconElement in a box for an
         // icon - and, while a drawing is on its way, the image making it under the one shown.
         controls::Border frame;
         controls::Grid stage;
@@ -552,10 +592,10 @@ extern "C" StateUIObjectRef stateui_winui_image_make(void) {
 
 extern "C" void stateui_winui_image_tint(StateUIObjectRef handle, uint32_t argb, bool tinted) {
     try {
-        // An icon is a FontIcon in a box, drawn in the words' color it inherits unless a tint is said; a picture of
+        // An icon is an IconElement in a box, drawn in the words' color it inherits unless a tint is said; a picture of
         // the application's keeps its own colors.
         auto box = shownIn(stageOf(handle)).try_as<controls::Viewbox>();
-        auto icon = box ? box.Child().try_as<controls::FontIcon>() : controls::FontIcon{nullptr};
+        auto icon = box ? box.Child().try_as<controls::IconElement>() : controls::IconElement{nullptr};
         if (!icon) return;
         if (tinted) icon.Foreground(xaml::Media::SolidColorBrush(color(argb)));
         else icon.ClearValue(controls::IconElement::ForegroundProperty());
@@ -579,20 +619,22 @@ extern "C" bool stateui_winui_image_set(
         for (int32_t index = 0; index < count; ++index) listed += std::string(names[index] ? names[index] : "") + "\n";
         auto picture = asked(listed.c_str());
 
-        // An icon is a FontIcon at its own size, fitted to the room by a box; what assistive technology met of the
+        // An icon stands at its own size, fitted to the room by a box; what assistive technology met of the
         // picture before - an image, or the icon the box held - is the new icon's.
         // Design: docs/design/platforms/winui/controls.md#icons
         auto stage = frame.Child().as<controls::Grid>();
         auto shown = shownIn(stage);
-        if (picture.glyph) {
-            auto icon = imageIcon(picture.glyph);
+        if (picture.glyph || picture.path) {
+            controls::IconElement icon{nullptr};
+            if (picture.path) icon = pathIcon(picture.name, true);
+            else icon = imageIcon(picture.glyph);
             controls::Viewbox box;
             box.Stretch(stretch);
             box.Child(icon);
             auto held = shown.try_as<controls::Viewbox>();
             takeOver(held ? held.Child() : shown, icon);
             show(stage, box);
-            size[0] = size[1] = icon.FontSize();
+            size[0] = size[1] = picture.path ? 20 : icon.as<controls::FontIcon>().FontSize();
             return true;
         }
         auto image = shown.try_as<controls::Image>();

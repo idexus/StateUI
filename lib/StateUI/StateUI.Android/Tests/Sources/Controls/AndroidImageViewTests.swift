@@ -17,6 +17,8 @@ final class AndroidImageViewTests: XCTestCase {
             ("testAPictureNeededLargerIsReadBesideTheUIThread", testAPictureNeededLargerIsReadBesideTheUIThread),
             ("testAReadingLandingForAViewThatLeftIsLetGo", testAReadingLandingForAViewThatLeftIsLetGo),
             ("testEveryIconIsADrawableOfTheApplications", testEveryIconIsADrawableOfTheApplications),
+            ("testTheOpenShackleExtendsBeyondTheLockBody", testTheOpenShackleExtendsBeyondTheLockBody),
+            ("testBothLocksKeepTheMaterialKeyhole", testBothLocksKeepTheMaterialKeyhole),
             ("testAnIconIsDrawnInTheWordsColor", testAnIconIsDrawnInTheWordsColor),
             ("testAnIconsTintTakenAwayLeavesTheWordsColor", testAnIconsTintTakenAwayLeavesTheWordsColor),
             ("testAPictureHiddenFromAScreenReaderIsMetByNone", testAPictureHiddenFromAScreenReaderIsMetByNone),
@@ -235,7 +237,7 @@ final class AndroidImageViewTests: XCTestCase {
         }
     }
 
-    /// Every icon is its Material Symbols drawable among the application's resources, read as a mask of Android's
+    /// Every icon is a drawable among the application's resources, read as a mask of Android's
     /// icon size.
     func testEveryIconIsADrawableOfTheApplications() {
         onMainActor {
@@ -304,6 +306,46 @@ final class AndroidImageViewTests: XCTestCase {
             XCTAssertEqual(images.count, 4)
 
             XCTAssertEqual(images.map(TestAccessibility.describe), ["hidden", "label Share, met", "", "label Share, hidden"])
+        }
+    }
+
+    func testBothLocksKeepTheMaterialKeyhole() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                HStack {
+                    Image(.lock)
+                    Image(.unlock)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            host.layOut()
+            let images = host.views(AndroidImageView.self)
+            XCTAssertEqual(images.count, 2)
+            for (image, center) in zip(images, [Int32(12), 9]) {
+                let unit = image.frame.width / 24
+                let points = [-4, -1, 0, 1, 4].map { (x: (center + Int32($0)) * unit, y: 15 * unit) }
+                let ink = image.pixels(at: points).map { $0 >> 24 > 0x80 }
+                XCTAssertEqual(ink, [false, true, true, true, false])
+            }
+        }
+    }
+
+    func testTheOpenShackleExtendsBeyondTheLockBody() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                VStack { Image(.unlock).width(40).height(40).accessibilityLabel("Open") }
+                    .alignment(horizontal: .start, vertical: .top)
+            }
+            let image = try XCTUnwrap(host.views(AndroidImageView.self).first)
+            host.layOut()
+            let side = Int(image.frame.width)
+            let points = [side / 4, side * 3 / 4].flatMap { y in
+                (0..<side).map { x in (x: Int32(x), y: Int32(y)) }
+            }
+            let ink = image.pixels(at: points).map { $0 >> 24 > 0x80 }
+            let tip = try XCTUnwrap(ink.prefix(side).lastIndex(of: true))
+            let body = try XCTUnwrap(ink.suffix(side).lastIndex(of: true)) - side
+            XCTAssertGreaterThan(tip - body, side / 6)
         }
     }
 

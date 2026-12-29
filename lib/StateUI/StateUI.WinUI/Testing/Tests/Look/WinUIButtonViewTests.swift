@@ -53,6 +53,26 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    func testOpeningTheLockKeepsTheToggleButtonSize() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toggle(isOn: false) { Label("Lock", icon: .unlock) }.kind(.button).alignment(horizontal: .start)
+                    Toggle(isOn: true) { Label("Lock", icon: .lock) }.kind(.button).alignment(horizontal: .start)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            let toggles = host.views(WinUIToggleButtonView.self)
+            XCTAssertEqual(toggles.count, 2)
+            let open = try XCTUnwrap(toggles.first)
+            let closed = try XCTUnwrap(toggles.last)
+            host.settle { open.frame.width > 0 && closed.frame.width > 0 }
+            XCTAssertGreaterThan(open.frame.width, 0)
+            XCTAssertEqual(open.frame.width, closed.frame.width, accuracy: 0.5)
+            XCTAssertEqual(open.frame.height, closed.frame.height, accuracy: 0.5)
+        }
+    }
+
     /// A toggle's button draws its picture in its words' color, as a button does.
     func testAToggleButtonsPictureStandsInItsWordsColor() {
         onUIThread {

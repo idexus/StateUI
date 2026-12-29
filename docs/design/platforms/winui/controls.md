@@ -569,23 +569,27 @@ back (`ImageFamily`, `isAnimating`).
 
 ## Icons
 
-A picture crosses to the relay as lines: the files a name stands for, an
-icon as `glyph:` and its code point in Segoe Fluent Icons
-(`PlatformIcon.fluentGlyph`), or bytes as `bytes:` and their base64
-(`WinUIPictures`). An icon is a `FontIcon` - a `FontIconSource` on a title
-bar - drawn in the theme's font for symbols and colored by what holds it,
-as WinUI's own icons are.
+`WinUIPictures` sends the relay the candidate file names, encoded bytes
+(`bytes:` and base64), a Segoe Fluent Icons code point (`glyph:`) or an
+outline (`path:`). A `FontIcon` draws a glyph. A `PathIcon` draws the
+[open lock](../../host/layout.md#an-icon). Both inherit the foreground
+of the control that holds them. The title bar takes the corresponding
+`FontIconSource` or `PathIconSource`.
 
-An Image stands its picture in a border: an `Image` for a file or bytes, or
-for an icon a `FontIcon` in a `Viewbox`, which fits it to the room by the
-aspect; an icon's own size is the font's, 20 DIPs. Assistive technology
-meets the image or the icon - an icon as an image too: the Image element's
-icon is a `FontIcon` of the relay's own (`StateUIIcon`) whose peer says
-`Image` where WinUI's would say a group, its glyph no part of it - and
-what it was told of one stays with the
-next as the picture turns - into an image, another icon, or the same icon
-fitted anew, each a new glyph in a new box. Bytes are read from memory into a bitmap, whose
-size is known once WinUI has read it, as a file's is.
+The open lock uses the closed glyph's one-DIP stroke, rounded body and
+keyhole. Its path fits the 16-DIP square of a bar action directly.
+Setting a `PathIcon`'s height alone can clip a larger drawing. The
+toolbar test checks the visible width and height in the rendered bar.
+Beside a button's words the view box uses the symbol font's size unless
+the application specifies a size. Changing between a glyph and an outline
+then leaves the label in place.
+
+An Image holds a native `Image` for files or bytes and an `IconElement` in
+a `Viewbox` for icons. The box fits the icon to the requested aspect from
+its own size of 20 DIPs. The relay's `StateUIIcon` gives either kind of
+icon an image peer. Assistive technology meets the same role and label
+as the picture or its fit changes. WinUI reads bytes from memory into a
+bitmap and reports its size once decoded.
 
 ## A web view
 

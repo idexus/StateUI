@@ -1433,7 +1433,16 @@ drawn as its platform draws its own: an SF Symbol on AppKit and UIKit
 (`PlatformIcon.sfSymbol`, in the module both share, StateUI.Apple), Material
 Symbols on Android - its own applications' icons, which the host brings, as
 Android ships none - a glyph of Segoe Fluent Icons on WinUI, the theme's
-symbolic icon on GTK, and on the Web a drawing of StateUI's own. An icon takes
+symbolic icon on GTK, and on the Web a drawing of StateUI's own.
+
+An open lock needs to read at label size. Its free end reaches past the right
+edge of the body. Apple supplies that shape. Web and GTK use
+`PictureArithmetic.openLock`, a filled outline on a 24-point canvas.
+Android's vector drawable and WinUI's [16-DIP outline](../platforms/winui/controls.md#icons)
+match the stroke and keyhole of each platform's closed lock. The host
+tests measure the overhang in the rendered image.
+
+An icon takes
 the color of what it stands in: standing alone, the platform's primary words
 color, as a label beside it; in a button, its words' - the platform's, its
 role's, the tree's own; in a bar, the bar's. Where nothing gives it room, it

@@ -9,6 +9,13 @@ import StateUIFoundation
 /// host.
 /// Design: docs/design/host/layout.md#a-picture
 @_spi(Host) public enum PictureArithmetic {
+    /// Filled outline on a 24-point canvas. The free end clears the body even at text size.
+    /// Design: docs/design/host/layout.md#an-icon
+    public static let openLock = "M4.5 10H12V7C12 4 14 2 17 2C20 2 22 4 22 7V9C22 10.3 20 10.3 20 9V7"
+        + "C20 5.2 18.8 4 17 4C15.2 4 14 5.2 14 7V10.05Q16 10.35 16 12.5V19.5"
+        + "Q16 22 13.5 22H4.5Q2 22 2 19.5V12.5Q2 10 4.5 10Z"
+        + "M5 12Q4 12 4 13V19Q4 20 5 20H13Q14 20 14 19V13Q14 12 13 12Z"
+
     /// The most pixels the pictures a host keeps for asking again hold together - beyond the ones shown, which stay
     /// found while they show: forty million, 160 MB at four bytes a pixel.
     public static let keptPixels = 40_000_000

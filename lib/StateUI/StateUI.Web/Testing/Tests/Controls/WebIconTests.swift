@@ -45,6 +45,19 @@ final class WebIconTests: XCTestCase {
                           "the view after it in reach")
     }
 
+    func testTheOpenShackleExtendsBeyondTheLockBody() throws {
+        let host = WebRuntime.running {
+            VStack { Image(.unlock).width(40).height(40) }
+                .alignment(horizontal: .start, vertical: .top)
+        }
+        host.step()
+        let image = try XCTUnwrap(host.views(WebImageView.self).first)
+        let whole = try ink(of: image.node).width
+        let body = try ink(of: image.node, lowerHalf: true).width
+        XCTAssertGreaterThan(body, 20)
+        XCTAssertGreaterThan(whole - body, 6)
+    }
+
     /// An icon of the platform's, given no size, stands at the Web's own: its 24-point square, drawn.
     func testAnUnsizedIconStandsAtItsOwnSize() throws {
         let host = WebRuntime.running {
@@ -126,15 +139,18 @@ final class WebIconTests: XCTestCase {
 
     /// The box the ink of `node` - its words' color, else `color` - stands in, in points, read `past` points beyond
     /// its box on every side.
-    private func ink(of node: Int32, color: String? = nil, past: Double = 0) throws -> (width: Double, height: Double) {
+    private func ink(
+        of node: Int32, color: String? = nil, past: Double = 0, lowerHalf: Bool = false
+    ) throws -> (width: Double, height: Double) {
         let box = (try WebBrowser.evaluate("stateui.box(e).join(',')", on: node) ?? "")
             .split(separator: ",").compactMap { Double($0) }
         XCTAssertEqual(box.count, 4)
         guard box.count == 4 else { return (0, 0) }
         let words = try color ?? WebBrowser.evaluate("getComputedStyle(e).color.match(/\\d+/g).slice(0, 3).join(',')", on: node) ?? ""
+        let top = lowerHalf ? box[3] / 2 : 0
         let found = (WebBrowser.ask([
-            ("ink", .points([Point(x: max(0, box[0] - past), y: max(0, box[1] - past)),
-                             Point(x: box[2] + 2 * past, y: box[3] + 2 * past)])),
+            ("ink", .points([Point(x: max(0, box[0] - past), y: max(0, box[1] - past + top)),
+                             Point(x: box[2] + 2 * past, y: box[3] + 2 * past - top)])),
             ("color", .words(words)),
         ]) ?? "").split(separator: ",").compactMap { Double($0) }
         return found.count == 4 ? (found[2], found[3]) : (0, 0)

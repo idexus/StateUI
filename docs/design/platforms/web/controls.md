@@ -493,8 +493,8 @@ words stand on its button as on a tabbed view's tab (`WebChoiceFace`); a
 
 ## Icons
 
-A browser ships no icons, so the Web's are StateUI's own: one stroke drawn
-on a 24-point square for each `PlatformIcon` (`WebIcons`), worn as a CSS mask over
+A browser ships no icons, so StateUI draws each `PlatformIcon` on a 24-point
+square (`WebIcons`). Strokes and filled outlines form a CSS mask over
 the color of the words around it, so an icon takes a button's or a bar's
 color and the theme's. Its `<img>` shows a drawing of nothing 24 points
 square, which gives the icon its size. A picture from bytes is a `data:` URL,

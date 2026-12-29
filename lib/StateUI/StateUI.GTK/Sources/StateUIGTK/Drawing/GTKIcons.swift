@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 import CStateUIGTK
 
 /// Each icon as its symbolic icon of the theme, by the names of the freedesktop icon naming and Adwaita - or, where
@@ -61,7 +62,7 @@ extension PlatformIcon {
         case .move: "go-jump"
         case .preview: "view-reveal"
         case .save: "document-save"
-        case .unlock: "changes-allow"
+        case .unlock: "stateui-unlock"
         }
         return name + "-symbolic"
     }
@@ -75,6 +76,10 @@ extension PlatformIcon {
 enum GTKIcons {
     /// Each icon the host draws, by its name and its drawing - StateUI's own, as the Web's.
     static let drawn: [PlatformIcon: (name: String, svg: String)] = [
+        .unlock: (PlatformIcon.unlock.themeName, """
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">\
+            <path fill="#2e3436" d="\(PictureArithmetic.openLock)"/></svg>
+            """),
         .heart: ("stateui-heart-symbolic", """
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">\
             <path fill="#2e3436" d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>

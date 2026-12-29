@@ -71,6 +71,36 @@ private struct GroundPage: View {
 /// nothing.
 /// Design: docs/design/platforms/winui/pages.md#a-toolbar-standing-in-content
 final class WinUIToolbarViewTests: XCTestCase {
+    func testAnOpenLockFitsTheBarsIconHeight() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toolbar {
+                        Button(label: { Label("Unlock", icon: .unlock) }).shows(.iconOnly)
+                    }
+                    .barBackground(.color(.navy))
+                    .barForegroundColor(Color(red: 255, green: 230, blue: 0))
+                }
+                .width(400)
+                .alignment(horizontal: .start)
+            }
+            let toolbar = try XCTUnwrap(host.views(WinUIToolbarView.self).first)
+            let bar = toolbar.bar
+            host.settle { toolbar.placedFrame.height > 30 && Self.stands(bar, on: 0xFF00_0080) }
+            var points: [(Double, Double)] = []
+            for y in 0..<Int(bar.frame.height) {
+                for x in 0..<Int(bar.frame.width) { points.append((Double(x), Double(y))) }
+            }
+            let ink = zip(points, bar.pixels(at: points)).filter { ($0.1 >> 16) & 255 > 100 }
+            let xs = ink.map { $0.0.0 }
+            let ys = ink.map { $0.0.1 }
+            let width = try XCTUnwrap(xs.max()) - XCTUnwrap(xs.min()) + 1
+            let height = try XCTUnwrap(ys.max()) - XCTUnwrap(ys.min()) + 1
+            XCTAssertEqual(width, 16, accuracy: 1)
+            XCTAssertEqual(height, width, accuracy: 1, "The bottom of the lock must fit too")
+        }
+    }
+
     @MainActor
     private static func said(_ view: WinUIView, _ what: String) -> String {
         WinUIStrings.read { stateui_winui_read(view.handle, what, $0, $1) }

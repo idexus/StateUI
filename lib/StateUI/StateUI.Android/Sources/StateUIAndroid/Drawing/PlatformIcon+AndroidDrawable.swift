@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-/// Each icon's Material Symbols drawable, by its name among the application's resources: lowercase words joined by
+/// Each icon's vector drawable, by its name among the application's resources: lowercase words joined by
 /// `_`, as Android names a resource - `stateui_icon_split_right`.
 extension PlatformIcon {
     var androidDrawable: String {
