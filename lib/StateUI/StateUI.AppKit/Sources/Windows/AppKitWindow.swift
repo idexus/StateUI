@@ -3,6 +3,7 @@
 
 #if os(macOS)
 import AppKit
+@_spi(Host) import StateUIHost
 
 /// A window of the host's, a scene's or a sheet's. The application's one monitor of keys going down sees a key
 /// before AppKit dispatches it, and one a view of the window takes (`KeyboardElement.onKeyPressed`) goes no further.
@@ -20,7 +21,7 @@ final class AppKitWindow: NSWindow {
 
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown, let editor = firstResponder as? NSTextView,
-           let field = editor.delegate as? AppKitSearchFieldView, field.holder != nil,
+           let field = editor.delegate as? any NSView & BarHeldSearch, field.holder != nil,
            !field.bounds.contains(field.convert(event.locationInWindow, from: nil)) {
             makeFirstResponder(nil)
         }
