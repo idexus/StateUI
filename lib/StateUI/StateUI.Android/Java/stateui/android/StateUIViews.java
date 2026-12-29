@@ -50,6 +50,7 @@ final class StateUIViews {
      */
     static void place(View view, int left, int top, int right, int bottom) {
         if (view.isLaidOut() && !view.isLayoutRequested()
+                && view.getMeasuredWidth() == right - left && view.getMeasuredHeight() == bottom - top
                 && view.getWidth() == right - left && view.getHeight() == bottom - top) {
             long across = (long) left - view.getLeft();
             long down = (long) top - view.getTop();

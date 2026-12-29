@@ -13,9 +13,10 @@ measure to the arithmetic's size for the width offered, the placement to the
 arithmetic's rectangles. A child is measured through Android's own
 `measure`, so a text measures its words and a nested layout answers through
 the same arithmetic. Each child is measured again at exactly its rectangle
-before it is placed, as Android expects of every view it lays out; one laid
-out at that size already, with nothing in it asking to be laid out again, is
-only moved there.
+before placement. A view can move without another layout pass when its
+measured size and its bounds both match the target size and no layout is
+pending. An intermediate measurement can change the measured height alone.
+Android uses that height to center the lines of a `TextView`.
 
 ## A view kept as it leaves
 
