@@ -19,14 +19,20 @@ final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
     private var written = PickerOptions()
 
     /// Segments, or a bar of tabs, dressed as a window's row of them.
-    convenience init(asTabs: Bool = false) {
-        self.init(labels: [], trackingMode: .selectOne, target: nil, action: nil)
+    init(asTabs: Bool) {
+        super.init(frame: .zero)
+        trackingMode = .selectOne
         if asTabs {
             dressAsTabs()
             controlSize = .large
         }
         target = self
         action = #selector(userSelected)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("AppKitSegmentedPickerView is created in code")
     }
 
     /// The words each segment is known by: those it shows, else what its picture says for them.
@@ -57,7 +63,7 @@ final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
 
     func chooseForTesting(index: Int) {
         selectedSegment = index
-        userSelected()
+        sendAction(action, to: target)
     }
 }
 #endif

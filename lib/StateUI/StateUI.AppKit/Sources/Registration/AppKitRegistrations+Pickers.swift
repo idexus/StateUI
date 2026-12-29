@@ -14,7 +14,7 @@ extension AppKitRegistrations {
             let (picker, view): (any AppKitChoosing, NSView) = switch PickerOptions.kind(made: reports.made) {
             case .menu: { let menu = AppKitPickerView(); return (menu, menu) }()
             case .segmented:
-                { let segments = AppKitSegmentedPickerView(); return (segments, AppKitControlHolder(segments)) }()
+                { let segments = AppKitSegmentedPickerView(asTabs: false); return (segments, AppKitControlHolder(segments)) }()
             case .radio: { let radio = AppKitRadioPickerView(); return (radio, radio) }()
             case .tabBar:
                 { let tabs = AppKitSegmentedPickerView(asTabs: true); return (tabs, AppKitControlHolder(tabs, onGlass: true)) }()

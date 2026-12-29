@@ -12,6 +12,38 @@ import XCTest
 
 @MainActor
 final class AppKitPickerViewTests: XCTestCase {
+    func testNativeSegmentActionsUpdateTheOtherPresentationsOfTheSameValue() throws {
+        let size = State<String?>(wrappedValue: "Medium")
+        let options = ["Small", "Medium", "Large"]
+        let host = AppKitRuntime.running {
+            VStack {
+                Picker(options, selection: size.projectedValue)
+                Picker(options, selection: size.projectedValue).kind(.segmented)
+                Picker(options, selection: size.projectedValue) { Label($0, icon: .star) }.kind(.segmented)
+                Picker(options, selection: size.projectedValue).kind(.radio)
+            }
+        }
+        defer { host.finish() }
+        let controls = host.nativeViews(AppKitSegmentedPickerView.self)
+        XCTAssertEqual(controls.count, 2)
+        let menu = try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first)
+        let radio = try XCTUnwrap(host.nativeViews(AppKitRadioPickerView.self).first)
+        for segments in controls {
+            XCTAssertNotNil(segments.action)
+            XCTAssertTrue(segments.target === segments)
+            for index in [2, 0, 1] {
+                segments.selectedSegment = index
+                XCTAssertTrue(segments.sendAction(segments.action, to: segments.target))
+                host.runtime.pump.turn()
+                host.displayFrameForTesting()
+                XCTAssertEqual(size.wrappedValue, options[index])
+                XCTAssertEqual(menu.indexOfSelectedItem, index)
+                XCTAssertEqual(radio.indexOfSelectedItem, index)
+                XCTAssertEqual(controls.map(\.selectedSegment), [index, index])
+            }
+        }
+    }
+
     @MainActor
     func testItemsPlaceholderAndSelectionFormOneNativeSnapshot() {
         let picker = AppKitPickerView()

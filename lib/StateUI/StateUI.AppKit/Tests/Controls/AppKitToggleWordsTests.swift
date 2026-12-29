@@ -11,6 +11,32 @@ import XCTest
 @MainActor
 final class AppKitToggleWordsTests: XCTestCase {
 
+    func testASegmentedPickerChangesTheMountedToggleAndKeepsItsValue() throws {
+        let kind = State(wrappedValue: ToggleKind.automatic)
+        let on = State(wrappedValue: true)
+        let host = AppKitRuntime.running {
+            VStack {
+                Toggle("Sound", isOn: on.projectedValue).kind(kind.wrappedValue).id("sound")
+                Picker(ToggleKind.allCases, selection: kind.projectedValue) { String(describing: $0) }
+                    .kind(.segmented)
+            }
+        }
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitSegmentedPickerView.self).first)
+        for next in [ToggleKind.switch, .checkbox, .button, .automatic] {
+            picker.selectedSegment = Int(next.rawValue)
+            XCTAssertTrue(picker.sendAction(picker.action, to: picker.target))
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
+            host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
+            let toggle = try XCTUnwrap(host.viewForTesting(id: .named("sound")) as? any AppKitToggling)
+            XCTAssertEqual(kind.wrappedValue, next)
+            XCTAssertEqual(toggle.form.kind, next == .automatic ? .checkbox : next)
+            XCTAssertNotNil(toggle.window)
+            XCTAssertTrue(on.wrappedValue)
+        }
+    }
+
     /// WORDS OUT OF SIGHT FROM A STATE STILL NAME THE TOGGLE: `.shows($shown)` turned to its control alone and back,
     /// the words leave the check box and come back, and VoiceOver's name follows - the host's channel presents the
     /// value, and the element's words for assistive technology are put on again.
