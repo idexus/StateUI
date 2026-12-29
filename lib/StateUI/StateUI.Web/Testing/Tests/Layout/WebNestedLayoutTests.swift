@@ -15,6 +15,27 @@ final class WebNestedLayoutTests: XCTestCase {
         WebRuntime.shared?.finish()
     }
 
+    func testAutomaticGridTracksKeepTheirContentSizeInASpaciousViewport() throws {
+        let host = WebRuntime.running {
+            ScrollView {
+                Grid {
+                    Rectangle().minimumWidth(80).minimumHeight(50).accessibilityIdentifier("cover")
+                    Rectangle().width(60).height(40).gridRow(1).gridColumn(1)
+                }
+                .rows(.automatic, .automatic)
+                .columns(.automatic, .automatic)
+                .rowSpacing(12).columnSpacing(8)
+            }
+            .width(320).height(400)
+        }
+        defer { host.finish() }
+        host.settle { (try? self.height("cover")) ?? 0 > 0 }
+        XCTAssertEqual(try height("cover"), 50, accuracy: 1)
+        let width = try XCTUnwrap(WebBrowser.number(
+            "document.querySelector('[data-identifier=\"cover\"]').getBoundingClientRect().width", on: 0))
+        XCTAssertEqual(width, 80, accuracy: 1)
+    }
+
     func testALayoutMeasuringAnotherStandsAtItsSize() throws {
         let words = "Words"
         @ViewBuilder func measuring(_ content: some View) -> some View {

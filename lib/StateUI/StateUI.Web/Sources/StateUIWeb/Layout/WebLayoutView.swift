@@ -173,6 +173,7 @@ class WebLayoutView: WebDOMView {
             if arrangement == .layers { style("position", "relative") }
         case .grid:
             style("display", "grid")
+            style("place-content", "start")
         }
     }
 
