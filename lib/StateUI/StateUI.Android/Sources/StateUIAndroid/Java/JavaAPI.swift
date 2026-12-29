@@ -250,6 +250,7 @@ enum JavaAPI {
         keptValues, "write", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V")
 
     static let focus = Java.staticMethod(views, "focus", "(Landroid/view/View;Z)Z")
+    static let endEditing = Java.staticMethod(views, "endEditing", "(Landroid/view/View;Landroid/view/View;)V")
     static let groundSidebar = Java.staticMethod(views, "groundSidebar", "(Landroid/view/View;ZZI)V")
     static let divideView = Java.staticMethod(views, "divide", "(Landroid/view/View;)I")
     static let groundPage = Java.staticMethod(views, "groundPage", "(Landroid/view/View;)V")

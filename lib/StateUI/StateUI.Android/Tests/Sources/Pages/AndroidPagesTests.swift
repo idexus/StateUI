@@ -11,6 +11,7 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testAClosedEditorLeavesHardwareInputOnANeutralView", testAClosedEditorLeavesHardwareInputOnANeutralView),
             ("testAFullScreenSheetsBarDeterminesTheStatusWords", testAFullScreenSheetsBarDeterminesTheStatusWords),
             ("testSystemBackPopsAHiddenBarPageBeforeItsSheet", testSystemBackPopsAHiddenBarPageBeforeItsSheet),
             ("testTheStatusWordsFollowTheDetailColumnsTabBar", testTheStatusWordsFollowTheDetailColumnsTabBar),
@@ -207,6 +208,48 @@ final class AndroidPagesTests: XCTestCase {
             XCTAssertTrue(host.goBack())
             XCTAssertEqual(path.wrappedValue, [])
             XCTAssertEqual(navigation.bar.content.title, "Root")
+        }
+    }
+
+    func testAClosedEditorLeavesHardwareInputOnANeutralView() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            defer { driver.close() }
+            let path = State(wrappedValue: [Int]())
+            let actions = State(wrappedValue: 0)
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    TextField("Scan")
+                } destination: { _ in
+                    Button("Confirm") { actions.wrappedValue += 1 }
+                }
+            }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            let root = host.root.reference
+            let focused = Java.method(JavaAPI.view, "isFocused", "()Z")
+            let focusable = Java.method(JavaAPI.view, "isFocusable", "()Z")
+            let initial = Java.callBool(root, focusable)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            driver.step()
+            path.wrappedValue = [1]
+            for _ in 0..<30 {
+                driver.step()
+                if Java.callBool(root, focused) { break }
+            }
+            XCTAssertTrue(Java.callBool(root, focused), "input must leave the detached editor: \(TestWindow.focused)")
+            TestWindow.press(key: 66) {}
+            driver.step()
+            XCTAssertEqual(actions.wrappedValue, 0)
+            XCTAssertTrue(host.goBack())
+            for _ in 0..<30 {
+                driver.step()
+                if Java.callBool(editor.reference, JavaAPI.isAttachedToWindow) { break }
+            }
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            driver.step()
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus))
+            XCTAssertEqual(Java.callBool(root, focusable), initial)
         }
     }
 

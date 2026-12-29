@@ -513,6 +513,15 @@ the focus in what it takes out (`AndroidDisplacedFocus`) and gives the focus
 back as soon as that view stands in the window again; the outermost
 arrangement forgets it at its end, so nothing holds a view gone for good.
 
+When a focused editor leaves for good and no other view takes focus, the
+input method can still react to a hardware digit and open the keyboard.
+The first Back then closes that keyboard. After Android finishes detaching
+the field, the host gives the input method a non-editing target, the window
+root. Posting the request lets the old keyboard close first. A new focus
+or a window that lost focus cancels the handoff. The root gives up its
+temporary focusability on blur. This keeps a scanner's Return away from
+the first button on the new page.
+
 A view a layout gives no room while it holds the focus - an editor a rotation
 squeezes for a moment - loses it as well: Android drops the focus of a view
 placed with no size and hands it on. The element holding it - found as the

@@ -28,8 +28,12 @@ enum AndroidDisplacedFocus {
         body()
         if depth == 1 {
             giveBack()
+            let departed = held
             held = nil
             claimBack()
+            if let departed, let root = AndroidRuntime.shared?.root {
+                Java.callStatic(JavaAPI.views, JavaAPI.endEditing, .object(root.reference), .object(departed.reference))
+            }
         }
         depth -= 1
     }

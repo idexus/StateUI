@@ -432,6 +432,29 @@ final class StateUIViews {
         view.setForeground(layers);
     }
 
+    // Give the IME a non-editor when its field leaves with no successor. A scanner's next digit can
+    // otherwise reopen the keyboard. Design: docs/design/platforms/android/controls.md#the-keyboards-focus
+    static void endEditing(View root, View departed) {
+        if (!departed.onCheckIsTextEditor() || !root.isAttachedToWindow()) return;
+        root.post(() -> {
+            if (!root.hasWindowFocus() || root.hasFocus()) return;
+            int focusable = root.getFocusable();
+            boolean touch = root.isFocusableInTouchMode();
+            root.setFocusableInTouchMode(true);
+            Runnable restore = () -> {
+                root.setFocusableInTouchMode(touch);
+                root.setFocusable(focusable);
+            };
+            if (!root.requestFocus()) restore.run();
+            else root.setOnFocusChangeListener((view, focused) -> {
+                if (!focused) {
+                    view.setOnFocusChangeListener(null);
+                    restore.run();
+                }
+            });
+        });
+    }
+
     /**
      * Puts the focus on `view` - bringing up the keyboard where it takes words - or takes it off; whether the
      * view took it.
