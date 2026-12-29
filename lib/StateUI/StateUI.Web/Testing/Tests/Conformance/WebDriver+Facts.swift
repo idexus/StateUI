@@ -332,6 +332,7 @@ extension WebDriver {
         guard let bar = (toolbar.native as? WebElement)?.view as? WebBottomToolbar else {
             throw DriverCannot("read the bar \(toolbar.type.name) shows")
         }
+        waitForPlacement(of: toolbar)
         return try said(bar)
     }
 

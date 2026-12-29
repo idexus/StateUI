@@ -335,6 +335,13 @@ page's that ends, on the element or on one holding it, changing where or how
 large it stands - a sheet rising, a page arriving (`stateui.still`). A press
 aimed at a button on a sheet still rising lands where the button stood.
 
+Before activating a control or reading a toolbar's overflow, the driver
+waits for the layout's children to reach their places. A moving sibling
+can cover the button between press and release even when the button
+itself stands still. StateUI moves these views on its own frames, so
+the browser's animation list cannot tell when they stop. A test that
+advances its clock by hand chooses the moment of input itself.
+
 A click is aimed as the user aims it: the driver clicks an element once its
 middle is the element's own, waiting while something still moving stands over
 it. A click whose aim never lands - the element stands outside the window, or

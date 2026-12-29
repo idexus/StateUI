@@ -61,7 +61,9 @@ extension WebDriver {
         case (.activate, _) where try isBehindAQuestion(e):
             // The user reaches nothing under a question; the program's own may wait their turn behind it.
             try WebBrowser.run("e.click()", on: e)
-        case (.toggle, _), (.activate, _): try click(view)
+        case (.toggle, _), (.activate, _):
+            waitForPlacement(of: element)
+            try click(view)
         // A screen reader's press: the click no pointer made.
         case (.accessibilityPress, _): try WebBrowser.run("e.click()", on: e)
         case (.tap(let count), _): try click(view, count: count)
@@ -216,6 +218,17 @@ extension WebDriver {
     }
 
     // MARK: - The mouse
+
+    /// A sibling can cross a stationary target between pointer down and up.
+    /// Design: docs/design/platforms/web/runtime.md#the-conformance-run
+    func waitForPlacement(of element: MountedElement) {
+        guard let runtime, runtime.frameClock.ticksWithBrowser, let layout = element.placingParent else { return }
+        let moving = runtime.runtime.travelingLayouts
+        for _ in 0..<150 {
+            guard layout.arrangedChildren.contains(where: { moving.travel(of: $0.mount) != nil }) else { return }
+            step()
+        }
+    }
 
     /// A script finding the element `e`, or its part `part` names.
     private func target(_ part: String?) -> String {

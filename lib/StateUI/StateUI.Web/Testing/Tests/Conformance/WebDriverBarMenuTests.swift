@@ -16,6 +16,50 @@ final class WebDriverBarMenuTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testReadingOverflowWaitsForTheRowMovingAcrossMore() throws {
+        let holds = State(wrappedValue: false)
+        let driver = WebDriver()
+        let tree = driver.start(clock: nil, reducesMotion: false) {
+            VStack {
+                Text("Above")
+                Toolbar {
+                    if holds.wrappedValue {
+                        Button("Bold") {}.id("bold")
+                        Button("Clear") {}.id("clear").placement(at: .overflow)
+                    }
+                }.id("toolbar")
+                Text("Below").id("below")
+            }.spacing(12)
+        }
+        defer { driver.close() }
+        let toolbar = try XCTUnwrap(tree.root?.first(id: .named("toolbar")))
+        let below = try XCTUnwrap(tree.root?.first(id: .named("below")))
+        let row = try XCTUnwrap((below.native as? WebElement)?.view)
+        let start = try XCTUnwrap(WebBrowser.number("stateui.box(e)[1]", on: row.node))
+        WebRelay.entry {
+            holds.wrappedValue = true
+            driver.turn()
+        }
+        let layouts = try XCTUnwrap(driver.runtime?.runtime.travelingLayouts)
+        try WebBrowser.run("""
+            window.rowTop = -1;
+            window.readTop = () => { window.rowTop = stateui.box(e)[1]; };
+            window.addEventListener('pointerdown', window.readTop, true);
+            """, on: row.node)
+        defer {
+            try? WebBrowser.run("window.removeEventListener('pointerdown', window.readTop, true); delete window.readTop; delete window.rowTop")
+        }
+        XCTAssertEqual(try driver.toolbar(toolbar), "|[bold]|clear")
+        let top = try WebBrowser.number("window.rowTop", on: row.node)
+        for _ in 0..<150 {
+            guard layouts.travel(of: below.mount) != nil else { break }
+            driver.step()
+        }
+        let end = try XCTUnwrap(WebBrowser.number("stateui.box(e)[1]", on: row.node))
+        XCTAssertGreaterThan(end, start)
+        XCTAssertEqual(top, end)
+    }
+
     func testAButtonBehindItsPagesFootIsReadThere() throws {
         let heard = Received<String>()
         let driver = WebDriver()

@@ -20,7 +20,7 @@ final class WebFrameClock: FrameClock {
     private var asked = false
 
     /// Whether the browser's frames drive the clock; a test's hand-wound clock takes none.
-    private let ticksWithBrowser: Bool
+    let ticksWithBrowser: Bool
 
     /// A clock telling `now`'s time: the page's own, or a test's hand-wound one.
     init(now: @escaping () -> Double = { WebRelay.now }, ticksWithBrowser: Bool = true) {
