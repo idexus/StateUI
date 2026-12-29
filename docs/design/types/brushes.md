@@ -41,6 +41,10 @@ without points runs from `Point(x: 0, y: 0)` to `Point(x: 0, y: 1)`, straight do
 radial gradient's center is a fraction of the painted thing and its radius a
 fraction of its size, from `Point(x: 0.5, y: 0.5)` and 0.5 unless said.
 
+AppKit extends the first and last colors beyond a linear gradient's
+endpoints and the last color beyond a radial gradient's radius. The path
+clips the fill, including while the gradient's endpoint moves inside it.
+
 A radial gradient is a circle on every host: its radius is that fraction of
 the painted thing's larger side, reaching as far across as down
 (`HostBrush.reach`). A toolkit that reads a radius per axis in fractions of

@@ -10,6 +10,27 @@ import XCTest
 
 @MainActor
 final class AppKitShapeViewTests: XCTestCase {
+    func testAGradientFillsTheShapeBeyondItsFirstAndLastStop() throws {
+        let stops = [GradientStop(.red, 0), GradientStop(.blue, 1)]
+        let brushes: [Brush] = [
+            .linearGradient(stops, from: Point(x: 0.25, y: 0), to: Point(x: 0.75, y: 0)),
+            .linearGradient(stops, from: .zero, to: Point(x: 0.5, y: 0.5)),
+            .radialGradient(stops, center: Point(x: 0.5, y: 0.5), radius: 0.2),
+        ]
+        let view = AppKitShapeView(kind: .rectangle)
+        view.frame = NSRect(x: 0, y: 0, width: 120, height: 40)
+        for (index, fill) in brushes.enumerated() {
+            view.apply(
+                fill: fill.memberValue, stroke: nil, lineWidth: 0, dash: [], dashOffset: 0, lineCap: 0, lineJoin: 0,
+                miterLimit: 10, aspect: .stretch, geometryTransform: nil, geometry: .rectangle([0, 0, 0, 0]))
+            let image = try bitmap(of: view)
+            XCTAssertEqual(pixels(in: image) { $0.alphaComponent > 0.99 }, 120 * 40, "brush \(index)")
+            let far = try XCTUnwrap(image.colorAt(x: 115, y: 20))
+            XCTAssertGreaterThan(far.blueComponent, 0.9)
+            if index == 0 { XCTAssertGreaterThan(try XCTUnwrap(image.colorAt(x: 5, y: 20)).redComponent, 0.9) }
+        }
+    }
+
     @MainActor
     func testLineKeepsAuthoredPointsAndScalesItsDashUnitsByStrokeWidth() {
         let view = AppKitShapeView(kind: .line)

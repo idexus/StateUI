@@ -45,7 +45,8 @@ struct AppKitBrush: Equatable {
             guard let gradient = Self.gradient(stops) else { return }
             NSGraphicsContext.saveGraphicsState()
             path.addClip()
-            gradient.draw(from: Self.point(from, in: bounds), to: Self.point(to, in: bounds), options: [])
+            gradient.draw(from: Self.point(from, in: bounds), to: Self.point(to, in: bounds),
+                          options: [.drawsBeforeStartingLocation, .drawsAfterEndingLocation])
             NSGraphicsContext.restoreGraphicsState()
         case .radial(let center, let radius, let stops):
             guard let gradient = Self.gradient(stops) else { return }
@@ -55,7 +56,7 @@ struct AppKitBrush: Equatable {
             gradient.draw(
                 fromCenter: middle, radius: 0, toCenter: middle,
                 radius: HostBrush.reach(of: radius, width: bounds.width, height: bounds.height),
-                options: [])
+                options: [.drawsAfterEndingLocation])
             NSGraphicsContext.restoreGraphicsState()
         }
     }
