@@ -13,6 +13,8 @@ final class AppKitElement: NSObject, NativeElement {
     /// The element of the mounted tree this is the AppKit half of; it owns this half.
     unowned let element: MountedElement
     private(set) var view: NSView?
+    /// The layer's own color while an explicit background covers it, including an originally clear layer.
+    var backgroundBeforeOverride: CGColor??
 
     /// How StateUI draws the view over the frame AppKit gives it.
     var drawing: AppKitViewDrawing?

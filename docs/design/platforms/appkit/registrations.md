@@ -29,6 +29,11 @@ names would pass both quietly.
 
 ## A background
 
+An application control keeps its own layer color until the tree supplies
+a background. The host saves that color on the first override and restores
+it when the override leaves. An unrelated property change leaves the
+control's own drawing intact.
+
 A view's background is its layer's color, a rectangle under its whole frame,
 unless its registration takes the background itself
 (`drawOwnBackground`): a text field fills its own field, a button its own

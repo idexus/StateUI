@@ -103,9 +103,13 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     /// Registers the lamp - a registry keeps what it is told, so each test's
     /// registration only replaces the same entry.
     @MainActor
-    private func registerLamp() {
+    private func registerLamp(ground: NSColor? = nil) {
         StateUIControls.add(LampContract.self, create: { reports -> LampView in
             let lamp = LampView()
+            if let ground {
+                lamp.wantsLayer = true
+                lamp.layer?.backgroundColor = ground.cgColor
+            }
             lamp.onPulled = { pulls in reports.raise(LampContract.pulled, pulls) }
             return lamp
         }) { lamp in
@@ -118,6 +122,33 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
         StateUIActs.add(LampContract.flash, on: LampView.self) { lamp in
             lamp.flashes += 1
         }
+    }
+
+    func testTheRegisteredViewsOwnBackgroundSurvivesItsUpdates() throws {
+        registerLamp(ground: .purple)
+        let lit = State(wrappedValue: false)
+        let painted = State(wrappedValue: false)
+        func control() -> Lamp {
+            let lamp = Lamp().lit(lit.wrappedValue)
+            return painted.wrappedValue ? lamp.background(.blue) : lamp
+        }
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack { control() }
+        }
+        defer { host.finish() }
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
+        XCTAssertEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+        lit.wrappedValue = true
+        host.runtime.pump.turn()
+        XCTAssertTrue(lamp.lit)
+        XCTAssertEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+        painted.wrappedValue = true
+        host.runtime.pump.turn()
+        XCTAssertNotNil(lamp.layer?.backgroundColor)
+        XCTAssertNotEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+        painted.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
     }
 
     /// Pumps until `done` holds.

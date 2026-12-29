@@ -112,9 +112,14 @@ extension AppKitElement {
         if let scroll = view as? AppKitScrollView {
             scroll.boxBackground = paintedColor(value(.background))
         } else if !(view is AppKitTravelingLayout), !AppKitRegistrations.drawOwnBackground.contains(type) {
-            let background = paintedColor(element.drawnBackground)
             view.wantsLayer = true
-            view.layer?.backgroundColor = background?.cgColor
+            if let background = element.drawnBackground, background != .nothing {
+                if backgroundBeforeOverride == nil { backgroundBeforeOverride = .some(view.layer?.backgroundColor) }
+                view.layer?.backgroundColor = paintedColor(background)?.cgColor
+            } else if let original = backgroundBeforeOverride {
+                view.layer?.backgroundColor = original
+                backgroundBeforeOverride = nil
+            }
             if let page = view as? AppKitPageView {
                 let painted = AppKitBrush(HostMaterial(element.drawnBackground).painted)
                 page.gradient = painted.brush.isGradient ? painted : AppKitBrush()
