@@ -24,7 +24,8 @@ env:
 jobs:
   build:
     name: Build the test APK
-    runs-on: ubuntu-24.04
+    # The pinned resvg executable links against glibc 2.43.
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7.0.1
