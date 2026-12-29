@@ -15,6 +15,7 @@ final class GTKBottomToolbar: SearchHolding {
     private let end: GTKWidget
     private let more: GTKWidget
     private let moreList: GTKWidget
+    private let itemHeight = gtk_size_group_new(GTK_SIZE_GROUP_VERTICAL)!
 
     /// The bar's search; nil for none. And the width it last stood in.
     private(set) var search: GTKBarSearch?
@@ -39,6 +40,8 @@ final class GTKBottomToolbar: SearchHolding {
         more = gtk_menu_button_new()!
         g_object_ref_sink(more)
         gtk_menu_button_set_icon_name(more.opaque, "view-more-symbolic")
+        // A status-only bar follows the theme's button height, even while More is off the bar.
+        gtk_size_group_add_widget(itemHeight, more)
         gtk_widget_set_tooltip_text(more, CoreLink().chromeWords.more)
         moreList = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0)!
         let popover = gtk_popover_new()!
@@ -47,6 +50,7 @@ final class GTKBottomToolbar: SearchHolding {
     }
 
     isolated deinit {
+        g_object_unref(UnsafeMutableRawPointer(itemHeight))
         g_object_unref(more)
         g_object_unref(widget)
     }
@@ -81,6 +85,7 @@ final class GTKBottomToolbar: SearchHolding {
                 for action in group {
                     if action.isLabel {
                         let label = GTKBarLabel(action)
+                        gtk_size_group_add_widget(itemHeight, label.widget)
                         gtk_box_append(box.of(GtkBox.self), label.widget)
                         labels.append(label)
                     } else {

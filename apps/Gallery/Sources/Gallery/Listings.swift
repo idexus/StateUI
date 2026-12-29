@@ -10513,10 +10513,8 @@ enum Listings {
         // Sources/Gallery/MenuPage.swift
         /// The gallery's sidebar - and it is an ordinary page.
         ///
-        /// That is the whole point of it. Some rows and a line at the bottom. A row
-        /// is a view with a tap on it that writes state. There is no menu vocabulary
-        /// to learn: what can go in the pane is whatever can go on a page, and what a
-        /// row does is whatever a handler can do.
+        /// Each row writes the navigation state when tapped. The version and
+        /// device details share a bottom toolbar.
         ///
         /// Its title and picture name the gallery where the platform's chrome names
         /// an application over the sidebar.
@@ -10558,19 +10556,20 @@ enum Listings {
             @Environment(\.application) private var application
 
             var body: some View {
-                // The rows run under the bars, the first and the last stopping clear
-                // of them.
                 ScrollView {
-                    rows
-                }
-                .ignoresSafeArea(.all)
-                // The line about what this is stands at the menu's foot, and the rows
-                // scroll under it.
-                .safeAreaInset(edge: .bottom) {
                     ZStack {
-                        footer
+                        rows
                         WindowPhaseLog(log: log)
                     }
+                }
+                .ignoresSafeArea(.all)
+                // Both columns use the platform's bottom bar and its safe area.
+                .toolbar(.bottom) {
+                    Text("StateUI \(application.info.libraryVersion)")
+                        .placement(at: .start)
+                        .hidesWithSidebar(true)
+                    Text("\(device.info.platform) \(device.info.architecture) · \(device.info.formFactor)")
+                        .hidesWithSidebar(true)
                 }
                 .pageTitle("StateUI")
                 .pageIcon(Self.mark)
@@ -10610,24 +10609,6 @@ enum Listings {
                 }
                 // Clear of the pane's edges, so the current row's fill stands inside it.
                 .padding(horizontal: 10, vertical: 8)
-            }
-
-            /// What is underneath: the platform and form factor the host answered before the first render, the
-            /// architecture compiled in, and the StateUI release it is built on.
-            private var footer: some View {
-                Text(
-                    "native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)"
-                        + "\nStateUI \(application.info.libraryVersion)")
-                    .font(.size(11))
-                    .textColor(Palette.subtle)
-                    .textAlignment(horizontal: .center)
-                    #if UIKIT
-                    // Above the home indicator's strip, which stands under it: none
-                    // of its own beneath.
-                    .padding(start: 12, top: 8, end: 12, bottom: 0)
-                    #else
-                    .padding(horizontal: 12, vertical: 8)
-                    #endif
             }
         }
         """#,

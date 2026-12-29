@@ -53,7 +53,8 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom, AppKitBarredRoom 
     }
 
     /// Shows the column's visible page's bar at its foot, or takes it away where it declares none.
-    func showFootBar() {
+    func showFootBar(beside pane: AppKitPaneView) {
+        footBar.neighbor = pane.footBar
         footBar.show(column?.visiblePage)
         if !footBar.showsAnything {
             footBar.removeFromSuperview()

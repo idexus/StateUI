@@ -134,7 +134,7 @@ ShapesSample.swift ca3f22a390b0f25b
 ShareSample.swift 662e9fc0bfac6891
 SheetsSample.swift 3f0d4f44ac183d3f
 ShortcutSample.swift 25850af4bc3a7e21
-SidebarViewSample.swift 4cf711a7a041ebdb
+SidebarViewSample.swift e21ab5fff0ac04ee
 SizingSample.swift a3e08c6932cdc100
 SliderSample.swift 7e9d6b9dec8aaa01
 SpinnerSample.swift fb31e1c012d342d7

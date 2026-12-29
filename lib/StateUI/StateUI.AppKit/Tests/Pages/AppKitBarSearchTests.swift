@@ -183,6 +183,32 @@ final class AppKitBarSearchTests: XCTestCase {
         XCTAssertEqual(standing(), [AppKitWindowToolbar.searchButton], "empty, it folds")
     }
 
+    func testAdjacentBottomBarsFollowTheTallerBarAsItsContentChanges() throws {
+        let (query, searches) = (query, State(wrappedValue: true))
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            SidebarView {
+                Text("Folders").toolbar(.bottom) { Text("Status") }
+            } detail: {
+                Text("Notes").toolbar(.bottom) {
+                    if searches.wrappedValue { SearchField(query.projectedValue) }
+                    else { Button("Save") {} }
+                }
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        for shows in [true, false] {
+            searches.wrappedValue = shows
+            settle(host)
+            let bars = host.nativeViews(AppKitFootBar.self).filter { $0.showsAnything }
+            XCTAssertEqual(bars.count, 2)
+            let height = try XCTUnwrap(bars.map { $0.toolbar.preferredHeight }.max())
+            for bar in bars { XCTAssertEqual(bar.toolbar.frame.height, height, accuracy: 0.5) }
+        }
+    }
+
     /// A SEARCH AT A SIDEBAR'S FOOT COMES BACK WITH ITS SIDEBAR: hidden, the sidebar hands it to the detail's foot; shown
     /// again it takes it back, and the detail's strip letting it go takes nothing from the one it stands on.
     func testASidebarsSearchComesBackWithItsSidebar() throws {

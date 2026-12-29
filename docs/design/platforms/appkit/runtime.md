@@ -222,7 +222,9 @@ strip of AppKit's accessory bar controls, 28 points tall or tall enough
 for its search field and margins, at the foot of the
 page's room - a window, a sheet, a sidebar view's pane (`AppKitFootBar`): over
 the page in its safe area, on the page while nothing passes under it and on its
-edge while rows do. The strip's leading groups stand at its start and the
+edge while rows do. When both panes have bars, both take the taller
+bar's preferred height. An empty pane reserves no bar space.
+The strip's leading groups stand at its start and the
 rest at its end, each group's controls close together and the groups apart.
 Every control there is an `NSButton` of the accessory bar's bezel, small and
 bare at rest - its ground drawn only under the pointer

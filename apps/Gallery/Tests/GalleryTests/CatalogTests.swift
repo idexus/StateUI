@@ -1131,6 +1131,18 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(shownPane.type, "Page")
         XCTAssertNotNil(property(shownPane, PageElementContract.title.token), "the sidebar pane has no native title")
 
+        func footLabels(_ view: HostPatch) -> [HostPatch] {
+            if view.type == .toolbarGroup, view.properties[.barEdge] == ToolbarEdge.bottom.memberValue {
+                XCTAssertEqual(view.properties[.hidesWithSidebar], .bool(true),
+                               "a hidden sidebar leaves the detail's bar to its sample")
+                return view.children.filter { $0.type == .toolbarLabel }
+            }
+            return view.children.flatMap(footLabels)
+        }
+        let labels = footLabels(shownPane)
+        XCTAssertTrue(labels.contains { $0.properties[.text]?.string?.contains("StateUI") == true },
+                      "the sidebar status uses the same bottom toolbar as the detail")
+
         let detail = split.children[1].built
 
         XCTAssertEqual(detail.type, "NavigationStack")

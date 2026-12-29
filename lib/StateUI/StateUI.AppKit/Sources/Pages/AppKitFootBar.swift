@@ -18,6 +18,9 @@ final class AppKitFootBar: NSView {
     /// The bar's items.
     let toolbar = AppKitBottomToolbar()
 
+    /// Two adjacent bars align even when only one holds a search field.
+    weak var neighbor: AppKitFootBar?
+
     /// The page whose bar it shows.
     private(set) weak var page: MountedElement?
 
@@ -45,7 +48,9 @@ final class AppKitFootBar: NSView {
 
     /// Where the bar stands at the foot of `safe` in `whole`; nil where it shows nothing.
     func place(safe: Rect, whole: Rect) -> FootBarPlace? {
-        showsAnything ? FootBarPlace(height: toolbar.preferredHeight, safe: safe, whole: whole) : nil
+        guard showsAnything else { return nil }
+        let other = neighbor.flatMap { $0.showsAnything ? $0.toolbar.preferredHeight : nil } ?? 0
+        return FootBarPlace(height: max(toolbar.preferredHeight, other), safe: safe, whole: whole)
     }
 
     /// Stands the bar at `place`, its ground across the room's foot; nowhere for no place.

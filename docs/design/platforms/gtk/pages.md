@@ -126,6 +126,9 @@ search the bar keeps its two boxes at either end.
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on
 GNOME's action bar (`GtkActionBar`), a bottom bar of the page's toolbar view,
 made with the first actions and shown only while it holds any.
+The labels and the bar's More button share a vertical `GtkSizeGroup`.
+This keeps a status bar as tall as an adjacent action bar even while
+More is off the bar, using the current theme's button height.
 Its leading groups stand at its start and the rest at its end, as the header
 bar's buttons but bare - no group linked on a ground there (`CapsulePlace` at
 the foot), each button flat as the action bar stands it, lit under the

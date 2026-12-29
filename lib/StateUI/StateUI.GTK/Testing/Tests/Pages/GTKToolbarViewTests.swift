@@ -38,6 +38,24 @@ private struct EditorPage: View {
 /// Design: docs/design/platforms/gtk/pages.md#a-toolbar-standing-in-content
 @MainActor
 final class GTKToolbarViewTests: XCTestCase {
+    func testStatusAndActionBarsHaveTheSameHeight() throws {
+        try onUIThread {
+            let host = GTKRuntime.running(reducesMotion: true) {
+                VStack {
+                    Toolbar { Text("Version").placement(at: .start); Text("Desktop") }
+                    Toolbar { Text("Ready").placement(at: .start); Button("Save") {} }
+                }.width(540)
+            }
+            host.layOut()
+            let bars = host.views(GTKToolbarView.self)
+            let status = try XCTUnwrap(bars.first)
+            let actions = try XCTUnwrap(bars.last)
+            XCTAssertEqual(bars.count, 2)
+            XCTAssertGreaterThan(actions.placedFrame.height, 0)
+            XCTAssertEqual(status.placedFrame.height, actions.placedFrame.height, accuracy: 0.5)
+        }
+    }
+
     /// IT STANDS IN ITS LAYOUT AS WIDE AS ITS ROOM, between the words above it and below, its two items on it, one
     /// at each edge; it wears its ground, and its items stand in its color inside its band; holding nothing it
     /// takes no room and draws nothing, and its items given back stand again.
