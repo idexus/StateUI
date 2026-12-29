@@ -61,6 +61,9 @@ final class GTKTabBarView: GTKView, GTKChoosing {
         }
         let face = GTKChoiceFace.make(option)
         gtk_widget_set_halign(face, GTK_ALIGN_CENTER)
+        let inset: Int32 = option.showsWords ? 12 : 6
+        gtk_widget_set_margin_start(face, inset)
+        gtk_widget_set_margin_end(face, inset)
         adw_toggle_set_child(tab, face)
         return tab
     }

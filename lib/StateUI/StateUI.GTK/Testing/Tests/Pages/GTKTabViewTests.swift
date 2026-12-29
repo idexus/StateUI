@@ -42,6 +42,27 @@ final class GTKTabViewTests: XCTestCase {
         }
     }
 
+    func testATabsPictureAndWordsHaveRoomInsideTheSelectedPill() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                TabView(["Example", "In Code"]) { title in
+                    Text(title).pageTitle(title).pageIcon(.home)
+                }
+            }
+            defer { host.finish() }
+            let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
+            for index in 0...1 {
+                tabs.selectByUser(index)
+                host.layOut()
+                let tab = adw_toggle_group_get_toggle(tabs.switcher.widget.opaque, guint(index))
+                let face = try XCTUnwrap(adw_toggle_get_child(tab))
+                let start = gtk_widget_get_margin_start(face)
+                XCTAssertGreaterThanOrEqual(start, 8)
+                XCTAssertEqual(gtk_widget_get_margin_end(face), start)
+            }
+        }
+    }
+
     /// A tab asked for past every whole number a host holds - a number past `Int` - names none: the first shows.
     func testATabPastEveryWholeNumberNamesNone() throws {
         try onUIThread {

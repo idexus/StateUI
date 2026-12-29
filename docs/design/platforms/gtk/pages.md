@@ -272,8 +272,9 @@ tabbed view stands in, painted as the header bar is. The header bar keeps its ro
 for the title - the host layer's: tabs on a stack name it by their own
 title, else by the page beneath - the selected tab's actions and the window's buttons,
 and the tabs' bar scrolls them across where the page is narrower than they
-are. The
-switcher's selection is the user's: the pages hear it, then the selection's
+are. A toggle with a custom picture and caption provides its own horizontal
+margins. The theme sets the margins for a plain label.
+The switcher's selection is the user's: the pages hear it, then the selection's
 state, and the header bar follows the selected tab whether or not the
 application renders again. Tabs in a tab stand their bar under the outer tabs'
 one, in the same frame (`GTKPageChrome.tabRows`, the outermost first), and a
