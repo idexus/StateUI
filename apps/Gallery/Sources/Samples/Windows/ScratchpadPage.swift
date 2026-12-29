@@ -17,18 +17,22 @@ struct ScratchpadPage: View {
     @Environment(\.window) private var window
 
     var body: some View {
-        VStack {
+        Grid {
             Text("Write anything: every scratchpad window shows this one text, and keeps it.")
                 .font(.size(13))
                 .textColor(Palette.subtle)
+                .lineBreak(.wordWrap)
 
+            // The editor takes the space left by the text and the buttons, even when they wrap.
             TextEditor($text)
-                .height(180)
                 .accessibilityIdentifier("scratchpad.text")
+                .gridRow(1)
 
             Text("Scratchpad windows: \(scene.windows.count) · scenes open: \(application.scenes.count)")
                 .font(.size(13))
                 .textColor(Palette.subtle)
+                .lineBreak(.wordWrap)
+                .gridRow(2)
 
             HStack {
                 // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
@@ -45,15 +49,17 @@ struct ScratchpadPage: View {
             .spacing(10)
             .wraps(true)
             .alignment(horizontal: .end)
+            .gridRow(3)
         }
-        .spacing(10)
+        .rows(.automatic, .fill, .automatic, .automatic)
+        .rowSpacing(10)
         .padding(16)
         .onCreated {
             window.title = "Scratchpad"
-            window.width = 420
-            window.height = 340
+            window.width = 480
+            window.height = 400
             window.minimumWidth = 320
-            window.minimumHeight = 280
+            window.minimumHeight = 340
         }
     }
 }

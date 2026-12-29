@@ -64,6 +64,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
                         .tint(Palette.onAccent)
                     Text($sorting)
                         .textColor(Palette.onAccent)
+                        .alignment(vertical: .center)
                     Spacer()
                 }
                 .spacing(12)

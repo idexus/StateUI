@@ -3669,6 +3669,7 @@ enum Listings {
                             .tint(Palette.onAccent)
                         Text($sorting)
                             .textColor(Palette.onAccent)
+                            .alignment(vertical: .center)
                         Spacer()
                     }
                     .spacing(12)
@@ -6257,9 +6258,8 @@ enum Listings {
         @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
         @State private var readsSecond = false
 
-        // One number of the frame, read by a key of its own into words no body
-        // reads: the panel's width alone.
-        @State private var widthWords = "its width alone · -"
+        // The width on screen can be between the starting width and the destination.
+        @State private var measuredWidth = 0.0
 
         var body: some View {
             VStack {
@@ -6281,9 +6281,8 @@ enum Listings {
                     // The reader's content is built FROM the measurement, which
                     // is the reader's own @State - each fact its own, so these
                     // words, reading the size alone, stand still as a scroll
-                    // moves the reader. The three handlers write the page's
-                    // states instead, and the three lines below are handed them
-                    // - so a settled frame builds the reader alone.
+                    // moves the reader. The other readings go directly into
+                    // the states that supply the captions below.
                     GeometryReader { geometry in
                         Text("\(Int(geometry.size.width)) × \(Int(geometry.size.height))")
                             .font(.size(22).weight(.bold))
@@ -6294,24 +6293,22 @@ enum Listings {
                     // describes it.
                     .width($width)
                     .height(120)
+                    .accessibilityIdentifier("frameReader.panel")
                     .background(Palette.accent)
                     .alignment(horizontal: .center)
                     // Reporting is a modifier on ANY view - one handler per
                     // space. Nothing is measured unless something asks: a view
                     // with no handler and no reading of its frame is not even
                     // subscribed.
-                    .samples(\.layoutFrame) { slot = $0 }
-                    .samples(\.layoutFrame[in: .global]) { window = $0 }
-                    .samples(\.layoutFrame[in: .safeArea]) { safe = $0 }
+                    .samples(\.layoutFrame, into: $slot)
+                    .samples(\.layoutFrame[in: .global], into: $window)
+                    .samples(\.layoutFrame[in: .safeArea], into: $safe)
                     // Read by its key into a state, with no handler; the text
                     // below is handed the state, so a new size builds nothing.
                     .samples(\.layoutFrame, into: readsSecond ? $second : $first)
                     // ONE NUMBER OF THE FRAME is a key of its own, delivered as
                     // that number changes - a panel moved aside says nothing.
-                    .samples(\.layoutFrame.width) { width in
-                        let next = "its width alone · \(Int(width.rounded()))"
-                        if widthWords != next { widthWords = next }
-                    }
+                    .samples(\.layoutFrame.width, into: $measuredWidth)
                 }
                 .spacing(8)
                 .padding(16)
@@ -6332,7 +6329,7 @@ enum Listings {
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
 
-                Text($widthWords)
+                Text($measuredWidth.convert { "its width alone · \(Int($0.rounded()))" })
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
 
@@ -6355,6 +6352,7 @@ enum Listings {
                 // slider's thumb off the same state, together, and the frame
                 // reports say where the panel actually got to.
                 Button("Animate the width") { width = width < 240 ? 340 : 140 }
+                    .accessibilityIdentifier("frameReader.animate")
                     .alignment(horizontal: .center)
             }
             .spacing(12)
@@ -6571,9 +6569,14 @@ enum Listings {
         private func askTheWeather() async throws {
             said = "Asking…"
             do {
-                let response = try await application.send(HTTPRequest(
+                var request = HTTPRequest(
                     "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
-                        + "&current=temperature_2m,wind_speed_10m"))
+                        + "&current=temperature_2m,wind_speed_10m")
+                #if WINUI
+                // This endpoint can fail with WinRT's default compression negotiation.
+                request.headers["Accept-Encoding"] = "gzip"
+                #endif
+                let response = try await application.send(request)
                 // Any status is an answer: only no answer at all throws.
                 guard response.status == 200 else {
                     said = "The server answered \(response.status)"
@@ -13086,9 +13089,8 @@ enum Listings {
                     .font(.size(17))
                     .textAlignment(horizontal: .center)
 
-                // Give the native indicator one fraction per completed step.
                 ProgressBar(done / steps)
-                    .motionLaw(.none)
+                    .motionLaw(progressMotion)
                     .accessibilityIdentifier("progressBar.completed")
                     .tint(Palette.accent)
                     .height(8)
@@ -13105,13 +13107,22 @@ enum Listings {
 
                 // This one shows what is LEFT, so the two move opposite ways.
                 ProgressBar(1 - done / steps)
-                    .motionLaw(.none)
+                    .motionLaw(progressMotion)
                     .accessibilityIdentifier("progressBar.remaining")
                     .tint(Palette.subtle)
                     .height(8)
 
             }
             .spacing(12)
+        }
+
+        // AppKit animates each new fraction itself. On other hosts both bars share the same motion.
+        private var progressMotion: MotionLaw {
+            #if APPKIT
+            .none
+            #else
+            .standard
+            #endif
         }
 
         /// How many steps the imaginary job has.
@@ -14309,18 +14320,22 @@ enum Listings {
             @Environment(\.window) private var window
 
             var body: some View {
-                VStack {
+                Grid {
                     Text("Write anything: every scratchpad window shows this one text, and keeps it.")
                         .font(.size(13))
                         .textColor(Palette.subtle)
+                        .lineBreak(.wordWrap)
 
+                    // The editor takes the space left by the text and the buttons, even when they wrap.
                     TextEditor($text)
-                        .height(180)
                         .accessibilityIdentifier("scratchpad.text")
+                        .gridRow(1)
 
                     Text("Scratchpad windows: \(scene.windows.count) · scenes open: \(application.scenes.count)")
                         .font(.size(13))
                         .textColor(Palette.subtle)
+                        .lineBreak(.wordWrap)
+                        .gridRow(2)
 
                     HStack {
                         // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
@@ -14337,15 +14352,17 @@ enum Listings {
                     .spacing(10)
                     .wraps(true)
                     .alignment(horizontal: .end)
+                    .gridRow(3)
                 }
-                .spacing(10)
+                .rows(.automatic, .fill, .automatic, .automatic)
+                .rowSpacing(10)
                 .padding(16)
                 .onCreated {
                     window.title = "Scratchpad"
-                    window.width = 420
-                    window.height = 340
+                    window.width = 480
+                    window.height = 400
                     window.minimumWidth = 320
-                    window.minimumHeight = 280
+                    window.minimumHeight = 340
                 }
             }
         }

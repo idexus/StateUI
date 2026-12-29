@@ -20,9 +20,8 @@ struct ProgressBarSample: SampleContent, ExampleContent {
                 .font(.size(17))
                 .textAlignment(horizontal: .center)
 
-            // Give the native indicator one fraction per completed step.
             ProgressBar(done / steps)
-                .motionLaw(.none)
+                .motionLaw(progressMotion)
                 .accessibilityIdentifier("progressBar.completed")
                 .tint(Palette.accent)
                 .height(8)
@@ -39,7 +38,7 @@ struct ProgressBarSample: SampleContent, ExampleContent {
 
             // This one shows what is LEFT, so the two move opposite ways.
             ProgressBar(1 - done / steps)
-                .motionLaw(.none)
+                .motionLaw(progressMotion)
                 .accessibilityIdentifier("progressBar.remaining")
                 .tint(Palette.subtle)
                 .height(8)
@@ -51,10 +50,8 @@ struct ProgressBarSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("A FRACTION, not a percentage and not a count: 0.4 is four tenths of the "
-                + "way through, whatever the work is measured in. The step count is divided "
-                + "in Swift, because that is where the numbers are. A value outside 0 to 1 "
-                + "is clamped, so a bar is never drawn more than full.")
+            Text("A fraction of 0.4 means four tenths of the work is done. Divide the number of completed "
+                + "steps by the total to obtain the fraction. Values are clamped to the range 0 to 1.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
@@ -69,6 +66,15 @@ struct ProgressBarSample: SampleContent, ExampleContent {
     }
 
     // listing: ProgressBarSample
+    // AppKit animates each new fraction itself. On other hosts both bars share the same motion.
+    private var progressMotion: MotionLaw {
+        #if APPKIT
+        .none
+        #else
+        .standard
+        #endif
+    }
+
     /// How many steps the imaginary job has.
     private var steps: Double { 5 }
     // listing: end

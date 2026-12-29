@@ -32,9 +32,14 @@ struct HTTPRequestSample: SampleContent, ExampleContent {
     private func askTheWeather() async throws {
         said = "Asking…"
         do {
-            let response = try await application.send(HTTPRequest(
+            var request = HTTPRequest(
                 "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
-                    + "&current=temperature_2m,wind_speed_10m"))
+                    + "&current=temperature_2m,wind_speed_10m")
+            #if WINUI
+            // This endpoint can fail with WinRT's default compression negotiation.
+            request.headers["Accept-Encoding"] = "gzip"
+            #endif
+            let response = try await application.send(request)
             // Any status is an answer: only no answer at all throws.
             guard response.status == 200 else {
                 said = "The server answered \(response.status)"

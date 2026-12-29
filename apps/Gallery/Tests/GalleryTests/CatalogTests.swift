@@ -1251,6 +1251,25 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(scenes.windows[2].declared.map(\.single), [true])
     }
 
+    func testTheSortingCaptionCentersBesideItsPicture() throws {
+        func caption(in view: Node) -> Node? {
+            let node = view.built
+            if node.type == .text, node.driven[.text] != nil { return node }
+            return node.children.lazy.compactMap { caption(in: $0) }.first
+        }
+        let label = try XCTUnwrap(caption(in: ControlContentSample().body.node))
+        XCTAssertEqual(label.properties[.verticalAlignment], VerticalAlignment.center.memberValue)
+    }
+
+    func testScratchpadReservesSpaceForItsActionsBeforeSizingTheEditor() throws {
+        let content = ScratchpadPage().node.built
+        let editor = try XCTUnwrap(content.children.first { $0.type == .textEditor })
+        let tracks: [GridLength] = [.automatic, .fill, .automatic, .automatic]
+        XCTAssertEqual(content.properties[GridContract.rows.token], tracks.memberValue)
+        XCTAssertNil(editor.properties[VisualElementContract.height.token])
+        XCTAssertEqual(editor.properties[.gridRow], .number(1))
+    }
+
     /// The menu lists Home, every group, and the one row that performs an act.
     ///
     /// The menu is a page the app wrote, so this walks that page - which is

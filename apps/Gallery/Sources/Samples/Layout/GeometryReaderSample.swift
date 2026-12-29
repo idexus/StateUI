@@ -15,9 +15,8 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
     @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
     @State private var readsSecond = false
 
-    // One number of the frame, read by a key of its own into words no body
-    // reads: the panel's width alone.
-    @State private var widthWords = "its width alone · -"
+    // The width on screen can be between the starting width and the destination.
+    @State private var measuredWidth = 0.0
     // listing: end
 
     static let id = "geometryReader"
@@ -49,9 +48,8 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 // The reader's content is built FROM the measurement, which
                 // is the reader's own @State - each fact its own, so these
                 // words, reading the size alone, stand still as a scroll
-                // moves the reader. The three handlers write the page's
-                // states instead, and the three lines below are handed them
-                // - so a settled frame builds the reader alone.
+                // moves the reader. The other readings go directly into
+                // the states that supply the captions below.
                 GeometryReader { geometry in
                     Text("\(Int(geometry.size.width)) × \(Int(geometry.size.height))")
                         .font(.size(22).weight(.bold))
@@ -62,24 +60,22 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 // describes it.
                 .width($width)
                 .height(120)
+                .accessibilityIdentifier("frameReader.panel")
                 .background(Palette.accent)
                 .alignment(horizontal: .center)
                 // Reporting is a modifier on ANY view - one handler per
                 // space. Nothing is measured unless something asks: a view
                 // with no handler and no reading of its frame is not even
                 // subscribed.
-                .samples(\.layoutFrame) { slot = $0 }
-                .samples(\.layoutFrame[in: .global]) { window = $0 }
-                .samples(\.layoutFrame[in: .safeArea]) { safe = $0 }
+                .samples(\.layoutFrame, into: $slot)
+                .samples(\.layoutFrame[in: .global], into: $window)
+                .samples(\.layoutFrame[in: .safeArea], into: $safe)
                 // Read by its key into a state, with no handler; the text
                 // below is handed the state, so a new size builds nothing.
                 .samples(\.layoutFrame, into: readsSecond ? $second : $first)
                 // ONE NUMBER OF THE FRAME is a key of its own, delivered as
                 // that number changes - a panel moved aside says nothing.
-                .samples(\.layoutFrame.width) { width in
-                    let next = "its width alone · \(Int(width.rounded()))"
-                    if widthWords != next { widthWords = next }
-                }
+                .samples(\.layoutFrame.width, into: $measuredWidth)
             }
             .spacing(8)
             .padding(16)
@@ -100,7 +96,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
 
-            Text($widthWords)
+            Text($measuredWidth.convert { "its width alone · \(Int($0.rounded()))" })
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
 
@@ -123,6 +119,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             // slider's thumb off the same state, together, and the frame
             // reports say where the panel actually got to.
             Button("Animate the width") { width = width < 240 ? 340 : 140 }
+                .accessibilityIdentifier("frameReader.animate")
                 .alignment(horizontal: .center)
         }
         .spacing(12)
@@ -162,16 +159,14 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("One number of a frame is a key of its own: `.samples(\\.layoutFrame.width)` writes the last "
-                + "line as the width changes, and builds nothing.")
+            Text("Read just the current width with `.samples(\\.layoutFrame.width, into: $measuredWidth)`. "
+                + "Moving the panel without resizing it leaves that measurement unchanged.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The width costs no build - a driven state describes nothing by itself - "
-                + "and the measurement costs one: the reader builds its content from the frame "
-                + "it was given. The handlers beside it write the page's own states, which the "
-                + "lines under the panel are handed by `$` - `$slot.convert { … }` - so the page "
-                + "reads none of them, and the count at the top stands still.")
+            Text("Only the reader rebuilds its content as its size changes. The captions use bindings "
+                + "such as `$slot.convert { … }` to display each measurement directly, so the page's "
+                + "build count stays still.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }
