@@ -20,16 +20,15 @@ final class AndroidMotionTests: XCTestCase {
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onMainActor {
             let clock = DriverClock()
-            let host = AndroidRuntime.bare(clock: clock)
-            var initial = HostPatch(id: .named("label"), type: .text)
-            initial.properties[.opacity] = .number(0.25)
-            host.apply(initial)
-
-            var changed = HostPatch(id: .named("label"), type: .text)
-            changed.properties[.opacity] = .number(0.75)
-            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
-            host.apply(changed)
-
+            let opacity = State(wrappedValue: 0.25)
+            let host = AndroidRuntime.running(clock: clock) {
+                Text("Label").opacity(opacity.wrappedValue)
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear), .opacity)
+                    .id("label")
+            }
+            defer { host.finish() }
+            opacity.wrappedValue = 0.75
+            host.runtime.pump.turn()
             let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.opacity, 0.25, accuracy: 1e-6)
 
