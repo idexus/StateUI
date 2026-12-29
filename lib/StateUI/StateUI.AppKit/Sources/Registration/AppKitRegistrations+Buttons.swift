@@ -27,6 +27,9 @@ extension AppKitRegistrations {
             button.onReleased = { reports.raise(PressElementContract.released) }
             return button
         }, members: { button in
+            button.property(IconPlacementElementContract.iconSpacing) { view, spacing in
+                (view.cell as? AppKitButtonCell)?.iconSpacing = spacing
+            }
             button.applies(
                 TextElementContract.text, TextualElementContract.textCase, IconElementContract.icon,
                 IconPlacementElementContract.iconSide, IconPlacementElementContract.iconSize, ContentModeElementContract.contentMode,

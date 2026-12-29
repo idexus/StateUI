@@ -345,7 +345,6 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - A Mac's button keeps its own gap between the picture and the words.
             - A switch and a check box have no picture to place: this is for a toggle of `.kind(.button)`.
             """#),
 

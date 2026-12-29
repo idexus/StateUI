@@ -223,7 +223,7 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (117)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>66 ✅ · 3 ☑️ · 42 ✓ · 4 –</td><td><code>NSButton</code>; in a link's form with no bezel, in the link color, the link role</td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>67 ✅ · 3 ☑️ · 42 ✓ · 3 –</td><td><code>NSButton</code>; in a link's form with no bezel, in the link color, the link role</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>67 ✅ · 2 ☑️ · 41 ✓ · 6 –</td><td><code>UIButton</code>; in a link's form plain, in the link color, the link trait</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>87 ✅ · 8 ☑️ · 13 ✓ · 6 –</td><td><code>Button</code>; in a link's form a <code>TextView</code> in the theme's link color, underlined</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>75 ✅ · 3 ☑️ · 33 ✓ · 6 –</td><td><code>Button</code>; in a link's form <code>HyperlinkButton</code></td></tr></tbody>
@@ -638,7 +638,6 @@ Where an element's picture stands beside its words, and how large: the side, the
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>iconSide</code></td><td>property</td><td><code>IconSide</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>iconSpacing</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: AppKit's button stands its picture at its own gap from the words: it takes no other.</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>iconSpacing</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>iconSize</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>

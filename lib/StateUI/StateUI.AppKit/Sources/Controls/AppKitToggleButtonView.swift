@@ -48,6 +48,7 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         if let contentLayout { addSubview(contentLayout) }
         box.button = self
         setButtonType(.pushOnPushOff)
+        imageHugsTitle = true
         bezelStyle = .push
         title = ""
         target = self
@@ -127,7 +128,10 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     }
 
     override var intrinsicContentSize: NSSize {
-        guard let contentLayout else { return super.intrinsicContentSize }
+        guard let contentLayout else {
+            let size = super.intrinsicContentSize
+            return (cell as? AppKitButtonCell)?.labelSize(size) ?? size
+        }
         let padding = (cell as? AppKitButtonCell)?.padding ?? NSEdgeInsetsZero
         let content = contentLayout.fittingContentSize(width: nil)
         return NSSize(

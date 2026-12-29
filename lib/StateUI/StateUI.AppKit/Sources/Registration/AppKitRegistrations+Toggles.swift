@@ -23,6 +23,9 @@ extension AppKitRegistrations {
             }
             return toggle
         }, members: { (toggle: Registration<ToggleContract, NSView>) in
+            toggle.property(IconPlacementElementContract.iconSpacing) { view, spacing in
+                ((view as? AppKitToggleButtonView)?.cell as? AppKitButtonCell)?.iconSpacing = spacing
+            }
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
                 TextAndIconElementContract.shows, IconElementContract.icon,

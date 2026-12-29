@@ -182,6 +182,7 @@ ShortcutElement 10
 Spacer 3
 ToolbarSpacer 2
 IconPlacementElement 3
+appkit IconPlacementElement 2
 winui IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2

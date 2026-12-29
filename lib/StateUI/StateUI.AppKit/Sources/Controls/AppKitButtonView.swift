@@ -249,6 +249,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     override var intrinsicContentSize: NSSize {
         if let content = contentSize(width: nil) { return content }
         var size = super.intrinsicContentSize
+        if let cell = cell as? AppKitButtonCell { size = cell.labelSize(size) }
         size.width += arrow?.room ?? 0
         return size
     }

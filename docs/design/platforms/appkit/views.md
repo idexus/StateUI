@@ -337,6 +337,12 @@ A button keeps its icon beside its words, the two together in the middle
 AppKit puts the icon at the button's edge and the words alone in the middle,
 so a wide button's icon stands far from its words.
 
+An explicit `iconSpacing` replaces the native gap. `AppKitButtonCell`
+measures the two native rectangles, adjusts the intrinsic size on their
+shared axis, and moves each rectangle by half the difference. Their center
+stays fixed. A picture alone keeps at least one line of height even when
+the symbol is only a few points tall. The glyph retains its proportions.
+
 ## A button's padding
 
 A button's padding is room on its size - the cell's own measurement and the

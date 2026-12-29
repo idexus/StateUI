@@ -14,6 +14,41 @@ final class AppKitButtonCell: NSButtonCell {
     /// The room kept at the trailing edge for a menu's arrow, in points.
     var arrowRoom: CGFloat = 0
 
+    var iconSpacing: Double? {
+        didSet {
+            guard iconSpacing != oldValue else { return }
+            controlView?.invalidateIntrinsicContentSize()
+            controlView?.needsLayout = true
+            controlView?.needsDisplay = true
+        }
+    }
+
+    func labelSize(_ natural: NSSize) -> NSSize {
+        if imagePosition == .imageOnly, image != nil, let font {
+            let line = ceil(font.ascender - font.descender + font.leading)
+            return NSSize(width: natural.width, height: max(line, natural.height))
+        }
+        let change = spacingChange(in: NSRect(origin: .zero, size: natural))
+        return NSSize(width: natural.width + change.width, height: natural.height + change.height)
+    }
+
+    private func spacingChange(in rect: NSRect) -> NSSize {
+        guard let iconSpacing, iconSpacing.isFinite, image != nil, !title.isEmpty else { return .zero }
+        let gap = CGFloat(iconSpacing)
+        let picture = super.imageRect(forBounds: rect)
+        let words = super.titleRect(forBounds: rect)
+        switch imagePosition {
+        case .imageLeading, .imageTrailing:
+            let native = max(words.minX - picture.maxX, picture.minX - words.maxX)
+            return NSSize(width: gap - native, height: 0)
+        case .imageAbove, .imageBelow:
+            let native = max(words.minY - picture.maxY, picture.minY - words.maxY)
+            return NSSize(width: 0, height: gap - native)
+        default:
+            return .zero
+        }
+    }
+
     /// The room the tree keeps between the button's edges and what it shows, in points.
     var padding = NSEdgeInsetsZero {
         didSet { if !NSEdgeInsetsEqual(padding, oldValue) { controlView?.needsDisplay = true } }
@@ -45,11 +80,23 @@ final class AppKitButtonCell: NSButtonCell {
     }
 
     override func titleRect(forBounds rect: NSRect) -> NSRect {
-        super.titleRect(forBounds: clear(of: rect))
+        let room = clear(of: rect)
+        let change = spacingChange(in: room)
+        let words = super.titleRect(forBounds: room)
+        guard change != .zero else { return words }
+        let picture = super.imageRect(forBounds: room)
+        return words.offsetBy(dx: (words.midX < picture.midX ? -0.5 : 0.5) * change.width,
+                              dy: (words.midY < picture.midY ? -0.5 : 0.5) * change.height)
     }
 
     override func imageRect(forBounds rect: NSRect) -> NSRect {
-        super.imageRect(forBounds: clear(of: rect))
+        let room = clear(of: rect)
+        let change = spacingChange(in: room)
+        let picture = super.imageRect(forBounds: room)
+        guard change != .zero else { return picture }
+        let words = super.titleRect(forBounds: room)
+        return picture.offsetBy(dx: (words.midX < picture.midX ? 0.5 : -0.5) * change.width,
+                                dy: (words.midY < picture.midY ? 0.5 : -0.5) * change.height)
     }
 
     /// A button whose click opens its menu is a menu button.

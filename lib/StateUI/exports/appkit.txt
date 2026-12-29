@@ -9,6 +9,7 @@ Button
   icon
   iconSide
   iconSize
+  iconSpacing
   keyboardShortcut
   kind
   letterSpacing
@@ -320,6 +321,7 @@ Toggle
   icon
   iconSide
   iconSize
+  iconSpacing
   isFontAutoScalingEnabled
   isOn
   lineWidth
