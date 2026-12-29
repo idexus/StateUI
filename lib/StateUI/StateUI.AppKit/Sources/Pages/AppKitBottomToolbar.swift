@@ -17,7 +17,8 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     }
     /// How tall the strip stands.
     static let height = 28.0
-    var preferredHeight: CGFloat { search.map { $0.fieldHeight + 12 } ?? Self.height }
+    private var isSidebarStatus = false
+    var preferredHeight: CGFloat { search.map { $0.fieldHeight + 12 } ?? (isSidebarStatus ? 36 : Self.height) }
 
     /// The direction the strip is read in: its leading groups at the reading's start, each run's groups in its order.
     /// Design: docs/design/host/pages.md#room-on-a-bar
@@ -95,13 +96,18 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     }
 
     /// Shows `actions`, its controls made again only where they draw otherwise.
-    func show(_ actions: ChromeActions) {
+    func show(_ actions: ChromeActions, inSidebar: Bool = false) {
         let make = { (parts: [BarPart]) in AppKitWindowController.groups(parts) }
         let overflow = actions.overflowSections.map { $0.map(AppKitWindowController.action) }
         let next = (leading: make(actions.start), trailing: make(actions.end), overflow: overflow)
         self.actions = Dictionary(
             (next.leading + next.trailing + next.overflow).joined().map { (Self.identifier($0), $0) },
             uniquingKeysWith: { first, _ in first })
+        let status = inSidebar && !self.actions.isEmpty && self.actions.values.allSatisfy(\.isLabel)
+        if status != isSidebarStatus {
+            isSidebarStatus = status
+            needsLayout = true
+        }
         let same = { (one: [[AppKitToolbarAction]], other: [[AppKitToolbarAction]]) in
             one.count == other.count && zip(one, other).allSatisfy { pair in
                 pair.0.count == pair.1.count && zip(pair.0, pair.1).allSatisfy { $0.draws(like: $1) }
@@ -315,7 +321,8 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
         let freeRoom = BarFreeRoom(start: leading.arrangedSubviews, end: trailing.arrangedSubviews, isFlexibleRoom: Self.isFlexibleRoom)
         for (run, flexes) in [(leading, freeRoom.start), (trailing, freeRoom.end)] { run.distribution = flexes ? .fill : .gravityAreas }
         let places = freeRoom.places(
-            start: start.width, end: end.width, width: bounds.width, inset: Self.inset, direction: direction)
+            start: start.width, end: end.width, width: bounds.width, inset: isSidebarStatus ? 16 : Self.inset,
+            direction: direction)
         leading.frame = NSRect(
             x: places.start.x, y: (bounds.height - start.height) / 2, width: places.start.width, height: start.height)
         trailing.frame = NSRect(

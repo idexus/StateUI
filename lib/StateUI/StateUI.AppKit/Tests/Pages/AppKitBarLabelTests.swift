@@ -9,6 +9,36 @@ import XCTest
 /// Words nobody chooses on a bar as AppKit holds them: a glyph before the words, which alone say them.
 @MainActor
 final class AppKitBarLabelTests: XCTestCase {
+    func testSidebarStatusHasRoomAroundBothLabels() throws {
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            SidebarView {
+                Text("Menu").toolbar(.bottom) {
+                    Text("Version").placement(at: .start)
+                    Text("Desktop")
+                }
+            } detail: {
+                Text("Detail").toolbar(.bottom) { Button("Save") {} }
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        window.layoutIfNeeded()
+        let bars = host.nativeViews(AppKitFootBar.self).filter { $0.showsAnything }
+        XCTAssertEqual(bars.count, 2)
+        let bar = try XCTUnwrap(bars.first { Self.labels(in: $0.toolbar).count == 2 })
+        bar.layoutSubtreeIfNeeded()
+        let labels = Self.labels(in: bar.toolbar).map { bar.convert($0.bounds, from: $0) }
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(labels.map(\.minX).min()), 14)
+        XCTAssertGreaterThanOrEqual(bar.bounds.width - (try XCTUnwrap(labels.map(\.maxX).max())), 14)
+        for label in labels {
+            XCTAssertGreaterThanOrEqual(label.minY, 8)
+            XCTAssertGreaterThanOrEqual(bar.bounds.height - label.maxY, 8)
+        }
+        for pane in bars { XCTAssertEqual(pane.frame.height, bar.frame.height, accuracy: 0.5) }
+    }
+
     /// A LABEL'S PICTURE IS A GLYPH WHATEVER ITS IMAGE'S OWN SIZE: two labels whose images differ in size fit alike, as
     /// tall as a glyph; a wide picture keeps its shape, a glyph tall.
     func testALabelsPictureIsAGlyphWhateverItsImagesSize() {

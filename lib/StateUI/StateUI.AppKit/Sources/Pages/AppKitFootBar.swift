@@ -40,7 +40,7 @@ final class AppKitFootBar: NSView {
     /// Shows `page`'s bar at its foot in place of what it showed; nothing for none.
     func show(_ page: MountedElement?) {
         self.page = page
-        toolbar.show(page?.chromeBottomActions ?? ChromeActions())
+        toolbar.show(page?.chromeBottomActions ?? ChromeActions(), inSidebar: page?.splitBarPane?.pane == .sidebar)
     }
 
     /// Whether the bar holds anything.
