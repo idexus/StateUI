@@ -31,26 +31,20 @@ class WinUITextualView: WinUIView {
     /// The words' natural size, as WinUI last measured them at no width; nil once anything they stand in changed.
     private var natural: Size?
 
-    /// A line that never wraps keeps its natural size; wrapped words take the room offered, and keep their natural
-    /// size - the layout's own measure at no width - in a room at least that wide, WinUI not asked again there
-    /// (`MeasurementCache.holds`).
+    /// Reuse a fitting natural size during arrangement. In a measure, let WinUI refresh the
+    /// words even at the same width, as attaching the page can invalidate the native text layout.
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     override func measure(width: Double?, height: Double?) -> Size {
         if breaks.truncates { return measureCutShort(width: width, height: height) }
-        guard breaks.wraps, let width else {
-            let size = super.measure(width: nil, height: height)
-            natural = size
-            return size
-        }
-        if let natural, MeasurementCache.holds(natural, in: width) {
-            // WinUI stands the words at no less than its last measure asked: last measured at a width, they are
-            // measured at none again, in a measure - never at their own width, which WinUI may break a pixel short.
-            if lastMeasuredWidth != .infinity, !WinUIView.inArrangement {
-                return super.measure(width: nil, height: height)
+        if breaks.wraps, let width {
+            guard let natural, MeasurementCache.holds(natural, in: width) else {
+                return super.measure(width: width, height: height)
             }
-            return natural
+            if WinUIView.inArrangement { return natural }
         }
-        return super.measure(width: width, height: height)
+        let size = super.measure(width: nil, height: height)
+        natural = size
+        return size
     }
 
     /// The size of a line cut short with an ellipsis: its natural one in any room, WinUI asked once more in a narrower

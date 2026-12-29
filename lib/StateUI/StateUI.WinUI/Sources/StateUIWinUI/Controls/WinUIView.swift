@@ -32,10 +32,6 @@ class WinUIView {
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     static var inArrangement: Bool { arranging > (measures.last ?? 0) }
 
-    /// The width WinUI last measured the element at, `.infinity` for none; nil before its first measure and since
-    /// WinUI was told its measure changed. WinUI stands an element at no less than that measure asked.
-    private(set) var lastMeasuredWidth: Double?
-
     /// Where the view was last placed, in DIPs of its parent; nil before its first place.
     private(set) var placed: Rect?
 
@@ -267,7 +263,6 @@ class WinUIView {
     /// Asks WinUI to measure this element again, and every panel above it.
     func invalidateMeasure() {
         measuredAt.removeAll(keepingCapacity: true)
-        lastMeasuredWidth = nil
         stateui_winui_invalidate_measure(handle)
     }
 
@@ -316,7 +311,6 @@ class WinUIView {
         let (across, down) = (reach.left + reach.right, reach.top + reach.bottom)
         var size = [0.0, 0.0]
         stateui_winui_measure(handle, width.map { $0 + across } ?? .infinity, height.map { $0 + down } ?? .infinity, &size)
-        lastMeasuredWidth = width ?? .infinity
         return Size(width: size[0] - across, height: size[1] - down)
     }
 
@@ -326,7 +320,6 @@ class WinUIView {
     func measure(at size: Size) {
         var measured = [0.0, 0.0]
         stateui_winui_measure(handle, size.width, size.height, &measured)
-        lastMeasuredWidth = size.width
     }
 
     /// Places the element at `place`, in DIPs of its parent: at once inside a pass, and between passes by asking

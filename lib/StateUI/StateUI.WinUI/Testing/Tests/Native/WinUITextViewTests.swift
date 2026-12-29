@@ -25,6 +25,49 @@ private struct SpannedPage: View {
 }
 
 final class WinUITextViewTests: XCTestCase {
+    func testPushingAPageShowsTheWholeListingInsideAHorizontalScroller() throws {
+        try onUIThread {
+            let path = State(wrappedValue: [Int]())
+            let lines = Array(repeating: "// A heading followed by many lines and runs\n", count: 99)
+            let host = WinUIRuntime.running(room: Size(width: 940, height: 690)) {
+                SidebarView {
+                    Text("Sidebar")
+                } detail: {
+                    NavigationStack(path.projectedValue) {
+                        Text("Start")
+                    } destination: { _ in
+                        ScrollView {
+                            VStack {
+                                Text("Heading").height(320)
+                                ScrollView {
+                                    VStack {
+                                        Text {
+                                            lines.map { TextSpan($0).font(.size(13)).textColor(.red) }
+                                        }
+                                        .padding(14).id("listing")
+                                    }
+                                }
+                                .orientations(.horizontal)
+                                .scrollIndicator(vertical: .never)
+                                .shape(.roundedRectangle(12))
+                            }.padding(24)
+                        }
+                        .pageTitle("Listing")
+                        .menuBar { Menu("File") { Button("Save") {} } }
+                    }
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            host.layOut()
+            path.wrappedValue = [1]
+            host.settle { (host.view(id: .named("listing"))?.frame.width ?? 0) > 160 }
+            let text = try XCTUnwrap(host.view(id: .named("listing")) as? WinUITextView)
+            let sample = (16..<48).flatMap { y in (40..<148).map { x in (Double(x), Double(y)) } }
+            let ink = text.pixels(at: sample).filter { $0 >> 24 > 30 && ($0 >> 16 & 255) > 160 && ($0 & 255) < 80 }
+            XCTAssertGreaterThan(ink.count, 20, "only the first character was drawn in \(text.frame)")
+        }
+    }
+
     /// Words in the platform's words color (`Color.text`) stand in the foreground words no color is given for take,
     /// and the words color of both themes is stated.
     func testWordsInTheWordsColorDrawAsWordsGivenNone() {

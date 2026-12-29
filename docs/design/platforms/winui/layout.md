@@ -72,13 +72,15 @@ what keeps each text's last measure at its slot.
 
 A line that never wraps - a label's, a button's caption - is measured at no
 width and keeps its natural size. One cut short is measured in its room too
-([a line cut short](#a-line-cut-short)). Wrapped words keep the natural size the
-layout's own measure at no width gave them in a room at least as wide ([words
-in a wider room](../../host/layout.md#words-in-a-wider-room)), WinUI not
-asked again there - unless WinUI's last measure of them was at a width,
-which it would stand them at: then they are measured at no width again, in a
-measure, never inside an arrangement; only a narrower room is measured, and
-the size is forgotten as anything the words stand in changes. WinUI rounds the words'
+([a line cut short](#a-line-cut-short)). When wrapped words already fit
+([words in a wider room](../../host/layout.md#words-in-a-wider-room)),
+measure them without a width constraint. A page may have measured the
+label before WinUI attached it to the window. Only arrangement can reuse
+that answer directly. During measurement WinUI needs the opportunity to
+refresh the text layout even if the previous offer was also unbounded.
+Otherwise a full frame can show just one character until the window changes size.
+
+WinUI rounds the words'
 natural width to a whole pixel and takes a room as a float it lays out on
 whole pixels: offered their own width back - 490.399994 at 125%, 612.99999
 pixels there, floored to 612 - words that took 613 break onto a second line,
