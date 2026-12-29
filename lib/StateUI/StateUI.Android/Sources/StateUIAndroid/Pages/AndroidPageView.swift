@@ -15,6 +15,7 @@ final class AndroidPageView: AndroidSingleChildView {
     /// The lines along the bars' edges at the page's top and foot while rows go on past them, whatever the edge shows:
     /// Android draws none for a bar beside its page.
     private let (topLine, line) = (AndroidSeparatorView(), AndroidSeparatorView())
+    private let navigationGround = AndroidGroundView()
 
     /// The page's bar at its foot, Android's toolbar holding its actions; nil while it holds none.
     private(set) var toolbar: AndroidBarView?
@@ -34,6 +35,7 @@ final class AndroidPageView: AndroidSingleChildView {
     init(page: MountedElement) {
         self.page = page
         super.init()
+        navigationGround.setIgnoresInput(true)
         show(page.barEdges)
     }
 
@@ -54,6 +56,10 @@ final class AndroidPageView: AndroidSingleChildView {
     func show(_ edges: [RoomSide: BarEdge]) {
         topLine.setDrawn(edges[.top]?.holdsLine == true)
         line.setDrawn(edges[.bottom]?.holdsLine == true)
+        // A touching inset owns the divider. Continue its color under the transparent system bar.
+        let edge = edges[.bottom]
+        navigationGround.setDrawn(edge?.holdsLine == false)
+        if let edge, !edge.holdsLine { navigationGround.paint(edge.hue) }
     }
 
     override func detach() {
@@ -63,7 +69,7 @@ final class AndroidPageView: AndroidSingleChildView {
     }
 
     override func heldViews() -> [AndroidView] {
-        (actionBar.map { [$0] } ?? []) + super.heldViews() + (toolbar.map { [$0, line] } ?? []) + [topLine]
+        (actionBar.map { [$0] } ?? []) + super.heldViews() + (toolbar.map { [$0, line] } ?? [navigationGround]) + [topLine]
     }
 
     override func arrange(in bounds: Rect) {
@@ -90,6 +96,8 @@ final class AndroidPageView: AndroidSingleChildView {
         if let place {
             toolbar?.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: place.bar.height))
             line.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: 1))
+        } else {
+            navigationGround.layout(Rect(x: bounds.x, y: safe.y + safe.height, width: bounds.width, height: pageInsets.bottom))
         }
         topLine.layout(Rect(x: bounds.x, y: safe.y, width: bounds.width, height: 1))
         page?.keepsScrollerClear(measure: AndroidZStackView.measure)

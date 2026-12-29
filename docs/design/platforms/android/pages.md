@@ -267,6 +267,12 @@ through, so its offset counts from its first row as Android counts it. A
 sheet filling the window stands under the same; a card stands clear in the
 middle.
 
+When rows pass under a bottom inset, the inset holds the divider and
+the page paints the adjoining strip behind the system gesture indicator
+in the same color. The controls stay above the safe edge. At rest or
+with `.scrollEdge(.none)` the strip stays transparent. A bottom toolbar
+owns its own area.
+
 ## Sheets
 
 A stack in a sheet brings its bar; where its page offers no way back, the

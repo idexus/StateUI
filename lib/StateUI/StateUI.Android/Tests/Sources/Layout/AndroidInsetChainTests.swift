@@ -18,9 +18,49 @@ final class AndroidInsetChainTests: XCTestCase {
             ("testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem",
              testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem),
             ("testAKeyboardComingUpStandsAPagesChainOnIt", testAKeyboardComingUpStandsAPagesChainOnIt),
+            ("testTheFootCoversTheGestureAreaWhileRowsPassUnderIt", testTheFootCoversTheGestureAreaWhileRowsPassUnderIt),
             ("testAScrollerAtItsEndStaysThereAsTheKeyboardTurns", testAScrollerAtItsEndStaysThereAsTheKeyboardTurns),
             ("testAnInsetShowsItsGroundWhileRowsPassUnderIt", testAnInsetShowsItsGroundWhileRowsPassUnderIt),
         ]
+    }
+
+    func testTheFootCoversTheGestureAreaWhileRowsPassUnderIt() throws {
+        try onMainActor {
+            let look = State(wrappedValue: ScrollEdgeLook.automatic)
+            let offset = State(wrappedValue: Point.zero)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    ScrollView { Rectangle().fill(.red).height(2000) }
+                        .scrollOffset(offset.projectedValue)
+                        .ignoresSafeArea(.all)
+                        .safeAreaInset(edge: .bottom) { Text("Message").height(48).id("foot") }
+                        .pageTitle("Conversation")
+                } destination: { _ in Text("Pushed") }
+                .scrollEdge(look.projectedValue)
+            }
+            defer { host.finish() }
+            host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
+            host.layOut()
+            let page = try XCTUnwrap(host.views(AndroidPageView.self).first)
+            let foot = try XCTUnwrap(host.view(id: .named("foot")))
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("foot")))
+            let layer = try XCTUnwrap((element.parent?.native as? AndroidElement)?.view as? AndroidZStackView)
+            let ground = try XCTUnwrap(layer.insetGround)
+            for (word, position, covered) in [
+                (ScrollEdgeLook.automatic, 0.0, true), (.hard, 0, true), (.none, 0, false),
+                (.automatic, 3000, false), (.hard, 200, true),
+            ] {
+                look.wrappedValue = word
+                offset.wrappedValue = Point(x: 0, y: position)
+                host.runtime.pump.turn()
+                host.layOut()
+                XCTAssertEqual(Self.top(foot) + foot.placedFrame.height, 912, accuracy: 1)
+                XCTAssertEqual(ground.surface.isShown, covered)
+                let surfaces = page.heldViews().compactMap { $0 as? AndroidGroundView } + [ground.surface]
+                let bottom = surfaces.filter(\.isShown).map { Self.top($0) + $0.placedFrame.height }.max()
+                XCTAssertEqual(bottom ?? 0, covered ? 960 : 0, accuracy: 1, "\(word) at \(position)")
+            }
+        }
     }
 
     /// AN INSET CHAIN STANDS ITS VIEWS AT EXACT PLACES IN A PANEL: a heading 20 tall over the whole top, a rail 100
