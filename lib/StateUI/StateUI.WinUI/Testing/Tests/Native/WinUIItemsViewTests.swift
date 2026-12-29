@@ -16,6 +16,26 @@ private final class Said: @unchecked Sendable {
 
 /// WinUI's own ItemsView under the host: a list measured in the room it stands in.
 final class WinUIItemsViewTests: XCTestCase {
+    func testOnlyMultipleSelectionClearsTheSelectionOutline() throws {
+        try onUIThread {
+            let selected = State(wrappedValue: Set([1, 3]))
+            let host = WinUIRuntime.running {
+                ItemsView(0..<6) { Text("Row \($0)") }.selection(selected.projectedValue)
+            }
+            let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
+            host.settle { list.selectedForTesting.count == 2 }
+            let driver = WinUIDriver()
+            let outline = { try driver.read(list.list, "selectionOutline") }
+            XCTAssertEqual(list.selectedForTesting.count, 2)
+            let clear = String(repeating: "#00000000", count: 8)
+            XCTAssertEqual(try outline(), clear)
+            for mode in [SelectionMode.single, .multiple, .none] {
+                stateui_winui_items_set_selection(list.list.handle, mode.rawValue, nil, 0, false)
+                XCTAssertEqual(try outline(), mode == .multiple ? clear : "")
+            }
+        }
+    }
+
     func testActionsOutsideTwoHorizontalListsStillRunAfterScrolling() throws {
         try onUIThread {
             let count = State(wrappedValue: 0)

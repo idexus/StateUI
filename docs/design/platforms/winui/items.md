@@ -24,6 +24,11 @@ rows](#a-grids-rows)). WinUI's lists know no sections: a header or a footer
 stands among the items, in a grid in a cell of its own, and a grid gives every
 item the first one's height.
 
+In multiple selection, the native checkbox marks selected items. The
+list supplies transparent selection border brushes in its light and dark
+theme dictionaries. Focus and high contrast keep the system's indicators.
+Leaving multiple selection removes the local brushes.
+
 The selection is WinUI's own - none, one or many - told back in the list's
 order; what the host selects is told nobody. A click opens an item, and
 Return the selected one ([a click and a key](#a-click-and-a-key)). What stands in

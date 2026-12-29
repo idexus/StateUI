@@ -488,6 +488,20 @@ extern "C" void stateui_winui_items_set_selection(
             auto list = weak.get();
             if (!list) return;
             cells->selecting = true;
+            // A multiple selection has a checkbox. Keep the system's focus and high contrast indicators.
+            if ((mode == 2) != (list.SelectionMode() == controls::ItemsViewSelectionMode::Multiple)) {
+                if (mode == 2) {
+                    nameThemedBrushes(list, {
+                        {L"ItemContainerSelectionVisualBackground", L"#00000000"},
+                        {L"ItemContainerSelectionVisualPointerOverBackground", L"#00000000"},
+                        {L"ItemContainerSelectionVisualPressedBackground", L"#00000000"},
+                        {L"ItemContainerSelectedInnerBorderBrush", L"#00000000"},
+                    });
+                } else {
+                    forgetThemedBrushes(list, L"ItemContainerSelectionVisualBackground");
+                }
+                if (list.IsLoaded()) readThemeAgain(list);
+            }
             list.SelectionMode(
                 mode == 2 ? controls::ItemsViewSelectionMode::Multiple
                     : mode == 1 ? controls::ItemsViewSelectionMode::Single : controls::ItemsViewSelectionMode::None);
