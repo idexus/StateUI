@@ -84,6 +84,29 @@ final class AppKitBarSearchTests: XCTestCase {
         }
     }
 
+    /// The user's own deleting, through the editor AppKit gives the field: the action the field sends as its last
+    /// letter goes is not its cancel.
+    func testDeletingTheLastLetterThroughTheEditorKeepsTheKeyboard() throws {
+        let (host, bar) = try strip(.always)
+        defer { host.finish() }
+        settle(host)
+        let search = try XCTUnwrap(bar.search)
+        search.part.button.performClick(nil)
+        settle(host)
+        let field = search.field
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+        editor.insertText("a", replacementRange: editor.selectedRange())
+        settle(host)
+        XCTAssertEqual(query.wrappedValue, "a")
+
+        editor.selectAll(nil)
+        editor.insertText("", replacementRange: editor.selectedRange())
+        settle(host)
+        XCTAssertEqual(query.wrappedValue, "")
+        XCTAssertTrue(field.isEdited, "the last letter deleted keeps the keyboard")
+        XCTAssertEqual(search.standing, .opened)
+    }
+
     func testSearchUsesARegularFieldWithRoomAboveAndBelowInBothStrips() throws {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

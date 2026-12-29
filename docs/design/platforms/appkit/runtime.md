@@ -205,7 +205,11 @@ and below. Its translucent capsule lets the bar's background show through.
 
 An expanded magnifier keeps one Close button visible even with an empty
 query. The button clears the search and gives up focus, restoring the
-magnifier and actions. Deleting the last letter keeps the editor open.
+magnifier and actions. Deleting the last letter keeps the editor open:
+AppKit sends the field's action as the last letter goes, before the field
+hears the change, and an action sent inside the editor's change is typing.
+The field's own cancel button and Escape send it outside one and close the
+search.
 The inline field retains its native clear button when it fits.
 
 A toolbar's button holding a menu is AppKit's menu item: a `Menu`'s click

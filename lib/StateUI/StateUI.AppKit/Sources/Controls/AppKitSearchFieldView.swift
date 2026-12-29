@@ -218,13 +218,23 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
         selectionAfter(typed)
     }
 
-    /// Return submits the search; AppKit's cancel button empties the field and sends the same action - heard as the
-    /// words emptied.
+    /// Whether the editor's change is being heard: the action AppKit sends inside it, as the last letter goes, is the
+    /// user's typing.
+    private var hearsTyping = false
+
+    override func textDidChange(_ notification: Notification) {
+        hearsTyping = true
+        defer { hearsTyping = false }
+        super.textDidChange(notification)
+    }
+
+    /// Return submits the search; AppKit's cancel button and Escape empty the field and send the same action - heard
+    /// as the words emptied, and on a bar as the search closed.
     @objc private func submitted(_ sender: NSSearchField) {
         guard stringValue == told else {
             told = stringValue
             onTextChanged?(stringValue)
-            if holder != nil, stringValue.isEmpty { closeBarSearch() }
+            if holder != nil, stringValue.isEmpty, !hearsTyping { closeBarSearch() }
             return
         }
         onSubmitted?()
