@@ -199,8 +199,14 @@ strip's room is, or the magnifier it folds into
 ([a search with no room](../../host/pages.md#a-search-with-no-room)). The
 field itself is the strip's own subview, laid over its part - or across the
 strip while opened - so it stays one view in one place of the tree whichever
-way it stands: moved between superviews it would lose the keyboard. It is a
-small control, as the strip's others are.
+way it stands: moved between superviews it would lose the keyboard. A
+regular search field takes at least 28 points, with six points clear above
+and below. Its translucent capsule lets the bar's background show through.
+
+An expanded magnifier keeps one Close button visible even with an empty
+query. The button clears the search and gives up focus, restoring the
+magnifier and actions. Deleting the last letter keeps the editor open.
+The inline field retains its native clear button when it fits.
 
 A toolbar's button holding a menu is AppKit's menu item: a `Menu`'s click
 opens the menu, an indicator saying so as the tree says; a button with its
@@ -212,7 +218,8 @@ an item standing in two menus.
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
-strip of AppKit's accessory bar controls, 28 points tall, at the foot of the
+strip of AppKit's accessory bar controls, 28 points tall or tall enough
+for its search field and margins, at the foot of the
 page's room - a window, a sheet, a sidebar view's pane (`AppKitFootBar`): over
 the page in its safe area, on the page while nothing passes under it and on its
 edge while rows do. The strip's leading groups stand at its start and the

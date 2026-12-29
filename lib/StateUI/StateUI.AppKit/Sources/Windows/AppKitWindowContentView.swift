@@ -210,7 +210,7 @@ extension AppKitWindowContentView {
     }
 
     /// How tall the bar at the page's foot stands; nothing where it shows none.
-    var footHeight: Double { footBar.showsAnything ? AppKitBottomToolbar.height : 0 }
+    var footHeight: Double { footBar.showsAnything ? footBar.toolbar.preferredHeight : 0 }
 
     func showBarEdges(of page: MountedElement) {
         guard page === visiblePage else { return }

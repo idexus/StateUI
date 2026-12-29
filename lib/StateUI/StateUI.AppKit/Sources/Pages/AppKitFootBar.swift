@@ -45,7 +45,7 @@ final class AppKitFootBar: NSView {
 
     /// Where the bar stands at the foot of `safe` in `whole`; nil where it shows nothing.
     func place(safe: Rect, whole: Rect) -> FootBarPlace? {
-        showsAnything ? FootBarPlace(height: AppKitBottomToolbar.height, safe: safe, whole: whole) : nil
+        showsAnything ? FootBarPlace(height: toolbar.preferredHeight, safe: safe, whole: whole) : nil
     }
 
     /// Stands the bar at `place`, its ground across the room's foot; nowhere for no place.

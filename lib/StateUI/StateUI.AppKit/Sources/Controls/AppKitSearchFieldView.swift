@@ -9,7 +9,11 @@ import AppKit
 /// AppKit's native search field with separate edit and submit reports.
 @MainActor
 final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitSelectionTelling, BarHeldSearch {
-    weak var holder: (any SearchHolding)?
+    weak var holder: (any SearchHolding)? {
+        didSet {
+            if (oldValue is AppKitBottomToolbar) != (holder is AppKitBottomToolbar) { showGround(nil) }
+        }
+    }
     var onTextChanged: ((String) -> Void)?
     var onSelectionChanged: ((TextSelection) -> Void)?
     var selectionReports = SelectionReports()
@@ -105,11 +109,19 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
         contentType = traits.contentType
         alignment = NSTextAlignment(horizontalAlignment, in: userInterfaceLayoutDirection)
 
-        // AppKit's bezel draws its own ground over any color: a field given one stands in the bezel's capsule,
-        // filled with it, its words and buttons set in as the bezel sets them.
-        // Design: docs/design/platforms/appkit/registrations.md#a-background
-        let colored = backgroundColor.map { $0.alphaComponent > 0 } ?? false
-        fill = colored ? backgroundColor : nil
+        showGround(backgroundColor)
+        if writeText, let text { setText(text) }
+
+        applyEditorPreferences()
+        if writeSelection { applySelection() }
+    }
+
+    // The strip shows through the field's translucent capsule.
+    // Design: docs/design/platforms/appkit/registrations.md#a-background
+    private func showGround(_ backgroundColor: NSColor?) {
+        let color = holder is AppKitBottomToolbar ? NSColor.quaternaryLabelColor : backgroundColor
+        let colored = color.map { $0.alphaComponent > 0 } ?? false
+        fill = colored ? color : nil
         (cell as? AppKitSearchFieldCell)?.isBoxed = colored
         isBordered = false
         isBezeled = !colored
@@ -119,11 +131,19 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
         layer?.cornerRadius = colored ? bounds.height / 2 : 0
         noteFocusRingMaskChanged()
         invalidateIntrinsicContentSize()
+    }
 
-        if writeText, let text { setText(text) }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        if let fill { layer?.backgroundColor = fill.cgColor }
+    }
 
-        applyEditorPreferences()
-        if writeSelection { applySelection() }
+    func closeBarSearch() {
+        if !stringValue.isEmpty {
+            setText("")
+            onTextChanged?("")
+        }
+        if isEdited { window?.makeFirstResponder(nil) }
     }
 
     override var intrinsicContentSize: NSSize {

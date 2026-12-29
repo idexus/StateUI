@@ -17,6 +17,9 @@ final class AppKitBarSearch {
 
     /// The search's field.
     let field: AppKitSearchFieldView
+    let close = AppKitBarSearchButton()
+
+    var fieldHeight: CGFloat { max(28, field.fittingSize.height) }
 
     /// Whether it always stands as its magnifier.
     private var collapses = false
@@ -29,8 +32,16 @@ final class AppKitBarSearch {
     /// The search `field` types into, telling `changed` as it may stand otherwise.
     init(_ field: AppKitSearchFieldView, changed: @escaping () -> Void) {
         self.field = field
-        field.controlSize = .small
+        field.controlSize = .regular
         field.translatesAutoresizingMaskIntoConstraints = true
+        close.controlSize = .regular
+        close.isHidden = true
+        close.onPressed = { [weak self] in
+            guard let self else { return }
+            self.field.closeBarSearch()
+            fold.letKeyboardGo(holding: self.field.stringValue)
+            changed()
+        }
         part.button.onPressed = { [weak self] in
             guard let self, self.field.takesInput else { return }
             fold.open()
@@ -47,25 +58,34 @@ final class AppKitBarSearch {
     }
 
     /// Takes whether it always collapses, and the words its magnifier says.
-    func take(collapses: Bool, saying words: String) {
+    func take(collapses: Bool, saying words: ChromeWords) {
         self.collapses = collapses
-        part.button.say(words)
+        part.button.say(words.search)
+        close.say(words.close, symbol: "xmark.circle.fill")
+        close.isEnabled = field.takesInput
         part.button.isEnabled = field.takesInput
     }
 
     /// Stands it in the `room` the strip's other parts leave.
     func stand(in room: Double) {
+        let wasOpened = standing == .opened
         standing = fold.standing(
             room: room, least: AppKitBarSearchPart.least, holdingWords: !field.stringValue.isEmpty,
             isEdited: field.isEdited, collapses: collapses)
         part.isField = standing == .field
         part.button.isHidden = standing != .folded
         field.isHidden = standing == .folded
+        if wasOpened != (standing == .opened) {
+            close.isHidden = standing != .opened
+            field.setShowsClearButton(standing != .opened)
+        }
     }
 
     /// Lets go of its field, which leaves the strip.
     func release() {
         field.onStandingChanged = nil
+        close.removeFromSuperview()
+        field.setShowsClearButton(true)
         field.removeFromSuperview()
         field.isHidden = false
     }
@@ -131,9 +151,9 @@ final class AppKitBarSearchButton: NSButton {
     required init?(coder: NSCoder) { nil }
 
     /// Says `words`, to the eye that rests on it and to assistive technology.
-    func say(_ words: String) {
+    func say(_ words: String, symbol: String = "magnifyingglass") {
         guard toolTip != words else { return }
-        image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: words)
+        image = NSImage(systemSymbolName: symbol, accessibilityDescription: words)
         toolTip = words
         setAccessibilityLabel(words)
     }

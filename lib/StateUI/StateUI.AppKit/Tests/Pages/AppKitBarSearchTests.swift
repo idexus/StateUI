@@ -37,6 +37,55 @@ final class AppKitBarSearchTests: XCTestCase {
         host.windowsForTesting.first?.window?.layoutIfNeeded()
     }
 
+    func testCancellingAnOpenedSearchFoldsItAndBringsBackTheActions() throws {
+        let (host, bar) = try strip(.always)
+        defer { host.finish() }
+        settle(host)
+        let search = try XCTUnwrap(bar.search)
+        for value in ["rain", ""] {
+            search.part.button.performClick(nil)
+            settle(host)
+            let field = search.field
+            XCTAssertEqual(search.standing, .opened)
+            field.typeForTesting("start")
+            field.typeForTesting(value)
+            settle(host)
+            XCTAssertEqual(search.standing, .opened, "deleting a last letter keeps the editor")
+            XCTAssertFalse(search.close.isHidden)
+            XCTAssertNil((field.cell as? NSSearchFieldCell)?.cancelButtonCell)
+            search.close.performClick(nil)
+            settle(host)
+            XCTAssertEqual(query.wrappedValue, "")
+            XCTAssertNil(field.currentEditor())
+            XCTAssertEqual(search.standing, .folded)
+            XCTAssertTrue(search.close.isHidden)
+            XCTAssertFalse(bar.runs.contains { $0.isHidden })
+        }
+    }
+
+    func testSearchUsesARegularFieldWithRoomAboveAndBelowInBothStrips() throws {
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack {
+                    Toolbar { SearchField(self.query.projectedValue).id("inline") }
+                }
+                .toolbar(.bottom) { SearchField(self.query.projectedValue).id("foot") }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        settle(host)
+        let fields = host.nativeViews(AppKitBottomToolbar.self).compactMap { $0.search?.field }
+        XCTAssertEqual(fields.count, 2)
+        for field in fields {
+            let room = try XCTUnwrap(field.superview).bounds
+            XCTAssertEqual(field.controlSize, .regular)
+            XCTAssertNotNil(field.fill)
+            XCTAssertGreaterThanOrEqual(field.bounds.height, 28)
+            XCTAssertGreaterThanOrEqual(field.frame.minY, 6)
+            XCTAssertEqual(field.frame.minY, room.height - field.frame.maxY, accuracy: 1)
+        }
+    }
+
     /// THE FIELD TAKES THE STRIP'S FREE ROOM, the actions written before it before it and those after it after.
     func testTheFieldStandsAmongTheActionsInTheFreeRoom() throws {
         let (host, strip) = try strip()
@@ -73,7 +122,8 @@ final class AppKitBarSearchTests: XCTestCase {
         settle(host)
         XCTAssertEqual(search.standing, .opened)
         XCTAssertTrue(strip.runs.allSatisfy(\.isHidden), "across the strip")
-        XCTAssertEqual(search.field.frame.width, 180 - 2 * AppKitBottomToolbar.inset, accuracy: 0.5)
+        XCTAssertEqual(search.field.frame.union(search.close.frame).width, 180 - 2 * AppKitBottomToolbar.inset, accuracy: 0.5)
+        XCTAssertLessThan(search.field.frame.maxX, search.close.frame.minX)
         XCTAssertNotNil(search.field.currentEditor(), "holding the keyboard")
 
         let window = try XCTUnwrap(search.field.window)

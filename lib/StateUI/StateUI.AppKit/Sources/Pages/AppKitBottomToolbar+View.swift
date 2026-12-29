@@ -13,7 +13,7 @@ extension AppKitBottomToolbar: AppKitWidthConstrainedMeasuring {
     /// where none is offered. Holding nothing it is hidden by the host layer's rule, and asked nothing.
     func fittingContentSize(width: CGFloat?) -> NSSize {
         let controls = runs.map(\.fittingSize.width).reduce(0, +)
-        let natural = Size(width: Double(controls) + 3 * Self.inset, height: Self.height)
+        let natural = Size(width: Double(controls) + 3 * Self.inset, height: preferredHeight)
         let asked = ToolbarRoom.size(offered: width.map { Double($0) }, natural: natural)
         return NSSize(width: asked.width, height: asked.height)
     }

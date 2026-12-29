@@ -17,6 +17,7 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     }
     /// How tall the strip stands.
     static let height = 28.0
+    var preferredHeight: CGFloat { search.map { $0.fieldHeight + 12 } ?? Self.height }
 
     /// The direction the strip is read in: its leading groups at the reading's start, each run's groups in its order.
     /// Design: docs/design/host/pages.md#room-on-a-bar
@@ -131,9 +132,12 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
             search?.release()
             said?.field.stands(on: self)
             search = said.map { said in AppKitBarSearch(said.field) { [weak self] in self?.needsLayout = true } }
-            if let field = search?.field { addSubview(field) }
+            if let search {
+                addSubview(search.field)
+                addSubview(search.close)
+            }
         }
-        if let said { search?.take(collapses: said.collapses, saying: CoreLink().chromeWords.search) }
+        if let said { search?.take(collapses: said.collapses, saying: CoreLink().chromeWords) }
     }
 
     /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
@@ -336,7 +340,8 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
                     itemGrounds.append(ground)
                 }
                 let ground = itemGrounds[index]
-                ground.frame = NSRect(x: area.minX - 4, y: 0, width: area.width + 8, height: bounds.height)
+                let height = min(Self.height, bounds.height)
+                ground.frame = NSRect(x: area.minX - 4, y: bounds.midY - height / 2, width: area.width + 8, height: height)
                     .intersection(bounds)
                 (ground as? NSGlassEffectView)?.cornerRadius = ground.frame.height / 2
                 index += 1
@@ -360,8 +365,15 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
         guard let search, search.standing != .folded else { return }
         for run in runs { run.layoutSubtreeIfNeeded() }
         let room = search.standing == .opened ? bounds.insetBy(dx: Self.inset, dy: 0) : convert(search.part.bounds, from: search.part)
-        let height = search.field.fittingSize.height
-        search.field.frame = NSRect(x: room.minX, y: (bounds.height - height) / 2, width: room.width, height: height)
+        let height = search.fieldHeight
+        var field = NSRect(x: room.minX, y: (bounds.height - height) / 2, width: room.width, height: height)
+        if search.standing == .opened {
+            let edge: CGRectEdge = direction == .rightToLeft ? .minXEdge : .maxXEdge
+            let (button, rest) = field.divided(atDistance: min(height, field.width), from: edge)
+            search.close.frame = button
+            field = rest.divided(atDistance: min(6, rest.width), from: edge).remainder
+        }
+        search.field.frame = field
     }
 
     /// Whether `view` is the strip's flexible room: room held to no width.
