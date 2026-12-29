@@ -30,6 +30,40 @@ private struct CutPage: View {
 }
 
 final class WinUIMotionTests: XCTestCase {
+    func testAWidthReadBackDuringMotionTracksTheSliderInBothDirections() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let width = State(wrappedValue: 220.0)
+            let measured = State(wrappedValue: 0.0)
+            let host = WinUIRuntime.running(clock: clock) {
+                VStack {
+                    GeometryReader { geometry in
+                        Text("\(Int(geometry.size.width))")
+                    }
+                    .width(width.projectedValue)
+                    .height(120)
+                    .samples(\.layoutFrame.width) { measured.wrappedValue = $0 }
+                    Slider(width.projectedValue).minimum(140).maximum(340)
+                    Text(measured.projectedValue.convert { "Measured \(Int($0))" })
+                    Button("Animate") { width.wrappedValue = width.wrappedValue < 240 ? 340 : 140 }
+                }
+                .motionLaw(.eased(.milliseconds(500), curve: .linear), for: width.projectedValue)
+            }
+            let slider = try XCTUnwrap(host.views(WinUISliderView.self).first)
+            let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            for (start, end) in [(220.0, 340.0), (340.0, 140.0), (140.0, 340.0)] {
+                button.invoke()
+                for step in 1...5 {
+                    clock.now += 100
+                    host.frame()
+                    let expected = start + (end - start) * Double(step) / 5
+                    XCTAssertEqual(slider.value, expected, accuracy: 1)
+                    XCTAssertEqual(measured.wrappedValue, expected, accuracy: 1)
+                }
+            }
+        }
+    }
+
     /// A rectangle whose fill and width change under a motion stands halfway at half its time, and lands - the
     /// Gallery's Motion sample: what travels is the host layer's list.
     func testAColorAndAWidthTravelHalfwayAndLand() throws {

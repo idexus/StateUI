@@ -16,6 +16,36 @@ private final class Said: @unchecked Sendable {
 
 /// WinUI's own ItemsView under the host: a list measured in the room it stands in.
 final class WinUIItemsViewTests: XCTestCase {
+    func testActionsOutsideTwoHorizontalListsStillRunAfterScrolling() throws {
+        try onUIThread {
+            let count = State(wrappedValue: 0)
+            let host = WinUIRuntime.running {
+                VStack {
+                    ItemsView(1...200) { Text("Card \($0)").width(120) }
+                        .layout(.row(spacing: 8)).height(80)
+                    ItemsView(1...20) { Text("Tag \($0)").padding(horizontal: 14, vertical: 0) }
+                        .layout(.row(spacing: 8)).height(40)
+                    Button("Change") { count.wrappedValue += 1 }
+                    Text("Count \(count.wrappedValue)").id("count")
+                }.width(320)
+            }
+            let lists = host.views(WinUIItemsView.self)
+            let label = try XCTUnwrap(host.view(id: .named("count")) as? WinUITextView)
+            XCTAssertEqual(lists.count, 2)
+            for (index, list) in lists.enumerated() {
+                host.settle { list.standing.reach.x > 0 && stateui_winui_is_loaded(list.list.handle) }
+                let target = try XCTUnwrap(list.holders.entries.sections.first?.items[14])
+                list.scroll(to: target, alignment: .start, answering: nil)
+                host.settle { list.standing.offset.x > 0 }
+                XCTAssertGreaterThan(list.standing.offset.x, 0, "row \(index), reach \(list.standing.reach.x)")
+                try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
+                host.settle { label.text == "Count \(index + 1)" }
+                XCTAssertEqual(count.wrappedValue, index + 1)
+                XCTAssertEqual(label.text, "Count \(index + 1)")
+            }
+        }
+    }
+
     /// A list with entries that WinUI lays out with no room says so once the host rests: one whose column was given none. A list given its
     /// height says nothing.
     func testAListLaidOutWithNoRoomIsSaidOnce() throws {
