@@ -71,8 +71,8 @@ struct PageFootSample: SampleContent, ExampleContent {
                 try await list.scroll(to: messages.count - 1, alignment: .end)
             }
             .ignoresSafeArea(.all)
-            // The field grows with its lines, and the inset with it; the rows
-            // pass under it, and under the field's glass.
+            // The field and its inset grow together as the text wraps.
+            // The rows scroll under both.
             .safeAreaInset(edge: .bottom) {
                 Grid {
                     ZStack {
@@ -83,11 +83,14 @@ struct PageFootSample: SampleContent, ExampleContent {
                             .background(Color.transparent)
                             .lineWidth(0)
                     }
-                    // The field's own ground is glass, its words clear of the
-                    // round ends: a capsule at one line, its corners rounding
-                    // alike as more lines grow it.
+                    // Keep the text clear of the round ends. The corners
+                    // keep the same radius as more lines grow the field.
                     .padding(horizontal: 7, vertical: 0)
+                    #if ANDROID
+                    .background(Palette.field)
+                    #else
                     .background(.glass(.regular.isInteractive(true)))
+                    #endif
                     .shape(.roundedRectangle(oneLine / 2))
                     .samples(\.layoutFrame) { frame in
                         if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
