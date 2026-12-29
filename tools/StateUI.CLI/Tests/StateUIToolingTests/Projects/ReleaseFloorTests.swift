@@ -13,7 +13,10 @@ final class ReleaseFloorTests: XCTestCase {
     func testAReleaseHasOneDocumentedToolFloor() throws {
         let file = ProjectReaderTests.repository.appendingPathComponent("CHANGELOG.md")
         let changes = try String(contentsOf: file, encoding: .utf8)
-        let section = try XCTUnwrap(changes.components(separatedBy: "\n## ").first { $0.hasPrefix(Release.version + " - ") })
+        // A section is headed by its number, a tagged release's by its number and date.
+        let section = try XCTUnwrap(changes.components(separatedBy: "\n## ").first { section in
+            section.prefix { !$0.isNewline }.split(separator: " ").first.map(String.init) == Release.version
+        })
         let floors = section.matches(of: /The tool builds (?:with StateUI |releases from )([0-9]+\.[0-9]+\.[0-9]+)/)
         XCTAssertEqual(floors.map { String($0.1) }, [Release.oldestUsable])
     }
