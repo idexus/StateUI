@@ -1060,6 +1060,8 @@ a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing:
    (FieldWidthArithmetic); a size its layout gives it writes its own least over this one. */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field { field-sizing: content; min-width: calc(20ch + 26px); }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field[type="search"] { min-width: calc(20ch + 48px); }
+/* Safari paints the contact icon black even in dark mode. Keep its own hover and press colors. */
+input.stateui-field::-webkit-contacts-auto-fill-button:not(:hover):not(:active) { background-color: currentColor; }
 /* A search field the tree gives no clear button keeps none of the browser's own. */
 input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input::placeholder, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea::placeholder { color: var(--stateui-placeholder, var(--stateui-muted)); }

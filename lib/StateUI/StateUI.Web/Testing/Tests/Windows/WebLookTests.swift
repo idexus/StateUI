@@ -813,6 +813,20 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(alone, 16, "at the bar's start, where the toggle stood")
     }
 
+    // Chromium parses the rule. Safari draws the contact button when the user focuses a name field.
+    func testTheContactAutoFillButtonUsesTheFieldsTextColor() throws {
+        let host = WebRuntime.running { TextField(State(wrappedValue: "").projectedValue).placeholder("Name") }
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        let ink = try WebBrowser.evaluate("""
+            [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } })
+              .find(r => {
+                const [target, button] = r.selectorText?.split("::-webkit-contacts-auto-fill-button") ?? [];
+                return button !== undefined && e.matches(target);
+              })?.style.backgroundColor
+            """, on: field.node)
+        XCTAssertEqual(ink, "currentcolor", "the contact icon follows the field in light and dark appearances")
+    }
+
     /// A SEARCH FIELD SAID TO SHOW NO CLEAR BUTTON SHOWS NONE OF THE BROWSER'S: holding words and the keyboard, the
     /// browser draws its own button at the field's end - and draws nothing there once the tree takes it away.
     func testASearchFieldShowsTheClearButtonItIsSaidTo() throws {
