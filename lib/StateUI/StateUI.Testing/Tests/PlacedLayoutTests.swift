@@ -7,6 +7,25 @@ import XCTest
 
 /// A test window given measures places a grid's cells and a wrapping stack's lines as every host does.
 @MainActor final class PlacedLayoutTests: XCTestCase {
+    func testACustomLayoutMeasuresItsChildrenBeforeTheFirstPlacement() async throws {
+        var room = TestLayout(size: Size(width: 240, height: 320))
+        room.measure("child") { _ in TestMeasure(size: Size(width: 80, height: 37)) }
+        let window = try await TestWindow(configuration: .init(layout: room)) {
+            VStack {
+                Layout([0]) { _ in
+                    Text("Child").accessibilityIdentifier("child")
+                } placements: { context in
+                    [Placement(context.bounds)]
+                }
+                .measure { context in context.subviews[0].sizeThatFits() }
+                .accessibilityIdentifier("holder")
+            }
+        }
+        XCTAssertEqual(try window.element("holder").frame().height, 37)
+        XCTAssertEqual(try window.element("child").frame().height, 37)
+        try await window.close()
+    }
+
     func testAGridsCellsStandWhereItsRowsAndColumnsAre() async throws {
         let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 200)))) {
             Grid {

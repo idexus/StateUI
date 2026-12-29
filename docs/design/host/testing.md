@@ -20,10 +20,11 @@ host layer's arithmetic, as every host does. An inset chain stands its views by 
 word of the scroll edge, a toolbar's group - takes no place and no gap.
 
 A `TestWindow` uses StateUI's core and the host layer without a platform
-toolkit. Each view's native half keeps nothing, so
-what a view holds is what the tree gave it, and measures nought but for the
-size its window's `TestLayout` gives it, so a layout program reading its
-views' sizes reads those alone; the page hears it is shown as a
+toolkit. A layout program measures its children through the same
+`TestPlacement` that sizes the rest of the tree. Before the first placement,
+each container already measures its descendants using the window's
+`TestLayout` measurements and the proposed size. A leaf without a supplied
+measurement has no intrinsic size. The page hears it is shown as a
 host's window tells it (`ShownWindow`), so what it does on appearing
 is done as the window opens; and a user's act is the report a
 host makes of it - a click the button's `clicked`, words typed the field's

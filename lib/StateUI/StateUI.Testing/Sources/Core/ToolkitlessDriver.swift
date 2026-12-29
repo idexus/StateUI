@@ -392,10 +392,11 @@ final class ToolkitlessView: NativeElement, PlacedView, ViewFrameReporter {
         guard let placed, let corner else { return nil }
         return MountedElement.frameNumbers(place: placed, corner: corner, content: Point(x: 0, y: 0))
     }
-    var measure: ((LayoutProposal) -> TestMeasure)?
     func measured(width: Double?, height: Double?) -> HostChildSize {
-        let reply = measure?(LayoutProposal(width: width, height: height))
-        return HostChildSize(size: reply?.size ?? .zero, firstBaseline: reply?.firstBaseline)
+        guard let element, let driver = runtime?.toolkit as? ToolkitlessDriver else {
+            return HostChildSize(size: .zero, firstBaseline: nil)
+        }
+        return driver.measureChild(element, width: width, height: height)
     }
     let presentsView = true
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }

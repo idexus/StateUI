@@ -5,6 +5,11 @@
 @_spi(Host) import StateUIHost
 
 extension ToolkitlessDriver {
+    func measureChild(_ element: MountedElement, width: Double?, height: Double?) -> HostChildSize {
+        let child = TestPlacement(element: element, layout: layout, measurements: InsetMeasurements(), over: [])
+        return HostChildSize(size: child.size(offered: width, height: height), firstBaseline: child.firstBaseline(offered: width))
+    }
+
     func arrange() {
         guard let runtime, let root = runtime.tree.root else { return }
         let size = layout?.size
@@ -197,9 +202,6 @@ extension ToolkitlessDriver {
                 }
                 places = items.map { chain.frame(of: $0.element) }
             case _ where element.layoutProgram != nil:
-                for item in items {
-                    (item.element.native as? ToolkitlessView)?.measure = item.measure
-                }
                 let run = element.placeForTesting(in: Size(width: bounds.width, height: bounds.height))
                 places = items.indices.map { index in
                     guard let run, run.places.indices.contains(index), !run.places[index].measuringOnly else { return nil }
