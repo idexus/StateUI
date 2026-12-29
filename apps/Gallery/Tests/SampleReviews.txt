@@ -114,7 +114,7 @@ PointerSample.swift 3d03b4a43388a062
 PollSample.swift ff6405ed1271e6db
 PopoverSample.swift 98a941c9f97460cf
 PositionDotsSample.swift d344b9abb6712cca
-ProgressBarSample.swift cb728d002c47d770
+ProgressBarSample.swift a17547d2c4a95699
 PropertyReadsSample.swift 7cac0554eb8c94a0
 ReaderSample.swift 52ba72d09158dff9
 RebuildSample.swift 1fa3357fb74e7071

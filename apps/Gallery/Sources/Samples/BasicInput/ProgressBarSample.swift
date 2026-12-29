@@ -20,9 +20,10 @@ struct ProgressBarSample: SampleContent, ExampleContent {
                 .font(.size(17))
                 .textAlignment(horizontal: .center)
 
-            // A FRACTION, not a count: the division happens here, in Swift,
-            // because that is where the numbers are.
+            // Give the native indicator one fraction per completed step.
             ProgressBar(done / steps)
+                .motionLaw(.none)
+                .accessibilityIdentifier("progressBar.completed")
                 .tint(Palette.accent)
                 .height(8)
 
@@ -38,6 +39,8 @@ struct ProgressBarSample: SampleContent, ExampleContent {
 
             // This one shows what is LEFT, so the two move opposite ways.
             ProgressBar(1 - done / steps)
+                .motionLaw(.none)
+                .accessibilityIdentifier("progressBar.remaining")
                 .tint(Palette.subtle)
                 .height(8)
 
