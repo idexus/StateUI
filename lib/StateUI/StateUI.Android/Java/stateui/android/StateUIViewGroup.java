@@ -147,6 +147,13 @@ class StateUIViewGroup extends ViewGroup {
         return taken || keeps;
     }
 
+    // Our dispatch bypasses ViewGroup's per-touch reset. Let the native parent track interception.
+    @Override
+    public void requestDisallowInterceptTouchEvent(boolean disallow) {
+        ViewParent parent = getParent();
+        if (parent != null) parent.requestDisallowInterceptTouchEvent(disallow);
+    }
+
     /** Whether a parent of Android's own holds another view under `x`, `y` of the layout. */
     private boolean anotherBehind(float x, float y) {
         if (!(getParent() instanceof ViewGroup) || getParent() instanceof StateUIViewGroup) return false;

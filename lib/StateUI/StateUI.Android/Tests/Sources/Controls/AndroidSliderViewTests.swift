@@ -14,8 +14,50 @@ final class AndroidSliderViewTests: XCTestCase {
             ("testARangeTheTreeChangesKeepsTheThumbsValue", testARangeTheTreeChangesKeepsTheThumbsValue),
             ("testAStateWriteIsNotHeardAsTheUsers", testAStateWriteIsNotHeardAsTheUsers),
             ("testAUsersDragTakesTheMovementAndIsHeard", testAUsersDragTakesTheMovementAndIsHeard),
+            ("testEachSliderDragKeepsTheTouchUntilReleaseOrCancellation", testEachSliderDragKeepsTheTouchUntilReleaseOrCancellation),
             ("testAnArrowKeyMovesTheThumbAHundredthOfTheRange", testAnArrowKeyMovesTheThumbAHundredthOfTheRange),
         ]
+    }
+
+    func testEachSliderDragKeepsTheTouchUntilReleaseOrCancellation() throws {
+        try onMainActor {
+            let level = State(wrappedValue: 0.5)
+            let drags = Received<String>()
+            let host = AndroidRuntime.running {
+                ScrollView {
+                    VStack {
+                        Slider(level.projectedValue)
+                            .onPressed { drags.values.append("start") }
+                            .onReleased { drags.values.append("end") }
+                        Rectangle().height(1500)
+                    }
+                }
+            }
+            defer { host.finish() }
+            host.layOut()
+            let scroll = try XCTUnwrap(host.views(AndroidScrollView.self).first)
+            let slider = try XCTUnwrap(host.views(AndroidSliderView.self).first)
+            let y = Float(slider.frame.height) / 2
+            let scroller = try XCTUnwrap(scroll.scrollers.first)
+            for (index, end) in [Int32(1), 3, 1].enumerated() {
+                let right = index.isMultiple(of: 2)
+                let x: Float = index == 0 ? 540 : right ? 220 : 860
+                scroll.touch(0, x: x, y: y)
+                scroll.touch(2, x: right ? 700 : 410, y: y, at: 40)
+                scroll.touch(2, x: 550, y: y + 100, at: 80)
+                scroll.touch(2, x: right ? 860 : 220, y: y + 140, at: 120)
+                XCTAssertEqual(drags.values.last, "start", "drag \(index) was cancelled by the scroller")
+                XCTAssertEqual(slider.value, right ? 0.82 : 0.18, accuracy: 0.06)
+                scroll.touch(end, x: right ? 860 : 220, y: y + 140, at: 160)
+                XCTAssertEqual(drags.values, Array(repeating: ["start", "end"], count: index + 1).flatMap { $0 })
+                XCTAssertEqual(Java.callInt(scroller.reference, JavaAPI.getScrollY), 0)
+            }
+            scroll.touch(0, x: 500, y: 600)
+            scroll.touch(2, x: 500, y: 500, at: 40)
+            scroll.touch(2, x: 500, y: 350, at: 80)
+            scroll.touch(1, x: 500, y: 350, at: 120)
+            XCTAssertGreaterThan(Java.callInt(scroller.reference, JavaAPI.getScrollY), 0)
+        }
     }
 
     func testASliderShowsItsRangeAndItsValue() throws {

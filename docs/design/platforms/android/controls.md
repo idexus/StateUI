@@ -593,6 +593,12 @@ the layout were not there, and the touch goes on to whatever stands behind
 it. An overlay lets a touch beside what it holds through to the page under
 it.
 
+The layout forwards `requestDisallowInterceptTouchEvent` to its parent.
+Its own dispatch skips the per-gesture reset in `ViewGroup.dispatchTouchEvent`.
+Caching a child's request in the layout would suppress the same request
+on the next drag. The native scroller honors each thumb drag until release
+or cancellation and can take the next independent scroll.
+
 Each finger is its own: one going down while others are held lands by the
 same rule on the view under it, and every view hears its own fingers alone -
 the first as the touch's beginning, the last as its end, another's coming and
