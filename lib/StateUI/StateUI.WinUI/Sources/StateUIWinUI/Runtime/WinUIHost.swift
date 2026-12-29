@@ -142,9 +142,9 @@ enum WinUICallbacks {
                 MainActor.assumeIsolated { WinUIView.find(view)?.heard(heard) }
             },
             pressed: { view, phase, x, y, inX, inY in
-                guard let phase = StateUIPressPhase(rawValue: phase) else { return }
-                MainActor.assumeIsolated {
-                    WinUIView.find(view)?.heardPress(phase, at: Point(x: x, y: y), inView: Point(x: inX, y: inY))
+                guard let phase = StateUIPressPhase(rawValue: phase) else { return false }
+                return MainActor.assumeIsolated {
+                    WinUIView.find(view)?.heardPress(phase, at: Point(x: x, y: y), inView: Point(x: inX, y: inY)) ?? false
                 }
             },
             answered: { ticket, accepted, utf8, chosen, failure in

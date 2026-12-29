@@ -12,6 +12,8 @@ final class WinUISplitDividerView: WinUILayoutView {
     private let line = WinUISeparatorView.separator()
     private var info: SplitDividerInfo?
 
+    override var capturesOnPress: Bool { info?.isAdjustable == true }
+
     override init() {
         super.init()
         setShown(false)

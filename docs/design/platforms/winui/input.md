@@ -109,10 +109,12 @@ A press of the primary button, or a finger or a pen down, becomes a drag by
 the host layer's rule ([a press dragged](../../host/runtime.md#a-press-dragged))
 once it has moved past the system's drag distance along either axis
 (`SM_CXDRAG`, `SM_CYDRAG` at 96 DPI, so in DIPs as the press is measured).
-The relay tells the press alone - down, moved, let go, taken away - and holds
-the pointer for the view as the rule says it is a drag: from there the view holds the
-pointer, so the drag goes on outside it, and the drag is handled, so a view
-dragged inside another drags alone. It is measured on the window's content,
+The relay reports the press and captures the pointer when the view claims
+it. An adjustable split divider claims it on press so even a first move
+outside the hit area reaches it. Other views wait for drag recognition.
+The same threshold starts movement in both cases. Release and capture
+loss end the press. The captured view handles the moves so a view
+dragged inside another drags alone. Movement is measured on the window's content,
 where the view it moves does not move the measure, and told with the same
 point in the view beside it (`pressed`), where a pan says it is. A drag says
 its phases -

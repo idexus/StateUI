@@ -793,20 +793,23 @@ class WinUIView {
         onDragHeard?(heard)
     }
 
-    /// A press the relay tells - down, moved, let go or taken away, at `point` of the window's content and `inView`
-    /// of the view: a drag by the host layer's rule, and as it becomes one the view holds the pointer.
+    /// Whether the view needs the pointer before a drag is recognized.
+    var capturesOnPress: Bool { false }
+
+    /// Reports the press and answers whether the relay should hold its pointer for this view.
     /// Design: docs/design/platforms/winui/input.md#a-press-dragged
-    func heardPress(_ phase: StateUIPressPhase, at point: Point, inView: Point) {
+    @discardableResult
+    func heardPress(_ phase: StateUIPressPhase, at point: Point, inView: Point) -> Bool {
         switch phase {
         case .down:
             press.pressed(at: point, inView: inView)
+            return capturesOnPress
         case .moved:
-            let wasDragging = press.isDragging
-            let told = press.moved(to: point)
-            if press.isDragging, !wasDragging { stateui_winui_press_dragged(number) }
-            for each in told { heard(each) }
+            for each in press.moved(to: point) { heard(each) }
+            return press.isDragging
         case .letGo, .takenAway:
             if let end = press.ended(letGo: phase == .letGo) { heard(end) }
+            return false
         }
     }
 

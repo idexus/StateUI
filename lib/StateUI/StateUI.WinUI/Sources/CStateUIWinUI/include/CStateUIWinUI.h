@@ -375,8 +375,8 @@ typedef struct {
     void (*heard)(int64_t view, StateUIHeard what, int32_t phase, double x, double y, double scale);
 
     /// A press a drag may become, at its `StateUIPressPhase`, at (x, y) DIPs of the window's content - which the view
-    /// a drag moves does not move - and (inX, inY) of the view: the host's rule makes it a drag.
-    void (*pressed)(int64_t view, int32_t phase, double x, double y, double inX, double inY);
+    /// a drag moves does not move - and (inX, inY) of the view. True when the view claims the pointer.
+    bool (*pressed)(int64_t view, int32_t phase, double x, double y, double inX, double inY);
 
     /// The user answered the question asked under `ticket`: whether it was accepted, the words typed, in UTF-8, null
     /// for none, and the place of the action a choice's user chose, -1 for none; or why WinUI could not ask it, in
@@ -1554,9 +1554,6 @@ void stateui_winui_take_empty_space(StateUIObjectRef element, int64_t view, Stat
 /// Hears a trackpad and a wheel over the layout `view` as WinUI's own scroller does, along `axis` - 0 across, 1
 /// down, 2 both, a pan's - or no longer, for -1; where `pinches`, the wheel turned with Control scales.
 void stateui_winui_hear_hand(StateUIObjectRef element, int64_t view, StateUIHandAxis axis, int32_t pinches);
-
-/// The host says the press the view `view` heard is a drag: the view holds the pointer from the move it heard it in.
-void stateui_winui_press_dragged(int64_t view);
 
 /// The system's drag distance, across and down, in DIPs.
 void stateui_winui_drag_distance(double *distance);

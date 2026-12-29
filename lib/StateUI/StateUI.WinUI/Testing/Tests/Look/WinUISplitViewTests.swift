@@ -9,6 +9,38 @@ import CStateUIWinUI
 import XCTest
 
 final class WinUISplitViewTests: XCTestCase {
+    func testTheFirstMouseMoveCanLeaveTheDividerAndReverse() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running(reducesMotion: true) {
+                SplitView(.horizontal) {
+                    Text("Left").minimumWidth(25)
+                    Text("Right").minimumWidth(25)
+                }
+                .dividerThickness(8)
+                .width(400).height(160)
+            }
+            let divider = try XCTUnwrap(host.views(WinUISplitDividerView.self).first)
+            host.settle { divider.placedFrame.height > 0 }
+            let box = divider.placedFrame
+            let start = Point(x: box.x + box.width / 2, y: box.y + box.height / 2)
+            @MainActor func press(_ phase: StateUIPressPhase, _ dx: Double = 0) -> Bool {
+                let point = Point(x: start.x + dx, y: start.y)
+                return divider.heardPress(phase, at: point,
+                                         inView: Point(x: point.x - divider.placedFrame.x, y: point.y - box.y))
+            }
+            XCTAssertTrue(press(.down), "claim the pointer before it leaves the hit area")
+            for dx in [60.0, -40.0] {
+                XCTAssertTrue(press(.moved, dx))
+                host.settle { abs(divider.placedFrame.x - box.x - dx) <= 1 }
+                XCTAssertEqual(divider.placedFrame.x, box.x + dx, accuracy: 1)
+            }
+            XCTAssertFalse(press(.letGo))
+            XCTAssertTrue(press(.down))
+            XCTAssertFalse(press(.takenAway))
+            XCTAssertEqual(divider.placedFrame.x, box.x - 40, accuracy: 1)
+        }
+    }
+
     func testAnOversizedPaneHasItsOwnViewport() throws {
         try onUIThread {
             let host = WinUIRuntime.running(reducesMotion: true) {

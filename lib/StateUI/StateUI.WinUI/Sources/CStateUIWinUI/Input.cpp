@@ -34,14 +34,12 @@ namespace provider = winrt::Microsoft::UI::Xaml::Automation::Provider;
 namespace interactions = winrt::Microsoft::UI::Composition::Interactions;
 
 namespace {
-    /// One view's listening: what it listens for, the press it holds, whether the host said that became a drag and
-    /// whether the view is yet to hold the pointer, and the handlers hung on its element.
+    /// A view's listeners, the current press and whether WinUI has captured its pointer.
     struct Listening {
         uint32_t hearing = 0;
 
         uint32_t pointer = 0;
-        bool dragging = false;
-        bool capturing = false;
+        bool captured = false;
 
         /// The press a tap is made of, while one stands on the view: its pointer.
         bool tapPressing = false;
@@ -144,8 +142,7 @@ namespace {
         if (found == listening.end() || !found->second.pointer) return;
         auto &entry = found->second;
         entry.pointer = 0;
-        entry.dragging = false;
-        entry.capturing = false;
+        entry.captured = false;
         callbacks.pressed(view, phase, 0, 0, 0, 0);
     }
 
@@ -153,7 +150,16 @@ namespace {
     void press(int64_t view, StateUIPressPhase phase, IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
         auto on = onContent(args);
         auto in = args.GetCurrentPoint(sender.as<xaml::UIElement>()).Position();
-        callbacks.pressed(view, phase, on.X, on.Y, in.X, in.Y);
+        bool claimed = callbacks.pressed(view, phase, on.X, on.Y, in.X, in.Y);
+        auto *entry = listener(view, StateUIHearingDrags);
+        if (!entry || entry->pointer != args.Pointer().PointerId()) return;
+        if (!entry->captured) {
+            if (!claimed) return;
+            bool captured = sender.as<xaml::UIElement>().CapturePointer(args.Pointer());
+            if (auto *current = listener(view, StateUIHearingDrags); current && current->pointer == args.Pointer().PointerId())
+                current->captured = captured;
+        }
+        args.Handled(true);
     }
 
     void pointer(int64_t view, StateUIHeard what, IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
@@ -359,8 +365,7 @@ namespace {
             auto *entry = listener(view, StateUIHearingDrags);
             if (!entry || !args.GetCurrentPoint(sender.as<xaml::UIElement>()).Properties().IsLeftButtonPressed()) return;
             entry->pointer = args.Pointer().PointerId();
-            entry->dragging = false;
-            entry->capturing = false;
+            entry->captured = false;
             press(view, StateUIPressPhaseDown, sender, args);
         }));
         entry.movedToken = element.PointerMoved(guarded("handling PointerMoved",
@@ -385,14 +390,6 @@ namespace {
             auto *entry = listener(view, StateUIHearingDrags);
             if (!entry || entry->pointer != args.Pointer().PointerId()) return;
             press(view, StateUIPressPhaseMoved, sender, args);
-            // The host said, as it heard the move, whether the press is a drag: the view holds the pointer from there.
-            entry = listener(view, StateUIHearingDrags);
-            if (!entry || !entry->dragging) return;
-            if (entry->capturing) {
-                entry->capturing = false;
-                sender.as<xaml::UIElement>().CapturePointer(args.Pointer());
-            }
-            args.Handled(true);
         }));
         entry.released = element.PointerReleased(guarded("handling PointerReleased",
             [view](IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
@@ -592,17 +589,6 @@ extern "C" void stateui_winui_hear_hand(StateUIObjectRef handle, int64_t view, S
         source.PointerWheelConfig().ScaleSourceMode(pinches ? wheelOn : wheelOff);
     } catch (...) {
         report("hearing the hand over a layout");
-    }
-}
-
-extern "C" void stateui_winui_press_dragged(int64_t view) {
-    try {
-        auto found = listening.find(view);
-        if (found == listening.end() || !found->second.pointer) return;
-        found->second.dragging = true;
-        found->second.capturing = true;
-    } catch (...) {
-        report("holding a dragged press");
     }
 }
 
