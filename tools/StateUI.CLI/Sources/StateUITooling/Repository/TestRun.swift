@@ -68,8 +68,13 @@ enum TestRun {
                 reporter.output(line)
             })
         try Task.checkCancellation()
-        guard result.succeeded else { return .failed }
         let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
+        guard result.succeeded else {
+            if let short = stoppedShort(result, TestReport(lines)) {
+                reporter.output(ProcessOutput(stream: .standardError, text: short))
+            }
+            return .failed
+        }
         let events = package ? (try? String(contentsOf: stream, encoding: .utf8)) : nil
         let report = TestReport(lines, events: events ?? "")
         if arguments.first == "test", !report.ranAny {
@@ -79,6 +84,20 @@ enum TestRun {
         }
         guard matched(names, by: report.names, conformance: conformance, reporter) else { return .failed }
         return arguments.first == "test" && report.skippedAll ? .skipped : .passed
+    }
+
+    /// What to say of a parallel run whose runner ended by itself before its last test; `nil` of any other run.
+    /// Design: docs/design/tooling/tests.md#a-run-its-runner-ended
+    static func stoppedShort(_ result: ProcessResult, _ report: TestReport) -> String? {
+        guard result.stop == nil, let progress = report.progress, progress.reached < progress.total else { return nil }
+        let ending = switch result.termination {
+        case .exited(let status) where (0...255).contains(status): "with status \(status)"
+        case .exited(let status): "with status 0x" + String(UInt32(truncatingIfNeeded: status), radix: 16, uppercase: true)
+        case .signaled(let signal): "by signal \(signal)"
+        }
+        return "swift test ended \(ending) after \(progress.reached) of \(progress.total) tests: the runner itself ended. "
+            + "The \(progress.total - progress.reached) left never ran, and it never said whether any of the "
+            + "\(progress.reached) failed."
     }
 
     /// Whether every test `lines` report finished, XCTest's and Swift Testing's alike, was skipped - a run of skips

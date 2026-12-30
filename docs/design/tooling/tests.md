@@ -48,6 +48,19 @@ host or the folders change; a run goes through the suites one after another
 and does not stop at a failure - the point of running them all is to see all
 of them.
 
+## A run its runner ended
+
+SwiftPM's parallel run - a process a test, as the WinUI host's suite asks
+for - says what a failed test wrote only after the last test. A runner that
+ends by itself in the middle therefore leaves no failure line and no word of
+why: its counter stands short of its total, `[88/165]`, and the phase fails.
+`TestRun.stoppedShort` names that run: the status the runner ended with as
+the system gives it - on Windows an exception's code, written in hexadecimal -
+how many tests it had finished, and how many never ran. No test is red by it
+and none is green: the tests left have no verdict, so the phase stays failed,
+and the same run again is the answer. A run that reached its last test says
+its failures itself, and a run the tool stopped is named where it is stopped.
+
 ## Selecting cases
 
 `tests/discover` with a package `suite` returns `tests`. Each entry

@@ -251,6 +251,33 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertEqual(filtered.asked, "test --package-path /Projects/Notes --filter NotesTests\n")
     }
 
+    /// A parallel run whose runner ends in the middle fails and says where it stood.
+    /// Design: docs/design/tooling/tests.md#a-run-its-runner-ended
+    func testARunItsRunnerEndedInTheMiddleSaysSo() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("runner-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let swift = root.appendingPathComponent("swift")
+        try """
+        #!/bin/sh
+        echo '[1/3] Testing NotesTests.PageTests/testOne'
+        echo '[2/3] Testing NotesTests.PageTests/testTwo'
+        exit 132
+
+        """.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let said = Gathered()
+        let status = try await TestRun.status(
+            .path(swift.path), ["test", "--package-path", root.path, "--parallel", "--filter", "PageTests"], .inherited,
+            BuildReporter(output: said.add), scratch: .leased(BuildPermit(folder: root.appendingPathComponent("state"))),
+            names: try TestFilter("PageTests"))
+        XCTAssertEqual(status, .failed)
+        XCTAssertEqual(said.lines(of: .standardError), [
+            "swift test ended with status 132 after 2 of 3 tests: the runner itself ended. "
+                + "The 1 left never ran, and it never said whether any of the 2 failed.",
+        ])
+    }
+
     /// A run that ran no test proves nothing, and fails.
     func testARunOfNoTestFails() async throws {
         let ran = try await run(TestSuiteDescription(

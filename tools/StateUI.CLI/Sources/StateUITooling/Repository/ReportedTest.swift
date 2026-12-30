@@ -38,6 +38,8 @@ struct TestReport {
     private(set) var names = Set<ReportedTest>()
     private(set) var finished: [Completion] = []
     private var counted = false
+    /// How far a parallel run's counter went, of how many tests.
+    private(set) var progress: (reached: Int, total: Int)?
     var ranAny: Bool { counted || !names.isEmpty || !finished.isEmpty }
     var skippedAll: Bool { !finished.isEmpty && finished.allSatisfy { $0.status == .skipped } }
 
@@ -61,10 +63,11 @@ struct TestReport {
                 continue
             }
             guard runner == .swiftPM else { continue }
-            if let progress = text.prefixMatch(of: /\[([^\]]+)\] Testing[ ]/.matchingSemantics(.unicodeScalar)),
-               Self.validCounter(progress.1),
-               let test = Self.ordinary(text[progress.range.upperBound...], separator: "/", qualification: .required) {
+            if let line = text.prefixMatch(of: /\[([^\]]+)\] Testing[ ]/.matchingSemantics(.unicodeScalar)),
+               let counter = Self.counter(line.1),
+               let test = Self.ordinary(text[line.range.upperBound...], separator: "/", qualification: .required) {
                 names.insert(test)
+                if counter.reached >= progress?.reached ?? 0 { progress = counter }
             } else if text.wholeMatch(of: /Executed [1-9][0-9]* tests?, with (?:[0-9]+ tests? skipped and )?[0-9]+ failures?(?: \([0-9]+ unexpected\))?(?: in [0-9]+(?:\.[0-9]+)?(?: \([0-9]+(?:\.[0-9]+)?\))? seconds)?/) != nil {
                 counted = true
             }
@@ -78,17 +81,17 @@ struct TestReport {
         }
     }
 
-    private static func validCounter(_ pair: Substring) -> Bool {
+    private static func counter(_ pair: Substring) -> (reached: Int, total: Int)? {
         guard let match = pair.wholeMatch(of: /([1-9][0-9]*)\/([1-9][0-9]*)/),
-              let current = Int(match.1), let total = Int(match.2) else { return false }
-        return current <= total
+              let current = Int(match.1), let total = Int(match.2), current <= total else { return nil }
+        return (current, total)
     }
 
     private static func xctest(_ text: String, runner: Runner) -> (ReportedTest, Status)? {
         guard text.unicodeScalars.starts(with: "Test Case '".unicodeScalars) else { return nil }
         if runner == .android {
             guard let m = text.wholeMatch(of: /Test Case '([^'@]+)(?:@([^']+))?' (passed|failed)/.matchingSemantics(.unicodeScalar)),
-                  m.2.map(validCounter) ?? true, let test = ordinary(m.1, separator: ".", qualification: .forbidden) else { return nil }
+                  m.2.map({ counter($0) != nil }) ?? true, let test = ordinary(m.1, separator: ".", qualification: .forbidden) else { return nil }
             return (test, m.3 == "passed" ? .passed : .failed)
         }
         guard let m = text.wholeMatch(of: /Test Case '([^']+)' (passed|failed|skipped) \([0-9]+(?:\.[0-9]+)? seconds\)\.?/.matchingSemantics(.unicodeScalar)),
