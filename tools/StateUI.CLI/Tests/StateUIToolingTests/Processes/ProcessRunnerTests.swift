@@ -186,6 +186,20 @@ final class ProcessRunnerTests: XCTestCase {
         XCTAssertTrue(gone, "the program the probe started outlived the cancellation")
     }
 
+    /// A program that leaves by itself while it is being stopped - inside its grace period - takes with it what it
+    /// started: the stop is of everything, whoever goes first.
+    /// Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
+    func testAStopEndsWhatAProgramThatLeftMeanwhileHadStarted() async throws {
+        let file = try Probe.directory().appendingPathComponent("descendant")
+        let (result, _) = try await Probe.run(Probe.request("orphan", file.path, "4", timeout: .seconds(3)))
+
+        XCTAssertEqual(result.stop, .timeout)
+        let descendant = try await Probe.identifier(writtenTo: file)
+        let gone = try await Probe.waitUntilGone(descendant, limit: .seconds(20))
+        if !gone { Probe.end(descendant) }
+        XCTAssertTrue(gone, "what the program started outlived a stop during which the program itself left")
+    }
+
     #if !os(Windows)
     /// A program deaf to the request to stop is killed once its grace period passes.
     func testAProgramDeafToTheRequestToStopIsKilled() async throws {

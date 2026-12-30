@@ -7,6 +7,9 @@ import System
 import SystemPackage
 #endif
 import Subprocess
+#if os(Windows)
+import WinSDK
+#endif
 
 /// Runs programs for the tool, and stops each with everything it started.
 /// Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
@@ -112,6 +115,15 @@ public struct ProcessRunner: Sendable {
             async let standardOutput: Void = Self.drain(execution.standardOutput, as: .standardOutput, to: output)
             async let standardError: Void = Self.drain(execution.standardError, as: .standardError, to: output)
             _ = await (standardOutput, standardError)
+            #if os(Windows)
+            // A program asked to stop may leave at once, and the library's stop ends with it: the job ends what it
+            // started, once the program is gone or its grace period has passed.
+            // Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
+            if session.stopRequested {
+                _ = WaitForSingleObject(execution.processIdentifier.processDescriptor, session.graceMilliseconds)
+                try? execution.terminate(withExitCode: 1, toProcessGroup: true)
+            }
+            #endif
         }.terminationStatus
     }
 

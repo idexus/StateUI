@@ -44,6 +44,15 @@ final class ProcessSession: Sendable {
         }
     }
 
+    /// Whether a stop was asked for.
+    var stopRequested: Bool { state.withLock { $0.stopRequested } }
+
+    /// The grace period in milliseconds, as a wait of the system counts it.
+    var graceMilliseconds: UInt32 {
+        let (seconds, attoseconds) = gracePeriod.components
+        return UInt32(clamping: seconds * 1_000 + attoseconds / 1_000_000_000_000_000)
+    }
+
     /// Returns once a stop that began has ended.
     func stopped() async {
         await state.withLock { $0.stopping }?.value

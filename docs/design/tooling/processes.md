@@ -44,8 +44,13 @@ the grace period passes (5 s unless asked)
 every process of the session still running       SIGKILL
 ```
 
-On Windows the program is asked to close, then the job ends. The run returns
-once they are gone, its outcome saying why it was stopped.
+On Windows the program is asked to close, then the job ends. The library's
+own stop ends as soon as the program is gone, so a program that leaves at
+once would leave behind what it started and what heard no request - a test
+runner with a window, once SwiftPM's test run has left: the tool ends the job
+itself, as the program's output ends and the program is gone or its grace
+period has passed (`ProcessRunner`). The run returns once they are gone, its
+outcome saying why it was stopped.
 
 The session, not the process group, is what holds a program's descendants. A
 program may start its children in process groups of their own - Foundation's
