@@ -119,3 +119,16 @@ jobs:
             & $stateui build --project "apps/$app" --host winui
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+
+      # A test runner that ends by a fault writes no line of its own: the system's record names the program and
+      # the module, which the run's log cannot.
+      - name: Programs the system recorded ending by a fault
+        if: ${{ failure() }}
+        run: |
+          $since = @{ LogName = 'Application'; Id = 1000; StartTime = (Get-Date).AddHours(-3) }
+          Get-WinEvent -FilterHashtable $since -ErrorAction SilentlyContinue | ForEach-Object {
+            $p = $_.Properties
+            $at = $_.TimeCreated.ToUniversalTime().ToString('HH:mm:ss')
+            "${at}Z app=$($p[0].Value) module=$($p[3].Value) code=$($p[6].Value) offset=$($p[7].Value)"
+          }
+          exit 0
