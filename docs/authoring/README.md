@@ -237,6 +237,11 @@ the library's own in its place or write the reason down, and say in
 Write `Done when` as a test, and one more for the slip most likely here: the
 second press, the late answer, the empty field.
 
+A test that nothing happened starts from where it would show.
+[Save a name first](validated-form.md), then press Save on an empty field and
+read the name: on a form that has saved nothing yet, refusing and saving the
+empty name look the same.
+
 1. **See it fail.** Break the view on purpose, run the test, and read that it is
    this one that fails, for this reason.
 2. **See it pass**, with the view mended.
@@ -277,7 +282,11 @@ and show how to reproduce it there.
 
 Check that earlier behavior survives, that the code uses the library's
 existing capabilities, and that the next author can find and change the
-rule. Separate defects from suggestions for simpler code. A review is optional.
+rule. Separate defects from suggestions for simpler code.
+
+A review is optional. It is worth the most where a change can lose what the
+user kept: the author's tests prove the code against the author's reading of
+the request, and a reviewer brings a second reading.
 
 ## 5. What to show
 
@@ -302,7 +311,10 @@ I assumed: search ignores case, as it does on the Archive page.
 
 - Separate what the tests prove from what you tried on a platform. A
   [test window](../interface/testing.md#what-a-test-window-cannot-show)
-  draws nothing. If a device is unavailable, name the check still to run.
+  draws nothing. If a device is unavailable, name the check still to run. A
+  check the request asked for
+  [keeps the task open](keeping-project-knowledge.md#the-work-plan) until
+  someone runs it.
 - **I assumed** names the behavior you inferred and the pattern you followed.
 - A platform the element does only in part is named, from the marks on its page.
 
@@ -330,7 +342,7 @@ added when its day comes:
 
 | When | The project gets |
 | --- | --- |
-| a request has to wait, or work outlasts a session or changes hands | [a work plan](keeping-project-knowledge.md#the-work-plan), `docs/work-plan.md`, with the questions that wait for an answer |
+| a request or a check has to wait, or work outlasts a session or changes hands | [a work plan](keeping-project-knowledge.md#the-work-plan), `docs/work-plan.md`, with the questions that wait for an answer |
 | someone who missed the discussion could undo a choice in good faith | [a decision record](keeping-project-knowledge.md#architecture-decision-records) in `docs/decisions/` |
 | the next author needs how the parts fit, or what was tried and measured | [`docs/architecture.md`, a note by topic](keeping-project-knowledge.md) |
 | the library lacks something | [`stateui-suggestions.md`](#when-stateui-lacks-something) |

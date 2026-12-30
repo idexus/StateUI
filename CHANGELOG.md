@@ -2525,6 +2525,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   project's `docs/`, and sends to "As the project grows" for the day a work plan or a decision record is needed.
   [Keeping project knowledge](docs/authoring/keeping-project-knowledge.md) says how each is written then: a short
   `AGENTS.md`, a work plan with the questions that wait for an answer, architecture, decision records and notes.
+  A task whose tests pass and whose check on a requested device nobody could run stays on the plan as `To verify`.
+  The form recipe's test saves a name before it refuses an empty one, so a form that loses the kept name fails it.
   The guide explains when to consult the author, that a commit, a push and a deletion follow the project's standing
   rules and the person's explicit instructions or are asked about first, and how to review a change. A new recipe
   shows how to [continue someone else's work](docs/authoring/continuing-someone-elses-work.md) without losing a

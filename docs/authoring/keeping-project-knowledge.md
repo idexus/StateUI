@@ -9,7 +9,7 @@ the plan, the reason or the result in the project and not in a conversation.
 | --- | --- |
 | What the application does and how to run it | `README.md` |
 | How everyone works, including conventions and commands | [`AGENTS.md`](README.md#the-applications-agentsmd) |
-| What to do next and what waits for an answer | [the work plan](#the-work-plan), `docs/work-plan.md` |
+| What to do next, and what waits for an answer or for a check | [the work plan](#the-work-plan), `docs/work-plan.md` |
 | What the application does in a particular case | the code in `Sources/` and the test in `Tests/` |
 | Why a significant design choice was made | an [architecture decision record](#architecture-decision-records) in `docs/decisions/` |
 | How the parts fit together today, who owns state and how data moves | `docs/architecture.md`, with links to the relevant decisions |
@@ -38,15 +38,15 @@ and say how to test it. The next author continues the same note.
 
 ## The work plan
 
-When a request has to wait, or work spans sessions or authors, keep a short
-**`docs/work-plan.md`**. If the team already tracks work elsewhere, link there
-and keep one list. Give each task a stable number. Record new requests as
-they arrive, even during another task.
+When a request or a check has to wait, or work spans sessions or authors,
+keep a short **`docs/work-plan.md`**. If the team already tracks work
+elsewhere, link there and keep one list. Give each task a stable number.
+Record new requests as they arrive, even during another task.
 
 The questions that wait for an answer stand in the same file, at its top: an
 unanswered question holds work up, and it stands beside the task it holds.
-Then comes work in progress, what comes next in order, and anything deferred
-with the condition for returning to it.
+Then comes work in progress, work that waits for a check, what comes next in
+order, and anything deferred with the condition for returning to it.
 
 ```markdown
 # Work plan
@@ -62,6 +62,7 @@ labeling it “Remove open record”.
 | Task | State | Done when | Where to resume |
 | --- | --- | --- | --- |
 | W3 · Sort notes by title | In progress | Sorting keeps the search and hides archived notes | The archive test passes. Add a check for row order in `NoteSearchTests`. |
+| W2 · Search the notes | To verify | Typing "mi" leaves Milk alone, on the Mac and the iPhone | The tests pass and the Mac shows it. On the iPhone: type "mi", then clear the field with its cross. |
 | W4 · Remove a record | Next | Only the intended record disappears | Resolve Q1 before wiring the button. |
 | W5 · Sync notes | Deferred | An edit reaches a second device | Revisit after local saving works. |
 ```
@@ -75,13 +76,21 @@ and a significant design decision into a
 [decision record](#architecture-decision-records).
 
 Before handing work over, update the last verified result and the next
-step. When a task is done, leave a link to the proof in the project's
-history or tracker and take it off the plan. Keep its number for that task
-alone.
+step.
 
-The slip, and how it shows: a question answered in a conversation and left
-in the file. The next author waits for an answer already given, or asks it
-again.
+A task whose tests pass can still wait for a check the request asked for
+and nobody could run: the iPhone it names, with none at hand. Such a task is
+not done. Its state is `To verify`, and its row names the check for whoever
+can run it. What the hand-over of [step 5](README.md#5-what-to-show) lists
+as not checked beyond the request stays in the hand-over.
+
+When a task is done, leave a link to the proof in the project's history or
+tracker and take it off the plan. Keep its number for that task alone.
+
+Two slips, and how they show. A question answered in a conversation and left
+in the file: the next author waits for an answer already given, or asks it
+again. A task taken off the plan while its check still waits: nobody runs
+the check, and the first to meet the fault is the user.
 
 ## Architecture decision records
 
