@@ -3,7 +3,7 @@
 <!-- stateui-explain TestElement.hasFocus Control.focus -->
 
 **The request.** Saving a form with no name puts the keyboard on the name's
-field and saves nothing. With a name it saves.
+field and saves nothing: a name saved before stays. With a name it saves.
 
 ## What to choose
 
@@ -50,9 +50,11 @@ struct ValidatedForm: View {
 | --- | --- |
 | `.control(field)` left out | nothing on screen, and the log says *this Control is pinned on no view* |
 | the test itself writes `perform(.focus)` before it checks | the test passes, and the form still does not ask for the field |
+| the refusal tested on an empty form alone | the test passes, and so does a form that saves the empty name over the one it kept |
 
 The keyboard on a field is the form's work, so a test presses Save and reads
-`hasFocus()`.
+`hasFocus()`. That nothing was saved shows only where something was, so a
+test saves a name before it presses Save on an empty field.
 
 ## The test
 
@@ -74,10 +76,24 @@ import XCTest
         try window.element("saved").expect(TextElementContract.text, "Ada")
         try await window.close()
     }
+
+    func testARefusedSaveKeepsWhatWasSaved() async throws {
+        let window = try await TestWindow { ValidatedForm() }
+        let name = try window.element("name")
+        try await name.perform(.type("Ada"))
+        try await window.element("save").perform(.activate)
+        try await name.perform(.type(""))
+        try await window.element("save").perform(.activate)
+        try window.element("saved").expect(TextElementContract.text, "Ada")
+        try await window.close()
+    }
 }
 ```
 
-The second half matters as much: a form that never saves would pass the first.
+The second half of the first test matters as much: a form that never saves
+would pass the first half. The second test saves Ada, empties the field and
+presses Save again. On a form that has saved nothing yet, `saved` reads the
+same whether the form refused or saved the empty name.
 
 ## Run it
 
@@ -87,7 +103,7 @@ Copy both files into the application's `Tests/`, then, in its folder:
 stateui test run --suite Notes --filter ValidatedFormTests
 ```
 
-In a StateUI checkout the test is there already:
+In a StateUI checkout the tests are there already:
 
 ```sh
 stateui repo test --suite testing --filter ValidatedFormTests

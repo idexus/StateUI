@@ -16,4 +16,15 @@ import XCTest
         try window.element("saved").expect(TextElementContract.text, "Ada")
         try await window.close()
     }
+
+    func testARefusedSaveKeepsWhatWasSaved() async throws {
+        let window = try await TestWindow { ValidatedForm() }
+        let name = try window.element("name")
+        try await name.perform(.type("Ada"))
+        try await window.element("save").perform(.activate)
+        try await name.perform(.type(""))
+        try await window.element("save").perform(.activate)
+        try window.element("saved").expect(TextElementContract.text, "Ada")
+        try await window.close()
+    }
 }
