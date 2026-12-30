@@ -6,15 +6,18 @@ go on. A test is what both can trust, whoever wrote the code.
 
 The code is what the two share. Not every change is read by a person before it
 runs, and a person can still join at any line of it, the same day or a year on.
-So an agent writes it [for a person to join](#written-for-a-person-to-join):
-readable, in the library's own way, and with the library doing what it already
-does. Code that passes its test and that only its author can follow is not done.
+So can another agent that never saw the conversation: one asked to review the
+change, or one asked for the next feature. So an agent writes it
+[for whoever joins next](#written-for-whoever-joins-next): readable, in the
+library's own way, with the library doing what it already does, and with
+nothing left behind in a conversation. Code that passes its test and that only
+its author can follow is not done.
 
 | Step | The person | The agent |
 | --- | --- | --- |
 | [1. The request](#1-the-request) | says what the user sees and does, and when it is done | asks about what is left open, before it writes |
 | [2. What to read](#2-what-to-read) | | finds the element, its page and the exact names |
-| [3. The code](#3-the-code) | joins in where they choose, and goes on by hand | writes the view for a person to join, and names what a test will touch |
+| [3. The code](#3-the-code) | joins in where they choose, and goes on by hand | writes the view for whoever joins next, and names what a test will touch |
 | [4. The proof](#4-the-proof) | | writes the test, sees it fail, sees it pass |
 | [5. What to show](#5-what-to-show) | runs the application and judges the look | says what is done, what to try, and what it has not checked |
 | [6. After a correction](#6-after-a-correction) | says what they saw and what they wanted | turns that into a test first |
@@ -119,11 +122,12 @@ how it shows:
 Give each view a test will touch an `accessibilityIdentifier`, and nothing else
 for the test's sake.
 
-### Written for a person to join
+### Written for whoever joins next
 
-Nobody may read a change before it runs. Write it all the same so that a person
-who opens the file, having seen neither the request nor its author, goes on by
-hand at once. Three things make it so.
+Nobody may read a change before it runs. Write it all the same so that whoever
+opens the file next - a person, an agent asked to review it, an agent asked for
+the next feature - goes on at once, having seen neither the request nor the
+conversation it came from. Four things make it so.
 
 **It reads plainly.**
 
@@ -165,10 +169,25 @@ the code the library already holds.
 - Nothing extra: no helper used once, no option nobody asked for, no change to
   code the request did not touch.
 
-How a slip shows: every test passes, and a person who opens the file asks what
-a line does, or finds forty lines where the library has a modifier. Either is a
-defect as a failing test is. Rename, split, or put the library's own in its
-place, and say in [what to show](#5-what-to-show) what was changed.
+**It leaves nothing in the conversation.** What the next one needs stands where
+they start.
+
+- What was asked is a test: `Done when`, and the slip it guards against, stand
+  in `Tests/` under names that say them.
+- What was decided for the whole application stands in its `AGENTS.md`. A rule
+  said once in a conversation is a rule nobody else has.
+- What was assumed and what was not checked stands in the hand-over of
+  [step 5](#5-what-to-show), in words a commit or a pull request keeps.
+- Everyone works by these same six steps. A reviewer looks for the proof where
+  step 4 leaves it, and an agent given the next feature begins at step 1 from
+  the files alone. A way of working of one agent's own is one the next cannot
+  follow.
+
+How a slip shows: every test passes, and whoever opens the file asks what a
+line does, finds forty lines where the library has a modifier, or cannot tell
+why a thing was done. Each is a defect as a failing test is. Rename, split, put
+the library's own in its place or write the reason down, and say in
+[what to show](#5-what-to-show) what was changed.
 
 ## 4. The proof
 
@@ -244,7 +263,7 @@ deleting"*, goes into its `AGENTS.md`, so that nobody has to say it twice.
 `stateui new` and `stateui workspace create` write a section between
 `<!-- stateui:begin -->` and `<!-- stateui:end -->`: which StateUI the
 application builds with, where this page is, how to run a test, and how the
-code is written: for a person to join at any line. The tool
+code is written: for a person or another agent to join at any line. The tool
 renews that section when the library changes and touches nothing else, so write
 the application's own words, rules and decisions outside it.
 

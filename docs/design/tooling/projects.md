@@ -240,10 +240,12 @@ applications take; the tool writes the manifests from it.
 A project's `AGENTS.md` holds a section the tool writes between
 `<!-- stateui:begin -->` and `<!-- stateui:end -->` (`AuthorInstructions`):
 the version of the library, where its handbook stands, how to check a call
-against it, and how the code is written - for a person to join at any line,
-reviewed or not: readable, in the library's way, the library's own API doing
-the work. An agent meets the section before the handbook. A group of
-applications has one: a workspace's stands in the
+against it, and how the code is written - for a person or another agent to
+join at any line, reviewed or not: readable, in the library's way, the
+library's own API doing the work, and nothing kept in a conversation, since
+whoever joins - to review, to add the next feature - starts from the files
+alone and works by the same steps. An agent meets the section before the
+handbook. A group of applications has one: a workspace's stands in the
 `AGENTS.md` beside its `stateui-workspace.json`, made with the workspace, and
 an application made in it has none of its own. An application standing alone
 has its own, made with it. A library changed rewrites only the section, and

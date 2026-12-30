@@ -2515,9 +2515,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - `stateui doctor --host winui --device <guest>` finds a guest whose Parallels adaptive hypervisor is on wanting, and
   says the command that turns it off. Such a guest stands still while the Mac builds beside it, and a long run in
   it ended with *The guest … stopped responding*.
-- The StateUI section of an application's `AGENTS.md` says how its code is written - for a person to join at any
-  line, reviewed or not - and "From a request to a passing test" says what that asks of a view: that it reads
-  plainly, keeps to the library's way, and lets the library's elements, events and policies do the work.
+- The StateUI section of an application's `AGENTS.md` says how its code is written - for a person or another agent
+  to join at any line, reviewed or not - and "From a request to a passing test" says what that asks of a view: that
+  it reads plainly, keeps to the library's way, lets the library's elements, events and policies do the work, and
+  leaves nothing in a conversation, so an agent that reviews it or adds the next feature starts from the files.
 
 ## 0.8.6 - 2026-11-16
 

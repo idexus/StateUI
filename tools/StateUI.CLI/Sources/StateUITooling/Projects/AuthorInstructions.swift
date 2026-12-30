@@ -29,7 +29,8 @@ enum AuthorInstructions {
         Check the receiver, binding and event source against this version. Run `stateui explain TextEditor.selection` for signatures and a checked example.
         Use `stateui test list` to find the project's suites and `stateui test run --suite <id>` to run one.
         Verify the result with a test that would fail if the behavior changed.
-        Write code a person can join at any line, reviewed or not: readable, in the library's own way, and with the library's elements, events and policies doing what they already do.
+        Write code a person or another agent can join at any line, reviewed or not: readable, in the library's own way, and with the library's elements, events and policies doing what they already do.
+        Work by the steps of that page, and keep what was decided in the code, its tests and this file, not in a conversation.
         \(end)
         """
         guard exists else { return (file, block + "\n") }
