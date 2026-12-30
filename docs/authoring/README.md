@@ -59,6 +59,7 @@ In this order, and no further than the question needs:
 | What is the exact name, label and type? | [`stateui explain`](#look-up-a-symbol-offline) |
 | How does this application do it already? | its `Sources/`, its `Tests/`, its `AGENTS.md` |
 | How is a whole task like this one done? | [a recipe](#recipes) |
+| Is what I miss left out on purpose? | [What you will not find](../concepts/why.md#what-you-will-not-find) |
 
 Read the version the application builds with: `stateui project describe`, run in
 its folder, says where that is.
@@ -258,12 +259,44 @@ which platform: *"I typed `mi` and cleared it; Milk is still alone. On the Mac."
 A correction that holds for the whole application, *"we always ask before
 deleting"*, goes into its `AGENTS.md`, so that nobody has to say it twice.
 
+## When StateUI lacks something
+
+An agent that builds an application does not change StateUI. Where the library
+lacks something, or does something wrong, it does not edit the checkout the
+application builds with, keeps no copy of the library's sources to mend, and
+builds no way around it with a platform's own control. It writes what it found
+in `stateui-suggestions.md`, in the application's folder - a workspace has one
+for all its applications, beside its `AGENTS.md` - and goes on with what the
+library has.
+
+An entry says:
+
+- **What was wanted,** in the request's words, with the smallest view that shows
+  it.
+- **What the library does today,** on which platform and in which version
+  (`stateui project describe`).
+- **Whether it was left out on purpose.**
+  [Why StateUI is shaped this way](../concepts/why.md) says what holds
+  everywhere, and its last table what was weighed and left out. What stands
+  there is no gap: the entry then says why this case is another one, or is not
+  written.
+- **What is suggested, in the library's own way:** one spelling for one thing, a
+  state and not a command, the same meaning on every platform. A suggestion that
+  fits one application and breaks one of these is said to be so.
+- **How the application manages meanwhile,** with what the library has.
+
+A person reads the file and decides what goes on to StateUI, as a bug or as a
+proposal. The slip, and how it shows: a mended checkout builds this application
+and no other, and the next version of the library takes the mend away without a
+word.
+
 ## The application's `AGENTS.md`
 
 `stateui new` and `stateui workspace create` write a section between
 `<!-- stateui:begin -->` and `<!-- stateui:end -->`: which StateUI the
-application builds with, where this page is, how to run a test, and how the
-code is written: for a person or another agent to join at any line. The tool
+application builds with, where this page is, how to run a test, how the code
+is written - for a person or another agent to join at any line - and where a
+suggestion for StateUI goes, `stateui-suggestions.md`. The tool
 renews that section when the library changes and touches nothing else, so write
 the application's own words, rules and decisions outside it.
 

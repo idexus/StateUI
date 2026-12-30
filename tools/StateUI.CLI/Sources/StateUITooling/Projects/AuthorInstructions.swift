@@ -31,6 +31,7 @@ enum AuthorInstructions {
         Verify the result with a test that would fail if the behavior changed.
         Write code a person or another agent can join at any line, reviewed or not: readable, in the library's own way, and with the library's elements, events and policies doing what they already do.
         Work by the steps of that page, and keep what was decided in the code, its tests and this file, not in a conversation.
+        Do not change StateUI or work around it: write a gap or a defect of the library in `stateui-suggestions.md` here, weighed against `\(base)/docs/concepts/why.md`.
         \(end)
         """
         guard exists else { return (file, block + "\n") }

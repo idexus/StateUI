@@ -2519,6 +2519,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   to join at any line, reviewed or not - and "From a request to a passing test" says what that asks of a view: that
   it reads plainly, keeps to the library's way, lets the library's elements, events and policies do the work, and
   leaves nothing in a conversation, so an agent that reviews it or adds the next feature starts from the files.
+  An agent that builds an application does not change StateUI or work around it: a gap or a defect goes into
+  `stateui-suggestions.md` in the application's folder, weighed against "Why StateUI is shaped this way".
 
 ## 0.8.6 - 2026-11-16
 

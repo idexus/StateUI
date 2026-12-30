@@ -145,6 +145,8 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertTrue(made.contains("`\(library)/docs/authoring/README.md`"), made)
         XCTAssertTrue(made.contains("Write code a person or another agent can join at any line"), made)
         XCTAssertTrue(made.contains("not in a conversation"), made)
+        XCTAssertTrue(made.contains("Do not change StateUI or work around it"), made)
+        XCTAssertTrue(made.contains("`stateui-suggestions.md`") && made.contains("`\(library)/docs/concepts/why.md`"), made)
         XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Notes/AGENTS.md").path))
         _ = try await ToolingService().createApplication("Tasks", in: demo, from: nil)
         XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Tasks/AGENTS.md").path))

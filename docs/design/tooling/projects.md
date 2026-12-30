@@ -244,8 +244,11 @@ against it, and how the code is written - for a person or another agent to
 join at any line, reviewed or not: readable, in the library's way, the
 library's own API doing the work, and nothing kept in a conversation, since
 whoever joins - to review, to add the next feature - starts from the files
-alone and works by the same steps. An agent meets the section before the
-handbook. A group of applications has one: a workspace's stands in the
+alone and works by the same steps. It says too that an application's agent
+does not change StateUI or work around it: what the library lacks or does
+wrong is written in `stateui-suggestions.md` in the project's folder, weighed
+against `docs/concepts/why.md`, for a person to decide on. An agent meets the
+section before the handbook. A group of applications has one: a workspace's stands in the
 `AGENTS.md` beside its `stateui-workspace.json`, made with the workspace, and
 an application made in it has none of its own. An application standing alone
 has its own, made with it. A library changed rewrites only the section, and
