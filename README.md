@@ -150,12 +150,15 @@ with an adaptive layout, a live city search and an animated forecast. It needs
 an internet connection. [PackLight](apps/PackLight/README.md) is a packing
 checklist. It uses [CapacityKit](lib/Extensions/CapacityKit/README.md), a
 separate Swift package, to display the load against a weight limit. Both
-exercise the public API, including in their tests. From this repository:
+exercise the public API, including in their tests. [Notes](apps/Notes/README.md)
+is the Mac notebook you build with a coding agent on
+[the first day](docs/authoring/first-day.md). Run them from this repository.
 
 ```bash
 stateui run --project apps/Gallery --host appkit
 stateui run --project apps/Studio --host appkit
 stateui run --project apps/Aura --host web --configuration release
+stateui run --project apps/Notes --host appkit
 stateui run --project apps/PackLight --host appkit
 ```
 

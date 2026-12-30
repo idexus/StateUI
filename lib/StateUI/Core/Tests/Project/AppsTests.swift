@@ -211,9 +211,9 @@ final class AppsTests: XCTestCase {
     func testEveryAndroidHeadCompilesItsOwnJava() throws {
         for folder in try SourceTree.applications() {
             let application = folder.lastPathComponent
-            let build = try String(
-                contentsOf: SourceTree.repository.appendingPathComponent("apps/\(application)/Platforms/Android/build.gradle.kts"),
-                encoding: .utf8)
+            guard !SourceTree.macOnlyApplications.contains(application) else { continue }
+            let head = folder.appendingPathComponent("Platforms/Android")
+            let build = try String(contentsOf: head.appendingPathComponent("build.gradle.kts"), encoding: .utf8)
             XCTAssertTrue(build.contains("java.srcDir(\"Java\")"), "\(application)'s Android head leaves its own Java out")
         }
     }

@@ -8,15 +8,22 @@ import XCTest
 final class NativeProjectTests: XCTestCase {
     /// Every application is one Swift package - its module and its tests - and each head a package of its own in
     /// `Platforms/<Host>` building that module for its host: the AppKit executable in `Platforms/AppKit` and the
-    /// Android library in `Platforms/Android`, both compiling the same `Sources/`.
+    /// Android library in `Platforms/Android`, both compiling the same `Sources/`. An application written for a
+    /// Mac alone is named in `SourceTree.macOnlyApplications`, and AppKit's is the one head it has.
     func testEveryApplicationSharesItsSourcesBetweenItsHostHeads() throws {
         for app in try SourceTree.applications() {
             let name = app.lastPathComponent
+            let macOnly = SourceTree.macOnlyApplications.contains(name)
+            if macOnly {
+                let heads = try FileManager.default.contentsOfDirectory(atPath: app.appendingPathComponent("Platforms").path)
+                XCTAssertEqual(heads.filter { !$0.hasPrefix(".") }, ["AppKit"], "\(name) is named as written for a Mac alone")
+            }
             for relative in [
                 "Package.swift", "Sources", "Resources", "Platforms/AppKit/Package.swift", "Platforms/AppKit/main.swift",
+            ] + (macOnly ? [] : [
                 "Platforms/Android/Package.swift", "Platforms/Android/build.gradle.kts",
                 "Platforms/Android/Swift/\(name)Android.swift",
-            ] {
+            ]) {
                 XCTAssertTrue(
                     FileManager.default.fileExists(
                         atPath: app.appendingPathComponent(relative).path),

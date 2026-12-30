@@ -51,6 +51,9 @@ jobs:
       - name: Test Aura
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
+      - name: Test Notes
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite notes
       - name: Test PackLight
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite packlight

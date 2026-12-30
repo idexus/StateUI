@@ -35,9 +35,9 @@ jobs:
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host:appkit
 
       - uses: ./.github/actions/resvg
-      - name: Build Aura and PackLight with CapacityKit
+      - name: Build Aura, Notes and PackLight
         run: |
           set -eu
-          for app in Aura PackLight; do
+          for app in Aura Notes PackLight; do
             swift run --quiet --package-path tools/StateUI.CLI stateui build --project "apps/$app" --host appkit
           done

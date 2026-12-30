@@ -69,6 +69,17 @@ final class ApplicationMakerTests: XCTestCase {
         XCTAssertTrue(head.contains(".package(name: \"ProbeUI\", path: \"../..\", traits: [\"AppKit\"])"), head)
     }
 
+    func testNotesShowsTheSectionAStandaloneApplicationReceives() throws {
+        let checkout = ProjectReaderTests.repository
+        let notes = checkout.appendingPathComponent("apps/Notes")
+        let change = try AuthorInstructions.enable(checkout).change(in: notes)
+        XCTAssertNil(change, """
+            apps/Notes/AGENTS.md shows another section than `stateui new` writes. No command renews it in a \
+            workspace's application, so write the file as it should read:
+            \(change?.1 ?? "")
+            """)
+    }
+
     func testOnlyAnOptOutInsideTheSectionSurvivesALibraryChange() throws {
         let project = try folder()
         let file = project.appendingPathComponent("AGENTS.md")

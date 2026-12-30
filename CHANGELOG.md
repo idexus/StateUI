@@ -2530,7 +2530,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   The guide explains when to consult the author, that a commit, a push and a deletion follow the project's standing
   rules and the person's explicit instructions or are asked about first, and how to review a change. A new recipe
   shows how to [continue someone else's work](docs/authoring/continuing-someone-elses-work.md) without losing a
-  search rule.
+  search rule. [The first day with a new application](docs/authoring/first-day.md) follows Notes, the Mac notebook
+  in `apps/Notes`, from "I want to take notes" to the first thing its owner wants changed.
 - `stateui new` and `stateui workspace create` accept [`--no-authoring`](docs/authoring/choosing-your-own-workflow.md).
   For an existing project, `stateui project authoring --disable` or `--enable` changes the StateUI section of
   `AGENTS.md`. The choice survives a change of library. A section turned off still names `stateui project describe`,

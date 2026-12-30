@@ -39,6 +39,10 @@ application](../getting-started.md#2-make-an-application), then build that
 one task through to its test. Let the person try it before planning more
 screens. Keep further requests in a [work plan](keeping-project-knowledge.md#the-work-plan).
 
+[The first day with a new application](first-day.md) follows Notes from
+“I want to take notes” through three questions, a working application and
+the first thing its owner wants changed.
+
 **Adding a feature.** Say what the user sees and does. For example, once
 Notes has a list, a request for search can fit in six lines.
 

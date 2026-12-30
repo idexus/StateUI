@@ -40,6 +40,7 @@ editors/VSCode/                    the VS Code extension
 apps/Aura/                         a live weather forecast
 apps/Gallery/                      the Gallery: every capability of the library, shown; Models/ a package with no interface
 apps/HelloWorld/                   the small application every new one is made from
+apps/Notes/                        a Mac notebook from the authoring guide
 apps/PackLight/                    a packing list and public API compatibility client
 apps/Studio/                       a document editor built from the public blocks alone
 docs/                              this handbook
@@ -143,7 +144,7 @@ The portable suites:
 | `conformance` | that every member of a contract has its case, and the runner itself |
 | `testing` | the test window an application's tests use, and the recipes of the handbook |
 | `capacitykit` | an independent extension and its CapacityLab test application |
-| `aura`, `gallery`, `helloworld`, `packlight`, `studio` | the applications, including the Gallery’s handbook examples and PackLight’s public API checks |
+| `aura`, `gallery`, `helloworld`, `notes`, `packlight`, `studio` | the applications, including the Gallery’s handbook examples and PackLight’s public API checks |
 | `tool` | the `stateui` tool |
 
 `--configuration release` and `--thread-sanitizer` are for a suite of this
@@ -417,7 +418,7 @@ agreement's check runs on pull requests and their comments alone.
 
 | Workflow | Runs |
 | --- | --- |
-| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, CapacityKit and all five applications. Linux also checks the offline reference and runs the release benchmarks. macOS also runs the libraries under Thread Sanitizer and tests Studio's AppKit head. |
+| **Core macOS**, **Core Linux**, **Core Windows** | the core, the host layer, the conformance runner, application testing, CapacityKit and all workspace applications. Linux also checks the offline reference and runs the release benchmarks. macOS also runs the libraries under Thread Sanitizer and tests Studio's AppKit head. |
 | **AppKit** | the host's suite |
 | **UIKit** | the host's suite, on an iPhone and an iPad simulator |
 | **Android** | the test APK, Aura and PackLight built on Linux x86_64, then the test APK run on a Linux emulator |

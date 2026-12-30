@@ -115,6 +115,10 @@ name the device: `stateui devices --host uikit` lists them.
 stateui run --host uikit --device "iPhone 18 Pro"
 ```
 
+Working with a coding agent? [The first day with a new application](authoring/first-day.md)
+shows how to turn this window into a notebook together. To try a smaller
+change yourself, continue with the same window below.
+
 ## 4. Change it
 
 Open `Sources/MainPage.swift` and make the page this:

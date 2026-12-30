@@ -232,6 +232,14 @@
         "NoteSearchTests"
       ]
     },
+    "explain.recipes.notes": {
+      "suite": "notes",
+      "selectors": [
+        "MainPageTests",
+        "NoteOrderTests",
+        "StorageProblemTests"
+      ]
+    },
     "samples.check": {
       "suite": "gallery",
       "selectors": [

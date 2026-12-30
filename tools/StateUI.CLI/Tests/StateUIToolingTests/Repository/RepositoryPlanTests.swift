@@ -39,7 +39,7 @@ final class RepositoryPlanTests: XCTestCase {
     /// Mac the applications built as AppKit heads after AppKit's.
     func testAPlanHoldsItsSuitesInOrder() throws {
         let manifest = try TestManifest(Self.root)
-        XCTAssertEqual(manifest.plans.portable, ["core", "host-layer", "conformance", "testing", "capacitykit", "aura", "gallery", "helloworld", "packlight", "studio", "tool"])
+        XCTAssertEqual(manifest.plans.portable, ["core", "host-layer", "conformance", "testing", "capacitykit", "aura", "gallery", "helloworld", "notes", "packlight", "studio", "tool"])
         XCTAssertEqual(manifest.native(on: "macos"), ["host:appkit", "apps:appkit", "host:uikit", "host:android", "host:web"])
         XCTAssertEqual(manifest.native(on: "linux"), ["host:gtk", "host:web"])
         XCTAssertEqual(manifest.native(on: "windows"), ["host:winui"])

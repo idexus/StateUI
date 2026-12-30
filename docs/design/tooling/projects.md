@@ -95,7 +95,7 @@ without rewriting the rest. An application inside a workspace stands in it.
 `remotes` declares the machines the workspace's applications are worked on
 ([Machines a project declares](service.md#machines-a-project-declares)); an
 application of a workspace declaring its own is refused.
-The repository workspace contains Aura, Gallery, HelloWorld and Studio.
+The [repository workspace](../../../stateui-workspace.json) lists the example applications.
 
 The file is JSON: a user's static configuration that the tool reads and also
 writes. A Swift description would be a program to compile and run before the

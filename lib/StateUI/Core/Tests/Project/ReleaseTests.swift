@@ -10,7 +10,8 @@ final class ReleaseTests: XCTestCase {
     /// states, the release's only home: the published-package line in the root's Package.swift, the editor
     /// extension's `package.json`, the `stateui` tool's release - the version of the UIKit and Android hosts' test
     /// applications - each application's `stateui.json` - the version of its every head - the bug report's example,
-    /// and the newest section of the changes. A reader copying any of them gets this release, not the one before.
+    /// the first-day example's `AGENTS.md`, whose section no command renews, and the newest section of the changes.
+    /// A reader copying any of them gets this release, not the one before.
     func testEveryMentionOfTheReleaseNamesThisOne() throws {
         let home = "lib/StateUI/Core/Sources/Types/Environment/ApplicationInfo.swift"
         let release = try XCTUnwrap(
@@ -24,6 +25,7 @@ final class ReleaseTests: XCTestCase {
             ("editors/VSCode/package.json", "\"version\": \"", "\""),
             ("tools/StateUI.CLI/Sources/StateUITooling/Release/Release.swift", "version = \"", "\""),
             (".github/ISSUE_TEMPLATE/bug.yml", "placeholder: StateUI ", ","),
+            ("apps/Notes/AGENTS.md", "## StateUI ", "\n"),
         ]
 
         for application in try SourceTree.applications() {
