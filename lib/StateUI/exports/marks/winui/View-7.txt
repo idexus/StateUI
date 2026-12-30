@@ -1,93 +1,69 @@
 # revision 72.4
 Button.dismissed: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
-Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Button.transitionID: ✅
-Canvas.pinchUpdated: ✓ pinch on Canvas: the relay's report of the manipulation handed to the host, no touch sent
+Button.layoutFrame: ✅
+Button.tapped: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Canvas.presentationSample: ✅
-Capsule.gridColumnSpan: ✅
-Capsule.gridRowSpan: ✅
-Capsule.layoutFrame: ✅
-Capsule.localDragScope: ✓ pressDown on Capsule: the relay's report of the press handed to the host, no pointer sent
-ColorPicker.tapped: ✓ pressDown on ColorPicker: the relay's report of the press handed to the host, no pointer sent
-ColorPicker.transition: ✅
-DatePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Canvas.transition: ✅
+Capsule.pinchUpdated: ✓ pinch on Capsule: the relay's report of the manipulation handed to the host, no touch sent
+ColorPicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+DatePicker.gridColumnSpan: ✅
+DatePicker.gridRowSpan: ✅
+DatePicker.layoutFrame: ✅
 DatePicker.transitionID: ✅
-Ellipse.dismissed: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
-Grid.gridColumnSpan: ✅
-Grid.gridRowSpan: ✅
-Grid.layoutFrame: ✅
-Grid.localDragScope: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
-Image.layoutFrame: ✅
-Image.tapped: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
+Ellipse.localDragScope: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
+Grid.tapped: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
+Image.presentationSample: ✅
 Image.transition: ✅
-ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-ItemsView.transitionID: ✅
-Layout.pinchUpdated: ✓ pinch on Layout: the relay's report of the manipulation handed to the host, no touch sent
-Layout.presentationSample: ✅
+ItemsView.pinchUpdated: ✓ pinch on ItemsView: the relay's report of the manipulation handed to the host, no touch sent
+Layout.gridColumnSpan: ✅
+Layout.gridRowSpan: ✅
+Layout.layoutFrame: ✅
 Layout.transitionID: ✅
-Line.gridColumnSpan: ✅
-Line.gridRowSpan: ✅
-Line.layoutFrame: ✅
 Line.localDragScope: ✓ pressDown on Line: the relay's report of the press handed to the host, no pointer sent
-Map.tapped: 🧩
-Map.transition: 🧩
-Path.dismissed: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
+Map.dismissed: 🧩
+Path.presentationSample: ✅
+Path.transition: ✅
 Picker.pinchUpdated: ✓ pinch on Picker: the relay's report of the manipulation handed to the host, no touch sent
-Picker.presentationSample: ✅
-Polygon.gridColumnSpan: ✅
-Polygon.gridRowSpan: ✅
-Polygon.layoutFrame: ✅
-Polygon.localDragScope: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
+Polygon.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Polyline.gridColumnSpan: ✅
+Polyline.gridRowSpan: ✅
 Polyline.layoutFrame: ✅
-Polyline.tapped: ✓ pressDown on Polyline: the relay's report of the press handed to the host, no pointer sent
-Polyline.transition: ✅
-ProgressBar.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-ProgressBar.transitionID: ✅
+Polyline.transitionID: ✅
+ProgressBar.localDragScope: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
 Rectangle.dismissed: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
-SafeAreaInset.layoutFrame: ✅
-SafeAreaInset.tapped: ✓ pressDown on SafeAreaInset: the relay's report of the press handed to the host, no pointer sent
-SafeAreaInset.transition: ✅
-ScrollView.pinchUpdated: ✓ pinch on ScrollView: the relay's report of the manipulation handed to the host, no touch sent
-ScrollView.presentationSample: ✅
-SearchField.gridColumnSpan: ✅
-SearchField.gridRowSpan: ✅
-SearchField.layoutFrame: ✅
-SearchField.localDragScope: ✓ pressDown on SearchField: the relay's report of the press handed to the host, no pointer sent
-Separator.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Separator.transitionID: ✅
-Slider.tapped: ✓ pressDown on Slider: the relay's report of the press handed to the host, no pointer sent
-Slider.transition: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on SafeAreaInset: the relay's report of the press handed to the host, no pointer sent
+ScrollView.tapped: ✓ pressDown on ScrollView: the relay's report of the press handed to the host, no pointer sent
+SearchField.presentationSample: ✅
+SearchField.transition: ✅
+Separator.layoutFrame: ✅
+Separator.tapped: ✓ pressDown on Separator: the relay's report of the press handed to the host, no pointer sent
+Slider.pinchUpdated: ✓ pinch on Slider: the relay's report of the manipulation handed to the host, no touch sent
 Spacer.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Spacer.transitionID: ✅
 Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.layoutFrame: ✅
-Spinner.localDragScope: ✓ pressDown on Spinner: the relay's report of the press handed to the host, no pointer sent
-SplitView.tapped: ✓ pressDown on SplitView: the relay's report of the press handed to the host, no pointer sent
-SplitView.transition: ✅
-Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Stack.transitionID: ✅
-Stepper.dismissed: ✓ pressDown on Stepper: the relay's report of the press handed to the host, no pointer sent
-Surface.pinchUpdated: ✓ pinch on Surface: the relay's report of the manipulation handed to the host, no touch sent
-Surface.presentationSample: ✅
-Text.dismissed: ✓ pressDown on Text: the relay's report of the press handed to the host, no pointer sent
-TextEditor.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-TextEditor.transitionID: ✅
-TextField.dismissed: ✓ pressDown on TextField: the relay's report of the press handed to the host, no pointer sent
-TimePicker.pinchUpdated: ✓ pinch on TimePicker: the relay's report of the manipulation handed to the host, no touch sent
-TimePicker.presentationSample: ✅
-Toggle.gridColumnSpan: ✅
-Toggle.gridRowSpan: ✅
+Spinner.transitionID: ✅
+SplitView.localDragScope: ✓ pressDown on SplitView: the relay's report of the press handed to the host, no pointer sent
+Stack.dismissed: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
+Stepper.gridColumnSpan: ✅
+Stepper.gridRowSpan: ✅
+Stepper.layoutFrame: ✅
+Stepper.transitionID: ✅
+Surface.dismissed: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+TextEditor.presentationSample: ✅
+TextEditor.transition: ✅
+TextField.pinchUpdated: ✓ pinch on TextField: the relay's report of the manipulation handed to the host, no touch sent
+TimePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Toggle.dismissed: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.layoutFrame: ✅
 Toggle.localDragScope: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
-Toggle.pinchUpdated: ✓ pinch on Toggle: the relay's report of the manipulation handed to the host, no touch sent
-Toggle.presentationSample: ✅
 Toggle.tapped: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
-Toggle.transition: ✅
 Toolbar.gridColumnSpan: ✅
 Toolbar.gridRowSpan: ✅
 Toolbar.layoutFrame: ✅
-Toolbar.localDragScope: ✓ pressDown on Toolbar: the relay's report of the press handed to the host, no pointer sent
-WebView.dismissed: does not apply - its case covers WebView.interaction too, which this host never has
-ZStack.pinchUpdated: ✓ pinch on ZStack: the relay's report of the manipulation handed to the host, no touch sent
+Toolbar.transitionID: ✅
+WebView.tapped: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 ZStack.presentationSample: ✅
+ZStack.transition: ✅
+ZStack.transitionID: ✅

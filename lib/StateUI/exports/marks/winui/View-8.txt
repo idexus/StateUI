@@ -1,118 +1,81 @@
 # revision 72.4
-Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Button.longPressed: ✓ longPress on Button: the relay's report of the long press handed to the host, no pointer sent
+Button.presentationFrame: ✅
 Button.tapped: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
-Button.transitionScope: ✅
 Canvas.horizontalAlignment: ✅
 Canvas.layoutFrame: ✅
-Canvas.rotationUpdated: ✓ rotate on Canvas: the relay's report of the manipulation handed to the host, no touch sent
 Canvas.verticalAlignment: ✅
-Capsule.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Capsule.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Capsule.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Capsule.splitLength: ✅
-Capsule.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-ColorPicker.layoutFrame: ✅
-ColorPicker.longPressed: ✓ longPress on ColorPicker: the relay's report of the long press handed to the host, no pointer sent
-DatePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Capsule.rotationUpdated: ✓ rotate on Capsule: the relay's report of the manipulation handed to the host, no touch sent
+ColorPicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+DatePicker.splitLength: ✅
 DatePicker.transitionScope: ✅
-Ellipse.tapped: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
-Grid.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Grid.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Grid.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Grid.splitLength: ✅
-Grid.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Ellipse.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Ellipse.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Ellipse.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Ellipse.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Grid.longPressed: ✓ longPress on Grid: the relay's report of the long press handed to the host, no pointer sent
+Image.horizontalAlignment: ✅
 Image.layoutFrame: ✅
-Image.longPressed: ✓ longPress on Image: the relay's report of the long press handed to the host, no pointer sent
-Image.presentationFrame: ✅
-ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-ItemsView.transitionScope: ✅
-Layout.horizontalAlignment: ✅
-Layout.layoutFrame: ✅
-Layout.rotationUpdated: ✓ rotate on Layout: the relay's report of the manipulation handed to the host, no touch sent
-Layout.transitionID: ✅
-Layout.verticalAlignment: ✅
+Image.verticalAlignment: ✅
+ItemsView.rotationUpdated: ✓ rotate on ItemsView: the relay's report of the manipulation handed to the host, no touch sent
+Layout.splitLength: ✅
+Layout.transitionScope: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Line.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Line.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Line.splitLength: ✅
 Line.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Map.layoutFrame: 🧩
-Map.longPressed: 🧩
-Path.tapped: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
-Picker.horizontalAlignment: ✅
-Picker.layoutFrame: ✅
+Map.tapped: 🧩
+Path.horizontalAlignment: ✅
+Path.layoutFrame: ✅
+Path.verticalAlignment: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the relay's report of the manipulation handed to the host, no touch sent
-Picker.verticalAlignment: ✅
-Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Polygon.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Polygon.splitLength: ✅
-Polygon.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Polyline.layoutFrame: ✅
-Polyline.longPressed: ✓ longPress on Polyline: the relay's report of the long press handed to the host, no pointer sent
-Polyline.presentationFrame: ✅
-ProgressBar.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-ProgressBar.transitionScope: ✅
-Rectangle.layoutFrame: ✅
+Polygon.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Polyline.splitLength: ✅
+Polyline.transitionScope: ✅
+ProgressBar.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+ProgressBar.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+ProgressBar.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+ProgressBar.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Rectangle.tapped: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
-SafeAreaInset.layoutFrame: ✅
-SafeAreaInset.longPressed: ✓ longPress on SafeAreaInset: the relay's report of the long press handed to the host, no pointer sent
-SafeAreaInset.presentationFrame: ✅
-ScrollView.horizontalAlignment: ✅
-ScrollView.layoutFrame: ✅
-ScrollView.rotationUpdated: ✓ rotate on ScrollView: the relay's report of the manipulation handed to the host, no touch sent
-ScrollView.verticalAlignment: ✅
-SearchField.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SearchField.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SearchField.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SearchField.splitLength: ✅
-SearchField.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Separator.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Separator.transitionScope: ✅
-Slider.layoutFrame: ✅
-Slider.longPressed: ✓ longPress on Slider: the relay's report of the long press handed to the host, no pointer sent
+SafeAreaInset.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+ScrollView.longPressed: ✓ longPress on ScrollView: the relay's report of the long press handed to the host, no pointer sent
+SearchField.horizontalAlignment: ✅
+SearchField.layoutFrame: ✅
+SearchField.verticalAlignment: ✅
+Separator.longPressed: ✓ longPress on Separator: the relay's report of the long press handed to the host, no pointer sent
+Separator.presentationFrame: ✅
+Slider.rotationUpdated: ✓ rotate on Slider: the relay's report of the manipulation handed to the host, no touch sent
 Spacer.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Spacer.transitionScope: ✅
-Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Spinner.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Spinner.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Spinner.splitLength: ✅
-Spinner.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SplitView.layoutFrame: ✅
-SplitView.longPressed: ✓ longPress on SplitView: the relay's report of the long press handed to the host, no pointer sent
-Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Stack.transitionScope: ✅
-Stepper.tapped: ✓ pressDown on Stepper: the relay's report of the press handed to the host, no pointer sent
-Surface.horizontalAlignment: ✅
-Surface.layoutFrame: ✅
-Surface.rotationUpdated: ✓ rotate on Surface: the relay's report of the manipulation handed to the host, no touch sent
-Surface.verticalAlignment: ✅
-Text.tapped: ✓ pressDown on Text: the relay's report of the press handed to the host, no pointer sent
-TextEditor.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-TextEditor.transitionScope: ✅
-TextField.tapped: ✓ pressDown on TextField: the relay's report of the press handed to the host, no pointer sent
-TimePicker.horizontalAlignment: ✅
-TimePicker.layoutFrame: ✅
-TimePicker.rotationUpdated: ✓ rotate on TimePicker: the relay's report of the manipulation handed to the host, no touch sent
-TimePicker.verticalAlignment: ✅
+Spinner.transitionScope: ✅
+SplitView.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+SplitView.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+SplitView.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+SplitView.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Stack.tapped: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
+Stepper.splitLength: ✅
+Stepper.transitionScope: ✅
+Surface.tapped: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+TextEditor.horizontalAlignment: ✅
+TextEditor.layoutFrame: ✅
+TextEditor.verticalAlignment: ✅
+TextField.rotationUpdated: ✓ rotate on TextField: the relay's report of the manipulation handed to the host, no touch sent
+TimePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Toggle.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Toggle.horizontalAlignment: ✅
-Toggle.layoutFrame: ✅
 Toggle.longPressed: ✓ longPress on Toggle: the relay's report of the long press handed to the host, no pointer sent
 Toggle.presentationFrame: ✅
-Toggle.rotationUpdated: ✓ rotate on Toggle: the relay's report of the manipulation handed to the host, no touch sent
-Toggle.splitLength: ✅
+Toggle.tapped: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Toggle.verticalAlignment: ✅
-Toolbar.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Toolbar.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Toolbar.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Toolbar.splitLength: ✅
-Toolbar.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-WebView.tapped: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+Toolbar.transitionScope: ✅
+WebView.longPressed: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 ZStack.horizontalAlignment: ✅
 ZStack.layoutFrame: ✅
-ZStack.rotationUpdated: ✓ rotate on ZStack: the relay's report of the manipulation handed to the host, no touch sent
+ZStack.transitionID: ✅
 ZStack.verticalAlignment: ✅
