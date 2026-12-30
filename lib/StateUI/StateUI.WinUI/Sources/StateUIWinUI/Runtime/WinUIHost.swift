@@ -276,7 +276,7 @@ enum WinUICallbacks {
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.tapped(cell: cell, run: Int(run)) }
             },
             itemsUserScrolled: { view in
-                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.holders.userScrolled() }
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.userScrolled() }
             },
             itemsBrought: { view in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.brought() }

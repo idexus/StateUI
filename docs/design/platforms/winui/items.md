@@ -88,7 +88,11 @@ entries of the cells around it come
 ([scrolling to an item](../../host/items.md#scrolling-to-an-item)). The host
 never brings the same item again to stand it from measured cells: a second
 bring asked before the first lands left the list where the item was not even
-built. A bring asked before the list's first frames are composed - a list just
+built. So a room that turns while a bring is under way - the list becoming
+its page's scroller, a bar growing over it - asks no bring: the view notes it
+(`standOwed`), and as the bring ends (`brought`) it brings the item once more,
+in the room the list has now, letting it go only as that one ends. A bring
+the user takes over ends the wait (`userScrolled`). A bring asked before the list's first frames are composed - a list just
 loaded - takes a scroll that ends where it began: the relay compares where the
 scroll ended with where `BringingIntoView` said it would stand, within the
 scroller's reach, and asks the bring again, unanimated, at most three times.

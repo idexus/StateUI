@@ -179,13 +179,28 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
         // It stands, or the item the program scrolled to does, once WinUI's list has laid itself out in the room.
         // Design: docs/design/host/items.md#scrolling-to-an-item
         guard last ?? holders.roomChanged() != nil else { return }
-        WinUIRuntime.afterLayout { [weak self] in
-            guard let self, !released, let target = last ?? holders.roomChanged(),
-                  let index = holders.identities.firstIndex(of: target.identity)
-            else { return }
-            stateui_winui_items_scroll_to(list.handle, Int32(index), target.alignment.rawValue, false)
-        }
+        WinUIRuntime.afterLayout { [weak self] in self?.stand(last) }
     }
+
+    /// Stands `end` - the last item of a list that stood at its end - or the item the program scrolled to, in the
+    /// room that just turned. WinUI loses a bring asked before the one under way lands, and rests where the room it
+    /// had put the item: while one is under way the item waits, and stands again as that bring ends.
+    /// Design: docs/design/platforms/winui/items.md#scrolling-to-an-item
+    private func stand(_ end: ItemsScrollTarget?) {
+        guard !released else { return }
+        guard !bringing else {
+            (standOwed, endOwed) = (true, endOwed ?? end)
+            return
+        }
+        guard let target = end ?? holders.roomChanged(), let index = holders.identities.firstIndex(of: target.identity)
+        else { return }
+        bringing = true
+        stateui_winui_items_scroll_to(list.handle, Int32(index), target.alignment.rawValue, false)
+    }
+
+    /// Whether the room turned while a bring was under way, and the end's item it would have stood.
+    private var standOwed = false
+    private var endOwed: ItemsScrollTarget?
 
     /// The room its items stand in.
     private var room = ScrollerRoom()
@@ -294,7 +309,20 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
     /// cell shows its entry (`ItemHolders.laidOut`), now or as entries come.
     func brought() {
         bringing = false
+        if standOwed {
+            let end = endOwed
+            (standOwed, endOwed) = (false, nil)
+            stand(end)
+            // Brought again in the room it has now: the end of that bring lets the item go.
+            if bringing { return }
+        }
         _ = holders.laidOut()
+    }
+
+    /// The user took the list: a bring under way is theirs to end, and nothing stands again for it.
+    func userScrolled() {
+        (bringing, standOwed, endOwed) = (false, false, nil)
+        holders.userScrolled()
     }
 
     /// Whether WinUI's bring of the item the program scrolled to is under way: the item stands nowhere yet.

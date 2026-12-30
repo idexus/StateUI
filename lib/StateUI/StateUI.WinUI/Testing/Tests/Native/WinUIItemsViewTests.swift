@@ -188,6 +188,59 @@ final class WinUIItemsViewTests: XCTestCase {
         }
     }
 
+    /// A scroll to the end asked in the breath after the list is told what to keep clear stands its last item clear
+    /// of it.
+    /// Design: docs/design/platforms/winui/items.md#scrolling-to-an-item
+    func testAScrollAskedAsTheClearanceTurnsStandsItsItemClear() throws {
+        try onUIThread {
+            let driver = WinUIDriver()
+            defer { driver.close() }
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                ItemsView(0..<60) { Text("Item \($0)").padding(12) }.height(300)
+            }
+            let host = try XCTUnwrap(driver.runtime)
+            let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
+            host.settle { list.standing.reach.y > 0 && stateui_winui_is_loaded(list.list.handle) }
+            for _ in 0..<20 { host.step() }
+            let reach = list.standing.reach.y
+            let last = try XCTUnwrap(list.holders.entries.sections.first?.items.last)
+
+            // The room turns and is laid out, and the scroll comes before WinUI's own layout has run.
+            list.applyClearance(Clearance(top: 0, left: 0, bottom: 43, right: 0))
+            list.arrange(in: list.laidOutFrame)
+            list.scroll(to: last, alignment: .end, answering: nil)
+
+            host.settle { abs(list.standing.offset.y - (reach + 43)) < 1 }
+            XCTAssertEqual(list.standing.offset.y, reach + 43, accuracy: 1, "the last item clear above what the list keeps clear")
+        }
+    }
+
+    /// A room that turns while WinUI's bring is under way stands the item again once that bring has landed: a bring
+    /// asked before the first lands is lost, and the list would rest where the room it had put the item.
+    /// Design: docs/design/platforms/winui/items.md#scrolling-to-an-item
+    func testARoomTurningWhileAnItemIsBroughtStandsItAgainOnceItLanded() throws {
+        try onUIThread {
+            let driver = WinUIDriver()
+            defer { driver.close() }
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                ItemsView(0..<60) { Text("Item \($0)").padding(12) }.height(300)
+            }
+            let host = try XCTUnwrap(driver.runtime)
+            let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
+            host.settle { list.standing.reach.y > 0 && stateui_winui_is_loaded(list.list.handle) }
+            for _ in 0..<20 { host.step() }
+            let reach = list.standing.reach.y
+            let last = try XCTUnwrap(list.holders.entries.sections.first?.items.last)
+
+            // The scroll is asked, and before it lands the list is told what to keep clear.
+            list.scroll(to: last, alignment: .end, answering: nil)
+            list.applyClearance(Clearance(top: 0, left: 0, bottom: 43, right: 0))
+
+            host.settle { abs(list.standing.offset.y - (reach + 43)) < 1 }
+            XCTAssertEqual(list.standing.offset.y, reach + 43, accuracy: 1, "the last item clear above what the list keeps clear")
+        }
+    }
+
     /// Narrator reads a row by its container's name alone: each row is named by what its item says, and named again
     /// as that changes.
     func testARowIsNamedByWhatItsItemSays() throws {
