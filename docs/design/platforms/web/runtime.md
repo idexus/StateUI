@@ -344,8 +344,11 @@ reaches the page a moment after the measure - the controller's answer, then
 the browser's own input - so what still moves is measured once it has come:
 every picture loaded and standing at its size, and every animation of the
 page's that ends, on the element or on one holding it, changing where or how
-large it stands - a sheet rising, a page arriving (`stateui.still`). A press
-aimed at a button on a sheet still rising lands where the button stood.
+large it stands - a sheet rising, a page arriving, a question rising as it
+opens (`stateui.still`). A press aimed at a button on a sheet still rising
+lands where the button stood, and an answer pressed on a question still
+rising answers nothing: the question stays open, and the next answer is
+taken for it.
 
 Before activating a control or reading a toolbar's overflow, the driver
 waits for the layout's children to reach their places. A moving sibling

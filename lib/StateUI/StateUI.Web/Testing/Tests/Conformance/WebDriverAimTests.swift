@@ -55,6 +55,46 @@ final class WebDriverAimTests: XCTestCase {
         XCTAssertEqual([measured.x, measured.y], Array(stands.prefix(2)), "measured where the sheet brings it")
     }
 
+    /// A question rises as it opens: the driver presses its answer where it comes to stand, not where the measure
+    /// met it on its way - the rise made long and far here, so the two cannot be one place.
+    func testAnAnswerOnAQuestionStillRisingIsPressedWhereItComesToStand() async throws {
+        let said = Received<String>()
+        let driver = WebDriver()
+        let tree = driver.start(clock: nil, reducesMotion: false) { AskingPage(said: said) }
+        defer { driver.runtime?.finish() }
+        let rise = "<style id=\"far-rise\">.stateui-question[open] { animation: far-rise 0.5s linear; } "
+            + "@keyframes far-rise { from { transform: translateY(20000px); } }</style>"
+        try WebBrowser.run("document.head.insertAdjacentHTML('beforeend', \(WebBrowser.quoted(rise)))")
+        // What the test leaves in the page goes with it: its style, and a question nothing answered.
+        defer {
+            try? WebBrowser.run("document.getElementById('far-rise')?.remove()")
+            try? WebBrowser.run("document.querySelectorAll('dialog.stateui-question').forEach((asked) => asked.remove())")
+        }
+        var ask: MountedElement?
+        for _ in 0..<10 {
+            ask = tree.root?.first(id: .named("ask"))
+            guard ask == nil else { break }
+            driver.step()
+        }
+        let window = try XCTUnwrap(tree.root)
+        try driver.perform(.activate, on: XCTUnwrap(ask, "the page's button"))
+        for _ in 0..<50 {
+            guard try driver.question(over: window) == nil else { break }
+            driver.step()
+        }
+        let answer = "document.querySelector('dialog.stateui-question[open] button[data-answer=\"accept\"]')"
+        XCTAssertFalse(try WebBrowser.truth("stateui.still(\(answer))", on: 0), "the question rises as it is shown")
+
+        try driver.perform(.answer(.accept, typing: "Ada"), on: window)
+        // The handler the answer resumes is a job of its own: the test gives way for it.
+        for _ in 0..<100 {
+            guard said.values.isEmpty else { break }
+            driver.step()
+            await Task.yield()
+        }
+        XCTAssertEqual(said.values, ["Ada"], "the answer pressed where the question brought it")
+    }
+
     /// The window's bar slides its columns with the sidebar by lengths of the style sheet's own, `--stateui-bar-first`:
     /// the toggle, standing in one, moves as the sidebar does, and is measured where it comes to stand.
     func testTheBarsToggleIsMeasuredWhereTheSidebarsSlideBringsIt() throws {
@@ -167,5 +207,23 @@ final class WebDriverAimTests: XCTestCase {
         try driver.perform(.activate, on: save)
         for _ in 0..<5 { driver.step() }
         XCTAssertEqual(clicks, 1, "the click went to where the button stood before")
+    }
+}
+
+/// A page whose button asks its window for words, and says what came.
+private struct AskingPage: View {
+    @Environment(\.window) private var window
+    let said: Received<String>
+
+    var body: some View {
+        VStack {
+            Button("Rename", policy: .ignoreWhileRunning, action: ask).id("ask")
+        }
+    }
+
+    private func ask() async throws {
+        let typed = try await window.prompt(
+            "Rename", message: "A new name", accept: "Save", cancel: "Cancel", placeholder: "Name", initialValue: "Draft")
+        said.values.append(typed ?? "nothing")
     }
 }

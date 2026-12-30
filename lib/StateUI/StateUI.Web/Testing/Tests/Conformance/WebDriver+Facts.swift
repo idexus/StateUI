@@ -126,6 +126,13 @@ extension WebDriver {
         }
         let named = "\(shown).querySelector('button[data-answer=\"\(WebQuestion.answer(of: button))\"]')"
         guard try WebBrowser.truth("!!\(named)", on: 0) else { throw DriverCannot("find the answer \(button)") }
+        // The question rises as it opens, and the mouse reaches the page a moment after the measure: the answer is
+        // measured once it stands.
+        // Design: docs/design/platforms/web/runtime.md#the-conformance-run
+        for _ in 0..<150 {
+            guard try !WebBrowser.truth("stateui.still(\(named))", on: 0) else { break }
+            WebBrowser.pause()
+        }
         let numbers = try numbers("stateui.box(\(named))", on: 0)
         guard numbers.count == 4 else { throw DriverCannot("find the answer \(button)") }
         let box = Rect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
