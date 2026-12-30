@@ -2512,6 +2512,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   no verdict, so the tool runs it again whole, twice at most; a test that fails is never run again for it.
 - On Windows a run stopped - interrupted, past its time limit, its connection lost - leaves nothing running. A test
   runner whose SwiftPM run had left at once stayed, and held the files of the next build.
+- `stateui doctor --host winui --device <guest>` finds a guest whose Parallels adaptive hypervisor is on wanting, and
+  says the command that turns it off. Such a guest stands still while the Mac builds beside it, and a long run in
+  it ended with *The guest … stopped responding*.
 
 ## 0.8.6 - 2026-11-16
 

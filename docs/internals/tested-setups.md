@@ -97,7 +97,7 @@ Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`:
 
 | | |
 | --- | --- |
-| Machine | a Parallels virtual machine on Apple silicon: ARM64, 6 cores, 16 GB |
+| Machine | a Parallels virtual machine on Apple silicon: ARM64, 6 cores, 16 GB; its adaptive hypervisor off, so it keeps its processor while the Mac builds beside it (2026-12-30) |
 | System | Windows 11 Pro 25H2 (build 26200.9457) |
 | Display scale | 200% (`AppliedDPI` 192), where the whole conformance suite and the host's own suite passed on 2026-11-12; at 125% (`AppliedDPI` 120) the whole conformance suite passed on 2026-11-11 |
 | Swift | the swift.org toolchain `swift-6.4.2-RELEASE` (Asserts), ARM64, with its Embedded Python 3.10.1 for LLDB |
@@ -137,7 +137,7 @@ Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`:
 
 | | |
 | --- | --- |
-| Machine | a Parallels virtual machine on Apple silicon: aarch64, 6 cores, 16 GB |
+| Machine | a Parallels virtual machine on Apple silicon: aarch64, 6 cores, 16 GB; its adaptive hypervisor off |
 | System | Ubuntu 26.04.1 LTS, Linux 7.0.0; GNOME Shell 50.1 on Wayland |
 | Display scale | 200% (3792x2288, GTK's scale factor 2) for the text and split-layout tests of 2026-12-03; 100% for the whole suite |
 | Swift | the swift.org toolchain `swift-6.4.2-RELEASE` for Ubuntu 26.04, installed by swiftly |

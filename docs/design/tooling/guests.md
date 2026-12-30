@@ -121,7 +121,8 @@ field it does not know as nothing.
 alike, and changes nothing - it neither starts the guest nor lays anything in
 it (`GuestDoctor`). After the Mac's own findings it checks the way to the
 guest from the Mac: Parallels' `prlctl`, the guest by its name
-and of the host's system, Parallels Tools in it, and the StateUI checkout of
+and of the host's system, Parallels Tools in it, its share of the processor
+([beside the Mac's own work](#a-guest-beside-the-macs-own-work)), and the StateUI checkout of
 each of the project's applications shared with it - what its stateui is laid
 from; the project itself travels through the connection. Then, where
 the guest runs: its user's desktop session, and its own stateui at the same
@@ -129,6 +130,23 @@ API version. Last it asks that stateui for its own findings - Swift, GTK's or
 the Windows SDK's, a desktop session - in the same report. Every finding but
 `prlctl`'s names the guest as its machine; a guest that does not run says so,
 and what stands inside it waits until it runs.
+
+## A guest beside the Mac's own work
+
+The Mac's plan runs beside each guest's, so a guest keeps its share of the
+processor while the Mac builds. Parallels' adaptive hypervisor takes it away:
+with the option on, a virtual machine whose window is not in front gets
+little of the processor while applications of the Mac work, and under a
+plan's load the guest stands still - no test ends, its service answers no
+connection, and the client names a guest that stopped responding
+([a quiet connection](service.md#a-quiet-connection)). The doctor reads the
+option (`Optimization` in `prlctl list --info --json`,
+`ParallelsGuests.Guest.adaptiveHypervisor`) and finds a guest with it on
+wanting, with the command that turns it off:
+`prlctl set "<guest>" --adaptive-hypervisor off`, which a running machine
+takes. The trap is mending the wait: no patience of the client helps a
+machine that does not run, and a lower priority of the Mac's own work leaves
+the guest as still.
 
 ## The copy in the guest
 

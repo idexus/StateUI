@@ -15,10 +15,12 @@ final class ParallelsGuestsTests: XCTestCase {
             "stateui": {"enabled": true, "path": "/Users/me/Projects/StateUI", "mode": "rw"},
             "old": {"enabled": false, "path": "/Users/me/old", "mode": "rw"}},
           "Host defined sharing": "Unknown", "GuestTools": {"state": "installed", "version": "27.0.1-58670"},
+          "Optimization": {"Faster virtual machine": "on", "Adaptive hypervisor": "off"},
           "Hardware": {"cpu": {"cpus": 2, "type": "arm"}}},
          {"ID": "0758bcb2-db54-42e8-a620-fa15105f9c40", "Name": "Windows 11", "State": "suspended", "OS": "win-11",
           "Host Shared Folders": {"enabled": true, "nuget": {"enabled": false, "path": "~/Projects/nuget", "mode": "rw"}},
           "Host defined sharing": "All host disks", "GuestTools": {"state": "installed"},
+          "Optimization": {"Faster virtual machine": "on", "Adaptive hypervisor": "on"},
           "Hardware": {"cpu": {"cpus": 4, "type": "arm"}}},
          {"ID": "a1", "Name": "macOS", "State": "stopped", "OS": "macosx", "Hardware": {"cpu": {"type": "arm"}}}]
         """#
@@ -36,6 +38,7 @@ final class ParallelsGuestsTests: XCTestCase {
         XCTAssertEqual(guests.map(\.state), ["running", "suspended", "stopped"])
         XCTAssertEqual(guests[0].architecture, .arm64)
         XCTAssertEqual(guests.map(\.hasTools), [true, true, false])
+        XCTAssertEqual(guests.map(\.adaptiveHypervisor), [false, true, false])
         XCTAssertEqual(ParallelsGuests.guests(fromJSON: Data("not a list".utf8)), [])
     }
 

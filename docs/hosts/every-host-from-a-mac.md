@@ -29,6 +29,10 @@ A machine of your network, not a guest, is reached another way:
 - **A user logged in to the guest's desktop.** A window opens on that desktop,
   and Parallels starts a program for no one else. An automatic login keeps it
   so after a restart.
+- **The guest's adaptive hypervisor off**, in its configuration, *Options ▸
+  Optimization*, or `prlctl set "Windows 11" --adaptive-hypervisor off`. With
+  it on, the guest stands still while the Mac builds beside it, and a long run
+  in it ends with *The guest … stopped responding*.
 - **In the guest, what its host needs**: [GTK](gtk.md#requirements) or
   [WinUI](winui.md#requirements).
 

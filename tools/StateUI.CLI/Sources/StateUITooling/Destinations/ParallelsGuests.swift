@@ -44,6 +44,9 @@ public struct ParallelsGuests: Sendable {
         public var hasTools: Bool
         /// Its addresses on its networks, IPv4 first, as Parallels Tools report them.
         public var addresses: [String] = []
+        /// Whether Parallels' adaptive hypervisor is on for it: the guest then gets little of the processor while
+        /// applications of the Mac work, and a long run in it stands still beside the Mac's own.
+        public var adaptiveHypervisor = false
 
         /// The name in the guest of the share the Mac's folder `folder` is reached through - the nearest holding it of
         /// the folders shared by name, the Mac's home (`Home`) and every disk (`AllFiles`); nil where it reaches it
@@ -115,7 +118,8 @@ public struct ParallelsGuests: Sendable {
                 architecture: (cpu?["type"] as? String).map { $0 == "arm" ? .arm64 : .x86_64 }, shares: shares,
                 macShare: Self.macShare(of: entry["Host defined sharing"] as? String),
                 hasTools: (entry["GuestTools"] as? [String: Any])?["state"] as? String == "installed",
-                addresses: Self.addresses(of: entry))
+                addresses: Self.addresses(of: entry),
+                adaptiveHypervisor: (entry["Optimization"] as? [String: Any])?["Adaptive hypervisor"] as? String == "on")
         }
     }
 
