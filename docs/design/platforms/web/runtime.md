@@ -327,6 +327,18 @@ tells it - the visible part of the page that much shorter than the page's
 viewport, at its own scale (`WebRuntime.viewportMoved`) - and a case that
 told of one leaves none to the next.
 
+The run's browser samples no allocation
+(`--disable-features=GwpAsanMalloc,GwpAsanPartitionAlloc`). Chrome turns its
+memory sampler on in a process it picks at random, and records the stack of
+each allocation it samples; on Linux that record scans past the last frame it
+finds, as far as the thread's own stack goes. The suite's `main` runs on a
+WebAssembly stack of its own, which ends long before: the scan reads the
+guard page behind it, the renderer ends with a segmentation fault and the
+controller is told the page crashed, at whichever class the sampler met.
+With no sampler a run is the same every time. An application's program runs
+on the thread's own stack - `start` without `suspends` - where the scan ends
+as it should.
+
 The driver measures an element where the mouse will find it. The mouse
 reaches the page a moment after the measure - the controller's answer, then
 the browser's own input - so what still moves is measured once it has come:

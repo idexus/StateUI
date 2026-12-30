@@ -19,6 +19,21 @@ final class TestingInstructionsTests: XCTestCase {
         }
     }
 
+    /// The browser of the Web's run samples no allocation: its sampler, on in a process it picks at random, reads
+    /// past the WebAssembly stack the suite's program runs on, and the page crashes.
+    /// Design: docs/design/platforms/web/runtime.md#the-conformance-run
+    func testTheWebRunsBrowserSamplesNoAllocation() throws {
+        let runner = SourceTree.repository
+            .appendingPathComponent("lib/StateUI/StateUI.Web/Testing/JavaScript/run-in-browser.mjs")
+        let text = try String(contentsOf: runner, encoding: .utf8)
+        let disabled = text.components(separatedBy: "\"--disable-features=").dropFirst()
+            .flatMap { $0.prefix { $0 != "\"" }.split(separator: ",").map(String.init) }
+        for sampler in ["GwpAsanMalloc", "GwpAsanPartitionAlloc"] {
+            XCTAssertTrue(disabled.contains(sampler),
+                          "the Web run's browser may sample allocations: \(sampler) is not disabled")
+        }
+    }
+
     func testOnlyTheCLIBootstrapUsesTheDirectCommand() throws {
         let root = SourceTree.repository
         let files = try SourceTree.files(under: root, entering: { path in
