@@ -4,11 +4,17 @@ One way of working, for a person, for a coding agent, and for the two together:
 say what the user should see, choose, write, prove it with a test, look at it,
 go on. A test is what both can trust, whoever wrote the code.
 
+The code is what the two share. Not every change is read by a person before it
+runs, and a person can still join at any line of it, the same day or a year on.
+So an agent writes it [for a person to join](#written-for-a-person-to-join):
+readable, in the library's own way, and with the library doing what it already
+does. Code that passes its test and that only its author can follow is not done.
+
 | Step | The person | The agent |
 | --- | --- | --- |
 | [1. The request](#1-the-request) | says what the user sees and does, and when it is done | asks about what is left open, before it writes |
 | [2. What to read](#2-what-to-read) | | finds the element, its page and the exact names |
-| [3. The code](#3-the-code) | | writes the view, and names what a test will touch |
+| [3. The code](#3-the-code) | joins in where they choose, and goes on by hand | writes the view for a person to join, and names what a test will touch |
 | [4. The proof](#4-the-proof) | | writes the test, sees it fail, sees it pass |
 | [5. What to show](#5-what-to-show) | runs the application and judges the look | says what is done, what to try, and what it has not checked |
 | [6. After a correction](#6-after-a-correction) | says what they saw and what they wanted | turns that into a test first |
@@ -113,6 +119,57 @@ how it shows:
 Give each view a test will touch an `accessibilityIdentifier`, and nothing else
 for the test's sake.
 
+### Written for a person to join
+
+Nobody may read a change before it runs. Write it all the same so that a person
+who opens the file, having seen neither the request nor its author, goes on by
+hand at once. Three things make it so.
+
+**It reads plainly.**
+
+- A name says what the thing is on the page: `query`, `visibleNotes`,
+  `clearSearch`, never `value2`, `helper` or `handle`.
+- A view reads from top to bottom as the page looks. A part with a meaning of
+  its own, such as a row or an empty state, is a view with a name of its own.
+- An action longer than a line is a function with a name, passed as `action:`,
+  and each `label:` and `content:` stands on lines of its own, as in this
+  handbook's examples.
+- A comment says why where the code cannot: a decision, a trap. It never repeats
+  the line under it.
+
+**It keeps to the library's way,** so that what a person knows of StateUI holds
+in this file too.
+
+- A state is declared once, with `@State`, and lent with `$`. What is shown,
+  opened or selected is a state, never a command sent to a view.
+- What an element cannot be without stands in its initializer, and everything
+  else is a modifier, written as the element's page writes it.
+- The shared `Sources/` name no platform.
+- Then the application's own way: how its `Sources/` name, order and split
+  things, and what its `AGENTS.md` says.
+
+**It lets the library do the work.** The shortest code a person has to read is
+the code the library already holds.
+
+- The element that means it, not one built to look like it: a `Picker` for a
+  choice, not a row of buttons and a state to tell them apart. Start from
+  [what you want](../controls/README.md#start-from-what-you-want).
+- The control's own event for what the user did, and the state for what
+  changed: `.onSelectionChanged`, not a comparison of the old value with the
+  new.
+- The library's own answer to a second press, a late reply and a fast typist:
+  `policy: .ignoreWhileRunning`, and `.onChanged(query, debounce:policy:)` in
+  place of a timer of the application's.
+- Before a helper is written, [`stateui explain`](#look-up-a-symbol-offline)
+  is asked whether the library has it.
+- Nothing extra: no helper used once, no option nobody asked for, no change to
+  code the request did not touch.
+
+How a slip shows: every test passes, and a person who opens the file asks what
+a line does, or finds forty lines where the library has a modifier. Either is a
+defect as a failing test is. Rename, split, or put the library's own in its
+place, and say in [what to show](#5-what-to-show) what was changed.
+
 ## 4. The proof
 
 Write `Done when` as a test, and one more for the slip most likely here: the
@@ -186,7 +243,8 @@ deleting"*, goes into its `AGENTS.md`, so that nobody has to say it twice.
 
 `stateui new` and `stateui workspace create` write a section between
 `<!-- stateui:begin -->` and `<!-- stateui:end -->`: which StateUI the
-application builds with, where this page is, and how to run a test. The tool
+application builds with, where this page is, how to run a test, and how the
+code is written: for a person to join at any line. The tool
 renews that section when the library changes and touches nothing else, so write
 the application's own words, rules and decisions outside it.
 

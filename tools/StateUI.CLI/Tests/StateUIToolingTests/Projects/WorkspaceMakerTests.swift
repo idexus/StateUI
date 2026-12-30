@@ -143,6 +143,7 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertTrue(made.contains(AuthorInstructions.start) && made.contains(AuthorInstructions.end), made)
         let library = ApplicationMaker.relativePath(from: demo, to: ProjectReaderTests.repository)
         XCTAssertTrue(made.contains("`\(library)/docs/authoring/README.md`"), made)
+        XCTAssertTrue(made.contains("Write code a person can join at any line"), made)
         XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Notes/AGENTS.md").path))
         _ = try await ToolingService().createApplication("Tasks", in: demo, from: nil)
         XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Tasks/AGENTS.md").path))
