@@ -2,21 +2,27 @@
 
 <!-- stateui-explain TestElement.expect -->
 
-**The request.** A list of records with a detail beneath. A click opens a
-record. The arrows move the selection and leave the detail alone; Return opens
-the selected one. Removing the open record empties the detail.
+**The request.** Show a list of records with a detail beneath it. A click opens
+a record. The arrows move the selection and leave the detail alone. Return
+opens the selected record. Add a Remove button.
+
+**The agent asks.** “I open record 10 and press Down. The list highlights 20
+and the detail still shows 10. Which record should Remove delete?”
+
+**The person answers.** “Remove 10, the open record. Keep 20 in the list and
+clear the detail.” The button says **Remove open record**.
 
 ## What to choose
 
-Selecting and opening are two things, so they are two states:
+The list and the detail each need a state.
 
 | State | Written by | Shown as |
 | --- | --- | --- |
 | `selected` | the list, `.selection($selected)`, as the user clicks or presses an arrow | the highlighted row |
 | `opened` | `.onItemActivated`, on a click or Return | the detail |
 
-Both hold a record's identity and not the record, so nothing is shown that the
-list no longer has. An optional selects one, a `Set` many
+Both hold a record's identity. The button removes the record named by
+`opened` and clears both states. An optional selects one, a `Set` many
 ([ItemsView](../controls/ItemsView.md#selecting-and-opening)).
 
 ## The code
@@ -39,7 +45,7 @@ struct RecordDetail: View {
             .selection($selected)
             .onItemActivated { opened = $0 }
             .height(120)
-            Button("Remove", action: remove).accessibilityIdentifier("remove")
+            Button("Remove open record", action: remove).accessibilityIdentifier("remove")
             Text(opened.map { "Record \($0)" } ?? "No selection").accessibilityIdentifier("detail")
         }
     }
@@ -57,9 +63,9 @@ struct RecordDetail: View {
 | Written instead | What one sees |
 | --- | --- |
 | one state for both, the detail read from `selected` | the detail changes at every arrow key |
-| the opened record kept as a copy | the detail goes on showing a record that is gone |
+| removing the record named by `selected` | after Down, **Remove open record** deletes 20 and leaves 10 in the list |
 
-Both compile, and a mouse alone does not show the first.
+Both compile. A click alone leaves the same record highlighted and open.
 
 ## The test
 
@@ -85,12 +91,28 @@ import XCTest
         XCTAssertEqual(try window.count("record.10"), 1)
         try await window.close()
     }
+
+    func testRemoveDeletesTheOpenRecordWhenAnotherIsSelected() async throws {
+        let window = try await TestWindow { RecordDetail() }
+        try await window.element("record.10").perform(.activate)
+        try await window.perform(KeyPress(.downArrow))
+        try window.element("detail").expect(TextElementContract.text, "Record 10")
+        try await window.element("remove").perform(.activate)
+        XCTAssertEqual(try window.count("record.10"), 0)
+        XCTAssertEqual(try window.count("record.20"), 1)
+        try window.element("detail").expect(TextElementContract.text, "No selection")
+        try await window.close()
+    }
 }
 ```
 
-The line after `.downArrow` expects the same detail as before the key: it
-fails with one state for both. Keys go to the window, which gives them to the
-list the click put the keyboard on.
+The click gives the list keyboard focus, so the window sends it the arrow
+key. The first test checks that Down leaves 10 open and Return opens 20.
+At that point both states hold 20, so removing by either would pass.
+
+The second test presses **Remove open record** immediately after Down.
+It checks which record disappeared, which one stayed and what the detail
+shows. An empty detail alone would pass even if the wrong record disappeared.
 
 ## Run it
 

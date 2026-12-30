@@ -16,7 +16,7 @@ struct RecordDetail: View {
             .selection($selected)
             .onItemActivated { opened = $0 }
             .height(120)
-            Button("Remove", action: remove).accessibilityIdentifier("remove")
+            Button("Remove open record", action: remove).accessibilityIdentifier("remove")
             Text(opened.map { "Record \($0)" } ?? "No selection").accessibilityIdentifier("detail")
         }
     }
