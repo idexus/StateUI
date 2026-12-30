@@ -142,6 +142,8 @@ struct ReferenceBuilder {
                 proof.gallery[name, default: []].append(id)
             }
         }
+        let recipes = try RecipePackages(in: root)
+        let command = "stateui repo test --suite "
         for path in files("docs/authoring", suffix: ".md") {
             let lines = try read(path).components(separatedBy: "\n")
             for (index, line) in lines.enumerated() where line.hasPrefix("<!-- stateui-unavailable ") {
@@ -152,12 +154,14 @@ struct ReferenceBuilder {
                 proof.unavailable[key] = reason
             }
             guard let names = lines.first(where: { $0.hasPrefix("<!-- stateui-explain ") }) else { continue }
-            guard let run = lines.first(where: { $0.hasPrefix("stateui repo test --suite ") }),
+            guard let run = lines.first(where: { $0.hasPrefix(command) }),
+                  let suite = run.dropFirst(command.count).split(separator: " ").first,
+                  let tests = recipes.tests(for: String(suite)),
                   let file = lines.compactMap({ line -> String? in
-                      guard let start = line.range(of: "](../../lib/StateUI/StateUI.Testing/Tests/Recipes/"),
-                            line.contains("Tests.swift") else { return nil }
-                      return "lib/StateUI/StateUI.Testing/Tests/Recipes/" + line[start.upperBound...].prefix { $0 != ")" }
-                  }).first, files("lib/StateUI/StateUI.Testing/Tests/Recipes", suffix: ".swift").contains(file) else {
+                      guard let start = line.range(of: "](../../\(tests)/") else { return nil }
+                      let name = line[start.upperBound...].prefix { $0 != ")" }
+                      return name.hasSuffix("Tests.swift") ? tests + "/" + name : nil
+                  }).first, files(tests, suffix: ".swift").contains(file) else {
                 throw ReferenceIndex.issue("INVALID_RECIPE", "Missing test or run command in \(path).")
             }
             for name in names.dropFirst("<!-- stateui-explain ".count).dropLast(4).split(separator: " ") {

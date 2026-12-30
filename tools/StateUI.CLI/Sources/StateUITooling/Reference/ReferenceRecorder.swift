@@ -81,10 +81,13 @@ struct ReferenceRecorder: Sendable {
         defer { try? files.removeItem(at: scratch) }
         let input = scratch.appendingPathComponent("examples.json")
         let digest = try ReferenceIndex.fingerprint(root)
-        async let api: Void = verify("api.check", input: input)
-        async let recipes: Void = verify("explain.recipes", input: input)
-        async let examples: Void = verify("explain.examples", input: input)
-        _ = try await (api, recipes, examples)
+        let recipes = try RecipePackages(in: root)
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for role in ["api.check", "explain.examples"] + recipes.checks {
+                group.addTask { try await verify(role, input: input) }
+            }
+            try await group.waitForAll()
+        }
         try await verify("docs.check", input: input)
         let data = try JSONDecoder().decode(Inputs.self, from: Data(contentsOf: input))
         let swiftc = try await compiler()

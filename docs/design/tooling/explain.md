@@ -9,7 +9,10 @@ lookup returns `/usr/bin/swiftc`. It looks for `swift-symbolgraph-extract`
 in the resulting compiler directory. If the extractor is missing or cannot
 execute, the diagnostic names the path it tried.
 The `explain.examples` and `explain.recipes` roles in `stateui-tests.json`
-select the tests. The manifest checks use the configured runner's text
+select the handbook examples and the shared recipes. A recipe in its own
+application has an `explain.recipes.<suite>` check. Its test link points
+into that package's `Tests/`. The reference tracks the package manifest,
+sources and tests so a change to the application invalidates the example. The manifest checks use the configured runner's text
 as [evidence of execution](tests.md#every-name-matches). They assume
 separate runner phases, complete and uninterrupted records within the
 process line limit, and no user output that looks like a record or its

@@ -7,6 +7,41 @@ import XCTest
 
 /// What the reference links a member to: its dictionary row and the Gallery samples calling it.
 final class ReferenceBuilderTests: XCTestCase {
+    func testAnApplicationRecipeUsesItsOwnCheckedTestsAndTracksTheCodeTheyRun() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("reference-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        func write(_ path: String, _ text: String) throws {
+            let file = root.appendingPathComponent(path)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: file)
+        }
+        try write("stateui-tests.json", """
+            {"schemaVersion":1,"suites":[{"id":"desk","runner":"swiftpm","package":"apps/Desk"}],
+             "checks":{"explain.recipes.desk":{"suite":"desk","selectors":["PageTests"]}}}
+            """)
+        let guide = "docs/authoring/desk.md"
+        let test = "apps/Desk/Tests/PageTests.swift"
+        let command = "stateui repo test --suite desk --filter PageTests"
+        let page = "<!-- stateui-explain Field -->\n[the test](../../\(test))\n\(command)"
+        try write(guide, page)
+        try write(test, "import StateUI\nclass PageTests {}")
+        let builder = ReferenceBuilder(root: root)
+        let initial = try ReferenceIndex.fingerprint(root)
+        try write("apps/Desk/Sources/Page.swift", "import StateUI")
+        let edited = try ReferenceIndex.fingerprint(root)
+        XCTAssertNotEqual(initial, edited)
+        try write(test, "import StateUI\nclass PageTests { func testTyping() {} }")
+        XCTAssertNotEqual(edited, try ReferenceIndex.fingerprint(root))
+        let recipe = try XCTUnwrap(builder.evidence(examples: [], declarations: []).recipes["Field"])
+        XCTAssertEqual(recipe.test, test)
+        XCTAssertEqual(recipe.run, command)
+        XCTAssertTrue(recipe.code.contains("testTyping"))
+
+        try write("apps/Other/Tests/PageTests.swift", "import StateUI")
+        try write(guide, page.replacingOccurrences(of: "apps/Desk", with: "apps/Other"))
+        XCTAssertThrowsError(try builder.evidence(examples: [], declarations: []))
+    }
+
     /// An escaped space can end a returned pattern before the next genuine call.
     func testAReturnedRegexEndsAfterAnEscapedSpace() throws {
         let pattern = #"TextEditor(x).isEnabled(false)\ "#
