@@ -11,8 +11,13 @@
 # StateUI
 
 **Native applications for six platforms, written once in Swift.** You describe
-what the screen shows for a state and change the state; each platform draws it
-with its own controls, its own keyboard and its own accessibility.
+what the screen shows for each state, then change the state and the screen
+follows. Each platform supplies its own controls, keyboard handling and
+accessibility support.
+
+> **Made for [a person and an AI to build together](docs/concepts/why.md#a-person-and-an-ai-build-together).**
+> You share the Swift code and the tests, so either of you can pick up where
+> the other left off.
 
 ```swift
 import StateUI
@@ -47,14 +52,16 @@ struct TeaPage: View {
 }
 ```
 
-`$guest` and `$minutes` lend the states to the controls: typing and dragging
-write them. The words and the button read them, so both follow by themselves,
-and so do the controls when `startOver` writes. Nothing else keeps the screen in
-step. [Why StateUI is shaped this way](docs/concepts/why.md) says what follows
-from that.
+With *Ada* in the field and the slider at 5, the page shows
+*Ada's tea, 5 minutes*. Pressing **Start over** clears the name, returns
+the slider to 3 and disables the button. `$guest` and `$minutes` let the
+controls change the same two values that `startOver` resets. The text and
+the button update whenever either value changes.
 
-**Try it in a browser:** the Gallery, every control with its code, runs at
-[stateui.dev](https://stateui.dev).
+## In action
+
+[Explore the Gallery in your browser](https://stateui.dev). Try the controls
+and see the Swift code for each one.
 
 <p align="center">
   <img src="docs/assets/appkit.png" alt="PackLight on macOS with a trip checklist, packing progress and a weight gauge" width="48.73%">
@@ -87,14 +94,13 @@ from that.
 | [Linux](docs/hosts/gtk.md) with GTK 4.20 or newer | GTK 4 and libadwaita | Linux, or [a Mac](docs/hosts/every-host-from-a-mac.md) |
 | [a browser](docs/hosts/web.md) | the browser's own elements | a Mac or Linux |
 
-What each platform does with every control, property and event, where it differs
-and what the tests found is written down: [the platforms side by
-side](docs/platform-contract.md).
+[Compare the platforms](docs/platform-contract.md) to see what the tests
+found for each control, property and event.
 
 ## Your first application
 
-On a Mac with Xcode 27, install `resvg` 0.50.0, which draws the icons, and build
-the `stateui` tool from this repository:
+On a Mac with Xcode 27, install `resvg` 0.50.0 to draw the icons and build
+the `stateui` tool from this repository.
 
 ```bash
 brew install resvg
@@ -105,8 +111,8 @@ mkdir -p ~/.local/bin
 ln -sf "$(swift build -c release --package-path tools/StateUI.CLI --show-bin-path)/stateui" ~/.local/bin/stateui
 ```
 
-`~/.local/bin` has to be on the search path. Then make an application in a
-folder of your own, run it, and run its test:
+Make sure `~/.local/bin` is on your `PATH`. Then create a project in your
+own folder. Quit the application before running the last command.
 
 ```bash
 stateui doctor --host appkit
@@ -116,26 +122,27 @@ stateui run --host appkit
 stateui test run --suite Notes
 ```
 
-Its page is `Sources/MainPage.swift`: change it and run again.
-[Getting started](docs/getting-started.md) takes the same road step by step,
-on Windows and Linux as well.
+The new project starts with a text field and a counter. Change
+`Sources/MainPage.swift` and run it again. [Getting started](docs/getting-started.md)
+walks you through the first change on macOS, Windows or Linux.
 
 ## Where to go next
 
 | You want to | Read |
 | --- | --- |
-| make the first application, and understand its parts | [Getting started](docs/getting-started.md) |
-| find a control, and see how it is written | [The control dictionary](docs/controls/README.md) |
-| understand state, and what is built again when | [State and reactivity](docs/concepts/state-and-reactivity.md) |
+| build your first application | [Getting started](docs/getting-started.md) |
+| understand the design choices and their trade-offs | [Why StateUI is shaped this way](docs/concepts/why.md) |
+| find a control and see how to use it | [The control dictionary](docs/controls/README.md) |
+| see what updates when state changes | [State and reactivity](docs/concepts/state-and-reactivity.md) |
 | arrange a page | [Layout](docs/interface/layout.md) |
-| go from page to page, show a sheet, tabs, a sidebar | [Navigation and presentation](docs/interface/navigation-and-presentation.md) |
-| add gestures, or keys | [Gestures, drag and drop](docs/interface/gestures.md), [The keyboard](docs/interface/keyboard.md) |
-| ask the user, open a file, fetch from a server | [Asking the platform](docs/interface/asking-the-platform.md) |
-| animate | [Motion and channels](docs/concepts/motion-and-channels.md) |
+| navigate between pages or show a sheet, tabs or a sidebar | [Navigation and presentation](docs/interface/navigation-and-presentation.md) |
+| handle gestures or keyboard input | [Gestures, drag and drop](docs/interface/gestures.md), [The keyboard](docs/interface/keyboard.md) |
+| ask the user a question, open a file or fetch data | [Asking the platform](docs/interface/asking-the-platform.md) |
+| animate a change | [Motion and channels](docs/concepts/motion-and-channels.md) |
 | test what you wrote | [Testing an application](docs/interface/testing.md) |
-| work with a coding agent | [From a request to a passing test](docs/authoring/README.md) |
-| work in VS Code, with F5 and breakpoints | [StateUI for VS Code](docs/editors/VSCode/README.md) |
-| see everything there is | [The handbook](docs/README.md) |
+| work with a coding agent | [The first day with a new application](docs/authoring/first-day.md), then [From a request to a passing test](docs/authoring/README.md) |
+| run and debug in VS Code | [StateUI for VS Code](docs/editors/VSCode/README.md) |
+| browse all topics | [The handbook](docs/README.md) |
 
 **Before 1.0** names may change from release to release.
 [Changes](CHANGELOG.md) says what each release breaks and what to write instead.

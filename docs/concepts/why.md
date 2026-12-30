@@ -1,10 +1,10 @@
 # Why StateUI is shaped this way
 
-StateUI lets you write an application once, in Swift, and gives it to each
-platform as that platform's own: its controls, its keyboard, its accessibility.
-A few decisions make that work, and they decide how every line you write looks.
-This page says what they are, what each gives you, what it costs, and why it was
-taken.
+Why write `TextField($name)` to edit a name and `Text(name)` to show it?
+Why do you have to say what a second press of **Save** does while the
+first save is still running?
+These choices make the behavior of a page visible in the Swift code you
+share across platforms. Each has a trade-off.
 
 | What holds everywhere | What it gives you |
 | --- | --- |
@@ -14,8 +14,9 @@ taken.
 | [A value is where it is going](#a-value-is-where-it-is-going) | movement without code that moves things |
 | [One thing is said one way](#one-thing-is-said-one-way) | what you learn once holds in every place |
 | [A mistake shows where it is made](#a-mistake-shows-where-it-is-made) | the compiler, or one clear sentence, instead of silence |
-| [Work that awaits says what happens next](#work-that-awaits-says-what-happens-next) | no double saves, no answer that comes too late |
-| [What you write can be checked](#what-you-write-can-be-checked) | tests in milliseconds, and proof for each platform |
+| [Work that awaits says what happens next](#work-that-awaits-says-what-happens-next) | control over repeated actions and late replies |
+| [What you write can be checked](#what-you-write-can-be-checked) | fast tests for your code and a record of what works on each platform |
+| [A person and an AI build together](#a-person-and-an-ai-build-together) | either of you can take over without the original conversation |
 
 ## The screen follows the state
 
@@ -279,18 +280,53 @@ its value over with `$x.post(…)`.
 
 ## What you write can be checked
 
-- **The same session gives the same result.** Nothing the library sends to the
-  screen depends on a hash or an address, so two runs can be compared.
-- **A test uses the application as its user does,** pressing a button by its words
-  and reading what shows, with no simulator and no window:
-  [Testing](../interface/testing.md).
-- **A platform's support is measured, not promised.** One suite of cases runs on
-  every platform, and what each case found - that a thing works, works in part or is
-  missing - is the mark you read in the [platform contract](../platform-contract.md).
+- **Your page.** A [test](../interface/testing.md) can type in a field, press
+  a button and read the result without opening a native window. Given the same
+  state and inputs, StateUI sends the same updates to the screen.
+- **The platform.** The [platform contract](../platform-contract.md) shows
+  which controls, properties and events pass the same checks on each platform
+  and where support is partial or missing.
 
-This is also what lets a person and an AI build together: whatever either of them
-writes is checked in the same way, and nothing has to be taken on trust. StateUI
-itself is made so.
+*It costs* a separate check on the device for things a test window
+[cannot show](../interface/testing.md#what-a-test-window-cannot-show),
+such as how a screen reader announces a button.
+
+## A person and an AI build together
+
+You can write a page and ask a coding agent to test it. You can also open a
+page the agent wrote and change it by hand. No part of the API is there for
+the AI alone. StateUI itself is built this way.
+
+**You decide what the test should check.** The first version of
+[Notes](../authoring/first-day.md#what-does-newest-mean) passes all eight
+tests. The agent understands “newest first” to mean the most recently
+created note. You mean the most recently edited one. A single question
+reveals the difference.
+
+> If you add a line to an older note, should it move to the top?
+
+Your answer becomes a [test](../../apps/Notes/Tests/NoteOrderTests.swift).
+Opening the note leaves it in place. Editing it moves it to the top.
+
+**The next author can find the rule.** In the
+[editor](../../apps/Notes/Sources/NotePage.swift), `TextEditor(note.$text)`
+tells you where the words go. Its `.onTextChanged` handler leads straight to
+[`noteChanged`](../../apps/Notes/Sources/Notebook.swift), which moves the
+note and saves it. You or another agent can change that rule and run the
+test without seeing the original conversation.
+
+If the compiler rejects a name, you and the agent can use the same
+diagnostic to [look it up offline](../authoring/README.md#look-up-a-symbol-offline).
+For example, run this in `apps/Notes` to see the signatures of the event
+handler in the version Notes uses, along with an example and a test.
+
+```sh
+stateui explain TextEditor.onTextChanged --full
+```
+
+*It costs* a little time to turn a phrase like “newest first” into an
+example you can both check. [From a request to a passing test](../authoring/README.md)
+shows one way to do that.
 
 ## What you will not find
 
@@ -310,8 +346,10 @@ Each of these was weighed and left out on purpose.
 
 ## What it means for you
 
-Say what the page is for each value of its states, and hand a state over where
-something follows it. Let the compiler and the log correct you, write the test for
-the one slip you fear, and look at the page on each platform you ship. The rest of
-the handbook is the detail of these five sentences:
-[State and reactivity](state-and-reactivity.md) is the one to read next.
+Start with what the user should see and do. Describe the page for each
+state, and pass a state's binding to whatever follows it: a control, a
+movement. Let the compiler and the log correct you, then write a test for the
+mistake you most want to catch. Try the page on each platform you ship.
+
+Next, [State and reactivity](state-and-reactivity.md) shows when to read
+a value like `name` and when to pass its binding, `$name`.
