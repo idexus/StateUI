@@ -4,6 +4,9 @@ One way of working, for a person, for a coding agent, and for the two together:
 say what the user should see, choose, write, prove it with a test, look at it,
 go on. A test is what both can trust, whoever wrote the code.
 
+This workflow is optional. You can [use your project's own
+workflow](choosing-your-own-workflow.md) when creating a project or later.
+
 The code is what the two share. Not every change is read by a person before it
 runs, and a person can still join at any line of it, the same day or a year on.
 So can another agent that never saw the conversation: one asked to review the
@@ -15,16 +18,29 @@ its author can follow is not done.
 
 | Step | The person | The agent |
 | --- | --- | --- |
-| [1. The request](#1-the-request) | says what the user sees and does, and when it is done | asks about what is left open, before it writes |
+| [1. The request](#1-the-request) | describes the outcome and decides the open choices that matter | proposes a way to check it and knows [when to ask](#what-the-agent-can-decide) |
 | [2. What to read](#2-what-to-read) | | finds the element, its page and the exact names |
 | [3. The code](#3-the-code) | joins in where they choose, and goes on by hand | writes the view for whoever joins next, and names what a test will touch |
 | [4. The proof](#4-the-proof) | | writes the test, sees it fail, sees it pass |
-| [5. What to show](#5-what-to-show) | runs the application and judges the look | says what is done, what to try, and what it has not checked |
+| [5. What to show](#5-what-to-show) | judges whether the result fits the need | tries the application where it can and reports the evidence and its limits |
 | [6. After a correction](#6-after-a-correction) | says what they saw and what they wanted | turns that into a test first |
 
 ## 1. The request
 
-Say what the user meets, not which control to use. Six lines are enough:
+**Starting a new application.** *"I want to take notes"* is enough to start
+the conversation. Find out who will use it, on which devices and what they
+need to keep. Propose the smallest useful task they can finish and try.
+
+> On my Mac I can write a note, save it locally, quit and find it on the
+> list when I reopen the application. Sync can wait.
+
+Agree on that first outcome and what can wait. [Create and run the
+application](../getting-started.md#2-make-an-application), then build that
+one task through to its test. Let the person try it before planning more
+screens. Keep further requests in a [work plan](keeping-project-knowledge.md#the-work-plan).
+
+**Adding a feature.** Say what the user sees and does. For example, once
+Notes has a list, a request for search can fit in six lines.
 
 ```text
 On the Notes page, above the list: a field to search the notes.
@@ -35,8 +51,9 @@ When it goes wrong: no match says "No notes with those words".
 Done when: typing "mi" leaves Milk alone, and clearing brings all back.
 ```
 
-What a request leaves out, an agent guesses, and the guess compiles. So an agent
-asks about these before it writes, and a person says them unasked:
+`Done when` is the test in words. If it is missing, the agent proposes one.
+Check the request and what the application already does for the answers that
+matter here.
 
 - **Who may change it:** the user alone, or the application too? A count of the
   user's choices and a count of all changes are two different handlers.
@@ -45,9 +62,32 @@ asks about these before it writes, and a person says them unasked:
 - **Nothing to show, and a failure:** the words the user reads then.
 - **Which platforms** it must work on.
 
-`Done when` is the test, in words. A request with no such line is not ready.
+### What the agent can decide
+
+| Decision | What the agent does |
+| --- | --- |
+| Local and easy to undo, such as naming a private view | Decides independently. |
+| Changes behavior following an existing pattern, such as ignoring case in search as other pages do | Follows the pattern and reports the assumption in [step 5](#5-what-to-show). |
+| Architectural, costly or hard to undo, such as changing storage or discarding a draft | Consults the person before proceeding with that choice. |
+| Outside the code, such as a commit, a push, a release, or deleting a file or the user's data | Follows the project's standing rules in `AGENTS.md` and what the person asks for explicitly. Asks when neither gives permission. A yes to one commit covers that commit: writes into `AGENTS.md` only a rule the person means for later work. |
+
+Where two rows fit, consulting takes priority. Follow an explicit decision
+already made for this case. If two reasonable interpretations still give
+different results for the user, show the shortest example that tells them
+apart and ask which result they want.
+[Which record should Remove delete?](record-detail.md) shows why the answer
+matters. Continue work independent of that choice.
 
 ## 2. What to read
+
+When [continuing someone else's work](continuing-someone-elses-work.md),
+start with the files as they stand now. Check the project's instructions
+and local edits, including work still in progress: in a Git repository,
+`git status` lists them, `git diff` shows what is not staged and
+`git diff --cached` what someone has staged for a commit. Read the affected
+code and run its tests before editing. Say which checks already fail.
+Preserve the other author's work, including changes made since the last
+conversation.
 
 In this order, and no further than the question needs:
 
@@ -57,7 +97,8 @@ In this order, and no further than the question needs:
 | How is it written, and what does it do on each platform? | that element's page, whole |
 | How do several work together? | the chapter, from the [handbook's table](../README.md) |
 | What is the exact name, label and type? | [`stateui explain`](#look-up-a-symbol-offline) |
-| How does this application do it already? | its `Sources/`, its `Tests/`, its `AGENTS.md` |
+| How does this application do it already? | its `AGENTS.md`, the current `Sources/` and `Tests/`, including local edits |
+| What is planned and decided here already? | the project's `docs/`, if it has one: [its plan and its decisions](keeping-project-knowledge.md) for this task |
 | How is a whole task like this one done? | [a recipe](#recipes) |
 | Is what I miss left out on purpose? | [What you will not find](../concepts/why.md#what-you-will-not-find) |
 
@@ -150,8 +191,9 @@ in this file too.
 - What an element cannot be without stands in its initializer, and everything
   else is a modifier, written as the element's page writes it.
 - The shared `Sources/` name no platform.
-- Then the application's own way: how its `Sources/` name, order and split
-  things, and what its `AGENTS.md` says.
+- Follow the application's naming, file structure and accepted decisions.
+  If a request conflicts with a decision, show the person the effect and
+  agree on the new behavior before changing it.
 
 **It lets the library do the work.** The shortest code a person has to read is
 the code the library already holds.
@@ -175,8 +217,8 @@ they start.
 
 - What was asked is a test: `Done when`, and the slip it guards against, stand
   in `Tests/` under names that say them.
-- What was decided for the whole application stands in its `AGENTS.md`. A rule
-  said once in a conversation is a rule nobody else has.
+- Keep everyday working rules in `AGENTS.md`. A reason that outgrows a line
+  there has [a place of its own](#as-the-project-grows).
 - What was assumed and what was not checked stands in the hand-over of
   [step 5](#5-what-to-show), in words a commit or a pull request keeps.
 - Everyone works by these same six steps. A reviewer looks for the proof where
@@ -193,7 +235,7 @@ the library's own in its place or write the reason down, and say in
 ## 4. The proof
 
 Write `Done when` as a test, and one more for the slip most likely here: the
-second press, the late answer, the empty field. Then:
+second press, the late answer, the empty field.
 
 1. **See it fail.** Break the view on purpose, run the test, and read that it is
    this one that fails, for this reason.
@@ -225,22 +267,43 @@ each is a slip, even where every test passes.
 [Testing an application](../interface/testing.md) has the acts, the answers to a
 question or a request, and what a test cannot show.
 
+### Reviewing a change
+
+When asked to review, start with the request and the current files. Look for
+a case where every test could pass and the person would see the wrong result.
+Try it. For each testable finding, give a failing test, the steps, the
+expected result and what happened. For a platform issue, name the device
+and show how to reproduce it there.
+
+Check that earlier behavior survives, that the code uses the library's
+existing capabilities, and that the next author can find and change the
+rule. Separate defects from suggestions for simpler code. A review is optional.
+
 ## 5. What to show
+
+Run the application on the requested platforms available to you. Try the
+feature with the relevant input, such as a hardware keyboard or a finger.
+For a layout change, resize the window or rotate the device and try longer
+labels and larger text. For an action, check its focus and how a
+[screen reader](../interface/accessibility.md) finds and names it. The
+person judges the result and how well it meets the need.
 
 An agent ends with a few lines a person can check without reading the code:
 
 ```text
 The Notes page has a search field above the list.
-Proved: SearchTests/testTypingNarrows and testClearingBringsAllBack.
+Tests:  SearchTests/testTypingNarrows and testClearingBringsAllBack.
         Both failed with the filter taken out, and pass now. 14 tests pass.
+Tried:  On the Mac, clearing the field with its cross restored all rows.
 Try:    stateui run --host appkit, then type "mi" and press the field's cross.
-Not checked: how it looks, and the iPhone.
-I assumed: capitals do not matter.
+Not checked: VoiceOver and the iPhone.
+I assumed: search ignores case, as it does on the Archive page.
 ```
 
-- **Not checked** is never empty: a test window
-  [shows no pixels](../interface/testing.md#what-a-test-window-cannot-show).
-- **I assumed** holds every answer the request did not give.
+- Separate what the tests prove from what you tried on a platform. A
+  [test window](../interface/testing.md#what-a-test-window-cannot-show)
+  draws nothing. If a device is unavailable, name the check still to run.
+- **I assumed** names the behavior you inferred and the pattern you followed.
 - A platform the element does only in part is named, from the marks on its page.
 
 ## 6. After a correction
@@ -251,13 +314,32 @@ which platform: *"I typed `mi` and cleared it; Milk is still alone. On the Mac."
 1. The agent writes that as a test and sees it fail **in the same way**. A test
    that passes says the cause is elsewhere: a platform, a size, another order of
    steps.
-2. It mends the view, not the test. An older test that now fails is a question
-   to the person: is that still wanted?
+2. For a defect, keep the expected result and mend the view. If an older
+   test expects something else, check with the person which rule holds.
 3. What only the eye can judge, such as a color or a gap, gets no test. The
    agent says so and names the step that shows it.
 
-A correction that holds for the whole application, *"we always ask before
-deleting"*, goes into its `AGENTS.md`, so that nobody has to say it twice.
+For an agreed change of behavior, update the test first and see it fail on
+the old behavior. For *"we always ask before deleting"*, test both answers.
+
+## As the project grows
+
+A new application has its code, its tests and its `AGENTS.md`. One task
+after another, from the request to its test, needs nothing more. A page is
+added when its day comes:
+
+| When | The project gets |
+| --- | --- |
+| a request has to wait, or work outlasts a session or changes hands | [a work plan](keeping-project-knowledge.md#the-work-plan), `docs/work-plan.md`, with the questions that wait for an answer |
+| someone who missed the discussion could undo a choice in good faith | [a decision record](keeping-project-knowledge.md#architecture-decision-records) in `docs/decisions/` |
+| the next author needs how the parts fit, or what was tried and measured | [`docs/architecture.md`, a note by topic](keeping-project-knowledge.md) |
+| the library lacks something | [`stateui-suggestions.md`](#when-stateui-lacks-something) |
+
+[Keeping project knowledge](keeping-project-knowledge.md) has how each is
+written and what it adds to the six steps. The slip, and how it shows: a
+plan, an index and a decision record made on the first day, for an
+application of one page. Each is a page the next author reads and learns
+nothing from, and keeps up from then on.
 
 ## When StateUI lacks something
 
@@ -296,13 +378,14 @@ word.
 `<!-- stateui:begin -->` and `<!-- stateui:end -->`: which StateUI the
 application builds with, where this page is, how to run a test, how the code
 is written - for a person or another agent to join at any line - and where a
-suggestion for StateUI goes, `stateui-suggestions.md`. The tool
-renews that section when the library changes and touches nothing else, so write
-the application's own words, rules and decisions outside it.
+suggestion for StateUI goes, `stateui-suggestions.md`. It names no page of
+the project's `docs/`, and points to [As the project grows](#as-the-project-grows)
+for the day one is needed. The tool renews only that section when the
+library changes. Write the project's own working rules and links outside it.
 
-A workspace has one section for all its applications. A file without the two
-markers is left alone: to get the section, write both on lines of their own and
-run `stateui project library --checkout <path>`.
+A workspace has one section for all its applications. Keep the two markers
+on lines of their own. To work by the project's own rules instead of this
+page, [turn the guide off](choosing-your-own-workflow.md).
 
 ## Recipes
 
@@ -318,6 +401,7 @@ application's `Tests/` and run them there.
 | [Focus the first invalid field](validated-form.md) | a handle, and a test that does not hide the slip |
 | [Keep the detail tied to its record](record-detail.md) | selecting and opening, kept apart |
 | [Retry a failed request once](retry-page.md) | a second click, and an answer that comes late |
+| [Continuing someone else's work](continuing-someone-elses-work.md) | a hand-written search rule that survives sorting and review |
 
 When a view moves from `Tests/` into the application's `Sources/`, import the
 application's module in its test, `@testable import NotesUI`.

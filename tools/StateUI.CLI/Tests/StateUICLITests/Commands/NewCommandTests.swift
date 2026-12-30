@@ -89,9 +89,40 @@ final class NewCommandTests: XCTestCase {
             XCTAssertTrue(FileManager.default.fileExists(atPath: kit.appendingPathComponent(file).path))
         }
         for invalid in [args, ["new", "My-App", "--kind", "component"],
-                        ["new", "Kit", "--kind", "component", "--platforms", "web"]] {
+                        ["new", "Kit", "--kind", "component", "--platforms", "web"],
+                        ["new", "Kit", "--kind", "component", "--no-authoring"]] {
             let (result, _) = try await run(invalid, in: parent)
             XCTAssertFalse(result.succeeded)
+        }
+    }
+
+    func testAnApplicationAndAWorkspaceCanStartWithoutAuthoring() async throws {
+        let parent = try folder()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        for (name, command) in [("Notes", ["new", "Notes"]),
+                                ("Desk", ["workspace", "create", "Desk", "--application", "Tasks"])] {
+            let (result, _, errors) = try await Stateui.run(command + [
+                "--no-authoring", "--directory", parent.path, "--checkout", Self.repository.path
+            ])
+            XCTAssertTrue(result.succeeded, errors.joined())
+            guard result.succeeded else { continue }
+            let file = parent.appendingPathComponent("\(name)/AGENTS.md")
+            let text = try String(contentsOf: file, encoding: .utf8)
+            XCTAssertTrue(text.contains("<!-- stateui:begin -->") && text.contains("<!-- stateui:end -->"))
+            XCTAssertTrue(text.contains("<!-- stateui:authoring=off -->"))
+            XCTAssertTrue(text.contains("This project uses its own workflow."))
+            XCTAssertFalse(text.contains("docs/authoring/README.md"))
+            XCTAssertFalse(text.contains("As the project grows"))
+            for fact in ["`stateui project describe`", "`stateui explain <Type>.<member>`", "`stateui test run --suite <id>`"] {
+                XCTAssertTrue(text.contains(fact), "a project with its own workflow still learns of \(fact)")
+            }
+            XCTAssertFalse(text.contains("## StateUI"), "it names no version, so a change of library renews nothing in it")
+            XCTAssertFalse(text.contains("Do not change StateUI"), "a rule of the guide is no fact of the library")
+            XCTAssertTrue(text.contains("where there is one, a checked example"), "not every name has an example")
+            let page = try String(
+                contentsOf: Self.repository.appendingPathComponent("docs/authoring/choosing-your-own-workflow.md"),
+                encoding: .utf8)
+            XCTAssertTrue(page.contains(text.trimmingCharacters(in: .newlines)), "the handbook shows the section the tool writes")
         }
     }
 

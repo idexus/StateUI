@@ -33,6 +33,9 @@ struct NewCommand: AsyncParsableCommand {
     @Option(help: "The StateUI checkout it builds with; the one holding the folder, or beside it, when left out.")
     var checkout: String?
 
+    @Flag(help: "Use the standalone application's own workflow in AGENTS.md instead of StateUI's authoring guide.")
+    var noAuthoring = false
+
     @OptionGroup var output: OutputOptions
 
     func run() async throws {
@@ -40,8 +43,8 @@ struct NewCommand: AsyncParsableCommand {
         let parent = directory.map { URL(fileURLWithPath: $0) } ?? here
         let library = checkout.map { URL(fileURLWithPath: $0) }
         if kind == .component {
-            guard identifier == nil, platforms == nil else {
-                throw ValidationError("--identifier and --platforms apply only to applications.")
+            guard identifier == nil, platforms == nil, !noAuthoring else {
+                throw ValidationError("--identifier, --platforms and --no-authoring apply only to applications.")
             }
             try await output.answer({ try ToolingService().createComponent(name, in: parent, from: library) }) {
                 "Created \($0)"
@@ -49,8 +52,10 @@ struct NewCommand: AsyncParsableCommand {
             return
         }
         let hosts = try platforms.map { try Self.hosts($0) }
-        try await output.answer({ try await ToolingService().createApplication(name, identifier: identifier, platforms: hosts, in: parent, from: library) }) {
-            creation in
+        try await output.answer({
+            try await ToolingService().createApplication(
+                name, identifier: identifier, platforms: hosts, in: parent, from: library, authoring: !noAuthoring)
+        }) { creation in
             let made = (try? FileURI.url(creation.createdUris.first ?? "").path) ?? ""
             return "Created \(made)\n" + ProjectCommand.Describe.words(creation.project)
         }

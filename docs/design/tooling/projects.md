@@ -244,19 +244,38 @@ against it, and how the code is written - for a person or another agent to
 join at any line, reviewed or not: readable, in the library's way, the
 library's own API doing the work, and nothing kept in a conversation, since
 whoever joins - to review, to add the next feature - starts from the files
-alone and works by the same steps. It says too that an application's agent
-does not change StateUI or work around it: what the library lacks or does
-wrong is written in `stateui-suggestions.md` in the project's folder, weighed
-against `docs/concepts/why.md`, for a person to decide on. An agent meets the
-section before the handbook. A group of applications has one: a workspace's stands in the
+alone and works by the same steps. The section is read in every session, so
+it names no page of the project's `docs/`: a new project has none, and a
+page named there is a page an agent makes on the first day. One line gives
+the two conditions - work that outlasts a session, a choice hard to undo -
+and sends to [As the project grows](../../authoring/README.md#as-the-project-grows),
+where the handbook says what is written then.
+The project owns its documentation. The tool leaves `docs/` alone both at
+creation and when the library changes.
+
+The section directs an application's agent to record a gap or defect in
+`stateui-suggestions.md` in the project's folder, weighed against
+`docs/concepts/why.md`, for a person to decide on. The agent leaves StateUI
+itself alone. A group of applications shares one section in the
 `AGENTS.md` beside its `stateui-workspace.json`, made with the workspace, and
 an application made in it has none of its own. An application standing alone
 has its own, made with it. A library changed rewrites only the section, and
 only where both markers stand: a workspace's as its library changes, an
 application's as its own does - an application a workspace lists builds with
-the workspace's library, so its own checkout is refused. Words outside the
-markers are the project's, and a file without them stays the project's: an
-empty pair of markers asks for the section at the next change.
+the workspace's library, so its own checkout is refused.
+
+The [choice of workflow](../../authoring/choosing-your-own-workflow.md)
+lives in the managed section itself. A section turned off keeps the
+library's facts and none of the guide's rules: how to learn which StateUI
+the project builds with, how to look up a name, how to run a test. It names
+no version and no path, so a change of library has nothing in it to renew.
+On refresh, `AuthorInstructions` checks the marker pair first. It leaves a
+section containing `<!-- stateui:authoring=off -->` intact. Only the text
+between the markers counts, so a mention in the author's own instructions
+has no effect.
+An explicit choice replaces the section or creates a missing file. A refresh
+skips a missing file, an unmarked file or a symbolic link. A malformed pair
+stops the change before any manifest is rewritten.
 
 ## A name checked
 

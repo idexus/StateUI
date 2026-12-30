@@ -10,8 +10,8 @@ import StateUIToolingProtocol
 struct ProjectCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "project",
-        abstract: "Reads a project of StateUI applications, or changes the StateUI they build with.",
-        subcommands: [Describe.self, Library.self]
+        abstract: "Describes a project or changes its StateUI library or authoring guidance.",
+        subcommands: [Describe.self, Library.self, Authoring.self]
     )
 
     /// `stateui project describe`: the applications, their hosts and the StateUI they build with.
@@ -45,6 +45,38 @@ struct ProjectCommand: AsyncParsableCommand {
                 lines.append("StateUI \(library.release ?? "?") at \(path)\(state.isEmpty ? "" : " (\(state))")")
             }
             return lines.joined(separator: "\n")
+        }
+    }
+
+    /// `stateui project authoring` changes the StateUI section of the project's instructions.
+    struct Authoring: AsyncParsableCommand {
+        static let configuration = CommandConfiguration(
+            abstract: "Enables or disables StateUI's authoring guide in the project's AGENTS.md.")
+
+        @Option(help: "The project, or a folder in it; the working directory when left out.")
+        var project: String?
+
+        @Flag(help: "Follow StateUI's authoring guide.")
+        var enable = false
+
+        @Flag(help: "Use the project's own workflow.")
+        var disable = false
+
+        @OptionGroup var output: OutputOptions
+
+        func validate() throws {
+            guard enable != disable else {
+                throw ValidationError("Choose exactly one of --enable or --disable.")
+            }
+        }
+
+        func run() async throws {
+            let folder = URL(fileURLWithPath: project ?? FileManager.default.currentDirectoryPath)
+            try await output.answer({
+                try await ToolingService().setAuthoring(enabled: enable, in: folder)
+            }) { path in
+                "StateUI authoring \(enable ? "enabled" : "disabled") in \(path)"
+            }
         }
     }
 

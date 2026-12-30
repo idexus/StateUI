@@ -66,11 +66,16 @@ public struct ToolingService: Sendable {
 
     /// Makes application `name` in `parent` from a checkout's HelloWorld - `checkout`, else the workspace's library,
     /// else the checkout `parent` stands in - named `identifier`, and lists it in the workspace, else gives it the
-    /// `.gitignore` a workspace has - `project/create`.
+    /// `.gitignore` a workspace has - `project/create`. A standalone application can turn off the authoring guide.
     public func createApplication(
-        _ name: String, identifier: String? = nil, platforms: [HostFamily]? = nil, in parent: URL, from checkout: URL?
+        _ name: String, identifier: String? = nil, platforms: [HostFamily]? = nil, in parent: URL, from checkout: URL?,
+        authoring: Bool = true
     ) async throws -> ProjectCreation {
         var workspace = try Workspace.nearest(from: parent)
+        if let workspace, !authoring {
+            throw ToolingError(.invalidConfiguration,
+                "This workspace shares one AGENTS.md. Run stateui project authoring --disable in \(workspace.folder.path).")
+        }
         let checkout = try Self.library(for: parent, requested: checkout, workspace: workspace)
         let made = try ApplicationMaker().make(name, identifier: identifier, platforms: platforms, in: parent, from: checkout)
         var created = [FileURI.string(made)]
@@ -78,9 +83,7 @@ public struct ToolingService: Sendable {
             // An application standing alone keeps what its builds and the tool write out of git, and holds the StateUI
             // section of its `AGENTS.md`, as a workspace does for those it lists.
             try Data(WorkspaceMaker.ignored(cloned: false).utf8).write(to: made.appendingPathComponent(".gitignore"))
-            if let (url, text) = try AuthorInstructions.change(in: made, checkout: checkout, create: true) {
-                try Data(text.utf8).write(to: url)
-            }
+            try (authoring ? AuthorInstructions.enable(checkout) : .disable).write(in: made)
         }
         if workspace != nil {
             try workspace?.add(made)
@@ -98,12 +101,13 @@ public struct ToolingService: Sendable {
     }
 
     /// Makes workspace `name` in `parent`, building with `checkout` or `release`, with a first `application` -
-    /// `workspace/create`.
+    /// `workspace/create`. The workspace's authoring choice applies to every application in it.
     public func createWorkspace(
-        _ name: String, in parent: URL, checkout: URL?, release: String?, repository: String?, application: String?
+        _ name: String, in parent: URL, checkout: URL?, release: String?, repository: String?, application: String?,
+        authoring: Bool = true
     ) async throws -> WorkspaceChange {
         try await WorkspaceMaker().make(
-            name, in: parent, library: try Self.library(checkout, release, repository), application: application)
+            name, in: parent, library: try Self.library(checkout, release, repository), application: application, authoring: authoring)
     }
 
     /// Makes `checkout` or `release` the library of the project `folder` stands in - `project/useLibrary`: the
@@ -132,7 +136,7 @@ public struct ToolingService: Sendable {
                 throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(named.path).")
             }
             var rewritten = try ApplicationManifest.naming(named, in: application)
-            if let guide = try AuthorInstructions.change(in: application, checkout: named, create: false) {
+            if let guide = try AuthorInstructions.refresh(named).change(in: application) {
                 rewritten.append(guide)
             }
             for (manifest, text) in rewritten { try Data(text.utf8).write(to: manifest) }

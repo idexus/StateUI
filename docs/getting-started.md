@@ -91,9 +91,11 @@ own:
 | `Platforms/` | a few lines for each platform, which start the application there |
 | `stateui.json` | its identifier, version and build |
 | `Package.swift` | the Swift package, naming the StateUI checkout |
-| `AGENTS.md` | what a [coding agent](authoring/README.md) reads first |
+| `AGENTS.md` | the project's instructions for a coding agent, with an optional [StateUI workflow](authoring/README.md) |
 
 Every platform's part is made. `--platforms appkit,web` makes those alone.
+To use your own workflow, add [`--no-authoring`](authoring/choosing-your-own-workflow.md)
+to `stateui new` or to `stateui workspace create` for a group of applications.
 
 ## 3. Run it
 
@@ -244,6 +246,7 @@ In the application's folder:
 | build what you give to others | `stateui package --host <platform>` |
 | look up a name | `stateui explain Toggle` |
 | build with another StateUI | `stateui project library --checkout <path>` |
+| turn the StateUI workflow off or on in `AGENTS.md` | `stateui project authoring --disable` or `--enable` at the project root |
 
 [Hosts](hosts/README.md#the-commands-on-every-host) has the rest of them, and
 what each platform's page adds.

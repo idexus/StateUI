@@ -2521,6 +2521,18 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   leaves nothing in a conversation, so an agent that reviews it or adds the next feature starts from the files.
   An agent that builds an application does not change StateUI or work around it: a gap or a defect goes into
   `stateui-suggestions.md` in the application's folder, weighed against "Why StateUI is shaped this way".
+  A new application begins with its code, its tests and its `AGENTS.md`: the section names no page of the
+  project's `docs/`, and sends to "As the project grows" for the day a work plan or a decision record is needed.
+  [Keeping project knowledge](docs/authoring/keeping-project-knowledge.md) says how each is written then: a short
+  `AGENTS.md`, a work plan with the questions that wait for an answer, architecture, decision records and notes.
+  The guide explains when to consult the author, that a commit, a push and a deletion follow the project's standing
+  rules and the person's explicit instructions or are asked about first, and how to review a change. A new recipe
+  shows how to [continue someone else's work](docs/authoring/continuing-someone-elses-work.md) without losing a
+  search rule.
+- `stateui new` and `stateui workspace create` accept [`--no-authoring`](docs/authoring/choosing-your-own-workflow.md).
+  For an existing project, `stateui project authoring --disable` or `--enable` changes the StateUI section of
+  `AGENTS.md`. The choice survives a change of library. A section turned off still names `stateui project describe`,
+  `stateui explain` and `stateui test`, so a project with its own workflow keeps the way to the library's facts.
 
 ## 0.8.6 - 2026-11-16
 

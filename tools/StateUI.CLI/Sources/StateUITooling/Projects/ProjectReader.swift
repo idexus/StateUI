@@ -147,14 +147,15 @@ public struct ProjectReader: Sendable {
         return application
     }
 
-    /// The application `folder` stands in: itself, or the nearest folder above it that is one.
-    static func application(holding folder: URL) -> URL? {
+    /// The nearest enclosing application, stopping at `boundary` when the caller has a workspace of its own.
+    static func application(holding folder: URL, below boundary: URL? = nil) -> URL? {
         var current = folder
-        while true {
+        while current.path != boundary?.path {
             if isApplication(current) { return current }
             guard let parent = Folders.parent(of: current) else { return nil }
             current = parent
         }
+        return nil
     }
 
     /// Whether `folder` is an application: whether it holds its `stateui.json`.

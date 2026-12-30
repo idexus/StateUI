@@ -143,6 +143,11 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertTrue(made.contains(AuthorInstructions.start) && made.contains(AuthorInstructions.end), made)
         let library = ApplicationMaker.relativePath(from: demo, to: ProjectReaderTests.repository)
         XCTAssertTrue(made.contains("`\(library)/docs/authoring/README.md`"), made)
+        let handbook = try text(ProjectReaderTests.repository.appendingPathComponent("docs/authoring/README.md"))
+        let section = "As the project grows"
+        XCTAssertTrue(made.contains("\"\(section)\""), made)
+        XCTAssertTrue(handbook.components(separatedBy: .newlines).contains("## \(section)"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("docs").path))
         XCTAssertTrue(made.contains("Write code a person or another agent can join at any line"), made)
         XCTAssertTrue(made.contains("not in a conversation"), made)
         XCTAssertTrue(made.contains("Do not change StateUI or work around it"), made)
@@ -152,14 +157,74 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Tasks/AGENTS.md").path))
 
         let own = "Our words\n\(AuthorInstructions.start)\nold\n\(AuthorInstructions.end)\n"
+        let decisions = demo.appendingPathComponent("docs/decisions")
+        try FileManager.default.createDirectory(at: decisions, withIntermediateDirectories: true)
+        let record = decisions.appendingPathComponent("0001-window-state.md")
+        let decision = "# Each window owns its search query\n"
+        try decision.write(to: record, atomically: true, encoding: .utf8)
         try Data(("Group rules\n" + made).utf8).write(to: guide)
         try Data(own.utf8).write(to: demo.appendingPathComponent("Notes/AGENTS.md"))
         var workspace = try XCTUnwrap(try Workspace.nearest(from: demo))
         _ = try workspace.use(origin.folder)
         let refreshed = try text(guide)
         XCTAssertTrue(refreshed.hasPrefix("Group rules\n"), refreshed)
+        XCTAssertTrue(refreshed.contains("\"\(section)\""), refreshed)
+        XCTAssertFalse(refreshed.contains("`docs/"), "a project that keeps decisions has the same section")
+        XCTAssertEqual(try text(record), decision)
         XCTAssertTrue(refreshed.contains("`\(ApplicationMaker.relativePath(from: demo, to: origin.folder))/docs/authoring/README.md`"), refreshed)
         XCTAssertEqual(try text(demo.appendingPathComponent("Notes/AGENTS.md")), own, "an application's section is the workspace's")
+    }
+
+    func testChoosingAWorkflowOnlyChangesTheNearestProject() async throws {
+        let parent = try folder()
+        let service = ToolingService()
+        _ = try await service.createApplication("Outer", in: parent, from: ProjectReaderTests.repository)
+        let outer = parent.appendingPathComponent("Outer")
+        let guide = outer.appendingPathComponent("AGENTS.md")
+        let original = try text(guide)
+        do {
+            _ = try await service.setAuthoring(enabled: false, in: outer.appendingPathComponent("Missing"))
+            XCTFail("a missing project selected its parent")
+        } catch { XCTAssertEqual((error as? ToolingError)?.code, .projectNotFound) }
+        XCTAssertEqual(try text(guide), original)
+        _ = try await service.createWorkspace("Inner", in: outer, checkout: ProjectReaderTests.repository,
+            release: nil, repository: nil, application: nil)
+        let inner = outer.appendingPathComponent("Inner")
+        _ = try await service.setAuthoring(enabled: false, in: inner)
+        XCTAssertTrue(try text(inner.appendingPathComponent("AGENTS.md")).contains("stateui:authoring=off"))
+        XCTAssertEqual(try text(guide), original)
+    }
+
+    func testTheWorkspaceKeepsItsWorkflowAcrossApplicationsAndLibraryChanges() async throws {
+        let parent = try folder()
+        let service = ToolingService()
+        _ = try await service.createWorkspace("Desk", in: parent, checkout: ProjectReaderTests.repository,
+            release: nil, repository: nil, application: nil, authoring: false)
+        let desk = RealPath.of(parent).appendingPathComponent("Desk")
+        let guide = desk.appendingPathComponent("AGENTS.md")
+        let off = try text(guide)
+        XCTAssertTrue(off.contains("stateui:authoring=off"))
+        _ = try await service.createApplication("Notes", in: desk, from: nil)
+        let notes = desk.appendingPathComponent("Notes")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: notes.appendingPathComponent("AGENTS.md").path))
+        do {
+            _ = try await service.setAuthoring(enabled: true, in: notes.appendingPathComponent("Sources"))
+            XCTFail("one application changed the whole workspace's choice")
+        } catch { XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration) }
+        do {
+            _ = try await service.createApplication("Draft", in: desk, from: nil, authoring: false)
+            XCTFail("one application chose its own workflow")
+        } catch { XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: desk.appendingPathComponent("Draft").path))
+        let other = try await GitFixture.repository(tagged: ["0.9.1"])
+        let change = try await service.useLibrary(in: desk, checkout: other.folder, release: nil, repository: nil)
+        XCTAssertFalse(change.changedUris.contains(FileURI.string(guide)))
+        XCTAssertEqual(try text(guide), off)
+        _ = try await service.setAuthoring(enabled: true, in: desk)
+        let root = ApplicationMaker.relativePath(from: desk, to: other.folder)
+        XCTAssertTrue(try text(guide).contains("`\(root)/docs/authoring/README.md`"))
+        _ = try await service.setAuthoring(enabled: false, in: desk)
+        XCTAssertEqual(try text(guide), off)
     }
 
     /// An application listed in a workspace builds with the workspace's library: asked for another checkout of its

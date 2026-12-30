@@ -66,7 +66,7 @@ struct Workspace: Sendable {
     ///   not write - nothing is rewritten then.
     mutating func use(_ checkout: URL) throws -> [URL] {
         var rewritten = try applications().flatMap { try ApplicationManifest.naming(checkout, in: $0) }
-        if let guide = try AuthorInstructions.change(in: folder, checkout: checkout, create: false) { rewritten.append(guide) }
+        if let guide = try AuthorInstructions.refresh(checkout).change(in: folder) { rewritten.append(guide) }
         for (manifest, text) in rewritten { try Data(text.utf8).write(to: manifest) }
         file.library = .init(path: ApplicationMaker.relativePath(from: folder, to: checkout))
         let own = folder.appendingPathComponent(WorkspaceFile.name)

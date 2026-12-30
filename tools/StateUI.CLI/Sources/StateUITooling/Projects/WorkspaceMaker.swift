@@ -28,8 +28,10 @@ public struct WorkspaceMaker: Sendable {
     }
 
     /// Makes workspace `name` in `parent` building with `library`, written beside and put in place whole, then its
-    /// first application `application`.
-    public func make(_ name: String, in parent: URL, library: Library, application: String?) async throws -> WorkspaceChange {
+    /// first application `application`. Set `authoring` to false for the workspace’s own workflow.
+    public func make(
+        _ name: String, in parent: URL, library: Library, application: String?, authoring: Bool = true
+    ) async throws -> WorkspaceChange {
         if let problem = Self.problem(with: name) { throw ToolingError(.invalidName, problem) }
         if let application, let problem = ApplicationMaker.problem(with: application) {
             throw ToolingError(.invalidName, problem)
@@ -60,9 +62,7 @@ public struct WorkspaceMaker: Sendable {
             }
             try Self.ignored(cloned: cloned).write(to: staging.appendingPathComponent(".gitignore"), atomically: true, encoding: .utf8)
             try WorkspaceFile(library: .init(path: path), projects: []).write(to: staging.appendingPathComponent(WorkspaceFile.name))
-            if let (url, text) = try AuthorInstructions.change(in: staging, checkout: root, create: true) {
-                try Data(text.utf8).write(to: url)
-            }
+            try (authoring ? AuthorInstructions.enable(root) : .disable).write(in: staging)
             if files.fileExists(atPath: destination.path) { try files.removeItem(at: destination) }
             try files.moveItem(at: staging, to: destination)
         } catch {

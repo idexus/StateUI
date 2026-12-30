@@ -11,18 +11,35 @@ enum AuthorInstructions {
     static let start = "<!-- stateui:begin -->"
     static let end = "<!-- stateui:end -->"
 
-    /// The `AGENTS.md` of the project in `folder` with its section naming `checkout`, and its new text; nil where
-    /// it is a link, has no section - none made unless `create` - or says this already.
-    static func change(in folder: URL, checkout: URL, create: Bool) throws -> (URL, String)? {
-        let file = folder.appendingPathComponent("AGENTS.md")
-        guard (try? file.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true else { return nil }
-        let exists = FileManager.default.fileExists(atPath: file.path)
-        guard exists || create else { return nil }
-        let original = exists ? try String(contentsOf: file, encoding: .utf8) : ""
+    private static let optOut = "<!-- stateui:authoring=off -->"
+
+    case enable(URL)
+    case disable
+    case refresh(URL)
+
+    private var refreshing: Bool {
+        if case .refresh = self { return true }
+        return false
+    }
+
+    private func section(in folder: URL) -> String {
+        let checkout: URL
+        switch self {
+        case .enable(let root), .refresh(let root): checkout = root
+        case .disable:
+            return """
+            \(Self.start)
+            \(Self.optOut)
+            This project uses its own workflow. StateUI's authoring guide does not apply.
+            `stateui project describe` says which StateUI this project builds with and where it is. Its handbook is in that checkout's `docs/`.
+            `stateui explain <Type>.<member>` gives a name's signatures and, where there is one, a checked example. `stateui test list` finds the project's suites and `stateui test run --suite <id>` runs one.
+            \(Self.end)
+            """
+        }
         let base = ApplicationMaker.relativePath(from: folder, to: checkout)
         let version = Checkout(at: checkout)?.release ?? "local checkout"
-        let block = """
-        \(start)
+        return """
+        \(Self.start)
         ## StateUI \(version)
 
         Read `\(base)/docs/authoring/README.md` in the checkout this project builds with.
@@ -30,17 +47,43 @@ enum AuthorInstructions {
         Use `stateui test list` to find the project's suites and `stateui test run --suite <id>` to run one.
         Verify the result with a test that would fail if the behavior changed.
         Write code a person or another agent can join at any line, reviewed or not: readable, in the library's own way, and with the library's elements, events and policies doing what they already do.
-        Work by the steps of that page, and keep what was decided in the code, its tests and this file, not in a conversation.
+        Follow the guide's steps and keep decisions in the project, not in a conversation.
+        Keep this file short. When work outlasts a session or a choice is hard to undo, see "As the project grows" in the guide for where it is written.
         Do not change StateUI or work around it: write a gap or a defect of the library in `stateui-suggestions.md` here, weighed against `\(base)/docs/concepts/why.md`.
-        \(end)
+        \(Self.end)
         """
-        guard exists else { return (file, block + "\n") }
-        guard original.contains(start) || original.contains(end) else { return nil }
-        guard original.components(separatedBy: start).count == 2, original.components(separatedBy: end).count == 2,
-              let a = original.range(of: start), let b = original.range(of: end), a.upperBound <= b.lowerBound else {
+    }
+
+    /// A library change prepares the edit alongside the manifests. Only an explicit choice changes the workflow.
+    func change(in folder: URL) throws -> (URL, String)? {
+        let file = folder.appendingPathComponent("AGENTS.md")
+        if (try? file.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true {
+            if refreshing { return nil }
+            throw ToolingError(.invalidConfiguration, "Cannot change authoring through a symbolic link at \(file.path).")
+        }
+        guard FileManager.default.fileExists(atPath: file.path) else {
+            return refreshing ? nil : (file, section(in: folder) + "\n")
+        }
+        let original = try String(contentsOf: file, encoding: .utf8)
+        let lines = original.split(whereSeparator: \.isNewline)
+        let markers = lines.filter { $0 == Self.start || $0 == Self.end }
+        if refreshing && markers.isEmpty { return nil }
+        guard markers.count == 2, markers[0] == Self.start, markers[1] == Self.end else {
             throw ToolingError(.invalidConfiguration, "Check the StateUI section markers in \(file.path).")
         }
-        let updated = original.replacingCharacters(in: a.lowerBound..<b.upperBound, with: block)
+        let range = markers[0].startIndex..<markers[1].endIndex
+        if refreshing && lines.contains(where: { range.contains($0.startIndex) && $0 == Self.optOut }) { return nil }
+        let newline = String(original[markers[0].endIndex])
+        let block = section(in: folder).replacingOccurrences(of: "\n", with: newline)
+        let updated = original.replacingCharacters(in: range, with: block)
         return updated == original ? nil : (file, updated)
+    }
+
+    @discardableResult
+    func write(in folder: URL) throws -> String {
+        if let (url, text) = try change(in: folder) {
+            try Data(text.utf8).write(to: url, options: .atomic)
+        }
+        return folder.appendingPathComponent("AGENTS.md").path
     }
 }
