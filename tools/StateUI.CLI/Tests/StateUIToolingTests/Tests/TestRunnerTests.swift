@@ -251,18 +251,24 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertEqual(filtered.asked, "test --package-path /Projects/Notes --filter NotesTests\n")
     }
 
-    /// A parallel run whose runner ends in the middle fails and says where it stood.
-    /// Design: docs/design/tooling/tests.md#a-run-its-runner-ended
-    func testARunItsRunnerEndedInTheMiddleSaysSo() async throws {
+    private static let cutShort = "swift test ended with status 132 after 2 of 3 tests: the runner itself ended. "
+        + "The 1 left never ran, and it never said whether any of the 2 failed."
+
+    /// A parallel run through a stand-in `swift` whose runner ends in the middle in each of its first `deaths`
+    /// runs, and whose last test fails where `failing`: its status, what the tool said, and how often it ran.
+    private func parallelRun(deaths: Int, failing: Bool = false) async throws -> (status: SuiteResult.Status, said: [String], runs: Int) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("runner-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let swift = root.appendingPathComponent("swift")
+        let (swift, runs) = (root.appendingPathComponent("swift"), root.appendingPathComponent("runs"))
         try """
         #!/bin/sh
+        echo run >> '\(runs.path)'
         echo '[1/3] Testing NotesTests.PageTests/testOne'
         echo '[2/3] Testing NotesTests.PageTests/testTwo'
-        exit 132
+        if [ "$(wc -l < '\(runs.path)')" -le \(deaths) ]; then exit 132; fi
+        echo '[3/3] Testing NotesTests.PageTests/testThree'
+        exit \(failing ? 1 : 0)
 
         """.write(to: swift, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
@@ -271,11 +277,38 @@ final class TestRunnerTests: XCTestCase {
             .path(swift.path), ["test", "--package-path", root.path, "--parallel", "--filter", "PageTests"], .inherited,
             BuildReporter(output: said.add), scratch: .leased(BuildPermit(folder: root.appendingPathComponent("state"))),
             names: try TestFilter("PageTests"))
-        XCTAssertEqual(status, .failed)
-        XCTAssertEqual(said.lines(of: .standardError), [
-            "swift test ended with status 132 after 2 of 3 tests: the runner itself ended. "
-                + "The 1 left never ran, and it never said whether any of the 2 failed.",
+        let ran = try String(contentsOf: runs, encoding: .utf8).split(separator: "\n").count
+        return (status, said.lines(of: .standardError), ran)
+    }
+
+    /// A parallel run whose runner ends in the middle has no verdict: the tool says where it stood and runs it
+    /// again, and the whole run that follows is the verdict.
+    /// Design: docs/design/tooling/tests.md#a-run-its-runner-ended
+    func testARunItsRunnerEndedIsRunAgain() async throws {
+        let ran = try await parallelRun(deaths: 1)
+        XCTAssertEqual(ran.status, .passed)
+        XCTAssertEqual(ran.runs, 2)
+        XCTAssertEqual(ran.said, [Self.cutShort, "Running it again, 1 of 2: a run cut short has no verdict."])
+    }
+
+    /// A runner that ends in the middle every time fails the run after its last try, each end said.
+    func testARunnerThatEndsEveryTimeFailsTheRun() async throws {
+        let ran = try await parallelRun(deaths: 9)
+        XCTAssertEqual(ran.status, .failed)
+        XCTAssertEqual(ran.runs, 1 + TestRun.runsAgain)
+        XCTAssertEqual(ran.said, [
+            Self.cutShort, "Running it again, 1 of 2: a run cut short has no verdict.",
+            Self.cutShort, "Running it again, 2 of 2: a run cut short has no verdict.",
+            Self.cutShort,
         ])
+    }
+
+    /// A run that reached its last test and failed is a verdict: no test is run again for being red.
+    func testARunThatFailedAtItsEndIsNotRunAgain() async throws {
+        let ran = try await parallelRun(deaths: 0, failing: true)
+        XCTAssertEqual(ran.status, .failed)
+        XCTAssertEqual(ran.runs, 1)
+        XCTAssertEqual(ran.said, [])
     }
 
     /// A run that ran no test proves nothing, and fails.

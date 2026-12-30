@@ -2508,7 +2508,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   draws its Map sample's map only with its trait `WebMap`, and says in the map's place what brings it: the page
   it publishes runs no other site's code.
 - A test run of a process a test whose runner ends by itself in the middle names it: the status the runner ended
-  with, how many tests it had finished and how many never ran. Such a run failed with no line saying why.
+  with, how many tests it had finished and how many never ran. Such a run failed with no line saying why. It has
+  no verdict, so the tool runs it again whole, twice at most; a test that fails is never run again for it.
 
 ## 0.8.6 - 2026-11-16
 

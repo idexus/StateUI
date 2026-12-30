@@ -38,8 +38,13 @@ enum TestRun {
         try await status(swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: conformance) != .failed
     }
 
+    /// How often a run whose runner ended in the middle is run again.
+    /// Design: docs/design/tooling/tests.md#a-run-its-runner-ended
+    static let runsAgain = 2
+
     /// What a run of `swift` says, as `swift(_:_:_:_:scratch:names:conformance:)` holds it: failed, else skipped
-    /// where every test case it reported was skipped, else passed.
+    /// where every test case it reported was skipped, else passed. A parallel run its runner ended in the middle
+    /// has no verdict, and is run again whole.
     static func status(
         _ swift: ProcessExecutable, _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter,
         scratch: Scratch, names: TestFilter? = nil, conformance: String? = nil
@@ -60,21 +65,29 @@ enum TestRun {
         let package = arguments.first == "test" && names == nil && conformance == nil
         let request = package ? arguments + ["--event-stream-output-path", stream.path] : arguments
         defer { if package { try? FileManager.default.removeItem(at: stream) } }
-        let said = Gathered()
-        let result = try await ProcessRunner().run(
-            ProcessRequest(swift, arguments: request, environment: environment),
-            output: { line in
-                said.add(line)
-                reporter.output(line)
-            })
-        try Task.checkCancellation()
-        let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
-        guard result.succeeded else {
-            if let short = stoppedShort(result, TestReport(lines)) {
-                reporter.output(ProcessOutput(stream: .standardError, text: short))
-            }
-            return .failed
+        var said = Gathered()
+        var again = 0
+        while true {
+            let gathered = said
+            let result = try await ProcessRunner().run(
+                ProcessRequest(swift, arguments: request, environment: environment),
+                output: { line in
+                    gathered.add(line)
+                    reporter.output(line)
+                })
+            try Task.checkCancellation()
+            if result.succeeded { break }
+            let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
+            guard let short = stoppedShort(result, TestReport(lines)) else { return .failed }
+            reporter.output(ProcessOutput(stream: .standardError, text: short))
+            guard again < runsAgain else { return .failed }
+            again += 1
+            reporter.output(ProcessOutput(
+                stream: .standardError, text: "Running it again, \(again) of \(runsAgain): a run cut short has no verdict."))
+            if package { try? FileManager.default.removeItem(at: stream) }
+            said = Gathered()
         }
+        let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
         let events = package ? (try? String(contentsOf: stream, encoding: .utf8)) : nil
         let report = TestReport(lines, events: events ?? "")
         if arguments.first == "test", !report.ranAny {

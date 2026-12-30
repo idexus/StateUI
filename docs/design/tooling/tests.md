@@ -57,9 +57,13 @@ why: its counter stands short of its total, `[88/165]`, and the phase fails.
 `TestRun.stoppedShort` names that run: the status the runner ended with as
 the system gives it - on Windows an exception's code, written in hexadecimal -
 how many tests it had finished, and how many never ran. No test is red by it
-and none is green: the tests left have no verdict, so the phase stays failed,
-and the same run again is the answer. A run that reached its last test says
-its failures itself, and a run the tool stopped is named where it is stopped.
+and none is green: the tests left never ran, and the ones it had finished have
+no verdict either, their failures being said only at the end. So the tool
+runs the whole run again, saying so, twice at most (`TestRun.runsAgain`); a
+runner that ends a third time fails the phase. No red test is run again by
+this: a test that fails does not shorten the counter. A run that reached its
+last test says its failures itself, and a run the tool stopped is named where
+it is stopped.
 
 ## Selecting cases
 
