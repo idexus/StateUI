@@ -125,7 +125,7 @@ jobs:
       - name: Programs the system recorded ending by a fault
         if: ${{ failure() }}
         run: |
-          $since = @{ LogName = 'Application'; Id = 1000; StartTime = (Get-Date).AddHours(-3) }
+          $since = @{ LogName = 'Application'; ProviderName = 'Application Error'; Id = 1000; StartTime = (Get-Date).AddHours(-3) }
           Get-WinEvent -FilterHashtable $since -ErrorAction SilentlyContinue | ForEach-Object {
             $p = $_.Properties
             $at = $_.TimeCreated.ToUniversalTime().ToString('HH:mm:ss')
