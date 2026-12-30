@@ -2339,6 +2339,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **On an iPhone and an iPad a dropped file is asked for in time.** `.onDropped(files:)` asked UIKit for it after the drop was over.
 - **On an iPhone and an iPad a list just scrolled to its end stays there as a bar or the keyboard rises.** Its last rows
   went under the bar where it rose in the moment after the scroll.
+- **A test clock's advance waits for what it woke.** `clock.advance(by:)` and `window.flush()` return once every debounced
+  handler and every `Ticker` tick the clock woke has run. On a busy machine one ran after the advance had returned, and
+  the test read the page too early.
 
 ### Tooling
 

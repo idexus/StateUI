@@ -154,6 +154,10 @@ try await window.close()
 - **Work the page began before the act is not waited for,** such as a service
   begun as it appeared. Work of the act's still going on after ten seconds
   fails it.
+- **What a test resumes by itself is not waited for either.** A test that opens
+  a door of its own, a continuation the page waits on, and reads at once passes
+  on a quiet machine and fails on a busy one. Have the act open the door and
+  wait for what stood there: the wait is then the act's, and `perform` holds it.
 - **To act without waiting,** write `try add.send(.activate)`, and then
   `try await window.flush()` to run what is ready. Two `send`s are two quick
   clicks.
@@ -413,6 +417,8 @@ What the drop did, read from the page.
 
 A `TestClock` controls `Ticker` started in a window handler and `onChanged` debounce.
 Ticks run at their deadlines even if a single step passes several of them.
+An advance returns once every handler and every tick it woke has run, however
+busy the machine.
 Closing the window cancels its pending delays. Send input and call `flush()`
 to deliver it without advancing time. For a 300 ms delay, an advance of
 299 ms makes no request. The next millisecond admits the latest change.

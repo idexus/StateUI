@@ -34,30 +34,47 @@ public final class TestClock {
     private var nextID = 0
     private var delays: [Delay] = []
 
+    /// The sleepers woken that have yet to run again: counted as each is woken, lowered first thing as it runs, so
+    /// a flush tells a wake still landing from nothing to wait for.
+    /// Design: docs/design/host/testing.md#a-wake-still-landing
+    var wakesPending = 0
+
     func sleep(for duration: Duration) async throws {
         if duration <= .zero { return }
         nextID += 1
         let id = nextID
         try await withTaskCancellationHandler {
             try Task.checkCancellation()
-            try await withCheckedThrowingContinuation { continuation in
-                let delay = Delay(id: id, deadline: now + duration, continuation: continuation)
-                let index = delays.firstIndex { $0.deadline > delay.deadline } ?? delays.endIndex
-                delays.insert(delay, at: index)
+            do {
+                try await withCheckedThrowingContinuation { continuation in
+                    let delay = Delay(id: id, deadline: now + duration, continuation: continuation)
+                    let index = delays.firstIndex { $0.deadline > delay.deadline } ?? delays.endIndex
+                    delays.insert(delay, at: index)
+                }
+            } catch {
+                wakesPending -= 1
+                throw error
             }
+            wakesPending -= 1
         } onCancel: {
             Task { @MainActor in
                 if let index = self.delays.firstIndex(where: { $0.id == id }) {
-                    self.delays.remove(at: index).continuation.resume(throwing: CancellationError())
+                    self.wake(self.delays.remove(at: index), throwing: CancellationError())
                 }
             }
         }
     }
 
+    /// Wakes `delay`'s sleeper, with `error` where its sleep is cut short.
+    private func wake(_ delay: Delay, throwing error: (any Error)? = nil) {
+        wakesPending += 1
+        if let error { delay.continuation.resume(throwing: error) } else { delay.continuation.resume() }
+    }
+
     func cancelDelays() {
         let pending = delays
         delays.removeAll()
-        for delay in pending { delay.continuation.resume(throwing: CancellationError()) }
+        for delay in pending { wake(delay, throwing: CancellationError()) }
     }
 
     /// A clock at nought, winding no window yet.
@@ -100,7 +117,7 @@ public final class TestClock {
             let frame = min(now + step, end)
             while let first = delays.first, first.deadline <= frame {
                 setTime(first.deadline)
-                delays.removeFirst().continuation.resume()
+                wake(delays.removeFirst())
                 try await window.flush()
             }
             setTime(frame)

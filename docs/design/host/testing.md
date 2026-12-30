@@ -239,6 +239,27 @@ page's lifecycle work alone - it moves no time to see an animation out.
 refuses and names `send(_:)`. The trap is reading time off the wall: a
 window with a clock never does, and a test of it never sleeps.
 
+## A wake still landing
+
+A handler resumed does not run at once: its task is queued again and runs in
+its own turn, which on a busy machine comes many turns of the test later. The
+library counts each handler it resumes until it runs again
+(`HostBoundary.resumesWaiting`), and the clock counts the sleepers it wakes the
+same way - at a deadline, as a later input cancels one, as the window closes -
+lowering the count first thing as each runs (`TestClock.wakesPending`). A
+flush is not at rest while either count stands, so an advance returns with
+every debounced handler and every tick it woke already run. A turn spent
+waiting for a resume to land is not work that keeps coming with no time
+passing: the flush's bound of turns leaves it out, and ten seconds bound it
+instead, after which the flush fails, saying a handler resumed never ran
+again.
+
+A test's own double stands outside both counts. Where a page waits on a
+continuation the test resumes - a door it opens - the act itself opens the
+door and waits for what stood there, so `perform(_:)` waits for the work:
+`HandlerFailureTests.testAnErrorOfThePagesServiceFailsNoAct`, whose door opens
+late on purpose, so reading too early fails on a quiet machine too.
+
 ## A press in phases
 
 `pressDown(at:)`, `drag(to:)`, `lift` and `cancelPress` are one press

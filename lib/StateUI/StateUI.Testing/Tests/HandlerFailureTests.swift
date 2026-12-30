@@ -190,8 +190,8 @@ final class HandlerFailureTests: XCTestCase {
         heard.serves = true
         let window = try await TestWindow(motionLaw: .none) { ServicePage(heard: heard, latch: latch) }
 
-        latch.open()
-        try await window.element("count").perform(.activate)
+        // The act opens the door and is under way until the service has passed it, however late it comes.
+        try await window.element("meet").perform(.activate)
 
         XCTAssertTrue(latch.passed, "the service threw while the act waited")
         XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 1)
@@ -255,22 +255,35 @@ private final class Heard {
     var serves = false
 }
 
-/// A door the test opens: what waits at it goes on then, and says it passed.
+/// A door the test opens: what waits at it goes on then, and says it passed. It opens late on purpose - what
+/// waited comes back in another thread's time, as on a busy machine - so a test that reads too early fails.
 @MainActor
 private final class Latch {
     private var waiting: CheckedContinuation<Void, Never>?
+    private var met: CheckedContinuation<Void, Never>?
     private var isOpen = false
     private(set) var passed = false
 
     func wait() async {
         if !isOpen { await withCheckedContinuation { waiting = $0 } }
         passed = true
+        met?.resume()
+        met = nil
     }
 
     func open() {
         isOpen = true
-        waiting?.resume()
-        waiting = nil
+        guard let waiting else { return }
+        self.waiting = nil
+        Task.detached {
+            try? await Task.sleep(for: .milliseconds(20))
+            waiting.resume()
+        }
+    }
+
+    /// Goes on once what waited at the door has passed it.
+    func whenPassed() async {
+        if !passed { await withCheckedContinuation { met = $0 } }
     }
 }
 
@@ -316,7 +329,7 @@ private struct QuestionPage: View {
 }
 
 /// A page whose "wait" button's action waits at the latch and throws - as its own service does, begun as it
-/// appears, where `heard.serves`.
+/// appears, where `heard.serves`; its "meet" button opens the latch and waits for what stood at it.
 private struct ServicePage: View {
     let heard: Heard
     let latch: Latch
@@ -325,8 +338,16 @@ private struct ServicePage: View {
         VStack {
             Button("Count") { heard.counted += 1 }.accessibilityIdentifier("count")
             Button("Wait", policy: .ignoreWhileRunning, action: refuse).accessibilityIdentifier("wait")
+            Button("Meet", policy: .ignoreWhileRunning, action: meet).accessibilityIdentifier("meet")
         }
         .onAppearing(policy: .runConcurrently) { if heard.serves { try await refuse() } }
+    }
+
+    /// Opens the door and waits for what stood at it: the service throws while this act is under way.
+    private func meet() async {
+        heard.counted += 1
+        latch.open()
+        await latch.whenPassed()
     }
 
     private func refuse() async throws {

@@ -72,6 +72,41 @@ final class TestClockTests: XCTestCase {
         XCTAssertEqual(queries, ["London"])
     }
 
+    /// A sleeper the clock woke runs again in its own time: the flush after it waits for that, however many turns
+    /// pass meanwhile.
+    /// Design: docs/design/host/testing.md#a-wake-still-landing
+    func testAFlushWaitsForASleeperTheClockWokeToRunAgain() async throws {
+        let clock = TestClock()
+        let window = try await TestWindow(clock: clock) { Text("page") }
+        clock.wakesPending += 1
+        var flushed = false
+        let flushing = Task { @MainActor in
+            try await window.flush()
+            flushed = true
+        }
+        for _ in 0..<200 { await Task.yield() }
+        XCTAssertFalse(flushed, "the flush ended while a sleeper the clock woke had yet to run again")
+        clock.wakesPending -= 1
+        try await flushing.value
+        XCTAssertTrue(flushed)
+        try await window.close()
+    }
+
+    /// Every sleeper the clock woke has run again as its advance returns - one woken at its deadline, one a later
+    /// input cancelled.
+    func testNoWakeIsLeftLandingAsAnAdvanceReturns() async throws {
+        let clock = TestClock()
+        var queries: [String] = []
+        let window = try await TestWindow(clock: clock) { DelayedQuery { queries.append($0) } }
+        let query = try window.element("query")
+        try query.send(.type("Lo"))
+        try query.send(.type("London"))
+        try await clock.advance(by: .milliseconds(300), step: .milliseconds(300))
+        XCTAssertEqual(queries, ["London"])
+        XCTAssertEqual(clock.wakesPending, 0)
+        try await window.close()
+    }
+
     /// The page stands, and no time passed mounting it.
     func testAWindowWithAClockMountsMovingNoTime() async throws {
         let clock = TestClock()

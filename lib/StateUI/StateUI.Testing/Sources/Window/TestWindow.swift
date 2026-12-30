@@ -354,24 +354,39 @@ public final class TestWindow {
     ///     try button.send(.activate)
     ///     try await window.flush()
     ///
-    /// - Throws: `TestFailure` where work keeps coming with no time passing, and where a handler an act sent
-    ///   raised threw an error nobody caught.
+    /// - Throws: `TestFailure` where work keeps coming with no time passing, where a handler resumed never runs
+    ///   again, and where a handler an act sent raised threw an error nobody caught.
     /// Design: docs/design/host/testing.md#a-clock-wound-by-hand
     public func flush() async throws {
         var quiet = 0
         var rounds = 0
+        let deadline = ContinuousClock.now + Self.patience
         while isOpen, quiet < 2 {
             guard rounds < Self.flushRounds else {
                 throw TestFailure(description: "the page's work never came to rest at one time: \(rounds) turns ran")
             }
-            let waited = HostBoundary.wantsTurn || HostBoundary.resumesWaiting
+            let waited = HostBoundary.wantsTurn || resumeLanding
             diagnostics.observing { driver.turn() }
             await Task.yield()
-            quiet = waited || HostBoundary.wantsTurn || HostBoundary.resumesWaiting ? 0 : quiet + 1
-            rounds += 1
+            let landing = resumeLanding
+            quiet = waited || HostBoundary.wantsTurn || landing ? 0 : quiet + 1
+            // A turn spent waiting for a resume to land is no work that keeps coming: time bounds it, not turns.
+            // Design: docs/design/host/testing.md#a-wake-still-landing
+            guard landing else {
+                rounds += 1
+                continue
+            }
+            guard ContinuousClock.now < deadline else {
+                throw TestFailure(description: "a handler resumed never ran again after \(Self.patience)")
+            }
         }
         checkRoom()
         if let sentSince { try failIfHandlersFailed(since: sentSince, "after an act was sent") }
+    }
+
+    /// Whether a handler resumed has yet to run again: one the library resumed, or a sleeper the clock woke.
+    private var resumeLanding: Bool {
+        HostBoundary.resumesWaiting || (clock?.wakesPending ?? 0) > 0
     }
 
     /// Fails where a run descending from one begun after `mark` threw an error nobody caught - the handlers an act
