@@ -5,6 +5,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ## Unreleased
 
+### Fixed
+
+- In Safari on iPhone, a scroller rebounds smoothly at either end when StateUI measures the surrounding layout.
+
 ### Tooling
 
 - **Getting StateUI downloads its newest state alone.** The [README](README.md#your-first-application) and
