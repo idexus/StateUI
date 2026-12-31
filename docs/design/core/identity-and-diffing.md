@@ -333,6 +333,14 @@ state whose storage has no name yet - its first build, not its rebuilds - and
 an inspector for the reason a view was built. A state's name is the path
 tidied (`BuildScope.readable`): `._count` is `count`.
 
+The place of the element a walk is in is such a path too, asked for by every
+view built and every container's content run (`BuildScope.Frame.place`). The
+walk carries it (`WalkPath`): a place's number is its parent's a step on, kept
+while the walk is inside the parent, so a render works one step an element
+however deep the tree is - from the root for each view it is the tree's depth
+times its views. A number is worked only as it is asked for: a clean walk passing
+elements by works none.
+
 ### A type learned once
 
 What a value is to the walk - a box, a slot, a binding, a node, a value
