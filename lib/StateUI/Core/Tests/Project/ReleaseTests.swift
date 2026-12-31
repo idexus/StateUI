@@ -45,7 +45,7 @@ final class ReleaseTests: XCTestCase {
         XCTAssertEqual(
             ReleaseText.newest(in: changes)?.version, release,
             "CHANGELOG.md says nothing of \(release) above the releases before it: its section is headed by the "
-                + "number alone, a tagged release's by its number and date.")
+                + "number alone or by its number and date, and only `## Unreleased` stands above it.")
     }
 
     func testTheNewestReleaseKeepsItsWholeVersionedSection() throws {
@@ -59,15 +59,32 @@ final class ReleaseTests: XCTestCase {
             XCTAssertEqual(newest.version, "1.4.0")
             XCTAssertEqual(ReleaseText.namesSaidGone(in: newest.section), ["First", "Second"])
         }
-        XCTAssertNil(ReleaseText.newest(in: "## Unreleased\nDraft\n" + older))
         XCTAssertNil(ReleaseText.newest(in: "## 1.4.0\n" + older + "\n## 1.4.0 - 2020-01-01"))
         XCTAssertNil(ReleaseText.newest(in: "## 1.4.0 - Draft\n" + older))
         XCTAssertNil(ReleaseText.newest(in: "## Other\n" + older))
     }
 
-    /// What the newest release says is gone is gone: no name its section lists before "is gone" or "are gone"
-    /// stands in the public API's record - a release taking nothing away says none. A name a later change brought
-    /// back makes the release's word untrue.
+    /// What follows a tagged release waits under `## Unreleased` until its number is chosen: one section, above
+    /// every release, read beside the newest of them.
+    func testWhatIsUnreleasedStandsOnceAboveTheNewestRelease() throws {
+        let released = "## 1.3.0\n`Older` is gone.\n\n"
+        let draft = "## Unreleased\n\n`Newer` is gone.\n\n"
+
+        let newest = try XCTUnwrap(ReleaseText.newest(in: "# Changes\n\n" + draft + released))
+        XCTAssertEqual(newest.version, "1.3.0")
+        XCTAssertEqual(ReleaseText.namesSaidGone(in: newest.section), ["Older"])
+        XCTAssertEqual(ReleaseText.namesSaidGone(in: newest.unreleased), ["Newer"])
+        XCTAssertEqual(try XCTUnwrap(ReleaseText.newest(in: released)).unreleased, "")
+
+        XCTAssertNil(ReleaseText.newest(in: released + draft), "below a release")
+        XCTAssertNil(ReleaseText.newest(in: draft + draft + released), "twice")
+        XCTAssertNil(ReleaseText.newest(in: "## Unreleased - 2020-03-01\n" + released), "dated")
+        XCTAssertNil(ReleaseText.newest(in: draft), "with no release under it")
+    }
+
+    /// What the newest release, and what is unreleased above it, says is gone is gone: no name listed there before
+    /// "is gone" or "are gone" stands in the public API's record - a release taking nothing away says none. A name a
+    /// later change brought back makes the release's word untrue.
     func testWhatTheNewestReleaseSaysIsGoneIsNotInTheAPI() throws {
         let changes = try String(contentsOf: SourceTree.repository.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
         let record = try APISurfaceTests.recorded()
@@ -76,32 +93,40 @@ final class ReleaseTests: XCTestCase {
             return String(line[line.index(after: space)..<colon.lowerBound])
         })
 
-        let newest = try XCTUnwrap(ReleaseText.newest(in: changes)).section
-        let gone = ReleaseText.namesSaidGone(in: newest)
-        // A release taking nothing away says nothing is gone; one saying so names what, and the guard reads it.
-        let saysGone = newest.range(of: #"\s(is|are)\s+gone"#, options: .regularExpression) != nil
-        XCTAssertEqual(gone.isEmpty, !saysGone, "The guard reads no name the newest release says is gone.")
-        for name in gone where ReleaseText.isDeclared(name, among: declared) {
-            XCTFail("CHANGELOG.md's newest release says `\(name)` is gone, but the public API declares it.")
+        let newest = try XCTUnwrap(ReleaseText.newest(in: changes))
+        for (place, section) in [("newest release", newest.section), ("Unreleased section", newest.unreleased)] {
+            let gone = ReleaseText.namesSaidGone(in: section)
+            // A section taking nothing away says nothing is gone; one saying so names what, and the guard reads it.
+            let saysGone = section.range(of: #"\s(is|are)\s+gone"#, options: .regularExpression) != nil
+            XCTAssertEqual(gone.isEmpty, !saysGone, "The guard reads no name the \(place) says is gone.")
+            for name in gone where ReleaseText.isDeclared(name, among: declared) {
+                XCTFail("CHANGELOG.md's \(place) says `\(name)` is gone, but the public API declares it.")
+            }
         }
     }
 }
 
 /// How the changes' prose names what a release took away.
 private enum ReleaseText {
-    static func newest(in changes: String) -> (version: String, section: String)? {
+    /// The newest release and its section, with what stands under `## Unreleased` above it, empty when nothing does.
+    static func newest(in changes: String) -> (version: String, section: String, unreleased: String)? {
         let headingPattern = #"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)?(?: - [0-9]{4}-[0-9]{2}-[0-9]{2})?$"#
         var versions: Set<String> = []
         var first: (version: String, section: String)?
+        var unreleased = ""
 
-        for section in ("\n" + changes).components(separatedBy: "\n## ").dropFirst() {
+        for (place, section) in ("\n" + changes).components(separatedBy: "\n## ").dropFirst().enumerated() {
             let heading = section.prefix { !$0.isNewline }
+            if place == 0, heading == "Unreleased" {
+                unreleased = section
+                continue
+            }
             guard heading.range(of: headingPattern, options: .regularExpression) != nil else { return nil }
             let version = String(heading.prefix { $0 != " " })
             guard versions.insert(version).inserted else { return nil }
             if first == nil { first = (version, section) }
         }
-        return first
+        return first.map { ($0.version, $0.section, unreleased) }
     }
 
     /// The names in backticks a section lists before "is gone" or "are gone" - a list joined by commas and "and",
