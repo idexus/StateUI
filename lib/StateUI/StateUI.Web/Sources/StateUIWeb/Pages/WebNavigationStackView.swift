@@ -21,7 +21,9 @@ final class WebNavigationStackView: WebLayoutView {
     override var keepsLeaving: Bool { true }
 
     /// Stands the pages in the cell, the top one alone shown: one pushed arrives, one popped back to returns, as
-    /// the host layer says the path changed (`StackPathChange`) - and those `leaving` stand over them as they go.
+    /// the host layer says the path changed (`StackPathChange`) - and those `leaving` stand over them as they go,
+    /// opaque.
+    /// Design: docs/design/platforms/web/pages.md#a-page-leaving
     func show(
         _ pages: [WebDOMView], leaving: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = []
     ) {
@@ -30,6 +32,7 @@ final class WebNavigationStackView: WebLayoutView {
         for (_, page) in leaving {
             page.attribute("data-arriving", nil)
             page.attribute("data-returning", nil)
+            page.attribute("data-leaving", "")
         }
         setItems(pages.map { ($0, { LayoutValues() }) }, leaving: leaving, presented: presented)
         for (index, page) in pages.enumerated() {

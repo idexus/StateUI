@@ -129,6 +129,7 @@ final class WebSheet {
         let opaque = ground.painted.flatMap { HostBrush($0).firstColor?.color?.alpha } == 255
         dialog.style("background-color", opaque ? painted : nil)
         dialog.style("background-image", opaque ? nil : painted.map { "linear-gradient(\($0), \($0))" })
+        dialog.style("--stateui-ground-color", painted)
     }
 
     /// The dialog's element, which a driver reads the sheet's ground off.

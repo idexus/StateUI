@@ -8,6 +8,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 ### Fixed
 
 - In Safari on iPhone, a scroller rebounds smoothly at either end when StateUI measures the surrounding layout.
+- On the Web, going back in a `NavigationStack` never shows two pages one through the other. On a wide page the one
+  popped goes at once; on a phone it slides out opaque, in its window's, sheet's or sidebar's color where it says no
+  background.
 
 ### Tooling
 

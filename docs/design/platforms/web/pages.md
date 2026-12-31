@@ -637,13 +637,27 @@ sheet comes from the bottom, the pushed page slides in from the trailing
 edge and the one a pop goes back to from a little before the leading edge,
 mirrored right to left (`--stateui-side`), while the page popped slides out
 at the trailing edge over it, kept by the tree as it leaves
-([a page popped](../../host/tree.md#a-page-popped)); on a wider page it
-fades - as the host layer says the path changed
-([a path that changes](../../host/pages.md#a-path-that-changes)); at the
-end of either every view the tree reads says where it stands: the rise moves the page on
+([a page popped](../../host/tree.md#a-page-popped)); on a wider page it goes
+at once - as the host layer says the path changed
+([a path that changes](../../host/pages.md#a-path-that-changes)). At the
+end of a move every view the tree reads says where it stands: the rise moves the page on
 the browser's own animation, which no observer of the page tells, so a frame
 read during it stood 6 points low until something else moved. A covered page is
 hidden over its own inline `display`, the stylesheet's rule being
 `!important`: an element's own style wins over a rule otherwise. The way
 back is the bar's: the host layer goes back (`HostRuntime.goBack`), and the
 stack's path hears how many pages remain.
+
+### A page leaving
+
+Two pages of a stack are never read one through the other
+([a page's ground](../../host/pages.md#a-pages-ground)). On a wide page the
+one gone back to comes in alone: a page fading out over it as it fades in
+draws the words of both together, whatever either stands on. On a phone's the
+page sliding out is opaque. At rest a page saying no background paints none:
+no page under it is drawn, and a translucent window's color and a sidebar's
+material show through it. It wears the opaque ground of what it stands on
+(`--stateui-ground`) from the moment it leaves (`data-leaving`): the window's
+or the sheet's color over their surface, a sidebar's color over the detail -
+the raised surface where that is a blur. A background of its own, or its
+arrangement's, is painted on the page itself and wins over that rule.

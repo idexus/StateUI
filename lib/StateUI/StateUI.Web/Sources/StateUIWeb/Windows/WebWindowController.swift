@@ -82,6 +82,7 @@ final class WebWindowController {
         let changes = shownWindow.show(element, in: runtime.sessionPhases)
         if let traits = changes.traits {
             window.frame.setBackground(traits.background.painted)
+            window.frame.style("--stateui-ground-color", WebCSS.fill(traits.background.painted))
             WebRelay.keepPageColor(Self.pageColor(traits.background))
             groundTheSurfacesOverThePage(element)
         }
