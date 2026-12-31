@@ -30,7 +30,7 @@ StateUI is a checkout that your applications build with, and `stateui` is the
 one tool that makes, runs, tests and packages them. On a Mac and on Linux:
 
 ```bash
-git clone https://github.com/idexus/StateUI.git ~/StateUI
+git clone --depth 1 https://github.com/idexus/StateUI.git ~/StateUI
 cd ~/StateUI
 swift build -c release --package-path tools/StateUI.CLI
 mkdir -p ~/.local/bin
@@ -41,7 +41,7 @@ ln -sf "$(swift build -c release --package-path tools/StateUI.CLI --show-bin-pat
 joins it:
 
 ```powershell
-git clone https://github.com/idexus/StateUI.git $HOME\StateUI
+git clone --depth 1 https://github.com/idexus/StateUI.git $HOME\StateUI
 cd $HOME\StateUI
 swift build -c release --package-path tools\StateUI.CLI
 $bin = swift build -c release --package-path tools\StateUI.CLI --show-bin-path
@@ -58,8 +58,20 @@ with. The answer changes nothing, and says what to install:
 | Windows | `stateui doctor --host winui` |
 | Linux | `stateui doctor --host gtk` |
 
-The others are `uikit`, `android` and `web`. After a newer StateUI is pulled, the
-`swift build` line alone renews the tool.
+The others are `uikit`, `android` and `web`.
+
+`--depth 1` downloads StateUI as it stands today, without its history. When you
+want a newer one, write this in the checkout:
+
+```bash
+git fetch --depth 1
+git checkout -B main origin/main
+```
+
+Then the `swift build` line alone renews the tool. The second line stops before
+it would overwrite a file you changed, but it moves `main` off commits of your
+own without a word: keep those on another branch. A plain `git pull` downloads
+the whole history.
 
 ## 2. Make an application
 

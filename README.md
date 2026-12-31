@@ -104,7 +104,7 @@ the `stateui` tool from this repository.
 
 ```bash
 brew install resvg
-git clone https://github.com/idexus/StateUI.git ~/StateUI
+git clone --depth 1 https://github.com/idexus/StateUI.git ~/StateUI
 cd ~/StateUI
 swift build -c release --package-path tools/StateUI.CLI
 mkdir -p ~/.local/bin
